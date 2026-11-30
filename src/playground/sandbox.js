@@ -62,13 +62,45 @@ const bootstrap = (runId) => `
     }
     return args.map((a) => fmt(a)).join(' ');
   };
-  for (const level of ['log', 'info', 'debug', 'warn', 'error', 'table', 'dir']) {
+  let indent = '';
+  const out = (type, text) => post(type, indent ? text.split('\\n').map((l) => indent + l).join('\\n') : text);
+  for (const level of ['log', 'info', 'debug', 'warn', 'error', 'dir']) {
     const orig = console[level];
     console[level] = (...args) => {
-      post(level === 'warn' || level === 'error' ? level : 'log', fmtArgs(args));
+      out(level === 'warn' || level === 'error' ? level : 'log', fmtArgs(args));
       try { orig.apply(console, args); } catch {}
     };
   }
+  // The rest of the console API, rendered as text.
+  console.group = console.groupCollapsed = (...args) => {
+    if (args.length) out('log', fmtArgs(args));
+    indent += '  ';
+  };
+  console.groupEnd = () => { indent = indent.slice(2); };
+  const timers = new Map();
+  const counts = new Map();
+  console.time = (label = 'default') => timers.set(label, performance.now());
+  const elapsed = (label) => (timers.has(label) ? (performance.now() - timers.get(label)).toFixed(3) + ' ms' : 'no such timer');
+  console.timeLog = (label = 'default', ...rest) => out('log', label + ': ' + elapsed(label) + (rest.length ? ' ' + fmtArgs(rest) : ''));
+  console.timeEnd = (label = 'default') => { out('log', label + ': ' + elapsed(label)); timers.delete(label); };
+  console.count = (label = 'default') => { const n = (counts.get(label) ?? 0) + 1; counts.set(label, n); out('log', label + ': ' + n); };
+  console.countReset = (label = 'default') => counts.delete(label);
+  console.assert = (cond, ...args) => { if (!cond) out('error', 'Assertion failed' + (args.length ? ': ' + fmtArgs(args) : '')); };
+  console.trace = (...args) => {
+    const stack = (new Error().stack || '').split('\\n').slice(2).map((l) => l.trim()).filter((l) => l && !l.includes('about:srcdoc')).slice(0, 6);
+    out('log', 'Trace' + (args.length ? ': ' + fmtArgs(args) : '') + (stack.length ? '\\n  ' + stack.join('\\n  ') : ''));
+  };
+  console.table = (data, columns) => {
+    if (data === null || typeof data !== 'object') { out('log', fmtArgs([data])); return; }
+    const rows = Object.entries(data);
+    const cols = columns || [...new Set(rows.flatMap(([, v]) => (v && typeof v === 'object' ? Object.keys(v) : ['Values'])))];
+    const cell = (v) => (v === undefined ? '' : typeof v === 'string' ? v : fmt(v, 1));
+    const matrix = [['(index)', ...cols], ...rows.map(([k, v]) => [k, ...cols.map((c) => (v && typeof v === 'object' ? cell(v[c]) : c === 'Values' ? cell(v) : ''))])];
+    const widths = matrix[0].map((_, i) => Math.max(...matrix.map((r) => String(r[i]).length)));
+    const line = (r) => '│ ' + r.map((c, i) => String(c).padEnd(widths[i])).join(' │ ') + ' │';
+    const sep = (a, b, c) => a + widths.map((w) => '─'.repeat(w + 2)).join(b) + c;
+    out('log', [sep('┌', '┬', '┐'), line(matrix[0]), sep('├', '┼', '┤'), ...matrix.slice(1).map(line), sep('└', '┴', '┘')].join('\\n'));
+  };
   window.__pgPost = post;
   window.__pgFmt = fmt;
   window.addEventListener('error', (e) => {

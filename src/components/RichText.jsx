@@ -7,7 +7,16 @@ export function Inline({ text }) {
         {part}
       </code>
     ) : (
-      part
+      // **bold** outside code spans
+      part.split(/\*\*([^*]+)\*\*/g).map((bit, j) =>
+        j % 2 === 1 ? (
+          <strong key={`${i}-${j}`} className="font-bold text-fg">
+            {bit}
+          </strong>
+        ) : (
+          bit
+        ),
+      )
     ),
   );
 }

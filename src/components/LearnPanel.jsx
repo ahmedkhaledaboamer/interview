@@ -43,6 +43,7 @@ export default function LearnPanel({ track, chapterId, onChapterChange, onOpenLe
   const searchId = useId();
   const parts = useMemo(() => course?.parts ?? [], [course]);
   const partOf = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts]);
+  const groupsById = useMemo(() => new Map((course?.groups ?? []).map((g) => [g.id, g.title])), [course]);
 
   // Sidebar groups: by course part when the course has parts, otherwise by level.
   const groups = useMemo(() => {
@@ -54,7 +55,12 @@ export default function LearnPanel({ track, chapterId, onChapterChange, onOpenLe
         .toLowerCase()
         .includes(q);
     if (parts.length) {
-      return parts.map((p) => ({ key: p.id, label: pick(p.title), items: chapters.filter((c) => c.part === p.id && match(c)) }));
+      return parts.map((p) => ({
+        key: p.id,
+        label: pick(p.title),
+        group: p.group,
+        items: chapters.filter((c) => c.part === p.id && match(c)),
+      }));
     }
     return LEVELS.map((level) => ({
       key: level,
@@ -113,7 +119,11 @@ export default function LearnPanel({ track, chapterId, onChapterChange, onOpenLe
           aria-label={t('learn.chapters')}
           className={`${listOpen ? 'mt-3 block' : 'hidden'} rounded-3xl border border-line bg-card p-4 lg:mt-0 lg:block`}
         >
-          {course.intro && <p className="px-2 pb-3 text-sm leading-relaxed text-muted">{pick(course.intro)}</p>}
+          {course.intro && (
+            <p className="px-2 pb-3 text-sm leading-relaxed text-muted">
+              <Inline text={pick(course.intro)} />
+            </p>
+          )}
           <label htmlFor={searchId} className="sr-only">
             {t('learn.search')}
           </label>
@@ -140,15 +150,27 @@ export default function LearnPanel({ track, chapterId, onChapterChange, onOpenLe
           {groups.every((g) => g.items.length === 0) ? (
             <p className="px-2 py-4 text-sm text-muted">{t('study.noResults', { q: query })}</p>
           ) : (
-            <ul className="grid max-h-[50vh] gap-1 overflow-y-auto lg:max-h-[calc(100dvh-20rem)]">
-              {groups.flatMap((g) => {
+            <ul className="grid max-h-[50vh] grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto overflow-x-hidden lg:max-h-[calc(100dvh-20rem)]">
+              {groups.flatMap((g, gi) => {
                 if (!g.items.length) return [];
+                // Group heading (e.g. "JS Basics", "Web API", "Advanced") before the first visible part of each group.
+                const groupTitle = g.group && groupsById.get(g.group);
+                const firstOfGroup =
+                  groupTitle && !groups.slice(0, gi).some((prev) => prev.group === g.group && prev.items.length);
+                const heading = firstOfGroup
+                  ? [
+                      <li key={`g-${g.group}`} className="px-3 pt-5 pb-1 first:pt-1">
+                        <span className="text-xs font-bold uppercase tracking-[0.14em] text-muted">{pick(groupTitle)}</span>
+                      </li>,
+                    ]
+                  : [];
                 // Topics (parts) fold: the current topic is open, others open on click; search shows everything.
                 const foldable = !g.level;
                 const containsCurrent = g.items.some((c) => c.id === chapter.id);
                 const open = !foldable || query.trim() !== '' || containsCurrent || openParts.has(g.key);
                 const doneInPart = g.items.filter((c) => chaptersReadSet.has(c.id)).length;
                 return [
+                  ...heading,
                   <li key={`h-${g.key}`} className={foldable ? 'pt-1' : 'px-3 pt-3 pb-1'}>
                     {g.level ? (
                       <LevelBadge level={g.level} />
