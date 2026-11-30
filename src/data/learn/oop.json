@@ -4,6 +4,57 @@
     "ar": "الـ OOP هي طريقة لتصميم البرامج على شكل objects بتجمع الداتا والسلوك. الكورس ده بيمشّيك من الـ class والـ object، لأركان الـ OOP الأربعة، لـ SOLID والـ composition والـ DI، وبعدين الـ design patterns الأساسية.",
     "en": "OOP is a way to design software as objects that bundle data and behavior. This course goes from classes and objects, through the four pillars, to SOLID, composition and DI, then the essential design patterns."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "أساسيات الـ OOP",
+        "en": "Core OOP"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "العلاقات وإعادة الاستخدام ومميزات اللغات",
+        "en": "Relationships, reuse and language features"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "مبادئ التصميم والـ Clean Code",
+        "en": "Design principles and clean code"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "Creational Patterns",
+        "en": "Creational patterns"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "Structural و Behavioral Patterns",
+        "en": "Structural and behavioral patterns"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "المعمارية و DDD",
+        "en": "Architecture and DDD"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "الاختبار والإنترفيو",
+        "en": "Testing and interviews"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "oop-c01",
@@ -123,7 +174,135 @@
       },
       "related": [
         "oop-l08"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "oop-c14",
+      "level": "intermediate",
+      "title": {
+        "ar": "هوية الـ Object والمساواة والنسخ",
+        "en": "Object identity, equality and copying"
+      },
+      "intro": {
+        "ar": "مفيش حاجة بتوقع الـ junior زي إنه يفتكر إن متغيرين بيشاوروا على نفس الـ object. الفصل ده بيفهمك الفرق بين الهوية والقيمة وإزاي تنسخ صح.",
+        "en": "Nothing trips up juniors like two variables pointing at the same object. This chapter separates identity from value and shows how to copy correctly."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Identity مقابل Equality",
+            "en": "Identity vs equality"
+          },
+          "body": {
+            "ar": [
+              "الـ identity معناها \"هل ده نفس الـ object بالظبط في الـ memory؟\". الـ equality معناها \"هل الاتنين ليهم نفس القيمة؟\". في JS الـ `===` بيقارن identity للـ objects.",
+              "الـ objects اللي هويتها مهمة (زي `User` بـ id) بتسمى Entities. واللي قيمتها بس هي المهمة (زي `Money`) بتسمى Value Objects، ولازم تعمللها method للمقارنة بالقيمة.",
+              "- لو عملت override لـ equals في لغة زي Java لازم تعمل hashCode معاه، وإلا الـ HashMap هيتلخبط.",
+              "- في JS مفيش equals جاهزة، فبنكتب method بنفسنا."
+            ],
+            "en": [
+              "Identity asks \"is this the exact same object in memory?\". Equality asks \"do both have the same value?\". In JS, `===` compares identity for objects.",
+              "Objects whose identity matters (like a `User` with an id) are Entities. Objects defined only by value (like `Money`) are Value Objects, and need a value-comparison method.",
+              "- In Java, overriding equals requires overriding hashCode too, or hash maps break.",
+              "- JS has no built-in equals, so you write your own method."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Money {\n  constructor(readonly amount: number, readonly currency: string) {}\n  equals(other: Money): boolean {\n    return this.amount === other.amount && this.currency === other.currency;\n  }\n}\n\nconst a = new Money(10, \"EGP\");\nconst b = new Money(10, \"EGP\");\nconst c = a;\nconsole.log(a === b);      // false (different objects)\nconsole.log(a === c);      // true  (same object)\nconsole.log(a.equals(b));  // true  (same value)\n\nconst user1 = { id: 1 };\nconst user2 = { id: 1 };\nconsole.log(user1 === user2); // false\n",
+            "try": {
+              "ar": "غيّر الـ currency في b وشوف equals بترجع إيه.",
+              "en": "Change the currency of b and see what equals returns."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو قول: \"الـ Entity بتتقارن بالـ id، والـ Value Object بتتقارن بكل حقولها\".",
+            "en": "In interviews say: \"an Entity is compared by id, a Value Object by all its fields\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Reference semantics: النسخ بالـ reference",
+            "en": "Reference semantics: copies share state"
+          },
+          "body": {
+            "ar": [
+              "لما تعمل `const b = a` والـ a object، إنت ما نسختش الـ object، إنت نسخت الـ reference. الاتنين بيشاوروا على نفس الـ object، فأي تعديل بيبان عند الاتنين.",
+              "نفس الكلام لما تبعت object كـ argument لـ function: الـ function بتاخد نسخة من الـ reference، فتقدر تعدل في الـ object الأصلي. بس لو عملت reassign للـ parameter ده ما بيأثرش برا."
+            ],
+            "en": [
+              "When you write `const b = a` and a is an object, you did not copy the object, you copied the reference. Both point to the same object, so a change shows up in both.",
+              "The same applies when you pass an object to a function: it receives a copy of the reference, so it can mutate the original. Reassigning the parameter, however, does not affect the caller."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const cart = { items: [\"book\"] };\nconst alias = cart;\nalias.items.push(\"pen\");\nconsole.log(cart.items); // [\"book\", \"pen\"]\n\nfunction addItem(c: { items: string[] }) {\n  c.items.push(\"mug\");      // mutates the original\n  c = { items: [] };        // only changes the local variable\n}\naddItem(cart);\nconsole.log(cart.items); // [\"book\", \"pen\", \"mug\"]\n",
+            "try": {
+              "ar": "اتأكد إن السطر الأخير مش بيفضي الـ cart.",
+              "en": "Confirm the reassignment inside the function does not empty cart."
+            }
+          },
+          "tip": {
+            "ar": "Bug كلاسيكي: الـ default object أو الـ array المشتركة بين كل الـ instances.",
+            "en": "Classic bug: a shared default object or array across instances."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Shallow copy مقابل Deep copy",
+            "en": "Shallow vs deep copy"
+          },
+          "body": {
+            "ar": [
+              "الـ shallow copy (زي spread أو `Object.assign`) بينسخ المستوى الأول بس. أي object جواه بيفضل مشترك بين النسختين.",
+              "الـ deep copy بينسخ كل المستويات. في JS الحديثة استخدم `structuredClone`. الـ `JSON.parse(JSON.stringify())` بيضيع الـ Date والـ undefined والـ methods.",
+              "والأحسن: خلي الـ objects immutable وبدل ما تنسخ، اعمل object جديد بالقيم المعدلة."
+            ],
+            "en": [
+              "A shallow copy (spread or `Object.assign`) copies only the first level. Any nested object is still shared between both copies.",
+              "A deep copy copies every level. In modern JS use `structuredClone`. `JSON.parse(JSON.stringify())` loses Dates, undefined and methods.",
+              "Even better: make objects immutable and create a new object with the changed values instead of copying."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const original = { name: \"Sara\", address: { city: \"Cairo\" } };\n\nconst shallow = { ...original };\nshallow.address.city = \"Giza\";\nconsole.log(original.address.city); // \"Giza\" (shared!)\n\nconst deep = structuredClone(original);\ndeep.address.city = \"Alex\";\nconsole.log(original.address.city); // \"Giza\" (not affected)\nconsole.log(deep.address.city);     // \"Alex\"\n",
+            "try": {
+              "ar": "جرب تحط Date جوه الـ object وقارن structuredClone بـ JSON.",
+              "en": "Put a Date inside and compare structuredClone with the JSON trick."
+            }
+          },
+          "tip": {
+            "ar": "`structuredClone` مبتنسخش الـ functions ولا الـ class methods (بيرمي error أو بيضيع الـ prototype).",
+            "en": "`structuredClone` cannot clone functions and drops class prototypes."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ `===` بيقارن identity مش القيمة.",
+          "الـ Entity بالـ id والـ Value Object بالقيم.",
+          "نسخ الـ object = نسخ reference، التعديل مشترك.",
+          "الـ spread = shallow copy، و`structuredClone` = deep copy.",
+          "الـ immutability بتحل أغلب مشاكل النسخ."
+        ],
+        "en": [
+          "`===` compares identity, not value.",
+          "Entity by id, Value Object by values.",
+          "Assigning an object copies the reference; mutations are shared.",
+          "Spread is a shallow copy, `structuredClone` a deep copy.",
+          "Immutability avoids most copy problems."
+        ]
+      },
+      "related": [
+        "oop-l08"
+      ],
+      "part": "p1"
     },
     {
       "id": "oop-c02",
@@ -232,7 +411,8 @@
       "related": [
         "oop-l02",
         "oop-l11"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "oop-c03",
@@ -335,7 +515,8 @@
       "related": [
         "oop-l03",
         "oop-l04"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "oop-c04",
@@ -446,7 +627,8 @@
       "related": [
         "oop-l01",
         "oop-l06"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "oop-c05",
@@ -551,7 +733,128 @@
       "related": [
         "oop-l05",
         "oop-l01"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "oop-c15",
+      "level": "basics",
+      "title": {
+        "ar": "العلاقات بين الـ Classes وفهم UML",
+        "en": "Relationships between classes and reading UML"
+      },
+      "intro": {
+        "ar": "الـ classes مبتشتغلش لوحدها. لازم تعرف تفرق بين association و aggregation و composition و dependency، وتقرا الـ class diagram اللي بيطلبه الإنترفيو.",
+        "en": "Classes never work alone. You need to tell association, aggregation, composition and dependency apart, and read the class diagrams interviewers draw."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Association و Dependency",
+            "en": "Association and dependency"
+          },
+          "body": {
+            "ar": [
+              "الـ dependency هي أضعف علاقة: class بيستخدم class تاني مؤقتاً (كـ parameter أو local variable). لو التاني اتغير ممكن الأول يتأثر.",
+              "الـ association أقوى شوية: class بيحتفظ بـ reference لـ class تاني كـ field، وعلاقتهم مستمرة (زي `Student` و `Course`).",
+              "- Dependency في UML: سهم متقطع.",
+              "- Association: خط أو سهم عادي، وممكن تكتب الـ multiplicity زي `1..*`."
+            ],
+            "en": [
+              "Dependency is the weakest relation: a class uses another temporarily (as a parameter or local variable). If the other changes, the first may break.",
+              "Association is a bit stronger: a class keeps a reference to another as a field, and the link lives on (like `Student` and `Course`).",
+              "- In UML, dependency is a dashed arrow.",
+              "- Association is a solid line or arrow, optionally with multiplicity like `1..*`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Logger {\n  log(msg: string) { console.log(\"LOG:\", msg); }\n}\n\n// Dependency: Logger only appears as a parameter\nclass Report {\n  print(logger: Logger) { logger.log(\"printing report\"); }\n}\n\n// Association: Teacher keeps its students as a field\nclass Student { constructor(public name: string) {} }\nclass Teacher {\n  students: Student[] = [];\n  enroll(s: Student) { this.students.push(s); }\n}\n\nnew Report().print(new Logger());   // LOG: printing report\nconst t = new Teacher();\nt.enroll(new Student(\"Omar\"));\nconsole.log(t.students.length);     // 1\n",
+            "try": {
+              "ar": "ضيف method بتشيل الطالب وشوف إن الـ Student لسه موجود.",
+              "en": "Add a method to remove a student and notice the Student still exists."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Aggregation مقابل Composition",
+            "en": "Aggregation vs composition"
+          },
+          "body": {
+            "ar": [
+              "الاتنين معناهم \"has-a\" (الكل والجزء). الفرق في دورة الحياة: في الـ aggregation الجزء ممكن يعيش من غير الكل (فريق ولاعيبته: اللاعب يفضل موجود لو الفريق اتحل).",
+              "في الـ composition الجزء ملك للكل وبيموت معاه (بيت وأوضه: من غير البيت مفيش أوضة). الكل هو اللي بيعمل الأجزاء بنفسه.",
+              "في UML: الـ aggregation معين فاضي، والـ composition معين مليان."
+            ],
+            "en": [
+              "Both mean \"has-a\" (whole and part). The difference is lifecycle: in aggregation the part can live without the whole (a team and its players: a player survives if the team is dissolved).",
+              "In composition the part belongs to the whole and dies with it (a house and its rooms: no house, no room). The whole creates its parts itself.",
+              "In UML: aggregation is a hollow diamond, composition a filled diamond."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Player { constructor(public name: string) {} }\n\n// Aggregation: players are created outside and passed in\nclass Team {\n  constructor(public players: Player[]) {}\n}\n\n// Composition: the house creates and owns its rooms\nclass Room { constructor(public name: string) {} }\nclass House {\n  private rooms = [new Room(\"kitchen\"), new Room(\"bedroom\")];\n  roomNames() { return this.rooms.map(r => r.name); }\n}\n\nconst ali = new Player(\"Ali\");\nconst team = new Team([ali]);\nconsole.log(team.players.length); // 1\n// team is gone, but ali still lives:\nconsole.log(ali.name);            // \"Ali\"\nconsole.log(new House().roomNames()); // [\"kitchen\", \"bedroom\"]\n",
+            "try": {
+              "ar": "اعمل Team تاني وحط فيه نفس ali.",
+              "en": "Create a second Team that also uses ali."
+            }
+          },
+          "tip": {
+            "ar": "مش مهم تحفظ التعريف حرفياً: اسأل \"لو الكل اتمسح، الجزء يفضل ليه معنى؟\".",
+            "en": "Do not memorize the wording: ask \"if the whole is deleted, does the part still make sense?\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "قراءة Class Diagram",
+            "en": "Reading a class diagram"
+          },
+          "body": {
+            "ar": [
+              "الـ class في UML صندوق من 3 أجزاء: الاسم، الـ fields، الـ methods. العلامات قدام الأعضاء: `+` public، `-` private، `#` protected.",
+              "الوراثة سهم بمثلث فاضي ناحية الأب، والـ implements سهم متقطع بمثلث فاضي ناحية الـ interface.",
+              "مش لازم تبقى خبير UML، بس لازم ترسم صندوقين وسهم بسرعة وتشرح العلاقة على السبورة."
+            ],
+            "en": [
+              "A UML class is a three-part box: name, fields, methods. Prefixes show visibility: `+` public, `-` private, `#` protected.",
+              "Inheritance is an arrow with a hollow triangle pointing at the parent, and implements is a dashed arrow with a hollow triangle pointing at the interface.",
+              "You do not need to be a UML expert, just draw two boxes and an arrow quickly and explain the relation on a whiteboard."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Text version of a class diagram, written as code\n// +--------------------+        +----------------+\n// | Order              |1     * | OrderLine      |\n// |--------------------|<>------|----------------|\n// | -id: number        |        | -qty: number   |\n// | +total(): number   |        | -price: number |\n// +--------------------+        +----------------+\nclass OrderLine {\n  constructor(private qty: number, private price: number) {}\n  subtotal() { return this.qty * this.price; }\n}\nclass Order {\n  private lines: OrderLine[] = [];\n  add(qty: number, price: number) { this.lines.push(new OrderLine(qty, price)); }\n  total() { return this.lines.reduce((sum, l) => sum + l.subtotal(), 0); }\n}\nconst o = new Order();\no.add(2, 50);\no.add(1, 30);\nconsole.log(o.total()); // 130\n",
+            "try": {
+              "ar": "اكتب الـ diagram بتاع Library فيه Book و Member.",
+              "en": "Sketch a diagram for a Library with Book and Member."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Dependency: استخدام مؤقت. Association: reference كـ field.",
+          "Aggregation: الجزء يعيش لوحده. Composition: الجزء بيموت مع الكل.",
+          "الـ UML: `+` `-` `#` للـ visibility ومثلث فاضي للوراثة.",
+          "اختار أضعف علاقة تكفي عشان تقلل الـ coupling."
+        ],
+        "en": [
+          "Dependency: temporary use. Association: a reference field.",
+          "Aggregation: part lives on its own. Composition: part dies with the whole.",
+          "UML: `+` `-` `#` for visibility, hollow triangle for inheritance.",
+          "Pick the weakest relation that works to keep coupling low."
+        ]
+      },
+      "related": [
+        "oop-l06",
+        "oop-l09"
+      ],
+      "part": "p2"
     },
     {
       "id": "oop-c06",
@@ -651,7 +954,353 @@
       "related": [
         "oop-l06",
         "oop-l01"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "oop-c16",
+      "level": "intermediate",
+      "title": {
+        "ar": "Generics والـ Mixins والـ Multiple Inheritance",
+        "en": "Generics, mixins and multiple inheritance"
+      },
+      "intro": {
+        "ar": "عشان تعيد استخدام الكود من غير ما تكرره ولا تكسر الـ type safety، محتاج generics. ولما الوراثة الواحدة متكفيش بتيجي الـ mixins والـ traits.",
+        "en": "To reuse code without repeating it or losing type safety you need generics. When single inheritance is not enough, mixins and traits step in."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Generic classes",
+            "en": "Generic classes"
+          },
+          "body": {
+            "ar": [
+              "الـ generic بيخليك تكتب class مرة واحدة وتشتغل بأي type، والـ compiler يحافظ على الـ type safety. مثال: `Repository<T>` بيشتغل مع `User` و`Product`.",
+              "تقدر تحط constraint بـ `extends` عشان تضمن إن الـ T عنده خصائص معينة (زي `id`)."
+            ],
+            "en": [
+              "Generics let you write a class once and use it with any type while the compiler keeps type safety. Example: `Repository<T>` works for `User` and `Product`.",
+              "You can add a constraint with `extends` to guarantee T has certain members (like `id`)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface HasId { id: number }\n\nclass Repository<T extends HasId> {\n  private items = new Map<number, T>();\n  save(item: T) { this.items.set(item.id, item); }\n  find(id: number): T | undefined { return this.items.get(id); }\n}\n\ntype User = { id: number; name: string };\nconst users = new Repository<User>();\nusers.save({ id: 1, name: \"Mona\" });\nconsole.log(users.find(1)?.name); // \"Mona\"\nconsole.log(users.find(2));       // undefined\n// users.save({ name: \"x\" });     // ❌ Error: Property 'id' is missing\n",
+            "try": {
+              "ar": "اعمل Repository<Product> بنفس الكود.",
+              "en": "Create a Repository<Product> with the same code."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Mixins",
+            "en": "Mixins"
+          },
+          "body": {
+            "ar": [
+              "الـ mixin هو function بتاخد class وترجع class جديد فيه ميزات زيادة. بتستخدمه لما عايز تضيف سلوك (زي `Timestamped`) لأكتر من class من غير hierarchy عميقة.",
+              "ده بيدي شكل من multiple inheritance: تركب أكتر من mixin على class واحد."
+            ],
+            "en": [
+              "A mixin is a function that takes a class and returns a new class with extra behavior. Use it to add a capability (like `Timestamped`) to several classes without a deep hierarchy.",
+              "It gives a form of multiple inheritance: you stack several mixins on one class."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Ctor<T = {}> = new (...args: any[]) => T;\n\nfunction Timestamped<B extends Ctor>(Base: B) {\n  return class extends Base {\n    createdAt = \"2026-01-01\";\n  };\n}\nfunction Serializable<B extends Ctor>(Base: B) {\n  return class extends Base {\n    serialize() { return JSON.stringify(this); }\n  };\n}\n\nclass Post { constructor(public title: string) {} }\nconst RichPost = Serializable(Timestamped(Post));\n\nconst p = new RichPost(\"Hello\");\nconsole.log(p.title);    // \"Hello\"\nconsole.log(p.serialize()); // {\"title\":\"Hello\",\"createdAt\":\"2026-01-01\"}\n",
+            "try": {
+              "ar": "ضيف mixin تالت اسمه Loggable.",
+              "en": "Add a third mixin called Loggable."
+            }
+          },
+          "tip": {
+            "ar": "كتر الـ mixins بتخلي الـ debugging صعب؛ استخدمهم بحذر.",
+            "en": "Too many mixins make debugging hard; use them sparingly."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Multiple inheritance ومشكلة الـ Diamond",
+            "en": "Multiple inheritance and the diamond problem"
+          },
+          "body": {
+            "ar": [
+              "لغات زي C++ و Python بتسمح بوراثة من أكتر من class. المشكلة لما A و B ورثوا من Base، و C ورث من A و B: C يستدعي method Base أنهي نسخة؟ دي الـ diamond problem.",
+              "Java و C# و PHP حلوها بمنع multiple inheritance للـ classes واسمحوا بس بـ multiple interfaces (أو traits في PHP).",
+              "Python بيحلها بـ MRO (Method Resolution Order) اللي بتحدد ترتيب ثابت للبحث.",
+              "القاعدة: فضل interfaces + composition على multiple inheritance."
+            ],
+            "en": [
+              "Languages like C++ and Python allow inheriting from several classes. The problem: A and B inherit Base, and C inherits A and B; which Base method does C get? That is the diamond problem.",
+              "Java, C# and PHP avoid it by allowing only single class inheritance plus multiple interfaces (or traits in PHP).",
+              "Python solves it with the MRO (Method Resolution Order), a fixed lookup order.",
+              "Rule of thumb: prefer interfaces plus composition over multiple inheritance."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation of Python's MRO idea: a linearized lookup order\nclass Base { hello() { return \"Base\"; } }\nconst A = (B: typeof Base) => class extends B { hello() { return \"A>\" + super.hello(); } };\nconst Bm = (B: typeof Base) => class extends B { hello() { return \"B>\" + super.hello(); } };\n\nconst C = Bm(A(Base));\nconsole.log(new C().hello()); // \"B>A>Base\"\n// Order is explicit and linear: C -> B -> A -> Base\n",
+            "try": {
+              "ar": "بدّل ترتيب A و B وشوف النتيجة.",
+              "en": "Swap the order of A and B and see the result."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ generics = type safety من غير تكرار.",
+          "استخدم `extends` عشان تحط constraint على الـ T.",
+          "الـ mixin function بتضيف سلوك لـ class.",
+          "الـ diamond problem سبب إن لغات كتير بتمنع multiple inheritance.",
+          "فضل interfaces و composition."
+        ],
+        "en": [
+          "Generics give type safety without duplication.",
+          "Use `extends` to constrain T.",
+          "A mixin function adds behavior to a class.",
+          "The diamond problem is why many languages ban multiple inheritance.",
+          "Prefer interfaces and composition."
+        ]
+      },
+      "related": [
+        "oop-l01",
+        "oop-l04"
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "oop-c27",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ OOP في اللغات المختلفة وعلاقته بالـ Functional",
+        "en": "OOP across languages and versus functional style"
+      },
+      "intro": {
+        "ar": "الـ OOP مش شكل واحد. JavaScript بيستخدم prototypes، و Python بيستخدم duck typing، والـ functional style بيقدم بدايل.",
+        "en": "OOP is not one shape. JavaScript uses prototypes, Python uses duck typing, and functional style offers alternatives."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Prototypes ورا الـ class في JS",
+            "en": "Prototypes behind JS classes"
+          },
+          "body": {
+            "ar": [
+              "كلمة `class` في JS مجرد syntax مريح فوق الـ prototype chain. كل object ليه رابط خفي لـ prototype، ولما تطلب property مش موجودة بيدور عليها في السلسلة.",
+              "الـ methods بتتخزن مرة واحدة على `Class.prototype` وكل instances بتشاركها، وده بيوفر memory."
+            ],
+            "en": [
+              "`class` in JS is convenient syntax over the prototype chain. Every object has a hidden link to a prototype, and a missing property is looked up along that chain.",
+              "Methods are stored once on `Class.prototype` and shared by all instances, which saves memory."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Animal {\n  speak() { return \"...\"; }\n}\nclass Dog extends Animal {\n  speak() { return \"Woof\"; }\n}\n\nconst d = new Dog();\nconsole.log(Object.getPrototypeOf(d) === Dog.prototype);          // true\nconsole.log(Object.getPrototypeOf(Dog.prototype) === Animal.prototype); // true\nconsole.log(Object.hasOwn(d, \"speak\"));                           // false (lives on the prototype)\nconsole.log(d.speak());                                           // \"Woof\"\n",
+            "try": {
+              "ar": "اعمل نفس الشكل بـ Object.create بدل class.",
+              "en": "Build the same shape with Object.create instead of class."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Duck typing و Structural typing",
+            "en": "Duck typing and structural typing"
+          },
+          "body": {
+            "ar": [
+              "Duck typing (Python, JS): \"لو بيمشي زي البطة وبيقاق زيها فهو بطة\". بتنادي method من غير ما تسأل عن الـ class. مرن بس الأخطاء بتظهر وقت التشغيل.",
+              "TypeScript عنده structural typing: الـ type بيتحدد بشكله، مش بإسمه. أي object فيه `quack()` يتقبل كـ `Duck` من غير `implements`.",
+              "عكسها الـ nominal typing (Java, C#) اللي لازم تعلن فيه صراحة إنك بتنفذ interface."
+            ],
+            "en": [
+              "Duck typing (Python, JS): \"if it walks and quacks like a duck, it is a duck\". You call a method without asking the class. Flexible, but errors show up at runtime.",
+              "TypeScript has structural typing: a type is defined by its shape, not its name. Any object with `quack()` is accepted as a `Duck` without `implements`.",
+              "The opposite is nominal typing (Java, C#) where you must explicitly declare that you implement an interface."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Duck { quack(): string }\n\nclass RealDuck { quack() { return \"Quack\"; } }\nconst toy = { quack: () => \"Squeak\", color: \"yellow\" };\n\nfunction makeItQuack(d: Duck) { return d.quack(); }\nconsole.log(makeItQuack(new RealDuck())); // \"Quack\"\nconsole.log(makeItQuack(toy));            // \"Squeak\"  (no implements needed)\n",
+            "try": {
+              "ar": "اعمل object من غير quack وشوف الخطأ (في TS).",
+              "en": "Pass an object without quack and see the error (in TS)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "OOP مقابل Functional",
+            "en": "OOP vs functional style"
+          },
+          "body": {
+            "ar": [
+              "الـ OOP بيجمع الـ state والسلوك في objects. الـ functional بيفصل الداتا (immutable) عن الـ functions النقية.",
+              "مفيش حل أحسن في المطلق: الـ OOP ممتاز للـ domains اللي فيها كيانات بحالة وقواعد (banking)، والـ functional ممتاز للـ data transformation. معظم الكود الحديث مزيج من الاتنين.",
+              "أفكار functional بتفيد في الـ OOP: immutability، pure functions، composition بدل inheritance، وـ discriminated unions بدل hierarchy كبيرة."
+            ],
+            "en": [
+              "OOP bundles state and behavior in objects. Functional style separates immutable data from pure functions.",
+              "There is no absolute winner: OOP shines for domains with stateful entities and rules (banking), functional shines for data transformation. Most modern code mixes both.",
+              "Functional ideas that help OOP: immutability, pure functions, composition over inheritance, and discriminated unions instead of big hierarchies."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// OOP style\nclass Counter {\n  private n = 0;\n  inc() { this.n++; return this.n; }\n}\nconst c = new Counter();\nc.inc();\nconsole.log(c.inc()); // 2  (state hidden inside)\n\n// Functional style\nconst inc = (n: number) => n + 1;\nconsole.log(inc(inc(0))); // 2  (no hidden state)\n\n// Discriminated union instead of a class hierarchy\ntype Shape = { kind: \"circle\"; r: number } | { kind: \"square\"; s: number };\nconst area = (sh: Shape) => (sh.kind === \"circle\" ? Math.round(Math.PI * sh.r ** 2) : sh.s ** 2);\nconsole.log(area({ kind: \"square\", s: 3 })); // 9\n",
+            "try": {
+              "ar": "ضيف شكل تالت وشوف الـ compiler بيطلب إيه.",
+              "en": "Add a third shape and see what the compiler asks for."
+            }
+          },
+          "tip": {
+            "ar": "لو سألوك OOP ولا Functional قول: \"بختار حسب المشكلة، وبستخدم الاتنين\".",
+            "en": "If asked OOP or functional, say: \"I choose per problem and use both\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`class` في JS = prototypes من تحت.",
+          "Duck typing بيعتمد على الشكل وقت التشغيل.",
+          "TypeScript: structural typing.",
+          "OOP و Functional مكملين لبعض مش أعداء."
+        ],
+        "en": [
+          "`class` in JS is prototypes underneath.",
+          "Duck typing relies on shape at runtime.",
+          "TypeScript uses structural typing.",
+          "OOP and functional complement each other."
+        ]
+      },
+      "related": [
+        "oop-l01",
+        "oop-l05"
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "oop-c17",
+      "level": "intermediate",
+      "title": {
+        "ar": "معالجة الأخطاء في تصميم الـ OOP",
+        "en": "Error handling in OOP design"
+      },
+      "intro": {
+        "ar": "الأخطاء جزء من التصميم. الـ exceptions الصح بتخلي الكود أوضح، والغلط بيخبي البجز.",
+        "en": "Errors are part of design. The right exceptions make code clearer; the wrong ones hide bugs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Custom exception hierarchy",
+            "en": "Custom exception hierarchy"
+          },
+          "body": {
+            "ar": [
+              "بدل ما ترمي `Error(\"failed\")` في كل حتة، اعمل classes للأخطاء: `DomainError` كأب، وتحته `InsufficientFundsError` و`NotFoundError`. كده الـ caller يقدر يميز بـ `instanceof`.",
+              "خلي الـ message واضح وحط معاه الداتا اللي تفيد (زي الرصيد المطلوب)."
+            ],
+            "en": [
+              "Instead of throwing `Error(\"failed\")` everywhere, create error classes: `DomainError` as a base, with `InsufficientFundsError` and `NotFoundError` below it. The caller can then tell them apart with `instanceof`.",
+              "Keep the message clear and attach useful data (like the requested amount)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class DomainError extends Error {\n  constructor(message: string) {\n    super(message);\n    this.name = new.target.name;\n  }\n}\nclass InsufficientFundsError extends DomainError {\n  constructor(public needed: number) {\n    super(\"Need \" + needed + \" more\");\n  }\n}\n\nclass Wallet {\n  constructor(private balance: number) {}\n  withdraw(n: number) {\n    if (n > this.balance) throw new InsufficientFundsError(n - this.balance);\n    this.balance -= n;\n  }\n}\n\ntry {\n  new Wallet(100).withdraw(150);\n} catch (e) {\n  if (e instanceof InsufficientFundsError) console.log(e.name, e.needed); // InsufficientFundsError 50\n  else throw e;\n}\n",
+            "try": {
+              "ar": "ضيف NotFoundError وإتقط منفصل.",
+              "en": "Add a NotFoundError and catch it separately."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Fail fast وحماية الـ invariants",
+            "en": "Fail fast and protecting invariants"
+          },
+          "body": {
+            "ar": [
+              "الـ invariant هو شرط لازم يفضل صح طول عمر الـ object (الرصيد مش سالب). ارفض الداتا الغلط في الـ constructor بدل ما تسمح بـ object مكسور.",
+              "الـ fail fast معناها إنك تكتشف الغلط أقرب نقطة لمصدره، مش بعد 10 طبقات.",
+              "- متعملش `catch` فاضي، ده بيخفي المشكلة.",
+              "- متستخدمش exceptions للـ flow العادي (زي لو المستخدم مش موجود وده متوقع)."
+            ],
+            "en": [
+              "An invariant is a rule that must always hold for an object (balance is never negative). Reject bad data in the constructor instead of allowing a broken object.",
+              "Fail fast means detecting the problem as close to its source as possible, not ten layers later.",
+              "- Never use an empty `catch`; it hides the problem.",
+              "- Do not use exceptions for normal flow (like an expected \"user not found\")."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Age {\n  private constructor(readonly value: number) {}\n  static of(value: number): Age {\n    if (!Number.isInteger(value) || value < 0 || value > 150) {\n      throw new RangeError(\"Invalid age: \" + value);\n    }\n    return new Age(value);\n  }\n}\n\nconsole.log(Age.of(30).value); // 30\ntry {\n  Age.of(-5);\n} catch (e) {\n  console.log((e as Error).message); // \"Invalid age: -5\"\n}\n",
+            "try": {
+              "ar": "جرب Age.of(3.5).",
+              "en": "Try Age.of(3.5)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Result pattern بدل الـ exceptions",
+            "en": "The Result pattern instead of exceptions"
+          },
+          "body": {
+            "ar": [
+              "للأخطاء المتوقعة (validation، not found) ممكن ترجع `Result` فيه إما success أو failure، فالـ caller مجبر يتعامل مع الحالتين والـ type system بيساعده.",
+              "استخدم exceptions للحالات الاستثنائية فعلاً (الـ DB وقع)، و Result للـ business outcomes."
+            ],
+            "en": [
+              "For expected failures (validation, not found) you can return a `Result` that is either success or failure, so the caller must handle both and the type system helps.",
+              "Use exceptions for truly exceptional cases (DB is down) and Result for business outcomes."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Result<T, E> = { ok: true; value: T } | { ok: false; error: E };\n\nfunction parseQty(input: string): Result<number, string> {\n  const n = Number(input);\n  return Number.isInteger(n) && n > 0\n    ? { ok: true, value: n }\n    : { ok: false, error: \"Quantity must be a positive integer\" };\n}\n\nfor (const input of [\"3\", \"abc\"]) {\n  const r = parseQty(input);\n  console.log(r.ok ? \"qty=\" + r.value : \"error: \" + r.error);\n}\n// qty=3\n// error: Quantity must be a positive integer\n",
+            "try": {
+              "ar": "ضيف حد أقصى للكمية.",
+              "en": "Add an upper limit for the quantity."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "اعمل hierarchy للأخطاء عشان الـ caller يميز.",
+          "احمي الـ invariants في الـ constructor (fail fast).",
+          "متعملش catch فاضي.",
+          "Result للأخطاء المتوقعة، exceptions للاستثنائية."
+        ],
+        "en": [
+          "Build an error hierarchy so callers can discriminate.",
+          "Protect invariants in the constructor (fail fast).",
+          "Never write an empty catch.",
+          "Result for expected failures, exceptions for exceptional ones."
+        ]
+      },
+      "related": [
+        "oop-l02"
+      ],
+      "part": "p2"
     },
     {
       "id": "oop-c07",
@@ -750,7 +1399,130 @@
       "related": [
         "oop-l09",
         "oop-l10"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "oop-c18",
+      "level": "intermediate",
+      "title": {
+        "ar": "مبادئ التصميم: DRY و KISS و YAGNI وقانون Demeter",
+        "en": "Design principles: DRY, KISS, YAGNI and the Law of Demeter"
+      },
+      "intro": {
+        "ar": "غير SOLID في مبادئ صغيرة بتنقذك يومياً. الإنترفيو بيسأل عنها كتير لأنها بتبين تفكيرك.",
+        "en": "Beyond SOLID there are small principles that save you daily. Interviewers ask about them because they reveal how you think."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "DRY و KISS و YAGNI",
+            "en": "DRY, KISS and YAGNI"
+          },
+          "body": {
+            "ar": [
+              "- DRY (Don't Repeat Yourself): كل معلومة ليها مكان واحد بس. التكرار معناه إنك لما تغير حاجة لازم تفتكر كل النسخ.",
+              "- KISS (Keep It Simple): الحل الأبسط اللي بيحل المشكلة هو الأحسن.",
+              "- YAGNI (You Aren't Gonna Need It): متبنيش حاجة عشان \"ممكن نحتاجها بعدين\".",
+              "تحذير: DRY مش معناها تدمج أي كودين شبه بعض. لو الاتنين بيتغيروا لأسباب مختلفة، التكرار البسيط أحسن من abstraction غلط."
+            ],
+            "en": [
+              "- DRY (Don't Repeat Yourself): every piece of knowledge lives in one place. Duplication means you must remember every copy when something changes.",
+              "- KISS (Keep It Simple): the simplest solution that solves the problem wins.",
+              "- YAGNI (You Aren't Gonna Need It): do not build something \"just in case\".",
+              "Warning: DRY does not mean merging any two similar pieces of code. If they change for different reasons, small duplication beats a wrong abstraction."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Before: the tax rule is repeated\nconst priceA = 100 + 100 * 0.14;\nconst priceB = 250 + 250 * 0.14;\n\n// After (DRY): one place knows the rule\nconst VAT = 0.14;\nconst withVat = (net: number) => net + net * VAT;\nconsole.log(withVat(100)); // 114\nconsole.log(withVat(250)); // 285\n",
+            "try": {
+              "ar": "غيّر الضريبة لـ 0.15 في مكان واحد.",
+              "en": "Change the tax to 0.15 in one place."
+            }
+          },
+          "tip": {
+            "ar": "\"Duplication is far cheaper than the wrong abstraction\".",
+            "en": "\"Duplication is far cheaper than the wrong abstraction\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "قانون Demeter (Principle of Least Knowledge)",
+            "en": "The Law of Demeter"
+          },
+          "body": {
+            "ar": [
+              "الـ object يتكلم بس مع \"أصحابه القريبين\": نفسه، الـ parameters، الـ fields بتاعته، والـ objects اللي عملهم. الكود زي `order.getCustomer().getAddress().getCity()` بيكسر القانون لأنه عارف تفاصيل 3 classes.",
+              "الحل إنك تضيف method في الـ object القريب بتخبي السلسلة دي (`order.shippingCity()`). كده لو الـ Address اتغير، بس Order بيتعدل."
+            ],
+            "en": [
+              "An object should only talk to its immediate friends: itself, its parameters, its fields and objects it creates. Code like `order.getCustomer().getAddress().getCity()` breaks the law because it knows the internals of three classes.",
+              "The fix is a method on the nearby object that hides the chain (`order.shippingCity()`). If Address changes, only Order needs updating."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Address { constructor(public city: string) {} }\nclass Customer { constructor(public address: Address) {} }\n\nclass Order {\n  constructor(private customer: Customer) {}\n  // hides the chain from callers\n  shippingCity(): string { return this.customer.address.city; }\n}\n\nconst order = new Order(new Customer(new Address(\"Tanta\")));\n// Bad: order.customer.address.city  (train wreck)\nconsole.log(order.shippingCity()); // \"Tanta\"\n",
+            "try": {
+              "ar": "بدّل Address بـ class فيه street و city.",
+              "en": "Replace Address with a class that has street and city."
+            }
+          },
+          "tip": {
+            "ar": "السلاسل الطويلة من النقط اسمها \"train wreck\".",
+            "en": "Long chains of dots are called a \"train wreck\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Separation of Concerns و Least Astonishment",
+            "en": "Separation of concerns and least astonishment"
+          },
+          "body": {
+            "ar": [
+              "الـ Separation of Concerns: كل جزء من الكود مسؤول عن حاجة واحدة (UI، business، data). ده الأساس بتاع الـ layers والـ MVC.",
+              "الـ Principle of Least Astonishment: الـ method تعمل اللي اسمها بيقوله بالظبط. `getUser()` متعملش insert في الـ DB.",
+              "الاتنين بيخلوا الكود متوقع، وده أهم من الذكاء."
+            ],
+            "en": [
+              "Separation of Concerns: each part of the code handles one thing (UI, business, data). It is the basis of layers and MVC.",
+              "Principle of Least Astonishment: a method does exactly what its name says. `getUser()` must not insert into the DB.",
+              "Both make code predictable, which matters more than being clever."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Mixed concerns (hard to test and change)\nfunction checkoutBad(total: number) {\n  console.log(\"<h1>Total: \" + total + \"</h1>\"); // UI inside business logic\n  return total * 1.14;\n}\n\n// Separated\nconst calculateTotal = (net: number) => Math.round(net * 1.14);       // business\nconst render = (total: number) => \"<h1>Total: \" + total + \"</h1>\"; // UI\nconsole.log(render(calculateTotal(100))); // <h1>Total: 114</h1>\n",
+            "try": {
+              "ar": "ضيف طبقة تالتة للـ formatting.",
+              "en": "Add a third layer for formatting."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "DRY: معلومة واحدة في مكان واحد، بس متفرطش في التجريد.",
+          "KISS و YAGNI: بسيط ومحتاجه دلوقتي.",
+          "Demeter: اتكلم مع أصحابك القريبين بس.",
+          "خلي كل طبقة مسؤولة عن concern واحد."
+        ],
+        "en": [
+          "DRY: one fact in one place, but do not over-abstract.",
+          "KISS and YAGNI: simple and needed now.",
+          "Demeter: talk only to close friends.",
+          "Give each layer one concern."
+        ]
+      },
+      "related": [
+        "oop-l09",
+        "oop-l07"
+      ],
+      "part": "p3"
     },
     {
       "id": "oop-c08",
@@ -827,7 +1599,8 @@
       },
       "related": [
         "oop-l07"
-      ]
+      ],
+      "part": "p3"
     },
     {
       "id": "oop-c09",
@@ -930,7 +1703,8 @@
       "related": [
         "oop-l07",
         "oop-l10"
-      ]
+      ],
+      "part": "p3"
     },
     {
       "id": "oop-c10",
@@ -1035,7 +1809,136 @@
       "related": [
         "oop-l10",
         "oop-l07"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "oop-c19",
+      "level": "intermediate",
+      "title": {
+        "ar": "Clean Code والـ Code Smells والـ Refactoring",
+        "en": "Clean code, code smells and refactoring"
+      },
+      "intro": {
+        "ar": "الكود بيتقرا أكتر ما بيتكتب. الفصل ده بيعلمك تكتشف الروائح السيئة وتصلحها بخطوات صغيرة آمنة.",
+        "en": "Code is read far more than written. This chapter teaches you to spot bad smells and fix them in small, safe steps."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "التسمية والـ functions الصغيرة",
+            "en": "Naming and small functions"
+          },
+          "body": {
+            "ar": [
+              "الاسم الكويس بيغني عن comment. اسم الـ function فعل (`calculateTotal`)، واسم الـ class اسم (`InvoicePrinter`)، والـ boolean سؤال (`isActive`).",
+              "الـ function تعمل حاجة واحدة وبمستوى تجريد واحد. لو احتجت تكتب comment عشان تشرح جزء، غالباً ده جزء لازم يبقى function باسم.",
+              "- قلل الـ parameters (3 أو أقل).",
+              "- متبعتش boolean flag يغير سلوك الـ function؛ اعمل functionين."
+            ],
+            "en": [
+              "A good name replaces a comment. Functions are verbs (`calculateTotal`), classes are nouns (`InvoicePrinter`), booleans are questions (`isActive`).",
+              "A function does one thing at one level of abstraction. If you need a comment to explain a block, that block probably deserves a named function.",
+              "- Keep parameters low (3 or fewer).",
+              "- Do not pass a boolean flag that switches behavior; write two functions."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Before\nfunction p(o: { i: { q: number; pr: number }[] }, f: boolean) {\n  let t = 0;\n  for (const x of o.i) t += x.q * x.pr;\n  return f ? t * 0.9 : t;\n}\n\n// After\ntype Line = { quantity: number; price: number };\nconst lineTotal = (l: Line) => l.quantity * l.price;\nconst sumLines = (lines: Line[]) => lines.reduce((s, l) => s + lineTotal(l), 0);\nconst applyMemberDiscount = (total: number) => total * 0.9;\n\nconst lines = [{ quantity: 2, price: 50 }, { quantity: 1, price: 100 }];\nconsole.log(sumLines(lines));                          // 200\nconsole.log(applyMemberDiscount(sumLines(lines)));     // 180\n",
+            "try": {
+              "ar": "ضيف function للشحن بنفس الأسلوب.",
+              "en": "Add a shipping function in the same style."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Code smells المشهورة",
+            "en": "Common code smells"
+          },
+          "body": {
+            "ar": [
+              "الـ smell مش bug، بس علامة إن التصميم فيه مشكلة. أشهرهم:",
+              "- Long Method / God Class: حاجة بتعمل كل حاجة.",
+              "- Feature Envy: method بتستخدم داتا class تاني أكتر من داتا class بتاعها.",
+              "- Primitive Obsession: استخدام string و number بدل Value Object (مثلاً email كـ string).",
+              "- Shotgun Surgery: تغيير واحد بيلمس 10 ملفات.",
+              "- Duplicate code و Dead code.",
+              "كل smell ليه علاج معروف (extract method، move method، introduce value object)."
+            ],
+            "en": [
+              "A smell is not a bug, just a sign the design has a problem. The famous ones:",
+              "- Long Method / God Class: one thing does everything.",
+              "- Feature Envy: a method uses another class's data more than its own.",
+              "- Primitive Obsession: using strings and numbers instead of Value Objects (e.g. email as a string).",
+              "- Shotgun Surgery: one change touches ten files.",
+              "- Duplicate code and dead code.",
+              "Each smell has a known cure (extract method, move method, introduce value object)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Feature Envy: Invoice digs into Customer's data\nclass Customer { constructor(public points: number, public isVip: boolean) {} }\nclass InvoiceSmelly {\n  discount(c: Customer) { return c.isVip ? 0.2 : c.points > 100 ? 0.1 : 0; }\n}\n\n// Fix: move the behavior to the class that owns the data\nclass Customer2 {\n  constructor(public points: number, public isVip: boolean) {}\n  discount() { return this.isVip ? 0.2 : this.points > 100 ? 0.1 : 0; }\n}\nconsole.log(new InvoiceSmelly().discount(new Customer(150, false))); // 0.1\nconsole.log(new Customer2(150, false).discount());                    // 0.1\n",
+            "try": {
+              "ar": "ضيف مستوى Gold بخصم 0.3.",
+              "en": "Add a Gold tier with a 0.3 discount."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Refactoring الآمن",
+            "en": "Safe refactoring"
+          },
+          "body": {
+            "ar": [
+              "الـ refactoring معناه تغيير شكل الكود الداخلي من غير ما تغير سلوكه. الشرط الأساسي: تكون عندك tests تثبت إن السلوك ما اتغيرش.",
+              "اشتغل بخطوات صغيرة: شغل الـ tests، غيّر حاجة واحدة، شغل الـ tests تاني، commit. دي طريقة Red-Green-Refactor.",
+              "Refactoring الشائعة: Extract Method، Rename، Move Method، Replace Conditional with Polymorphism."
+            ],
+            "en": [
+              "Refactoring means changing the internal structure without changing behavior. The prerequisite is tests proving behavior stays the same.",
+              "Work in small steps: run tests, change one thing, run tests again, commit. This is the Red-Green-Refactor loop.",
+              "Common refactorings: Extract Method, Rename, Move Method, Replace Conditional with Polymorphism."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Replace Conditional with Polymorphism\n// Before: switch on a type code\nfunction areaOld(shape: { kind: string; r?: number; w?: number; h?: number }) {\n  switch (shape.kind) {\n    case \"circle\": return Math.round(Math.PI * shape.r! ** 2);\n    case \"rect\": return shape.w! * shape.h!;\n  }\n}\n\n// After: each class knows its own area\ninterface Shape { area(): number }\nclass Circle implements Shape { constructor(private r: number) {} area() { return Math.round(Math.PI * this.r ** 2); } }\nclass Rect implements Shape { constructor(private w: number, private h: number) {} area() { return this.w * this.h; } }\n\nconsole.log(areaOld({ kind: \"circle\", r: 2 })); // 13\nconsole.log([new Circle(2), new Rect(3, 4)].map(s => s.area())); // [13, 12]\n",
+            "try": {
+              "ar": "ضيف Triangle من غير ما تلمس باقي الكود.",
+              "en": "Add a Triangle without touching other code."
+            }
+          },
+          "tip": {
+            "ar": "لو مفيش tests، اكتب characterization tests الأول.",
+            "en": "No tests? Write characterization tests first."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الأسماء الواضحة والـ functions الصغيرة بتغني عن comments.",
+          "تعلم تشم الـ smells: God Class، Feature Envy، Primitive Obsession.",
+          "Refactor بخطوات صغيرة ومعاك tests.",
+          "Polymorphism بتشيل الـ switch المتكرر."
+        ],
+        "en": [
+          "Clear names and small functions replace comments.",
+          "Learn the smells: God Class, Feature Envy, Primitive Obsession.",
+          "Refactor in small steps with tests.",
+          "Polymorphism removes repeated switches."
+        ]
+      },
+      "related": [
+        "oop-l09",
+        "oop-l07"
+      ],
+      "part": "p3"
     },
     {
       "id": "oop-c11",
@@ -1129,7 +2032,119 @@
       },
       "related": [
         "oop-l12"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "oop-c20",
+      "level": "advanced",
+      "title": {
+        "ar": "Creational Patterns تانية: Abstract Factory و Prototype و Object Pool",
+        "en": "More creational patterns: Abstract Factory, Prototype and Object Pool"
+      },
+      "intro": {
+        "ar": "غير Singleton و Factory و Builder فيه patterns تانية بتظهر في الإنترفيو ولازم تعرف ليها مكان.",
+        "en": "Beyond Singleton, Factory and Builder there are other creational patterns that show up in interviews."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Abstract Factory",
+            "en": "Abstract Factory"
+          },
+          "body": {
+            "ar": [
+              "الـ Abstract Factory بيعمل \"عائلة\" objects مرتبطة ببعض من غير ما الـ client يعرف الـ classes الحقيقية. مثال: UI toolkit فيه `Button` و`Checkbox` بنسختين: dark وlight.",
+              "الفرق عن الـ Factory Method: ده بيعمل منتج واحد، والـ Abstract Factory بيعمل مجموعة منتجات متناسقة."
+            ],
+            "en": [
+              "An Abstract Factory creates a \"family\" of related objects without the client knowing the concrete classes. Example: a UI toolkit with `Button` and `Checkbox` in two themes: dark and light.",
+              "Unlike Factory Method (one product), Abstract Factory creates a set of matching products."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Button { render(): string }\ninterface Checkbox { render(): string }\n\ninterface UIFactory {\n  button(): Button;\n  checkbox(): Checkbox;\n}\n\nconst darkFactory: UIFactory = {\n  button: () => ({ render: () => \"[dark button]\" }),\n  checkbox: () => ({ render: () => \"[dark checkbox]\" }),\n};\nconst lightFactory: UIFactory = {\n  button: () => ({ render: () => \"[light button]\" }),\n  checkbox: () => ({ render: () => \"[light checkbox]\" }),\n};\n\nfunction renderForm(f: UIFactory) {\n  return f.button().render() + \" \" + f.checkbox().render();\n}\nconsole.log(renderForm(darkFactory));  // [dark button] [dark checkbox]\nconsole.log(renderForm(lightFactory)); // [light button] [light checkbox]\n",
+            "try": {
+              "ar": "ضيف factory تالت للـ high-contrast.",
+              "en": "Add a third high-contrast factory."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Prototype",
+            "en": "Prototype"
+          },
+          "body": {
+            "ar": [
+              "الـ Prototype بتعمل object جديد بنسخ object موجود، بدل ما تبنيه من الصفر. مفيد لما الإنشاء غالي (config كبير) أو لما عايز تعمل نسخ من template.",
+              "خلي بالك من الفرق بين shallow وdeep copy اللي شرحناه في فصل النسخ. في JS اسم \"prototype\" بتاع اللغة حاجة تانية خالص (prototype chain)."
+            ],
+            "en": [
+              "Prototype creates a new object by cloning an existing one instead of building from scratch. Useful when construction is expensive (big config) or when you copy from a template.",
+              "Mind the shallow vs deep copy issue from the copying chapter. JS's language-level \"prototype\" (the prototype chain) is a different thing."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Email {\n  constructor(public subject: string, public body: string, public to: string[] = []) {}\n  clone(): Email {\n    return new Email(this.subject, this.body, [...this.to]); // copy the array too\n  }\n}\n\nconst template = new Email(\"Welcome\", \"Hello and welcome!\");\nconst e1 = template.clone();\ne1.to.push(\"a@x.com\");\nconst e2 = template.clone();\ne2.to.push(\"b@x.com\");\nconsole.log(e1.to, e2.to, template.to); // [\"a@x.com\"] [\"b@x.com\"] []\n",
+            "try": {
+              "ar": "شيل نسخ الـ array وشوف المشكلة.",
+              "en": "Remove the array copy and see the bug."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Object Pool",
+            "en": "Object Pool"
+          },
+          "body": {
+            "ar": [
+              "الـ Object Pool بتحتفظ بمجموعة objects جاهزة وبتعيد استخدامها بدل ما تعمل وتمسح كل مرة. بتستخدم مع الحاجات الغالية: DB connections وthreads.",
+              "القاعدة: خد من الـ pool، استخدم، رجّع. ولازم تفضّي الـ state قبل الإرجاع."
+            ],
+            "en": [
+              "An Object Pool keeps a set of ready objects and reuses them instead of creating and destroying each time. It is used for expensive resources like DB connections and threads.",
+              "The cycle: acquire from the pool, use, release. Reset the object state before returning it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Pool<T> {\n  private free: T[] = [];\n  constructor(private create: () => T, size: number) {\n    for (let i = 0; i < size; i++) this.free.push(create());\n  }\n  acquire(): T | undefined { return this.free.pop(); }\n  release(item: T) { this.free.push(item); }\n  get available() { return this.free.length; }\n}\n\nlet id = 0;\nconst pool = new Pool(() => ({ conn: \"conn-\" + ++id }), 2);\nconst a = pool.acquire()!;\nconsole.log(a.conn, pool.available); // conn-2 1\npool.release(a);\nconsole.log(pool.available);         // 2\n",
+            "try": {
+              "ar": "اطلب 3 connections من pool حجمه 2.",
+              "en": "Acquire 3 connections from a pool of 2."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو اربط الـ pool بـ connection pooling في Node و Laravel.",
+            "en": "Relate pools to connection pooling in real frameworks."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Abstract Factory: عائلة objects متناسقة.",
+          "Prototype: نسخ object موجود (انتبه للـ deep copy).",
+          "Object Pool: إعادة استخدام objects غالية.",
+          "اختار الـ pattern لما المشكلة تظهر، مش قبلها."
+        ],
+        "en": [
+          "Abstract Factory: a family of matching objects.",
+          "Prototype: clone an existing object (mind deep copy).",
+          "Object Pool: reuse expensive objects.",
+          "Pick a pattern when the problem shows up, not before."
+        ]
+      },
+      "related": [
+        "oop-l12"
+      ],
+      "part": "p4"
     },
     {
       "id": "oop-c12",
@@ -1241,7 +2256,511 @@
       "related": [
         "oop-l12",
         "oop-l06"
-      ]
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "oop-c21",
+      "level": "advanced",
+      "title": {
+        "ar": "Structural Patterns تانية: Facade و Proxy و Composite و Bridge",
+        "en": "More structural patterns: Facade, Proxy, Composite and Bridge"
+      },
+      "intro": {
+        "ar": "الـ structural patterns بتحدد إزاي تركّب classes مع بعض. دول الأربعة اللي بيتسألوا عنهم أكتر بعد Decorator و Adapter.",
+        "en": "Structural patterns define how to assemble classes. These are the four most asked about after Decorator and Adapter."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Facade",
+            "en": "Facade"
+          },
+          "body": {
+            "ar": [
+              "الـ Facade واجهة بسيطة قدام نظام معقد. بدل ما الـ client يتعامل مع 5 classes بالترتيب الصح، بينادي method واحدة.",
+              "ده بيقلل الـ coupling: الـ client يعرف الـ Facade بس."
+            ],
+            "en": [
+              "A Facade is a simple front for a complex subsystem. Instead of the client orchestrating five classes in the right order, it calls one method.",
+              "This reduces coupling: the client only knows the Facade."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Inventory { reserve(sku: string) { console.log(\"reserved \" + sku); return true; } }\nclass Payment { charge(amount: number) { console.log(\"charged \" + amount); return true; } }\nclass Shipping { schedule(sku: string) { console.log(\"shipping \" + sku); } }\n\nclass CheckoutFacade {\n  private inv = new Inventory();\n  private pay = new Payment();\n  private ship = new Shipping();\n  buy(sku: string, amount: number) {\n    if (this.inv.reserve(sku) && this.pay.charge(amount)) {\n      this.ship.schedule(sku);\n      return \"order placed\";\n    }\n    return \"failed\";\n  }\n}\nconsole.log(new CheckoutFacade().buy(\"book-1\", 120));\n// reserved book-1\n// charged 120\n// shipping book-1\n// order placed\n",
+            "try": {
+              "ar": "ضيف خطوة إرسال إيميل جوه الـ Facade بس.",
+              "en": "Add an email step inside the Facade only."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Proxy",
+            "en": "Proxy"
+          },
+          "body": {
+            "ar": [
+              "الـ Proxy object بيقف قدام object حقيقي وليه نفس الـ interface، ويتحكم في الوصول ليه. أنواع شائعة: caching proxy، lazy loading، access control، logging.",
+              "الفرق عن Decorator: الـ Proxy بيتحكم في الوصول، والـ Decorator بيضيف سلوك. في JS في كمان `Proxy` object مدمج."
+            ],
+            "en": [
+              "A Proxy stands in front of a real object with the same interface and controls access to it. Common kinds: caching proxy, lazy loading, access control, logging.",
+              "Versus Decorator: a Proxy controls access, a Decorator adds behavior. JS also has a built-in `Proxy` object."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface DataSource { load(id: number): string }\n\nclass SlowSource implements DataSource {\n  load(id: number) { console.log(\"hitting DB for \" + id); return \"row-\" + id; }\n}\n\nclass CachingProxy implements DataSource {\n  private cache = new Map<number, string>();\n  constructor(private real: DataSource) {}\n  load(id: number) {\n    if (!this.cache.has(id)) this.cache.set(id, this.real.load(id));\n    return this.cache.get(id)!;\n  }\n}\n\nconst src: DataSource = new CachingProxy(new SlowSource());\nconsole.log(src.load(1)); // hitting DB for 1, then row-1\nconsole.log(src.load(1)); // row-1 (from cache, no DB hit)\n",
+            "try": {
+              "ar": "ضيف TTL للـ cache.",
+              "en": "Add a TTL to the cache."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Composite",
+            "en": "Composite"
+          },
+          "body": {
+            "ar": [
+              "الـ Composite بيخليك تتعامل مع object واحد ومجموعة objects بنفس الطريقة (tree). مثال: ملف وفولدر، أو menu وsub-menu.",
+              "الاتنين بيطبقوا نفس الـ interface، والـ composite بينادي نفس الـ method على أولاده."
+            ],
+            "en": [
+              "Composite lets you treat a single object and a group of objects uniformly (a tree). Examples: file and folder, menu and sub-menu.",
+              "Both implement the same interface, and the composite forwards calls to its children."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Node { size(): number }\n\nclass File implements Node {\n  constructor(private bytes: number) {}\n  size() { return this.bytes; }\n}\nclass Folder implements Node {\n  private children: Node[] = [];\n  add(n: Node) { this.children.push(n); return this; }\n  size() { return this.children.reduce((sum, c) => sum + c.size(), 0); }\n}\n\nconst root = new Folder()\n  .add(new File(100))\n  .add(new Folder().add(new File(50)).add(new File(25)));\nconsole.log(root.size()); // 175\n",
+            "try": {
+              "ar": "ضيف method بتعد الملفات.",
+              "en": "Add a method that counts files."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Bridge",
+            "en": "Bridge"
+          },
+          "body": {
+            "ar": [
+              "الـ Bridge بيفصل الـ abstraction عن الـ implementation عشان الاتنين يتغيروا لوحدهم. بدل ما تعمل class لكل تركيبة (`RedCircle`, `BlueSquare`...)، بتخلي الشكل يملك reference لـ \"لون\" أو \"renderer\".",
+              "هو أساساً composition بتحل انفجار الـ subclasses."
+            ],
+            "en": [
+              "Bridge separates an abstraction from its implementation so both can vary independently. Instead of one class per combination (`RedCircle`, `BlueSquare`...), a shape holds a reference to a \"color\" or \"renderer\".",
+              "It is composition solving subclass explosion."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Renderer { draw(shape: string): string }\nconst svg: Renderer = { draw: s => \"<svg>\" + s + \"</svg>\" };\nconst canvas: Renderer = { draw: s => \"canvas:\" + s };\n\nabstract class Shape {\n  constructor(protected renderer: Renderer) {}\n  abstract render(): string;\n}\nclass Circle extends Shape { render() { return this.renderer.draw(\"circle\"); } }\nclass Square extends Shape { render() { return this.renderer.draw(\"square\"); } }\n\nconsole.log(new Circle(svg).render());    // <svg>circle</svg>\nconsole.log(new Square(canvas).render()); // canvas:square\n",
+            "try": {
+              "ar": "ضيف Renderer تالت من غير ما تعدل Shapes.",
+              "en": "Add a third Renderer without touching shapes."
+            }
+          },
+          "tip": {
+            "ar": "من غير Bridge محتاج shapes × renderers classes، ومعاه shapes + renderers بس.",
+            "en": "Without Bridge you need shapes × renderers classes; with it only shapes + renderers."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Facade: واجهة بسيطة لنظام معقد.",
+          "Proxy: بيتحكم في الوصول بنفس الـ interface.",
+          "Composite: object واحد وشجرة بنفس الشكل.",
+          "Bridge: افصل الـ abstraction عن الـ implementation."
+        ],
+        "en": [
+          "Facade: a simple front for a complex system.",
+          "Proxy: controls access via the same interface.",
+          "Composite: one object and a tree behave the same.",
+          "Bridge: separate abstraction from implementation."
+        ]
+      },
+      "related": [
+        "oop-l12",
+        "oop-l06"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "oop-c22",
+      "level": "advanced",
+      "title": {
+        "ar": "Behavioral Patterns: Command و State و Template Method",
+        "en": "Behavioral patterns: Command, State and Template Method"
+      },
+      "intro": {
+        "ar": "الـ behavioral patterns بتنظم مين يعمل إيه ومين يكلم مين. الثلاثة دول مفيدين جداً في الواقع.",
+        "en": "Behavioral patterns organize who does what and who talks to whom. These three are very useful in practice."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Command",
+            "en": "Command"
+          },
+          "body": {
+            "ar": [
+              "الـ Command بيلف طلب في object. كده تقدر تخزنه وتأجله وتسجله وتعمل undo/redo. بتلاقيه في text editors وطوابير الـ jobs.",
+              "كل command ليه `execute()` وغالباً `undo()`."
+            ],
+            "en": [
+              "Command wraps a request in an object. You can store it, delay it, log it, and support undo/redo. You see it in text editors and job queues.",
+              "Each command has `execute()` and often `undo()`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Command { execute(): void; undo(): void }\n\nclass Editor { text = \"\"; }\nclass AppendCommand implements Command {\n  constructor(private ed: Editor, private chunk: string) {}\n  execute() { this.ed.text += this.chunk; }\n  undo() { this.ed.text = this.ed.text.slice(0, -this.chunk.length); }\n}\n\nconst ed = new Editor();\nconst history: Command[] = [];\nfor (const word of [\"Hello\", \" World\"]) {\n  const cmd = new AppendCommand(ed, word);\n  cmd.execute();\n  history.push(cmd);\n}\nconsole.log(ed.text);        // \"Hello World\"\nhistory.pop()!.undo();\nconsole.log(ed.text);        // \"Hello\"\n",
+            "try": {
+              "ar": "ضيف redo باستخدام stack تاني.",
+              "en": "Add redo using a second stack."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "State",
+            "en": "State"
+          },
+          "body": {
+            "ar": [
+              "الـ State بيخلي الـ object يغير سلوكه لما حالته تتغير، من غير `if/else` ضخمة. كل حالة class بيعرف يعمل إيه ويروح لأنهي حالة بعدها.",
+              "مثال: أوردر (pending → paid → shipped). بدل switch في كل method، كل state ليها منطقها."
+            ],
+            "en": [
+              "State lets an object change behavior when its state changes, without giant `if/else` blocks. Each state is a class that knows what to do and which state comes next.",
+              "Example: an order (pending → paid → shipped). Instead of a switch in every method, each state holds its own logic."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface OrderState { next(o: Order): void; label: string }\n\nclass Pending implements OrderState { label = \"pending\"; next(o: Order) { o.state = new Paid(); } }\nclass Paid implements OrderState { label = \"paid\"; next(o: Order) { o.state = new Shipped(); } }\nclass Shipped implements OrderState { label = \"shipped\"; next(_o: Order) { console.log(\"already shipped\"); } }\n\nclass Order {\n  state: OrderState = new Pending();\n  advance() { this.state.next(this); }\n}\n\nconst o = new Order();\nconsole.log(o.state.label); // pending\no.advance(); console.log(o.state.label); // paid\no.advance(); console.log(o.state.label); // shipped\no.advance();                              // already shipped\n",
+            "try": {
+              "ar": "ضيف حالة Cancelled.",
+              "en": "Add a Cancelled state."
+            }
+          },
+          "tip": {
+            "ar": "State شبه Strategy، بس الـ states هي اللي بتغير بعض.",
+            "en": "State looks like Strategy, but the states switch each other."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Template Method",
+            "en": "Template Method"
+          },
+          "body": {
+            "ar": [
+              "الـ Template Method بيحدد هيكل الـ algorithm في class أب (الخطوات بالترتيب)، ويسيب بعض الخطوات للـ subclasses.",
+              "ده استخدام سليم للوراثة. بس لو الخطوات بتتغير كتير، Strategy (composition) أمرن."
+            ],
+            "en": [
+              "Template Method defines the skeleton of an algorithm in a base class (steps in order) and lets subclasses fill in some steps.",
+              "This is a legitimate use of inheritance. If steps change a lot, Strategy (composition) is more flexible."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "abstract class DataExporter {\n  // the template: fixed order\n  export(): string {\n    const data = this.fetch();\n    return this.format(data) + this.footer();\n  }\n  protected abstract fetch(): number[];\n  protected abstract format(data: number[]): string;\n  protected footer(): string { return \"\\n-- end --\"; } // optional hook\n}\n\nclass CsvExporter extends DataExporter {\n  protected fetch() { return [1, 2, 3]; }\n  protected format(d: number[]) { return d.join(\",\"); }\n}\nconsole.log(new CsvExporter().export());\n// 1,2,3\n// -- end --\n",
+            "try": {
+              "ar": "اعمل JsonExporter بتغيير format بس.",
+              "en": "Create a JsonExporter by changing only format."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Command: الطلب كـ object (undo, queue, log).",
+          "State: كل حالة class بدل if/else.",
+          "Template Method: هيكل ثابت وخطوات متغيرة.",
+          "لو الخطوات بتتبدل كتير فضل Strategy."
+        ],
+        "en": [
+          "Command: a request as an object (undo, queue, log).",
+          "State: each state is a class instead of if/else.",
+          "Template Method: fixed skeleton, variable steps.",
+          "If steps vary a lot, prefer Strategy."
+        ]
+      },
+      "related": [
+        "oop-l12",
+        "oop-l05"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "oop-c23",
+      "level": "advanced",
+      "title": {
+        "ar": "Behavioral Patterns التانية: Chain of Responsibility و Iterator و Mediator و Memento",
+        "en": "More behavioral patterns: Chain of Responsibility, Iterator, Mediator and Memento"
+      },
+      "intro": {
+        "ar": "أربعة patterns تانية بتظهر في الـ middleware والـ loops والـ UI. فهمهم بيخليك تقرا الـ frameworks أسهل.",
+        "en": "Four more patterns that show up in middleware, loops and UIs. Knowing them makes frameworks easier to read."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Chain of Responsibility",
+            "en": "Chain of Responsibility"
+          },
+          "body": {
+            "ar": [
+              "الـ request بيعدي على سلسلة handlers، وكل واحد يقرر يعالجه أو يمرره للي بعده. ده بالظبط الـ middleware في Express و Laravel و NestJS.",
+              "الميزة: تضيف أو تشيل خطوة (auth، logging، validation) من غير ما تغير الباقي."
+            ],
+            "en": [
+              "A request passes through a chain of handlers and each decides to handle it or pass it on. This is exactly middleware in Express, Laravel and NestJS.",
+              "The benefit: add or remove a step (auth, logging, validation) without changing the others."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Req = { user?: string; body: string };\ntype Handler = (req: Req, next: () => string) => string;\n\nconst auth: Handler = (req, next) => (req.user ? next() : \"401 Unauthorized\");\nconst validate: Handler = (req, next) => (req.body ? next() : \"400 Bad Request\");\nconst final = () => \"200 OK\";\n\nfunction run(handlers: Handler[], req: Req): string {\n  const step = (i: number): string => (i === handlers.length ? final() : handlers[i](req, () => step(i + 1)));\n  return step(0);\n}\nconsole.log(run([auth, validate], { body: \"x\" }));               // 401 Unauthorized\nconsole.log(run([auth, validate], { user: \"ali\", body: \"\" }));   // 400 Bad Request\nconsole.log(run([auth, validate], { user: \"ali\", body: \"x\" }));  // 200 OK\n",
+            "try": {
+              "ar": "ضيف handler للـ logging.",
+              "en": "Add a logging handler."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Iterator",
+            "en": "Iterator"
+          },
+          "body": {
+            "ar": [
+              "الـ Iterator بيدي طريقة موحدة تعدي بيها على عناصر collection من غير ما تعرف شكلها الداخلي. في JS ده الـ iterator protocol: object فيه `[Symbol.iterator]()` فتقدر تستخدم `for...of` والـ spread.",
+              "الـ generators بتبسط كتابته جداً."
+            ],
+            "en": [
+              "Iterator gives a uniform way to walk a collection without knowing its internals. In JS this is the iterator protocol: an object with `[Symbol.iterator]()` works with `for...of` and spread.",
+              "Generators make writing one very easy."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Playlist {\n  private songs: string[] = [];\n  add(s: string) { this.songs.push(s); return this; }\n  *[Symbol.iterator]() {\n    for (const s of this.songs) yield s;\n  }\n}\n\nconst p = new Playlist().add(\"Intro\").add(\"Verse\").add(\"Outro\");\nfor (const song of p) console.log(song); // Intro, Verse, Outro\nconsole.log([...p].length);              // 3\n",
+            "try": {
+              "ar": "ضيف iterator بيعدي بالعكس.",
+              "en": "Add a reverse iterator."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Mediator",
+            "en": "Mediator"
+          },
+          "body": {
+            "ar": [
+              "الـ Mediator بيخلي objects كتير تتكلم من خلال وسيط واحد بدل ما كل واحد يعرف التاني. ده بيقلل التشابك (many-to-many → many-to-one).",
+              "مثال: chat room بيوصل الرسايل بين الـ users، أو form بيتحكم في تفاعل الـ inputs."
+            ],
+            "en": [
+              "Mediator makes many objects talk through one intermediary instead of knowing each other. It cuts tangling (many-to-many becomes many-to-one).",
+              "Example: a chat room relaying messages between users, or a form coordinating its inputs."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class ChatRoom {\n  private users = new Map<string, User>();\n  join(u: User) { this.users.set(u.name, u); u.room = this; }\n  send(from: string, msg: string) {\n    for (const [name, u] of this.users) if (name !== from) u.receive(from, msg);\n  }\n}\nclass User {\n  room?: ChatRoom;\n  constructor(public name: string) {}\n  say(msg: string) { this.room?.send(this.name, msg); }\n  receive(from: string, msg: string) { console.log(this.name + \" got from \" + from + \": \" + msg); }\n}\n\nconst room = new ChatRoom();\nconst ali = new User(\"Ali\"), sara = new User(\"Sara\");\nroom.join(ali); room.join(sara);\nali.say(\"hi\"); // Sara got from Ali: hi\n",
+            "try": {
+              "ar": "ضيف user تالت وشوف مين بيستلم.",
+              "en": "Add a third user and see who receives."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Memento",
+            "en": "Memento"
+          },
+          "body": {
+            "ar": [
+              "الـ Memento بيحفظ snapshot من حالة الـ object عشان ترجع له بعدين (undo، draft، save game) من غير ما تكسر الـ encapsulation.",
+              "الـ object نفسه هو اللي بيعمل الـ snapshot وبيرجع منه، وغيره مش بيشوف التفاصيل."
+            ],
+            "en": [
+              "Memento stores a snapshot of an object's state so you can restore it later (undo, drafts, save game) without breaking encapsulation.",
+              "The object itself creates and restores from the snapshot; others never see the details."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Document {\n  private content = \"\";\n  write(t: string) { this.content += t; }\n  save(): { readonly content: string } { return Object.freeze({ content: this.content }); }\n  restore(m: { content: string }) { this.content = m.content; }\n  read() { return this.content; }\n}\n\nconst doc = new Document();\ndoc.write(\"Draft 1\");\nconst snapshot = doc.save();\ndoc.write(\" + risky edit\");\nconsole.log(doc.read()); // \"Draft 1 + risky edit\"\ndoc.restore(snapshot);\nconsole.log(doc.read()); // \"Draft 1\"\n",
+            "try": {
+              "ar": "خزن كذا snapshot في array.",
+              "en": "Store several snapshots in an array."
+            }
+          },
+          "tip": {
+            "ar": "Visitor و Interpreter موجودين برضه، بس نادراً بيتسألوا في الإنترفيو العادي.",
+            "en": "Visitor and Interpreter exist too but are rarely asked in typical interviews."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Chain of Responsibility = الـ middleware.",
+          "Iterator = `for...of` و generators.",
+          "Mediator بيقلل التشابك بين objects.",
+          "Memento = snapshot للـ undo من غير كسر الـ encapsulation."
+        ],
+        "en": [
+          "Chain of Responsibility = middleware.",
+          "Iterator = `for...of` and generators.",
+          "Mediator reduces tangling between objects.",
+          "Memento = snapshot for undo without breaking encapsulation."
+        ]
+      },
+      "related": [
+        "oop-l12"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "oop-c24",
+      "level": "advanced",
+      "title": {
+        "ar": "المعمارية: Layers و Repository و Hexagonal",
+        "en": "Architecture: layers, repository and hexagonal"
+      },
+      "intro": {
+        "ar": "الـ patterns بتحل مشاكل في class أو اتنين. المعمارية بتطبق نفس الأفكار على التطبيق كله.",
+        "en": "Patterns solve problems in a class or two. Architecture applies the same ideas to the whole application."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Layered architecture",
+            "en": "Layered architecture"
+          },
+          "body": {
+            "ar": [
+              "أشهر تقسيم: Presentation (controllers) ← Application/Service ← Domain ← Infrastructure (DB). كل طبقة بتعتمد على اللي تحتها بس.",
+              "الفايدة: تغير الـ UI أو الـ DB من غير ما تلمس الـ business rules. العيب: لو الـ domain بيعتمد على الـ DB بيبقى متشابك.",
+              "- الـ Controller: بياخد request ويرجع response، من غير business logic.",
+              "- الـ Service: بينسق الـ use case."
+            ],
+            "en": [
+              "The classic split: Presentation (controllers) → Application/Service → Domain → Infrastructure (DB). Each layer depends only on the one below.",
+              "Benefit: change the UI or DB without touching business rules. Drawback: if the domain depends on the DB, they get entangled.",
+              "- Controller: takes a request and returns a response, no business logic.",
+              "- Service: orchestrates a use case."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: 3 layers in one file\nclass UserTable {                                  // infrastructure\n  rows = new Map<number, { id: number; name: string }>([[1, { id: 1, name: \"ali\" }]]);\n}\nclass UserService {                                // application\n  constructor(private db: UserTable) {}\n  displayName(id: number) {\n    const u = this.db.rows.get(id);\n    if (!u) throw new Error(\"User not found\");\n    return u.name.toUpperCase();\n  }\n}\nclass UserController {                             // presentation\n  constructor(private svc: UserService) {}\n  get(id: number) {\n    try { return { status: 200, body: this.svc.displayName(id) }; }\n    catch (e) { return { status: 404, body: (e as Error).message }; }\n  }\n}\nconst c = new UserController(new UserService(new UserTable()));\nconsole.log(c.get(1)); // { status: 200, body: \"ALI\" }\nconsole.log(c.get(9)); // { status: 404, body: \"User not found\" }\n",
+            "try": {
+              "ar": "اعمل log في الـ controller بس.",
+              "en": "Add logging in the controller only."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Repository pattern",
+            "en": "Repository pattern"
+          },
+          "body": {
+            "ar": [
+              "الـ Repository بيخبي طريقة التخزين ورا interface شبه collection: `find`, `save`, `remove`. الـ domain بيتكلم مع interface، مش مع SQL.",
+              "ده بيحقق Dependency Inversion: الـ domain بيعرف الـ interface، والـ infrastructure بتنفذه. وبيخلي الـ testing سهل لأنك تبدله بنسخة in-memory."
+            ],
+            "en": [
+              "A Repository hides the storage behind a collection-like interface: `find`, `save`, `remove`. The domain talks to an interface, not to SQL.",
+              "It achieves Dependency Inversion: the domain owns the interface and infrastructure implements it. Testing gets easy since you swap in an in-memory version."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Product = { id: number; name: string; price: number };\n\ninterface ProductRepository {\n  find(id: number): Product | undefined;\n  save(p: Product): void;\n}\n\nclass InMemoryProductRepository implements ProductRepository {\n  private data = new Map<number, Product>();\n  find(id: number) { return this.data.get(id); }\n  save(p: Product) { this.data.set(p.id, p); }\n}\n// A SqlProductRepository would implement the same interface.\n\nclass PricingService {\n  constructor(private repo: ProductRepository) {}\n  priceWithVat(id: number) { return Math.round((this.repo.find(id)?.price ?? 0) * 1.14); }\n}\n\nconst repo = new InMemoryProductRepository();\nrepo.save({ id: 1, name: \"Mouse\", price: 100 });\nconsole.log(new PricingService(repo).priceWithVat(1)); // 114\n",
+            "try": {
+              "ar": "اعمل repository بيحفظ في array.",
+              "en": "Write a repository backed by an array."
+            }
+          },
+          "tip": {
+            "ar": "الـ Repository مش wrapper حوالين الـ ORM لمجرد التغليف؛ ليه معنى لما بيعبر عن لغة الـ domain.",
+            "en": "A repository is not just an ORM wrapper; it should speak the domain language."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Hexagonal (Ports & Adapters)",
+            "en": "Hexagonal (ports and adapters)"
+          },
+          "body": {
+            "ar": [
+              "الفكرة: الـ domain في النص، وحواليه \"ports\" (interfaces) بتحدد اللي الـ domain محتاجه أو بيقدمه. الـ \"adapters\" بتوصل العالم الخارجي (HTTP, DB, queue) بالـ ports.",
+              "كل الـ dependencies بتشاور ناحية الـ domain. فتقدر تشغل الـ domain من الـ CLI أو الـ tests من غير web server.",
+              "ده نفس Clean Architecture و Onion تقريباً."
+            ],
+            "en": [
+              "The idea: the domain sits in the middle with \"ports\" (interfaces) around it describing what it needs or offers. \"Adapters\" connect the outside world (HTTP, DB, queue) to the ports.",
+              "All dependencies point toward the domain, so you can run it from a CLI or tests without a web server.",
+              "This is roughly the same as Clean Architecture and Onion."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Port (owned by the domain)\ninterface Notifier { send(to: string, msg: string): void }\n\n// Domain use case depends only on the port\nclass SignUp {\n  constructor(private notifier: Notifier) {}\n  execute(email: string) { this.notifier.send(email, \"Welcome!\"); return \"registered \" + email; }\n}\n\n// Adapters (infrastructure)\nconst consoleAdapter: Notifier = { send: (to, m) => console.log(\"[console] \" + to + \": \" + m) };\nconst fakeAdapter = { sent: [] as string[], send(to: string, m: string) { this.sent.push(to + \":\" + m); } };\n\nconsole.log(new SignUp(consoleAdapter).execute(\"a@x.com\")); // [console] a@x.com: Welcome!  then registered a@x.com\nnew SignUp(fakeAdapter).execute(\"b@x.com\");\nconsole.log(fakeAdapter.sent); // [\"b@x.com:Welcome!\"]\n",
+            "try": {
+              "ar": "اعمل adapter بيبعت SMS (محاكاة).",
+              "en": "Write an SMS adapter (simulated)."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الطبقات: presentation, application, domain, infrastructure.",
+          "الـ Repository بيخبي التخزين ورا interface.",
+          "Hexagonal: كل الـ dependencies بتشاور للـ domain.",
+          "ده كله تطبيق لـ Dependency Inversion."
+        ],
+        "en": [
+          "Layers: presentation, application, domain, infrastructure.",
+          "Repository hides storage behind an interface.",
+          "Hexagonal: all dependencies point at the domain.",
+          "All of it applies Dependency Inversion."
+        ]
+      },
+      "related": [
+        "oop-l10",
+        "oop-l09"
+      ],
+      "part": "p6"
     },
     {
       "id": "oop-c13",
@@ -1342,7 +2861,360 @@
         "oop-l07",
         "oop-l09",
         "oop-l06"
-      ]
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "oop-c25",
+      "level": "advanced",
+      "title": {
+        "ar": "أساسيات DDD: Entities و Aggregates و Bounded Context",
+        "en": "DDD basics: entities, aggregates and bounded contexts"
+      },
+      "intro": {
+        "ar": "الـ Domain-Driven Design هو طريقة لتصميم الـ OOP حوالين لغة الـ business. مش محتاج تبقى خبير، بس لازم تفهم المصطلحات.",
+        "en": "Domain-Driven Design designs OOP around the language of the business. You do not need to be an expert, but you must know the vocabulary."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Ubiquitous language و Bounded context",
+            "en": "Ubiquitous language and bounded context"
+          },
+          "body": {
+            "ar": [
+              "الـ Ubiquitous Language: المطورين والـ business يستخدموا نفس المصطلحات بالظبط في الكلام وفي الكود. لو الـ business بيقول \"Policy\" فالـ class اسمه `Policy` مش `Record`.",
+              "الـ Bounded Context: حدود واضحة بيكون جواها الموديل ليه معنى واحد. كلمة \"Customer\" في الـ Sales غير \"Customer\" في الـ Shipping، وكل context ليه موديل مستقل.",
+              "ده بيمنع الـ \"God model\" الواحد اللي بيحاول يخدم الكل."
+            ],
+            "en": [
+              "Ubiquitous Language: developers and the business use the exact same terms in conversation and code. If the business says \"Policy\", the class is `Policy`, not `Record`.",
+              "Bounded Context: a clear boundary inside which a model has one meaning. \"Customer\" in Sales differs from \"Customer\" in Shipping, and each context has its own model.",
+              "This avoids a single \"God model\" trying to serve everyone."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Two bounded contexts, each with its own Customer model\nclass SalesCustomer {\n  constructor(public name: string, public creditLimit: number) {}\n  canBuy(total: number) { return total <= this.creditLimit; }\n}\nclass ShippingCustomer {\n  constructor(public name: string, public address: string) {}\n  label() { return this.name + \", \" + this.address; }\n}\nconsole.log(new SalesCustomer(\"Sara\", 500).canBuy(300));      // true\nconsole.log(new ShippingCustomer(\"Sara\", \"Cairo\").label());   // Sara, Cairo\n",
+            "try": {
+              "ar": "ضيف context تالت للـ Support.",
+              "en": "Add a third context for Support."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Entity و Value Object و Aggregate",
+            "en": "Entity, Value Object and Aggregate"
+          },
+          "body": {
+            "ar": [
+              "- Entity: ليها هوية (id) بتفضل ثابتة وإن اتغيرت بياناتها (`Order`).",
+              "- Value Object: من غير هوية، immutable، بتتقارن بالقيم (`Money`, `Address`).",
+              "- Aggregate: مجموعة objects بتتعامل كوحدة واحدة، وليها \"root\" واحد هو الوحيد اللي بيتعامل معاه من برا. الـ root بيحمي الـ invariants.",
+              "مثال: `Order` هو الـ root و`OrderLine` جواه. محدش يعدل OrderLine مباشرة؛ بنكلم الـ Order."
+            ],
+            "en": [
+              "- Entity: has an identity (id) that stays constant even as data changes (`Order`).",
+              "- Value Object: no identity, immutable, compared by value (`Money`, `Address`).",
+              "- Aggregate: a cluster of objects treated as one unit with a single \"root\" that outsiders talk to. The root protects invariants.",
+              "Example: `Order` is the root and `OrderLine` lives inside it. Nobody edits an OrderLine directly; you go through the Order."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Order {                                   // aggregate root\n  private lines: { sku: string; qty: number }[] = [];\n  constructor(readonly id: number) {}\n  addLine(sku: string, qty: number) {\n    if (qty <= 0) throw new Error(\"qty must be positive\");\n    if (this.lines.length >= 3) throw new Error(\"max 3 lines per order\"); // invariant\n    this.lines.push({ sku, qty });\n  }\n  get lineCount() { return this.lines.length; }\n}\n\nconst o = new Order(1);\no.addLine(\"pen\", 2);\no.addLine(\"book\", 1);\nconsole.log(o.lineCount); // 2\ntry { o.addLine(\"x\", 0); } catch (e) { console.log((e as Error).message); } // qty must be positive\n",
+            "try": {
+              "ar": "جرب تضيف 4 lines.",
+              "en": "Try adding four lines."
+            }
+          },
+          "tip": {
+            "ar": "كل aggregate = transaction boundary واحدة وبتتحفظ مع بعض.",
+            "en": "One aggregate = one transaction boundary."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Domain events و Domain services",
+            "en": "Domain events and domain services"
+          },
+          "body": {
+            "ar": [
+              "الـ Domain Event: حاجة حصلت في الـ business بصيغة الماضي (`OrderPlaced`). أجزاء تانية تسمع لها وتتفاعل (تبعت إيميل، تحدث المخزون) من غير coupling مباشر. ده Observer على مستوى الـ domain.",
+              "الـ Domain Service: منطق business مش بيخص entity واحد (مثلاً تحويل فلوس بين حسابين)، فبنحطه في service من غير state."
+            ],
+            "en": [
+              "A Domain Event is something that happened in the business, named in the past tense (`OrderPlaced`). Other parts listen and react (send email, update stock) without direct coupling. It is Observer at the domain level.",
+              "A Domain Service holds business logic that does not belong to one entity (like transferring money between two accounts) as a stateless service."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Handler<E> = (e: E) => void;\nclass EventBus {\n  private handlers: Handler<any>[] = [];\n  subscribe(h: Handler<any>) { this.handlers.push(h); }\n  publish(e: unknown) { this.handlers.forEach(h => h(e)); }\n}\n\nclass Account {\n  constructor(public id: string, public balance: number) {}\n}\n// Domain service: involves two aggregates\nclass TransferService {\n  constructor(private bus: EventBus) {}\n  transfer(from: Account, to: Account, amount: number) {\n    if (from.balance < amount) throw new Error(\"insufficient funds\");\n    from.balance -= amount;\n    to.balance += amount;\n    this.bus.publish({ type: \"MoneyTransferred\", from: from.id, to: to.id, amount });\n  }\n}\n\nconst bus = new EventBus();\nbus.subscribe(e => console.log(\"event:\", JSON.stringify(e)));\nconst a = new Account(\"A\", 100), b = new Account(\"B\", 0);\nnew TransferService(bus).transfer(a, b, 40);\n// event: {\"type\":\"MoneyTransferred\",\"from\":\"A\",\"to\":\"B\",\"amount\":40}\nconsole.log(a.balance, b.balance); // 60 40\n",
+            "try": {
+              "ar": "ضيف subscriber تاني بيسجل في array.",
+              "en": "Add a second subscriber that records into an array."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Ubiquitous Language: نفس المصطلحات في الكلام والكود.",
+          "Bounded Context: لكل context موديله.",
+          "Entity بهوية، Value Object بالقيم، Aggregate بـ root واحد.",
+          "Domain Events بتفصل التفاعلات."
+        ],
+        "en": [
+          "Ubiquitous Language: same terms in talk and code.",
+          "Bounded Context: each context has its own model.",
+          "Entity has identity, Value Object has values, Aggregate has one root.",
+          "Domain Events decouple reactions."
+        ]
+      },
+      "related": [
+        "oop-l09",
+        "oop-l02"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "oop-c26",
+      "level": "advanced",
+      "title": {
+        "ar": "اختبار كود الـ OOP: Test Doubles والـ Testability",
+        "en": "Testing OOP code: test doubles and testability"
+      },
+      "intro": {
+        "ar": "التصميم الكويس هو اللي بيتختبر بسهولة. لو مش قادر تكتب test لـ class، غالباً عنده coupling عالي.",
+        "en": "Good design is easy to test. If you cannot write a test for a class, it probably has high coupling."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه الـ DI بيسهل الـ testing",
+            "en": "Why DI makes testing easy"
+          },
+          "body": {
+            "ar": [
+              "لو الـ class بيعمل `new` لـ dependencies جواه (زي `new SmtpMailer()`)، مش هتقدر تتجنب إيميل حقيقي في الـ test. لما تبعت الـ dependency من برا، تبعت نسخة مزيفة.",
+              "Unit test كويس: سريع، معزول، من غير network ولا DB، وبيختبر سلوك واحد."
+            ],
+            "en": [
+              "If a class does `new` on its dependencies internally (like `new SmtpMailer()`), you cannot avoid sending real email in the test. Pass the dependency in and give it a fake.",
+              "A good unit test is fast, isolated, needs no network or DB, and checks one behavior."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Mailer { send(to: string, body: string): void }\n\nclass Welcome {\n  constructor(private mailer: Mailer) {}\n  register(email: string) { this.mailer.send(email, \"Welcome!\"); }\n}\n\n// Test with a hand-written fake\nconst sent: string[] = [];\nconst fakeMailer: Mailer = { send: (to, body) => sent.push(to + \"|\" + body) };\nnew Welcome(fakeMailer).register(\"a@x.com\");\n\nconsole.log(sent.length === 1);               // true\nconsole.log(sent[0] === \"a@x.com|Welcome!\");  // true\n",
+            "try": {
+              "ar": "اعمل test إن الإيميل مبيتبعتش لو الـ email فاضي.",
+              "en": "Test that no email is sent for an empty address."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Stub و Mock و Fake و Spy",
+            "en": "Stub, mock, fake and spy"
+          },
+          "body": {
+            "ar": [
+              "- Stub: بيرجع ردود جاهزة (الـ test بيتحكم في المدخلات).",
+              "- Mock: بيتحقق إن الـ method اتنادت بالـ arguments الصح (verify التفاعل).",
+              "- Fake: implementation مبسط شغال فعلاً (in-memory repository).",
+              "- Spy: بيسجل اللي حصل عشان تسأل عنه بعدين.",
+              "الاختبار بالـ state (ايه النتيجة) أحسن غالباً من الاختبار بالـ interaction (استدعى إيه)، لأنه مبيتكسرش مع كل refactoring."
+            ],
+            "en": [
+              "- Stub: returns canned answers (controls inputs).",
+              "- Mock: verifies a method was called with the right arguments (checks interaction).",
+              "- Fake: a simplified but working implementation (in-memory repository).",
+              "- Spy: records what happened so you can inspect it later.",
+              "State-based tests (what is the result) are usually better than interaction-based ones (what was called) because they survive refactoring."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Rates { usdToEgp(): number }\nclass Converter {\n  constructor(private rates: Rates) {}\n  toEgp(usd: number) { return usd * this.rates.usdToEgp(); }\n}\n\n// Stub: fixed answer\nconst stub: Rates = { usdToEgp: () => 50 };\nconsole.log(new Converter(stub).toEgp(2)); // 100\n\n// Spy: also records calls\nlet calls = 0;\nconst spy: Rates = { usdToEgp: () => { calls++; return 50; } };\nnew Converter(spy).toEgp(1);\nnew Converter(spy).toEgp(1);\nconsole.log(calls); // 2\n",
+            "try": {
+              "ar": "حوّل الـ spy لـ mock بيرمي error لو اتنادى أكتر من مرة.",
+              "en": "Turn the spy into a mock that throws if called more than once."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Testability كمعيار تصميم",
+            "en": "Testability as a design measure"
+          },
+          "body": {
+            "ar": [
+              "الحاجات اللي بتصعب الـ testing هي نفسها الـ smells: static methods بتوصل لـ global state، Singleton، `new` جوه المنطق، الـ time والـ random مباشرة.",
+              "الحل: اعزل الـ side effects ورا interfaces، وابعت الـ Clock والـ random من برا."
+            ],
+            "en": [
+              "The things that make testing hard are the same smells: static calls reaching global state, Singletons, `new` inside logic, and direct use of time or randomness.",
+              "The fix: hide side effects behind interfaces and inject a Clock and random source."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Clock { now(): Date }\n\nclass Coupon {\n  constructor(private expires: Date, private clock: Clock) {}\n  isValid() { return this.clock.now() < this.expires; }\n}\n\nconst fixed = (iso: string): Clock => ({ now: () => new Date(iso) });\nconst coupon = new Coupon(new Date(\"2026-12-31\"), fixed(\"2026-06-01\"));\nconsole.log(coupon.isValid()); // true\nconsole.log(new Coupon(new Date(\"2026-12-31\"), fixed(\"2027-01-01\")).isValid()); // false\n",
+            "try": {
+              "ar": "اعمل Clock حقيقي لـ production.",
+              "en": "Write a real Clock for production."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"لو الكود صعب الاختبار، ده مؤشر على تصميم سيء مش مشكلة في الـ test\".",
+            "en": "Say: \"hard-to-test code is a design smell, not a testing problem\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ DI بيسمح بـ fakes في الـ tests.",
+          "Stub بيدي ردود، Mock بيتحقق من الاستدعاء، Fake بيشتغل، Spy بيسجل.",
+          "فضل اختبار الـ state على الـ interaction.",
+          "اعزل Time و Random و IO ورا interfaces."
+        ],
+        "en": [
+          "DI allows fakes in tests.",
+          "Stub gives answers, Mock verifies calls, Fake works, Spy records.",
+          "Prefer state-based over interaction-based tests.",
+          "Hide time, random and IO behind interfaces."
+        ]
+      },
+      "related": [
+        "oop-l10"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "oop-c28",
+      "level": "advanced",
+      "title": {
+        "ar": "سؤال الـ Low-Level Design: خطوات الحل ومثال",
+        "en": "The low-level design interview: a method and an example"
+      },
+      "intro": {
+        "ar": "في إنترفيو سينيور بيطلبوا منك تصمم parking lot أو elevator. مفيش كود محفوظ؛ فيه طريقة تفكير بتتكرر.",
+        "en": "Senior interviews ask you to design a parking lot or an elevator. There is no memorized answer; there is a repeatable way of thinking."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الخطوات الخمسة",
+            "en": "The five steps"
+          },
+          "body": {
+            "ar": [
+              "اتبع نفس الترتيب كل مرة:",
+              "- 1. وضّح الـ requirements وحدد الـ scope (مين المستخدم؟ إيه أهم use cases؟).",
+              "- 2. طلّع الـ nouns كـ classes والـ verbs كـ methods.",
+              "- 3. حدد العلاقات (has-a و is-a) وارسم الـ diagram.",
+              "- 4. طبّق SOLID: فين المتغيرات؟ حط عندها interface (Strategy).",
+              "- 5. اكتب الـ core code وناقش الـ trade-offs والـ edge cases.",
+              "الأهم: فكّر بصوت عالي واسأل أسئلة."
+            ],
+            "en": [
+              "Follow the same order every time:",
+              "- 1. Clarify requirements and scope (who uses it? which use cases matter?).",
+              "- 2. Turn nouns into classes and verbs into methods.",
+              "- 3. Define relationships (has-a, is-a) and draw the diagram.",
+              "- 4. Apply SOLID: what varies? Put an interface there (Strategy).",
+              "- 5. Write the core code and discuss trade-offs and edge cases.",
+              "Most important: think aloud and ask questions."
+            ]
+          },
+          "tip": {
+            "ar": "ابدأ بـ 3 دقايق أسئلة قبل أي كود.",
+            "en": "Spend the first three minutes on questions before any code."
+          }
+        },
+        {
+          "heading": {
+            "ar": "مثال: Parking Lot",
+            "en": "Example: a parking lot"
+          },
+          "body": {
+            "ar": [
+              "الـ nouns: `ParkingLot`, `Spot`, `Vehicle`, `Ticket`. الـ verbs: park, leave, calculate fee.",
+              "المتغير: طريقة حساب الأجرة (بالساعة؟ ثابتة؟). فنحطها ورا `FeePolicy` interface.",
+              "الـ ParkingLot هو الـ aggregate root اللي بيحافظ على قاعدة: متعديش السعة."
+            ],
+            "en": [
+              "Nouns: `ParkingLot`, `Spot`, `Vehicle`, `Ticket`. Verbs: park, leave, calculate fee.",
+              "What varies: the fee calculation (hourly? flat?). Put it behind a `FeePolicy` interface.",
+              "ParkingLot is the aggregate root guarding the rule: never exceed capacity."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface FeePolicy { fee(hours: number): number }\nclass HourlyFee implements FeePolicy { fee(h: number) { return h * 10; } }\n\nclass Ticket {\n  constructor(readonly id: number, readonly plate: string, readonly inHour: number) {}\n}\n\nclass ParkingLot {\n  private tickets = new Map<number, Ticket>();\n  private nextId = 1;\n  constructor(private capacity: number, private policy: FeePolicy) {}\n\n  park(plate: string, hour: number): Ticket {\n    if (this.tickets.size >= this.capacity) throw new Error(\"Lot is full\");\n    const t = new Ticket(this.nextId++, plate, hour);\n    this.tickets.set(t.id, t);\n    return t;\n  }\n  leave(ticketId: number, hour: number): number {\n    const t = this.tickets.get(ticketId);\n    if (!t) throw new Error(\"Invalid ticket\");\n    this.tickets.delete(ticketId);\n    return this.policy.fee(hour - t.inHour);\n  }\n}\n\nconst lot = new ParkingLot(1, new HourlyFee());\nconst t = lot.park(\"ABC-123\", 9);\ntry { lot.park(\"XYZ-999\", 9); } catch (e) { console.log((e as Error).message); } // Lot is full\nconsole.log(lot.leave(t.id, 12)); // 30\n",
+            "try": {
+              "ar": "ضيف FlatFee policy بدون تعديل ParkingLot.",
+              "en": "Add a FlatFee policy without editing ParkingLot."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "إيه اللي بيدور عليه المحاور",
+            "en": "What interviewers look for"
+          },
+          "body": {
+            "ar": [
+              "- تقسيم المسؤوليات الواضح (SRP) وأسماء كويسة.",
+              "- حماية الـ invariants (السعة، التذكرة الصالحة).",
+              "- مرونة في النقط المتغيرة من غير over-engineering (YAGNI).",
+              "- إنك تذكر الـ edge cases: concurrency، الدفع الفاشل، تذكرة ضايعة.",
+              "متدخلش patterns بالعافية. استخدم pattern بس لما تشرح المشكلة اللي بيحلها."
+            ],
+            "en": [
+              "- Clear responsibilities (SRP) and good names.",
+              "- Protected invariants (capacity, valid ticket).",
+              "- Flexibility at the varying points without over-engineering (YAGNI).",
+              "- Mentioning edge cases: concurrency, failed payment, lost ticket.",
+              "Do not force patterns. Use one only when you can state the problem it solves."
+            ]
+          },
+          "tip": {
+            "ar": "لو الوقت قليل: كود الـ core بس واشرح الباقي كلام.",
+            "en": "Short on time: code only the core and explain the rest verbally."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "وضّح الـ requirements الأول.",
+          "Nouns = classes، Verbs = methods.",
+          "حط interface عند النقط المتغيرة.",
+          "حمي الـ invariants وناقش الـ edge cases."
+        ],
+        "en": [
+          "Clarify requirements first.",
+          "Nouns = classes, verbs = methods.",
+          "Put an interface at points of variation.",
+          "Protect invariants and discuss edge cases."
+        ]
+      },
+      "related": [
+        "oop-l07",
+        "oop-l12",
+        "oop-l06"
+      ],
+      "part": "p7"
     }
   ]
 }

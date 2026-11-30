@@ -4,6 +4,64 @@
     "ar": "Python لغة high-level بتتميز بالبساطة وقابلية القراءة، وبتتستخدم في الـ backend والـ data والـ automation والـ AI. الكورس ده بيمشي من الـ object model والـ data structures لحد الـ OOP والـ generators والـ concurrency وإدارة الذاكرة، بالشكل اللي بيتسأل في الـ interviews.",
     "en": "Python is a high-level language known for simplicity and readability, used in backend, data, automation and AI. This course goes from the object model and data structures through OOP, generators, concurrency and memory management, the way interviews ask about them."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "أساسيات اللغة",
+        "en": "Language basics"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الـ Functions والـ iteration",
+        "en": "Functions and iteration"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "البرمجة كائنية التوجه",
+        "en": "Object-oriented Python"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "الأخطاء والملفات والـ standard library",
+        "en": "Errors, files and the standard library"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "الـ Typing والاختبارات والتوزيع",
+        "en": "Typing, testing and packaging"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "التزامن والأداء والذاكرة",
+        "en": "Concurrency, performance and memory"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "الـ Web والأمان",
+        "en": "Web and security"
+      }
+    },
+    {
+      "id": "p8",
+      "title": {
+        "ar": "Python الحديثة",
+        "en": "Modern Python"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "python-c01",
@@ -138,7 +196,126 @@
         "python-l01",
         "python-l02",
         "python-l03"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "python-c15",
+      "level": "basics",
+      "title": {
+        "ar": "الأرقام والعمليات والـ truthiness",
+        "en": "Numbers, operators and truthiness"
+      },
+      "intro": {
+        "ar": "الأرقام في Python ليها سلوك مميز (integers بلا حدود، float مش دقيق). وفهم الـ truthiness و None بيوفر عليك bugs كتير.",
+        "en": "Numbers in Python have distinctive behaviour (unbounded ints, imprecise floats). Understanding truthiness and None saves you from many bugs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "int و float و Decimal",
+            "en": "int, float and Decimal"
+          },
+          "body": {
+            "ar": [
+              "الـ `int` في Python حجمه غير محدود (مفيش overflow)، لكن الـ `float` هو IEEE 754 double فبيطلع أخطاء تقريب زي `0.1 + 0.2`. لو بتتعامل مع فلوس استخدم `decimal.Decimal` (من string مش من float) أو خزّن القيمة كـ integer cents.",
+              "العمليات: `/` قسمة حقيقية دايمًا بترجع float، `//` قسمة صحيحة (floor)، `%` الباقي، `**` الأُس. الـ `//` و `%` مع الأرقام السالبة بيعملوا floor مش truncate.",
+              "- `round(2.5)` بترجع 2 (banker's rounding: لأقرب رقم زوجي)",
+              "- `math.isclose(a, b)` لمقارنة الـ floats بدل `==`"
+            ],
+            "en": [
+              "Python `int` is unbounded (no overflow), but `float` is an IEEE 754 double, so rounding errors like `0.1 + 0.2` appear. For money use `decimal.Decimal` (built from a string, not a float) or store integer cents.",
+              "Operators: `/` is always true division returning a float, `//` is floor division, `%` the remainder, `**` the power. `//` and `%` with negative numbers floor, they do not truncate.",
+              "- `round(2.5)` returns 2 (banker's rounding: to the nearest even number)",
+              "- `math.isclose(a, b)` compares floats instead of `==`"
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import math\nfrom decimal import Decimal\n\nprint(0.1 + 0.2)                    # 0.30000000000000004\nprint(0.1 + 0.2 == 0.3)             # False\nprint(math.isclose(0.1 + 0.2, 0.3)) # True\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))  # 0.3\nprint(2 ** 100)                     # 1267650600228229401496703205376\nprint(7 // 2, -7 // 2)              # 3 -4\nprint(7 % 3, -7 % 3)                # 1 2\nprint(round(2.5), round(3.5))       # 2 4",
+            "try": {
+              "ar": "جرب Decimal(0.1) (من float) وشوف الناتج الطويل.",
+              "en": "Try Decimal(0.1) (from a float) and see the long result."
+            }
+          },
+          "tip": {
+            "ar": "للفلوس: Decimal من string أو integer cents، مش float أبدًا.",
+            "en": "For money: Decimal from a string or integer cents, never float."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ bool و None و الـ truthiness",
+            "en": "bool, None and truthiness"
+          },
+          "body": {
+            "ar": [
+              "كل object في Python ليه قيمة منطقية. القيم الـ falsy: `False`, `None`, `0`, `0.0`, `\"\"`, `[]`, `()`, `{}`, `set()`, `range(0)`, وأي object بيرجع `0` من `__len__` أو `False` من `__bool__`. غير كده كله truthy.",
+              "`bool` هو subclass من `int` (`True == 1`)، فـ `True + True` يساوي 2. و`None` هو الـ singleton الوحيد من نوع NoneType، وبنقارنه بـ `is None` مش `== None`.",
+              "`and` و `or` مش بيرجعوا bool بالضرورة: بيرجعوا أحد الـ operands (short-circuit). عشان كده `x or default` بتستخدم كـ default."
+            ],
+            "en": [
+              "Every Python object has a truth value. Falsy values: `False`, `None`, `0`, `0.0`, `\"\"`, `[]`, `()`, `{}`, `set()`, `range(0)`, and any object whose `__len__` returns `0` or `__bool__` returns `False`. Everything else is truthy.",
+              "`bool` is a subclass of `int` (`True == 1`), so `True + True` is 2. `None` is the single instance of NoneType, compared with `is None`, not `== None`.",
+              "`and` and `or` do not necessarily return a bool: they return one of the operands (short-circuit). That is why `x or default` works as a default."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def label(items):\n    return \"empty\" if not items else f\"{len(items)} items\"\n\nprint(label([]), label([1, 2]))     # empty 2 items\nprint(bool(\"\"), bool(\" \"), bool(0), bool([0]))  # False True False True\nprint(True + True)                  # 2\nname = \"\"\nprint(name or \"anonymous\")          # anonymous\nprint(0 or None or \"x\")             # x\nprint(1 and 2 and 3)                # 3\n\ncount = 0\nvalue = None\nprint(count is None, value is None) # False True\n# Bug: `if not count` treats 0 like \"missing\" - use `is None` when 0 is valid"
+          },
+          "tip": {
+            "ar": "`if x:` غلط لو 0 أو [] قيمة صالحة: اختبر `x is None` صراحةً.",
+            "en": "`if x:` is wrong when 0 or [] is a valid value: test `x is None` explicitly."
+          }
+        },
+        {
+          "heading": {
+            "ar": "المقارنات المتسلسلة والـ operators المفيدة",
+            "en": "Chained comparisons and handy operators"
+          },
+          "body": {
+            "ar": [
+              "Python بتسمح بـ `0 < x < 10` (مقارنة متسلسلة). والـ `in` و `not in` بيشتغلوا مع أي container. الـ walrus `:=` بيعمل assignment جوه expression.",
+              "- `divmod(a, b)` بترجع (خارج القسمة، الباقي)",
+              "- bitwise: `&` `|` `^` `~` `<<` `>>`",
+              "- `abs`, `min`, `max`, `sum`, `pow(a, b, mod)` built-ins للأرقام"
+            ],
+            "en": [
+              "Python allows `0 < x < 10` (chained comparison). `in` and `not in` work with any container. The walrus `:=` assigns inside an expression.",
+              "- `divmod(a, b)` returns (quotient, remainder)",
+              "- bitwise: `&` `|` `^` `~` `<<` `>>`",
+              "- `abs`, `min`, `max`, `sum`, `pow(a, b, mod)` are numeric built-ins"
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "x = 5\nprint(0 < x < 10)            # True\nprint(divmod(17, 5))         # (3, 2)\nprint(pow(2, 10, 1000))      # 24  (1024 % 1000)\nprint(6 & 3, 6 | 3, 6 ^ 3)   # 2 7 5\nprint(1 << 4)                # 16\nprint(max([3, 9, 2], default=0), max([], default=0))  # 9 0\n\ndata = [1, 2, 3, 4]\nif (n := len(data)) > 3:\n    print(f\"long list: {n}\")  # long list: 4"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ int بلا حدود والـ float مش دقيق: Decimal للفلوس.",
+          "/ بترجع float و // و % بيعملوا floor.",
+          "الـ falsy values: 0 و None و container فاضي.",
+          "اختبر None بـ `is None`، و and/or بيرجعوا operand."
+        ],
+        "en": [
+          "int is unbounded, float is imprecise: use Decimal for money.",
+          "/ returns a float; // and % floor.",
+          "Falsy values: 0, None, empty containers.",
+          "Test None with `is None`; and/or return an operand."
+        ]
+      },
+      "related": [
+        "python-l01",
+        "python-l03"
+      ],
+      "part": "p1"
     },
     {
       "id": "python-c02",
@@ -232,7 +409,220 @@
       },
       "related": [
         "python-l04"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "python-c16",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Strings بعمق والـ Unicode والـ bytes",
+        "en": "Strings in depth, Unicode and bytes"
+      },
+      "intro": {
+        "ar": "النص من أكتر الحاجات اللي بتتعامل معاها يوميًا. لازم تفهم الـ methods، التنسيق، والفرق بين str و bytes.",
+        "en": "Text is something you handle daily. Know the methods, formatting, and the difference between str and bytes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ methods الأساسية",
+            "en": "Essential string methods"
+          },
+          "body": {
+            "ar": [
+              "الـ `str` immutable: كل method بترجع string جديد. الأهم: `split`, `join`, `strip`, `replace`, `startswith`, `endswith`, `find`, `upper`, `lower`, `title`, `splitlines`, `partition`.",
+              "بناء string كبير بـ `+=` في loop بطيء (بيعمل copy كل مرة): اجمع الأجزاء في list واستخدم `\"\".join(parts)`.",
+              "الـ f-string بتدعم format specs: `{x:.2f}` و `{n:,}` و `{s:>10}` و `{x!r}` و `{x=}` للـ debugging."
+            ],
+            "en": [
+              "`str` is immutable: every method returns a new string. Key ones: `split`, `join`, `strip`, `replace`, `startswith`, `endswith`, `find`, `upper`, `lower`, `title`, `splitlines`, `partition`.",
+              "Building a big string with `+=` in a loop is slow (copies each time): collect parts in a list and use `\"\".join(parts)`.",
+              "f-strings support format specs: `{x:.2f}`, `{n:,}`, `{s:>10}`, `{x!r}` and `{x=}` for debugging."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "csv_line = \"  ahmed , cairo,  30 \"\nparts = [p.strip() for p in csv_line.split(\",\")]\nprint(parts)                          # ['ahmed', 'cairo', '30']\nprint(\" | \".join(parts))               # ahmed | cairo | 30\nprint(\"key=value\".partition(\"=\"))     # ('key', '=', 'value')\nprice, n = 1234.5678, 1234567\nprint(f\"{price:.2f} {n:,} [{'hi':>6}] [{'hi':^6}]\")  # 1234.57 1,234,567 [    hi] [  hi  ]\nx = 42\nprint(f\"{x=} {x!r}\")                  # x=42 42\nprint(\"a.b.c\".rsplit(\".\", 1))         # ['a.b', 'c']\nprint(\"Hello\".removeprefix(\"He\"))     # llo"
+          },
+          "tip": {
+            "ar": "استخدم join بدل += في الـ loops.",
+            "en": "Use join instead of += in loops."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Unicode و str مقابل bytes",
+            "en": "Unicode and str vs bytes"
+          },
+          "body": {
+            "ar": [
+              "في Python 3 الـ `str` هو sequence من Unicode code points، والـ `bytes` هو sequence من أرقام 0..255. التحويل بينهم بـ `.encode(\"utf-8\")` و `.decode(\"utf-8\")`. القاعدة: decode لما تقرأ، encode لما تكتب، وفي النص اشتغل بـ str.",
+              "حرف عربي أو emoji ممكن ياخد أكتر من byte في UTF-8، فـ `len(s)` غير `len(s.encode())`. وفي حالات نادرة حرف واحد ظاهر ممكن يكون كذا code point (combining characters): استخدم `unicodedata.normalize`.",
+              "فتح ملف نصي: حدد `encoding=\"utf-8\"` دايمًا، خصوصًا على Windows."
+            ],
+            "en": [
+              "In Python 3, `str` is a sequence of Unicode code points and `bytes` a sequence of ints 0..255. Convert with `.encode(\"utf-8\")` and `.decode(\"utf-8\")`. Rule: decode on input, encode on output, work with str in between.",
+              "An Arabic letter or emoji can take several bytes in UTF-8, so `len(s)` differs from `len(s.encode())`. Rarely, one visible character is several code points (combining marks): use `unicodedata.normalize`.",
+              "When opening text files always pass `encoding=\"utf-8\"`, especially on Windows."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "s = \"مرحبا\"\nb = s.encode(\"utf-8\")\nprint(len(s), len(b))        # 5 10\nprint(b[:4])                 # b'\\xd9\\x85\\xd8\\xb1'\nprint(b.decode(\"utf-8\"))     # مرحبا\ntry:\n    b.decode(\"ascii\")\nexcept UnicodeDecodeError as e:\n    print(\"decode failed:\", e.reason)   # decode failed: ordinal not in range(128)\nprint(b\"abc\"[0])             # 97  (indexing bytes gives an int)\nprint(bytearray(b\"hi\") + b\"!\")   # bytearray(b'hi!')\nimport unicodedata\nprint(unicodedata.normalize(\"NFC\", \"e\\u0301\") == \"\\u00e9\")  # True"
+          },
+          "tip": {
+            "ar": "الـ UnicodeDecodeError معناها إنك بتفك encoding غلط: اعرف الـ encoding الأصلي.",
+            "en": "UnicodeDecodeError means you are decoding with the wrong encoding: find the original one."
+          }
+        },
+        {
+          "heading": {
+            "ar": "string formatting و raw و multiline",
+            "en": "Formatting, raw and multiline strings"
+          },
+          "body": {
+            "ar": [
+              "- raw string `r\"C:\\new\"` بيتجاهل الـ escapes (مفيد للـ regex والـ paths)",
+              "- triple quotes لنص متعدد الأسطر، و`textwrap.dedent` بتشيل المسافات الزيادة",
+              "- `str.format` و `%` قديمين لكن موجودين في الكود القديم والـ logging",
+              "- `str.translate` و `str.maketrans` لاستبدال حروف كتير مرة واحدة",
+              "الـ f-string من Python 3.12 بتسمح بـ nested quotes وتعبيرات متعددة الأسطر جوه الـ braces."
+            ],
+            "en": [
+              "- raw string `r\"C:\\new\"` ignores escapes (handy for regex and paths)",
+              "- triple quotes for multiline text, and `textwrap.dedent` strips extra indentation",
+              "- `str.format` and `%` are older but live on in legacy code and logging",
+              "- `str.translate` and `str.maketrans` replace many characters at once",
+              "From Python 3.12 f-strings allow nested same-type quotes and multiline expressions inside braces."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import textwrap\nprint(r\"C:\\new\\table\")                # C:\\new\\table\nmsg = textwrap.dedent('''\n    Dear {name},\n    total: {total:.1f}\n''').strip()\nprint(msg.format(name=\"Sara\", total=9.96))\n# Dear Sara,\n# total: 10.0\ntable = str.maketrans(\"aeiou\", \"12345\")\nprint(\"education\".translate(table))   # 2d5c1t34n\nusers = {\"name\": \"Omar\"}\nprint(f\"hi {users[\"name\"]}\")          # hi Omar  (3.12+: same quotes allowed)"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "str immutable: استخدم join لبناء النصوص الكبيرة.",
+          "f-strings مع format specs بتغطي معظم التنسيق.",
+          "str = Unicode، bytes = بيانات خام: encode/decode على الحدود.",
+          "حدد encoding=\"utf-8\" وقت فتح الملفات."
+        ],
+        "en": [
+          "str is immutable: use join to build big text.",
+          "f-strings with format specs cover most formatting.",
+          "str = Unicode, bytes = raw data: encode/decode at the boundaries.",
+          "Pass encoding=\"utf-8\" when opening files."
+        ]
+      },
+      "related": [
+        "python-l04"
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "python-c17",
+      "level": "basics",
+      "title": {
+        "ar": "الـ loops وأدوات التكرار والـ match",
+        "en": "Loops, iteration helpers and match"
+      },
+      "intro": {
+        "ar": "Python بتشجعك على loops على القيم نفسها مش على الـ indexes. الأدوات دي بتخلي الكود أقصر وأوضح.",
+        "en": "Python encourages looping over values, not indexes. These tools make code shorter and clearer."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "enumerate و zip و range و reversed",
+            "en": "enumerate, zip, range and reversed"
+          },
+          "body": {
+            "ar": [
+              "بدل `for i in range(len(xs))` استخدم `enumerate(xs, start=1)`. و`zip(a, b)` بيلف على أكتر من sequence مع بعض وبيقف عند الأقصر؛ `zip(..., strict=True)` (3.10+) بترمي error لو الأطوال مختلفة.",
+              "`range` lazy ومش بيخزن الأرقام. و`reversed` و`sorted` بيشتغلوا على أي sequence/iterable.",
+              "فك الـ tuples (unpacking) في الـ loop: `for k, v in d.items()`."
+            ],
+            "en": [
+              "Instead of `for i in range(len(xs))` use `enumerate(xs, start=1)`. `zip(a, b)` walks several sequences together and stops at the shortest; `zip(..., strict=True)` (3.10+) raises if lengths differ.",
+              "`range` is lazy and does not store its numbers. `reversed` and `sorted` work on any sequence/iterable.",
+              "Unpack tuples in the loop: `for k, v in d.items()`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "names = [\"Ali\", \"Mona\", \"Sara\"]\nscores = [90, 75, 88]\nfor rank, (n, s) in enumerate(zip(names, scores), start=1):\n    print(rank, n, s)\n# 1 Ali 90\n# 2 Mona 75\n# 3 Sara 88\nprint(dict(zip(names, scores)))     # {'Ali': 90, 'Mona': 75, 'Sara': 88}\ntry:\n    list(zip([1, 2], [1], strict=True))\nexcept ValueError as e:\n    print(e)                        # zip() argument 2 is shorter than argument 1\nprint(list(range(10, 0, -3)))       # [10, 7, 4, 1]\nprint(list(reversed(\"abc\")))        # ['c', 'b', 'a']"
+          }
+        },
+        {
+          "heading": {
+            "ar": "for/else و break و continue والـ walrus",
+            "en": "for/else, break, continue and the walrus"
+          },
+          "body": {
+            "ar": [
+              "الـ `else` على loop بتشتغل لما الـ loop تخلص من غير `break`. بتناسب حالة \"دورت ومالقيتش\". وكمان `while` ليها else.",
+              "الـ walrus `:=` بيحفظ نتيجة في متغير وانت بتستخدمها: مفيد في `while chunk := f.read(n)` وفي الـ comprehensions.",
+              "تجنب تعديل list وانت بتلف عليها: اعمل نسخة أو comprehension جديد."
+            ],
+            "en": [
+              "The `else` on a loop runs when the loop finishes without `break`. It fits \"searched and found nothing\". `while` has it too.",
+              "The walrus `:=` stores a result while using it: useful in `while chunk := f.read(n)` and in comprehensions.",
+              "Do not modify a list while iterating over it: iterate over a copy or build a new one."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def first_prime(nums):\n    for n in nums:\n        if n < 2:\n            continue\n        for d in range(2, int(n ** 0.5) + 1):\n            if n % d == 0:\n                break\n        else:                 # no break: n is prime\n            return n\n    return None\n\nprint(first_prime([4, 9, 15, 17, 19]))   # 17\ndata = [1, 2, 3, 4, 5, 6]\nevens = [y for x in data if (y := x * 2) % 4 == 0]\nprint(evens)                              # [4, 8, 12]\nitems = [1, 2, 3, 4]\nfor x in items[:]:        # iterate over a copy\n    if x % 2 == 0:\n        items.remove(x)\nprint(items)                              # [1, 3]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "match / case (Structural Pattern Matching)",
+            "en": "match / case (structural pattern matching)"
+          },
+          "body": {
+            "ar": [
+              "`match` (3.10+) مش مجرد switch: بيطابق على *شكل* البيانات ويفكها: literals, sequences, mappings, classes. `_` هو الـ wildcard، و`|` للـ OR، و`if` guard لشرط إضافي.",
+              "الأسماء في الـ pattern بتتعمل capture (مش مقارنة): لو عايز تقارن بقيمة ثابتة استخدم dotted name زي `Color.RED`."
+            ],
+            "en": [
+              "`match` (3.10+) is not just a switch: it matches the *shape* of data and destructures it: literals, sequences, mappings, classes. `_` is the wildcard, `|` is OR, and an `if` guard adds a condition.",
+              "Bare names in a pattern capture (they do not compare): to compare to a constant use a dotted name like `Color.RED`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def handle(cmd):\n    match cmd:\n        case [\"go\", (\"north\" | \"south\") as d]:\n            return f\"moving {d}\"\n        case [\"take\", item, *rest] if rest:\n            return f\"take {item} + {len(rest)} more\"\n        case [\"take\", item]:\n            return f\"take {item}\"\n        case {\"type\": \"click\", \"pos\": (x, y)}:\n            return f\"click at {x},{y}\"\n        case int(n) if n > 100:\n            return \"big number\"\n        case _:\n            return \"unknown\"\n\nprint(handle([\"go\", \"north\"]))                        # moving north\nprint(handle([\"take\", \"key\", \"map\", \"lamp\"]))         # take key + 2 more\nprint(handle({\"type\": \"click\", \"pos\": (3, 4)}))       # click at 3,4\nprint(handle(500), handle(\"x\"))                       # big number unknown"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "enumerate و zip بدل الـ indexes.",
+          "for/else للبحث بدون flag.",
+          "walrus بيحفظ ويستخدم في نفس التعبير.",
+          "match بيفك شكل البيانات مش بس بيقارن."
+        ],
+        "en": [
+          "enumerate and zip instead of indexes.",
+          "for/else for searches without a flag.",
+          "The walrus stores and uses in one expression.",
+          "match destructures data shapes, not just compares."
+        ]
+      },
+      "related": [
+        "python-l07"
+      ],
+      "part": "p1"
     },
     {
       "id": "python-c03",
@@ -333,7 +723,8 @@
       "related": [
         "python-l05",
         "python-l06"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "python-c04",
@@ -411,7 +802,8 @@
       "related": [
         "python-l07",
         "python-l08"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "python-c05",
@@ -507,7 +899,110 @@
         "python-l10",
         "python-l11",
         "python-l12"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "python-c19",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Functions بعمق: first-class و lambda و الـ parameters",
+        "en": "Functions in depth: first-class, lambda and parameters"
+      },
+      "intro": {
+        "ar": "الـ function في Python هي object عادي. فهم ده بيفتح باب الـ functional style والـ decorators والـ callbacks.",
+        "en": "A function in Python is a regular object. Understanding this unlocks functional style, decorators and callbacks."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Functions كـ objects",
+            "en": "Functions as objects"
+          },
+          "body": {
+            "ar": [
+              "تقدر تخزن function في متغير أو list أو dict، تمررها كـ argument، وترجعها من function تانية. ليها attributes زي `__name__` و `__doc__` و `__defaults__`.",
+              "`lambda` هي function صغيرة من expression واحد من غير اسم: مناسبة كـ `key=` أو callback بسيط. لو احتاجت أكتر من سطر اعمل `def`.",
+              "`callable(x)` بتقولك إن الـ object ينفع يتنده."
+            ],
+            "en": [
+              "You can store a function in a variable, list or dict, pass it as an argument, and return it from another function. It has attributes like `__name__`, `__doc__` and `__defaults__`.",
+              "`lambda` is a small anonymous single-expression function: good for `key=` or a simple callback. If it needs more than one line, use `def`.",
+              "`callable(x)` tells you whether the object can be called."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def add(a, b):\n    \"Add two numbers.\"\n    return a + b\n\nops = {\"add\": add, \"mul\": lambda a, b: a * b, \"pow\": pow}\nfor name, fn in ops.items():\n    print(name, fn(3, 4))      # add 7 / mul 12 / pow 81\nprint(add.__name__, add.__doc__)   # add Add two numbers.\nprint(callable(add), callable(5))  # True False\n\ndef apply_twice(fn, x):\n    return fn(fn(x))\nprint(apply_twice(lambda n: n * 3, 2))   # 18\n\nusers = [(\"sara\", 31), (\"omar\", 25), (\"ali\", 28)]\nprint(sorted(users, key=lambda u: u[1]))  # [('omar', 25), ('ali', 28), ('sara', 31)]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "أنواع الـ parameters",
+            "en": "Parameter kinds"
+          },
+          "body": {
+            "ar": [
+              "بجانب الـ defaults والـ `*args`/`**kwargs`: الـ `/` بتعلّم الـ **positional-only** قبلها، والـ `*` بتعلّم الـ **keyword-only** بعدها. ده بيخلي الـ API أوضح وبيسمح لك تغير أسماء الـ parameters بدون ما تكسر الكود.",
+              "الـ unpacking عند الـ call: `f(*list, **dict)`. وفي 3.12 تقدر تعمل annotations بالـ type hints (مش بتتفرض وقت التشغيل)."
+            ],
+            "en": [
+              "Beyond defaults and `*args`/`**kwargs`: `/` marks **positional-only** parameters before it, and `*` marks **keyword-only** parameters after it. This makes APIs clearer and lets you rename parameters without breaking callers.",
+              "Unpack at call time: `f(*list, **dict)`. Type hints annotate parameters but are not enforced at runtime."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def connect(host, port=5432, /, *, timeout=10, ssl=True):\n    return f\"{host}:{port} timeout={timeout} ssl={ssl}\"\n\nprint(connect(\"db\", 5000, timeout=3))   # db:5000 timeout=3 ssl=True\ntry:\n    connect(\"db\", timeout=3, port=1)    # port is positional-only\nexcept TypeError as e:\n    print(\"TypeError:\", e)\ntry:\n    connect(\"db\", 1, 5)                 # timeout is keyword-only\nexcept TypeError as e:\n    print(\"TypeError:\", e)\n\nargs = (\"db\", 6000)\nopts = {\"timeout\": 1, \"ssl\": False}\nprint(connect(*args, **opts))           # db:6000 timeout=1 ssl=False"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Built-ins الوظيفية: map و filter و any و all و sorted",
+            "en": "Functional built-ins: map, filter, any, all, sorted"
+          },
+          "body": {
+            "ar": [
+              "`map(f, xs)` و`filter(p, xs)` بيرجعوا iterators lazy. في الغالب الـ comprehension أوضح: `[f(x) for x in xs if p(x)]`.",
+              "`any` و`all` بيعملوا short-circuit وبياخدوا generator expression. `sorted(xs, key=..., reverse=...)` بترجع list جديدة ومستقرة (stable)، و`list.sort()` بتعدل في المكان.",
+              "`sum(gen)` و`min/max(key=...)` بيقللوا الـ loops اليدوية.",
+              "الـ recursion في Python محدودة بـ `sys.getrecursionlimit()` (غالبًا 1000) ومفيش tail-call optimization، فحول الـ recursion العميقة لـ loop."
+            ],
+            "en": [
+              "`map(f, xs)` and `filter(p, xs)` return lazy iterators. A comprehension is usually clearer: `[f(x) for x in xs if p(x)]`.",
+              "`any` and `all` short-circuit and take generator expressions. `sorted(xs, key=..., reverse=...)` returns a new stable list while `list.sort()` sorts in place.",
+              "`sum(gen)` and `min/max(key=...)` replace many manual loops.",
+              "Recursion in Python is capped by `sys.getrecursionlimit()` (usually 1000) and there is no tail-call optimization, so convert deep recursion to a loop."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "words = [\"pear\", \"fig\", \"banana\", \"kiwi\"]\nprint(list(map(len, words)))                    # [4, 3, 6, 4]\nprint(list(filter(lambda w: len(w) > 3, words)))  # ['pear', 'banana', 'kiwi']\nprint(any(w.startswith(\"b\") for w in words))    # True\nprint(all(len(w) > 3 for w in words))           # False\nprint(sorted(words, key=len))                   # ['fig', 'pear', 'kiwi', 'banana']  (stable)\nprint(max(words, key=len), min(words, key=len)) # banana fig\nimport sys\ndef depth(n):\n    return 0 if n == 0 else 1 + depth(n - 1)\nprint(sys.getrecursionlimit() >= 1000)          # True\ntry:\n    depth(10 ** 6)\nexcept RecursionError:\n    print(\"RecursionError\")                     # RecursionError"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ functions objects عادية: خزّنها ومرّرها.",
+          "/ و * بيحددوا positional-only و keyword-only.",
+          "comprehension غالبًا أوضح من map/filter.",
+          "مفيش tail-call optimization: الـ recursion العميقة بتفشل."
+        ],
+        "en": [
+          "Functions are plain objects: store and pass them.",
+          "/ and * define positional-only and keyword-only.",
+          "A comprehension is often clearer than map/filter.",
+          "No tail-call optimization: deep recursion fails."
+        ]
+      },
+      "related": [
+        "python-l10",
+        "python-l13"
+      ],
+      "part": "p2"
     },
     {
       "id": "python-c06",
@@ -580,7 +1075,8 @@
       },
       "related": [
         "python-l09"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "python-c07",
@@ -658,7 +1154,8 @@
       "related": [
         "python-l14",
         "python-l15"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "python-c08",
@@ -733,7 +1230,103 @@
       },
       "related": [
         "python-l13"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "python-c20",
+      "level": "intermediate",
+      "title": {
+        "ar": "الترتيب والبحث: sorted و bisect و heapq",
+        "en": "Sorting and searching: sorted, bisect and heapq"
+      },
+      "intro": {
+        "ar": "الـ algorithms الجاهزة في الـ stdlib أسرع وأضمن من اللي تكتبه بإيدك، ومعرفة تعقيدها (Big-O) بتفرق في الـ interviews.",
+        "en": "The ready-made algorithms in the stdlib are faster and safer than hand-written ones, and knowing their Big-O matters in interviews."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "sorted و key و الاستقرار",
+            "en": "sorted, key and stability"
+          },
+          "body": {
+            "ar": [
+              "الـ sort في Python هو Timsort: O(n log n) في الأسوأ، وO(n) لو البيانات شبه مرتبة، وهو **stable** (العناصر المتساوية بتحافظ على ترتيبها). عشان كده تقدر ترتب على أكتر من مرحلة.",
+              "`key=` function بتتحسب مرة لكل عنصر. للترتيب على أكتر من معيار استخدم tuple كـ key، ولعكس واحد منهم بأرقام استخدم السالب. `operator.itemgetter` و`attrgetter` أسرع من lambda."
+            ],
+            "en": [
+              "Python's sort is Timsort: O(n log n) worst case, O(n) on nearly sorted data, and it is **stable** (equal items keep their order). So you can sort in several passes.",
+              "`key=` is computed once per element. For multiple criteria use a tuple as the key, and negate numbers to reverse one of them. `operator.itemgetter` and `attrgetter` are faster than a lambda."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from operator import itemgetter\npeople = [\n    {\"name\": \"Sara\", \"age\": 30},\n    {\"name\": \"Ali\", \"age\": 25},\n    {\"name\": \"Omar\", \"age\": 30},\n]\nby_age_then_name = sorted(people, key=lambda p: (-p[\"age\"], p[\"name\"]))\nprint([p[\"name\"] for p in by_age_then_name])   # ['Omar', 'Sara', 'Ali']\nprint([p[\"name\"] for p in sorted(people, key=itemgetter(\"age\"))])  # ['Ali', 'Sara', 'Omar']  (stable)\nnums = [5, 2, 9]\nprint(sorted(nums, reverse=True), nums)        # [9, 5, 2] [5, 2, 9]\nnums.sort()\nprint(nums)                                    # [2, 5, 9]\nprint(sorted(\"bca\"))                           # ['a', 'b', 'c']"
+          }
+        },
+        {
+          "heading": {
+            "ar": "bisect: بحث ثنائي",
+            "en": "bisect: binary search"
+          },
+          "body": {
+            "ar": [
+              "لو الـ list مرتبة فـ `bisect` بيلاقي المكان في O(log n) بدل O(n). `bisect_left` و`bisect_right` بيرجعوا index، و`insort` بتدخل العنصر وتحافظ على الترتيب (لكن الإدخال نفسه O(n)).",
+              "استخدمه للـ grade ranges والبحث في بيانات مرتبة. من 3.10 فيه `key=` كمان."
+            ],
+            "en": [
+              "On a sorted list `bisect` finds a position in O(log n) instead of O(n). `bisect_left` and `bisect_right` return an index, and `insort` inserts while keeping order (the insertion itself is O(n)).",
+              "Use it for grade ranges and lookups in sorted data. Since 3.10 it also accepts `key=`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import bisect\nbreaks = [60, 70, 80, 90]\ngrades = \"FDCBA\"\ndef grade(score):\n    return grades[bisect.bisect(breaks, score)]\nprint([grade(s) for s in (55, 60, 75, 89, 90, 100)])   # ['F', 'D', 'C', 'B', 'A', 'A']\n\ndata = [1, 3, 3, 5, 8]\nprint(bisect.bisect_left(data, 3), bisect.bisect_right(data, 3))  # 1 3\nbisect.insort(data, 4)\nprint(data)                                            # [1, 3, 3, 4, 5, 8]\ni = bisect.bisect_left(data, 5)\nprint(i < len(data) and data[i] == 5)                  # True (membership test)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "heapq: الـ priority queue",
+            "en": "heapq: the priority queue"
+          },
+          "body": {
+            "ar": [
+              "`heapq` بيحول list لـ **min-heap**: `heappush`/`heappop` بـ O(log n) و`heap[0]` هو الأصغر دايمًا. للـ max-heap خزّن السالب. `nlargest(k, xs)` و`nsmallest` أسرع من sort كامل لما k صغير.",
+              "الـ heap مناسب لـ top-k، دمج sorted streams (`heapq.merge`)، وأولويات المهام (Dijkstra, schedulers). للـ ties ضيف counter في الـ tuple عشان متقارنش objects مش قابلة للمقارنة."
+            ],
+            "en": [
+              "`heapq` turns a list into a **min-heap**: `heappush`/`heappop` are O(log n) and `heap[0]` is always the smallest. For a max-heap store negatives. `nlargest(k, xs)` and `nsmallest` beat a full sort when k is small.",
+              "Heaps fit top-k, merging sorted streams (`heapq.merge`) and task priorities (Dijkstra, schedulers). For ties add a counter in the tuple so uncomparable objects are never compared."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import heapq, itertools\ntasks = []\ncounter = itertools.count()\nfor prio, name in [(2, \"email\"), (1, \"deploy\"), (2, \"report\"), (3, \"lunch\")]:\n    heapq.heappush(tasks, (prio, next(counter), name))\nwhile tasks:\n    prio, _, name = heapq.heappop(tasks)\n    print(prio, name)\n# 1 deploy\n# 2 email\n# 2 report\n# 3 lunch\nprint(heapq.nlargest(3, [7, 2, 9, 4, 11]))         # [11, 9, 7]\nprint(list(heapq.merge([1, 4, 7], [2, 3, 9])))     # [1, 2, 3, 4, 7, 9]"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "sort هو Timsort: stable و O(n log n).",
+          "key بيتحسب مرة لكل عنصر.",
+          "bisect للبحث في list مرتبة بـ O(log n).",
+          "heapq للـ priority queue وtop-k."
+        ],
+        "en": [
+          "sort is Timsort: stable and O(n log n).",
+          "key is computed once per element.",
+          "bisect searches a sorted list in O(log n).",
+          "heapq is for priority queues and top-k."
+        ]
+      },
+      "related": [
+        "python-l05"
+      ],
+      "part": "p2"
     },
     {
       "id": "python-c09",
@@ -829,7 +1422,8 @@
         "python-l17",
         "python-l18",
         "python-l19"
-      ]
+      ],
+      "part": "p3"
     },
     {
       "id": "python-c10",
@@ -921,7 +1515,299 @@
         "python-l20",
         "python-l21",
         "python-l22"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "python-c23",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Enum و NamedTuple والـ immutability",
+        "en": "Enum, NamedTuple and immutability"
+      },
+      "intro": {
+        "ar": "بدل strings وأرقام سحرية، استخدم أنواع معبرة: Enum للقيم الثابتة، NamedTuple والـ frozen dataclasses للبيانات اللي مش بتتغير.",
+        "en": "Instead of magic strings and numbers, use expressive types: Enum for fixed values, NamedTuple and frozen dataclasses for data that should not change."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Enum",
+            "en": "Enum"
+          },
+          "body": {
+            "ar": [
+              "`enum.Enum` بيعرّف مجموعة قيم ثابتة بأسماء. الأعضاء singletons فتقارنهم بـ `is`. `.name` و`.value`، وتقدر تدخل بالقيمة `Color(1)` أو بالاسم `Color[\"RED\"]`. `IntEnum` بيتصرف كـ int، و`StrEnum` (3.11+) كـ str، و`Flag` لتجميع bits، و`auto()` بتولد القيم.",
+              "الـ Enum يمنع الأخطاء الإملائية ويخلي الـ match/IDE يكتشفوا الحالات."
+            ],
+            "en": [
+              "`enum.Enum` defines a fixed set of named values. Members are singletons so compare with `is`. Use `.name` and `.value`, and look up by value `Color(1)` or by name `Color[\"RED\"]`. `IntEnum` behaves like int, `StrEnum` (3.11+) like str, `Flag` combines bits, and `auto()` generates values.",
+              "Enums prevent typos and let match/IDEs detect the cases."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from enum import Enum, IntEnum, StrEnum, Flag, auto\n\nclass Status(StrEnum):\n    PENDING = auto()\n    PAID = auto()\n    def is_final(self):\n        return self is Status.PAID\n\nprint(Status.PAID, Status(\"pending\"), Status.PAID.is_final())   # paid pending True\nprint(Status.PAID == \"paid\")                                    # True (StrEnum)\nprint([s.name for s in Status])                                 # ['PENDING', 'PAID']\n\nclass Perm(Flag):\n    R = auto(); W = auto(); X = auto()\nrw = Perm.R | Perm.W\nprint(Perm.W in rw, Perm.X in rw, rw)    # True False Perm.R|W\ntry:\n    Status(\"shipped\")\nexcept ValueError as e:\n    print(\"ValueError:\", e)              # ValueError: 'shipped' is not a valid Status"
+          }
+        },
+        {
+          "heading": {
+            "ar": "namedtuple و NamedTuple",
+            "en": "namedtuple and NamedTuple"
+          },
+          "body": {
+            "ar": [
+              "`typing.NamedTuple` بتعمل tuple بأسماء حقول: immutable، خفيفة، بتتفك (unpack) وبتتعدّد عليها، ومناسبة كـ return value من function. `_replace()` بتعمل نسخة معدلة و`_asdict()` بتحول لـ dict.",
+              "الفرق عن الـ dataclass: NamedTuple هي tuple فعلاً (indexable, hashable)، والـ dataclass أكتر مرونة (methods, defaults, mutable)."
+            ],
+            "en": [
+              "`typing.NamedTuple` makes a tuple with named fields: immutable, lightweight, unpackable and iterable, ideal as a function return value. `_replace()` makes a modified copy and `_asdict()` converts to a dict.",
+              "Difference from a dataclass: a NamedTuple really is a tuple (indexable, hashable) while a dataclass is more flexible (methods, defaults, mutable)."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from typing import NamedTuple\n\nclass Point(NamedTuple):\n    x: float\n    y: float = 0.0\n    def dist(self):\n        return (self.x ** 2 + self.y ** 2) ** 0.5\n\np = Point(3, 4)\nx, y = p                      # unpacking works\nprint(p, p[0], p.dist())      # Point(x=3, y=4) 3 5.0\nq = p._replace(y=0)\nprint(q, q._asdict())         # Point(x=3, y=0) {'x': 3, 'y': 0}\ntry:\n    p.x = 10\nexcept AttributeError as e:\n    print(\"immutable:\", e)    # immutable: can't set attribute\nprint({p: \"key\"}[Point(3, 4)])   # key  (hashable)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "frozen dataclass و MappingProxy و frozenset",
+            "en": "Frozen dataclass, MappingProxyType and frozenset"
+          },
+          "body": {
+            "ar": [
+              "`@dataclass(frozen=True)` بيمنع تعديل الحقول وبيخلي الـ object hashable: ممتاز كـ value object أو dict key. `frozenset` هو set immutable. `types.MappingProxyType` بيدّي view للقراءة فقط على dict.",
+              "الـ immutability بتقلل الـ bugs في الـ shared state والـ concurrency وبتسهل الـ caching."
+            ],
+            "en": [
+              "`@dataclass(frozen=True)` forbids changing fields and makes the object hashable: great as a value object or dict key. `frozenset` is an immutable set. `types.MappingProxyType` gives a read-only view over a dict.",
+              "Immutability reduces bugs with shared state and concurrency and makes caching easier."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from dataclasses import dataclass, replace, FrozenInstanceError\nfrom types import MappingProxyType\n\n@dataclass(frozen=True)\nclass Money:\n    amount: int\n    currency: str = \"EGP\"\n\nm = Money(100)\ntry:\n    m.amount = 5\nexcept FrozenInstanceError:\n    print(\"cannot modify\")            # cannot modify\nprint(replace(m, amount=250))         # Money(amount=250, currency='EGP')\nprint(len({m, Money(100)}))           # 1  (hashable, equal)\n\nconfig = {\"debug\": False}\nview = MappingProxyType(config)\nprint(view[\"debug\"])                  # False\ntry:\n    view[\"debug\"] = True\nexcept TypeError as e:\n    print(\"read-only:\", e)            # read-only: 'mappingproxy' object does not support item assignment\nprint(frozenset([1, 2, 2]))           # frozenset({1, 2})"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Enum بدل strings وأرقام سحرية.",
+          "NamedTuple للـ return values الخفيفة.",
+          "frozen dataclass كـ value object hashable.",
+          "الـ immutability بتبسط الـ concurrency والـ caching."
+        ],
+        "en": [
+          "Enum instead of magic strings and numbers.",
+          "NamedTuple for light return values.",
+          "Frozen dataclass as a hashable value object.",
+          "Immutability simplifies concurrency and caching."
+        ]
+      },
+      "related": [
+        "python-l22",
+        "python-l02"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "python-c24",
+      "level": "intermediate",
+      "title": {
+        "ar": "تصميم الـ OOP: ABC و Protocol و composition و __slots__",
+        "en": "OOP design: ABC, Protocol, composition and __slots__"
+      },
+      "intro": {
+        "ar": "بعد ما فهمت الـ classes، السؤال هو تصممها إزاي: abstractions واضحة، composition قبل الوراثة، وواجهات مرنة.",
+        "en": "Once you know classes, the question is how to design them: clear abstractions, composition before inheritance, flexible interfaces."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Abstract Base Classes",
+            "en": "Abstract Base Classes"
+          },
+          "body": {
+            "ar": [
+              "`abc.ABC` مع `@abstractmethod` بتجبر الـ subclasses تنفذ methods معينة: محاولة إنشاء object من class فيها abstract methods ناقصة بتفشل بـ `TypeError`. ده بيعرّف \"عقد\" واضح.",
+              "الـ stdlib فيها ABCs جاهزة في `collections.abc` (`Iterable`, `Mapping`, `Sequence`...): ورث منها وانفذ كام method وتاخد الباقي مجانًا."
+            ],
+            "en": [
+              "`abc.ABC` with `@abstractmethod` forces subclasses to implement certain methods: instantiating a class with missing abstract methods raises `TypeError`. It defines a clear \"contract\".",
+              "The stdlib ships ABCs in `collections.abc` (`Iterable`, `Mapping`, `Sequence`...): inherit and implement a few methods to get the rest free."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from abc import ABC, abstractmethod\n\nclass PaymentGateway(ABC):\n    @abstractmethod\n    def charge(self, amount: float) -> str: ...\n\n    def charge_with_fee(self, amount):          # shared concrete method\n        return self.charge(amount * 1.02)\n\nclass Stripe(PaymentGateway):\n    def charge(self, amount):\n        return f\"stripe charged {amount:.2f}\"\n\nprint(Stripe().charge_with_fee(100))   # stripe charged 102.00\ntry:\n    PaymentGateway()\nexcept TypeError as e:\n    print(\"TypeError:\", e)   # Can't instantiate abstract class PaymentGateway ... abstract method 'charge'\n\nclass Broken(PaymentGateway):\n    pass\ntry:\n    Broken()\nexcept TypeError:\n    print(\"Broken is abstract too\")  # Broken is abstract too"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Duck typing و Protocol",
+            "en": "Duck typing and Protocol"
+          },
+          "body": {
+            "ar": [
+              "Python بتهتم بالسلوك مش النوع: \"لو بيمشي زي البطة ويصوّت زيها فهو بطة\". أي object عنده `.read()` ينفع كـ file-like.",
+              "`typing.Protocol` بيوصف الواجهة المطلوبة **structurally** من غير وراثة: الـ type checker (mypy/pyright) بيتأكد إن النوع عنده الـ methods. ده بيقلل الـ coupling وبيخلي الاختبار أسهل (تمرر fake)."
+            ],
+            "en": [
+              "Python cares about behaviour, not type: \"if it walks like a duck and quacks like a duck\". Any object with `.read()` works as file-like.",
+              "`typing.Protocol` describes the required interface **structurally**, without inheritance: the type checker (mypy/pyright) verifies the type has the methods. This reduces coupling and makes testing easier (pass a fake)."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from typing import Protocol, runtime_checkable\n\n@runtime_checkable\nclass Notifier(Protocol):\n    def send(self, to: str, text: str) -> None: ...\n\nclass EmailNotifier:                 # no inheritance needed\n    def send(self, to, text):\n        print(f\"email to {to}: {text}\")\n\nclass FakeNotifier:\n    def __init__(self): self.sent = []\n    def send(self, to, text): self.sent.append((to, text))\n\ndef welcome(user: str, notifier: Notifier):\n    notifier.send(user, \"welcome!\")\n\nwelcome(\"sara\", EmailNotifier())     # email to sara: welcome!\nfake = FakeNotifier()\nwelcome(\"ali\", fake)\nprint(fake.sent)                     # [('ali', 'welcome!')]\nprint(isinstance(fake, Notifier))    # True (runtime_checkable checks the methods exist)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Composition و mixins و __slots__",
+            "en": "Composition, mixins and __slots__"
+          },
+          "body": {
+            "ar": [
+              "\"Composition over inheritance\": بدل ما تعمل `class Car(Engine)` خلي الـ Car **تحتوي** Engine. الوراثة للعلاقة \"is-a\" الحقيقية فقط. الـ mixin هو class صغير بيضيف سلوك واحد (زي `JsonMixin`) ويتورث مع غيره، وده بيشتغل بفضل الـ MRO.",
+              "`__slots__` بتمنع الـ `__dict__` لكل instance: ذاكرة أقل وسرعة وصول أحسن، لكن مفيش attributes جديدة وتعقيد مع الوراثة. استخدمه لما عندك ملايين objects."
+            ],
+            "en": [
+              "\"Composition over inheritance\": instead of `class Car(Engine)` let the Car **contain** an Engine. Use inheritance only for a true \"is-a\" relation. A mixin is a small class adding one behaviour (like `JsonMixin`) inherited alongside others, which works thanks to the MRO.",
+              "`__slots__` removes the per-instance `__dict__`: less memory and faster attribute access, but no new attributes and some inheritance complexity. Use it when you have millions of objects."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import json, sys\n\nclass JsonMixin:\n    def to_json(self):\n        return json.dumps(self.__dict__)\n\nclass Engine:\n    def start(self): return \"vroom\"\n\nclass Car(JsonMixin):\n    def __init__(self, name):\n        self.name = name\n        self.engine = Engine()          # composition: Car HAS an Engine\n    def start(self): return f\"{self.name}: {self.engine.start()}\"\n\nc = Car(\"fiat\")\nprint(c.start())                        # fiat: vroom\nprint(json.dumps({\"name\": c.name}), Car.__mro__[1].__name__)  # {\"name\": \"fiat\"} JsonMixin\n\nclass P1:\n    def __init__(self): self.x, self.y = 1, 2\nclass P2:\n    __slots__ = (\"x\", \"y\")\n    def __init__(self): self.x, self.y = 1, 2\nprint(hasattr(P1(), \"__dict__\"), hasattr(P2(), \"__dict__\"))   # True False\ntry:\n    P2().z = 3\nexcept AttributeError:\n    print(\"no new attributes with __slots__\")   # no new attributes with __slots__"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "ABC بيفرض عقد: abstract methods لازم تتنفذ.",
+          "Duck typing + Protocol = واجهات مرنة بدون وراثة.",
+          "composition أحسن من الوراثة لمعظم الحالات.",
+          "__slots__ لتوفير الذاكرة مع ملايين الـ objects."
+        ],
+        "en": [
+          "ABC enforces a contract: abstract methods must be implemented.",
+          "Duck typing + Protocol = flexible interfaces without inheritance.",
+          "Composition beats inheritance in most cases.",
+          "__slots__ saves memory with millions of objects."
+        ]
+      },
+      "related": [
+        "python-l19",
+        "python-l17",
+        "python-l20"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "python-c25",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Data Model المتقدم: descriptors و __getattr__ و metaclasses",
+        "en": "Advanced data model: descriptors, __getattr__ and metaclasses"
+      },
+      "intro": {
+        "ar": "ده الجزء اللي بيشرح إزاي Python نفسها بتبني @property والـ ORMs والـ frameworks. مش هتكتبه كل يوم، لكن لازم تفهمه.",
+        "en": "This explains how Python itself builds @property and ORMs and frameworks. You will not write it daily, but you must understand it."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Attribute lookup و __getattr__ و __setattr__",
+            "en": "Attribute lookup, __getattr__ and __setattr__"
+          },
+          "body": {
+            "ar": [
+              "لما تكتب `obj.x` Python بتدور: data descriptors على الـ class، ثم `obj.__dict__`، ثم non-data descriptors والـ class attributes، وآخر حاجة `__getattr__` (بتتنده **بس** لو مفيش attribute بالاسم ده). أما `__getattribute__` فبتتنده دايمًا.",
+              "`__setattr__` بتتنده عند كل assignment: استخدمها للـ validation، ونادي `super().__setattr__` عشان متدخلش في recursion لا نهائي.",
+              "`__getattr__` ممتازة للـ proxies والـ lazy attributes، لكن ارمي `AttributeError` للأسماء اللي مش بتعرفها."
+            ],
+            "en": [
+              "When you write `obj.x`, Python looks up: data descriptors on the class, then `obj.__dict__`, then non-data descriptors and class attributes, and lastly `__getattr__` (called **only** when nothing was found). `__getattribute__` is called every time.",
+              "`__setattr__` runs on every assignment: use it for validation, and call `super().__setattr__` to avoid infinite recursion.",
+              "`__getattr__` is great for proxies and lazy attributes, but raise `AttributeError` for names you do not know."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Config:\n    def __init__(self, **kw):\n        self.__dict__.update(kw)\n    def __getattr__(self, name):          # only when normal lookup fails\n        if name.startswith(\"env_\"):\n            return f\"<{name[4:]} from env>\"\n        raise AttributeError(name)\n    def __setattr__(self, name, value):\n        if name == \"port\" and not 0 < value < 65536:\n            raise ValueError(\"bad port\")\n        super().__setattr__(name, value)\n\nc = Config(host=\"db\", port=5432)\nprint(c.host, c.env_HOME)         # db <HOME from env>\ntry:\n    c.port = 99999\nexcept ValueError as e:\n    print(\"ValueError:\", e)       # ValueError: bad port\ntry:\n    c.missing\nexcept AttributeError as e:\n    print(\"AttributeError:\", e)   # AttributeError: missing"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Descriptors",
+            "en": "Descriptors"
+          },
+          "body": {
+            "ar": [
+              "الـ descriptor هو object عنده `__get__` و/أو `__set__` و/أو `__delete__` وبيتحط كـ attribute على **class**. ده الآلية اللي وراء `property` و`classmethod` و`staticmethod` وحتى الـ methods العادية (الـ function نفسها descriptor بتحوّل نفسها لـ bound method).",
+              "`__set_name__` بتعرّفه اسم الـ attribute اللي اتحط عليه. استخدم descriptor لما تحتاج نفس الـ validation على attributes كتير بدل تكرار `@property`."
+            ],
+            "en": [
+              "A descriptor is an object with `__get__` and/or `__set__` and/or `__delete__` placed as an attribute on a **class**. It is the mechanism behind `property`, `classmethod`, `staticmethod` and even normal methods (a function is itself a descriptor that turns into a bound method).",
+              "`__set_name__` tells it the attribute name it was assigned to. Use a descriptor when you need the same validation on many attributes instead of repeating `@property`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Positive:\n    def __set_name__(self, owner, name):\n        self.private = \"_\" + name\n    def __get__(self, obj, objtype=None):\n        if obj is None:\n            return self                  # accessed on the class\n        return getattr(obj, self.private)\n    def __set__(self, obj, value):\n        if value <= 0:\n            raise ValueError(f\"{self.private[1:]} must be positive\")\n        setattr(obj, self.private, value)\n\nclass Product:\n    price = Positive()\n    qty = Positive()\n    def __init__(self, price, qty):\n        self.price, self.qty = price, qty\n\np = Product(10, 3)\nprint(p.price * p.qty)       # 30\ntry:\n    p.qty = -1\nexcept ValueError as e:\n    print(e)                 # qty must be positive\nprint(type(Product.price).__name__)   # Positive"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Metaclasses و __init_subclass__ و class decorators",
+            "en": "Metaclasses, __init_subclass__ and class decorators"
+          },
+          "body": {
+            "ar": [
+              "الـ class نفسها object، ونوعها هو الـ **metaclass** (الافتراضي `type`). الـ metaclass بتتحكم في إنشاء الـ classes: بتعدل الـ attributes أو بتسجل الـ class في registry. ده اللي بتعمله Django models وSQLAlchemy.",
+              "لكن في أغلب الحالات فيه بدائل أبسط: `__init_subclass__` (تتنده لما حد يورث من الـ class) أو class decorator. قاعدة: \"لو مش متأكد إنك محتاج metaclass، فمش محتاجها\"."
+            ],
+            "en": [
+              "A class is itself an object and its type is the **metaclass** (default `type`). A metaclass controls class creation: it can alter attributes or register the class in a registry. This is what Django models and SQLAlchemy do.",
+              "But there are usually simpler alternatives: `__init_subclass__` (called when someone subclasses) or a class decorator. Rule: \"if you are not sure you need a metaclass, you do not\"."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Plugin:\n    registry = {}\n    def __init_subclass__(cls, name=None, **kw):\n        super().__init_subclass__(**kw)\n        Plugin.registry[name or cls.__name__.lower()] = cls\n\nclass Csv(Plugin): pass\nclass Json(Plugin, name=\"js\"): pass\nprint(sorted(Plugin.registry))       # ['csv', 'js']\n\nclass UpperAttrs(type):\n    def __new__(mcls, name, bases, ns):\n        ns = {k if k.startswith(\"__\") else k.upper(): v for k, v in ns.items()}\n        return super().__new__(mcls, name, bases, ns)\n\nclass Model(metaclass=UpperAttrs):\n    table = \"users\"\nprint(Model.TABLE, hasattr(Model, \"table\"))   # users False\nprint(type(Model).__name__, type(type).__name__)  # UpperAttrs type"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "__getattr__ بتتنده بس لما الـ lookup يفشل.",
+          "descriptor = الآلية وراء property والـ methods.",
+          "metaclass بتتحكم في إنشاء الـ class.",
+          "__init_subclass__ وclass decorators بدائل أبسط."
+        ],
+        "en": [
+          "__getattr__ runs only when lookup fails.",
+          "A descriptor is the mechanism behind property and methods.",
+          "A metaclass controls class creation.",
+          "__init_subclass__ and class decorators are simpler alternatives."
+        ]
+      },
+      "related": [
+        "python-l20",
+        "python-l21"
+      ],
+      "part": "p3"
     },
     {
       "id": "python-c11",
@@ -995,7 +1881,392 @@
       "related": [
         "python-l27",
         "python-l16"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "python-c18",
+      "level": "basics",
+      "title": {
+        "ar": "الملفات و pathlib و JSON و CSV",
+        "en": "Files, pathlib, JSON and CSV"
+      },
+      "intro": {
+        "ar": "أي برنامج حقيقي بيقرأ ويكتب ملفات. الأدوات الحديثة (pathlib, json, csv) بتخلي ده آمن وبسيط.",
+        "en": "Any real program reads and writes files. The modern tools (pathlib, json, csv) make this safe and simple."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "open و with و الـ modes",
+            "en": "open, with and modes"
+          },
+          "body": {
+            "ar": [
+              "دايمًا افتح الملفات بـ `with open(path, mode, encoding=...)` عشان يتقفل تلقائيًا حتى لو حصل exception. الـ modes: `r` قراءة، `w` كتابة (بتمسح)، `a` إضافة، `x` إنشاء (يفشل لو موجود)، و`b` للـ binary.",
+              "الملف iterable: `for line in f` بيقرأ سطر سطر من غير ما يحمل الملف كله في الذاكرة. و`f.read()` بيحمله كله.",
+              "الملفات الكبيرة: اقرأ chunks أو lines. وللـ binary استخدم `rb`/`wb`."
+            ],
+            "en": [
+              "Always open files with `with open(path, mode, encoding=...)` so they close automatically even on exceptions. Modes: `r` read, `w` write (truncates), `a` append, `x` exclusive create (fails if it exists), `b` for binary.",
+              "A file is iterable: `for line in f` reads line by line without loading everything. `f.read()` loads it all.",
+              "For big files read chunks or lines. For binary use `rb`/`wb`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import tempfile, os\npath = os.path.join(tempfile.mkdtemp(), \"notes.txt\")\nwith open(path, \"w\", encoding=\"utf-8\") as f:\n    f.write(\"first\\nsecond\\n\")\n    print(\"third\", file=f)\nwith open(path, encoding=\"utf-8\") as f:\n    for lineno, line in enumerate(f, 1):\n        print(lineno, line.rstrip())\n# 1 first\n# 2 second\n# 3 third\nwith open(path, \"a\", encoding=\"utf-8\") as f:\n    f.write(\"fourth\\n\")\nwith open(path, encoding=\"utf-8\") as f:\n    print(len(f.read().splitlines()))   # 4"
+          },
+          "tip": {
+            "ar": "`w` بيمسح الملف فورًا: استخدم `x` أو اكتب في temp ثم rename لو الملف مهم.",
+            "en": "`w` truncates immediately: use `x`, or write to a temp file then rename, if the file matters."
+          }
+        },
+        {
+          "heading": {
+            "ar": "pathlib",
+            "en": "pathlib"
+          },
+          "body": {
+            "ar": [
+              "`pathlib.Path` بتمثل المسارات كـ objects: العملية `/` بتدمج الأجزاء بشكل portable بين Windows وLinux. بتديك `.read_text()`, `.write_text()`, `.exists()`, `.mkdir(parents=True, exist_ok=True)`, `.glob()`, `.iterdir()`, `.suffix`, `.stem`, `.parent`.",
+              "ده أنضف من `os.path.join` وجمع الـ strings."
+            ],
+            "en": [
+              "`pathlib.Path` models paths as objects: the `/` operator joins parts portably across Windows and Linux. It gives you `.read_text()`, `.write_text()`, `.exists()`, `.mkdir(parents=True, exist_ok=True)`, `.glob()`, `.iterdir()`, `.suffix`, `.stem`, `.parent`.",
+              "It is cleaner than `os.path.join` and string concatenation."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from pathlib import Path\nimport tempfile\nroot = Path(tempfile.mkdtemp())\nlogs = root / \"app\" / \"logs\"\nlogs.mkdir(parents=True, exist_ok=True)\n(logs / \"a.log\").write_text(\"hello\\n\", encoding=\"utf-8\")\n(logs / \"b.txt\").write_text(\"x\", encoding=\"utf-8\")\np = logs / \"a.log\"\nprint(p.name, p.stem, p.suffix)                  # a.log a .log\nprint(p.parent.name)                             # logs\nprint(sorted(x.name for x in logs.glob(\"*.log\")))  # ['a.log']\nprint(p.read_text(encoding=\"utf-8\").strip())     # hello\nprint(p.exists(), (logs / \"none\").exists())      # True False\nprint(p.with_suffix(\".bak\").name)                # a.bak"
+          }
+        },
+        {
+          "heading": {
+            "ar": "JSON و CSV",
+            "en": "JSON and CSV"
+          },
+          "body": {
+            "ar": [
+              "`json.dumps/loads` للـ strings و`json.dump/load` للملفات. JSON بيدعم dict/list/str/number/bool/None بس: للأنواع التانية (datetime, Decimal) استخدم `default=` أو حوّلها يدويًا. `indent=2` و`ensure_ascii=False` (للعربي) و`sort_keys=True` مفيدين.",
+              "`csv.DictReader/DictWriter` بتتعامل مع الـ quoting والـ commas داخل الحقول، فمتعملش split(\",\") بنفسك. افتح الملف بـ `newline=\"\"`."
+            ],
+            "en": [
+              "`json.dumps/loads` work on strings and `json.dump/load` on files. JSON only supports dict/list/str/number/bool/None: for other types (datetime, Decimal) pass `default=` or convert manually. `indent=2`, `ensure_ascii=False` (for Arabic) and `sort_keys=True` are handy.",
+              "`csv.DictReader/DictWriter` handle quoting and commas inside fields, so never `split(\",\")` yourself. Open the file with `newline=\"\"`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import json, csv, io\nfrom datetime import date\n\ndoc = {\"name\": \"منى\", \"tags\": [\"a\", \"b\"], \"joined\": date(2024, 5, 1)}\ntext = json.dumps(doc, ensure_ascii=False, default=str)\nprint(text)    # {\"name\": \"منى\", \"tags\": [\"a\", \"b\"], \"joined\": \"2024-05-01\"}\nback = json.loads(text)\nprint(back[\"tags\"], type(back[\"joined\"]).__name__)   # ['a', 'b'] str\n\nbuf = io.StringIO()\nw = csv.DictWriter(buf, fieldnames=[\"id\", \"title\"], lineterminator=\"\\n\")\nw.writeheader()\nw.writerow({\"id\": 1, \"title\": \"Hello, world\"})   # comma handled by quoting\nprint(buf.getvalue().strip())\n# id,title\n# 1,\"Hello, world\"\nrows = list(csv.DictReader(io.StringIO(buf.getvalue())))\nprint(rows)   # [{'id': '1', 'title': 'Hello, world'}]"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "with open(..., encoding=...) دايمًا.",
+          "الملف iterable: اقرأ سطر سطر للملفات الكبيرة.",
+          "pathlib.Path أنضف من os.path.",
+          "json/csv modules بتتعامل مع الـ escaping والـ quoting."
+        ],
+        "en": [
+          "Always with open(..., encoding=...).",
+          "Files are iterable: read line by line for big files.",
+          "pathlib.Path is cleaner than os.path.",
+          "json/csv handle escaping and quoting for you."
+        ]
+      },
+      "related": [
+        "python-l16"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "python-c21",
+      "level": "intermediate",
+      "title": {
+        "ar": "التعبيرات النمطية والتواريخ: re و datetime",
+        "en": "Regular expressions and dates: re and datetime"
+      },
+      "intro": {
+        "ar": "اتنين من أكتر الـ modules استخدامًا في الشغل اليومي: تحليل النصوص بالـ regex والتعامل مع الوقت.",
+        "en": "Two of the most used modules in daily work: parsing text with regex and handling time."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ re module",
+            "en": "The re module"
+          },
+          "body": {
+            "ar": [
+              "`re.search` بيدور في أي مكان، `re.match` من أول النص بس، `re.fullmatch` على النص كله، و`re.findall`/`finditer` بيجيبوا كل التطابقات، و`re.sub` للاستبدال. دايمًا استخدم raw strings `r\"...\"`.",
+              "الـ groups: `(...)` عادي، `(?P<name>...)` مسمّى، `(?:...)` غير ملتقط. الـ quantifiers `*`, `+`, `?` بتبقى greedy؛ ضيف `?` لتبقى lazy. لو هتستخدم نفس الـ pattern كتير استخدم `re.compile`.",
+              "تجنب regex لـ HTML أو بنى متداخلة: استخدم parser. وانتبه من الـ catastrophic backtracking."
+            ],
+            "en": [
+              "`re.search` looks anywhere, `re.match` only at the start, `re.fullmatch` on the whole string, `re.findall`/`finditer` get all matches and `re.sub` replaces. Always use raw strings `r\"...\"`.",
+              "Groups: `(...)` plain, `(?P<name>...)` named, `(?:...)` non-capturing. Quantifiers `*`, `+`, `?` are greedy; add `?` to make them lazy. Use `re.compile` when reusing a pattern.",
+              "Avoid regex for HTML or nested structures: use a parser. Beware of catastrophic backtracking."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import re\nlog = \"2024-05-01 ERROR user=sara id=42 | 2024-05-02 WARN user=omar id=7\"\npat = re.compile(r\"(?P<date>\\d{4}-\\d{2}-\\d{2}) (?P<level>[A-Z]+) user=(?P<user>\\w+)\")\nfor m in pat.finditer(log):\n    print(m[\"date\"], m[\"level\"], m[\"user\"])\n# 2024-05-01 ERROR sara\n# 2024-05-02 WARN omar\nprint(re.findall(r\"id=(\\d+)\", log))               # ['42', '7']\nprint(re.sub(r\"\\d{4}-(\\d{2})-(\\d{2})\", r\"\\2/\\1\", \"on 2024-05-01\"))  # on 01/05\nprint(re.search(r\"<.+?>\", \"<b>x</b>\").group())    # <b>   (lazy)\nprint(re.search(r\"<.+>\", \"<b>x</b>\").group())     # <b>x</b>   (greedy)\nprint(bool(re.fullmatch(r\"[\\w.+-]+@\\w+\\.\\w+\", \"a.b@site.com\")))  # True"
+          }
+        },
+        {
+          "heading": {
+            "ar": "datetime و timezones",
+            "en": "datetime and timezones"
+          },
+          "body": {
+            "ar": [
+              "`date`, `time`, `datetime`, `timedelta`. الـ datetime ممكن يكون **naive** (من غير timezone) أو **aware**. القاعدة: خزّن ودوّر في UTC، وحوّل للـ timezone المحلي عند العرض فقط. استخدم `zoneinfo.ZoneInfo` (stdlib من 3.9).",
+              "- `strftime` للتنسيق و`strptime` للقراءة من string",
+              "- `datetime.now(timezone.utc)` بدل `utcnow()` (deprecated من 3.12)",
+              "- `fromisoformat` و`isoformat` للتبادل (JSON/APIs)",
+              "الطرح بين datetimes بيدّي `timedelta`."
+            ],
+            "en": [
+              "`date`, `time`, `datetime`, `timedelta`. A datetime can be **naive** (no timezone) or **aware**. Rule: store and compute in UTC, convert to local only for display. Use `zoneinfo.ZoneInfo` (stdlib since 3.9).",
+              "- `strftime` formats and `strptime` parses strings",
+              "- `datetime.now(timezone.utc)` instead of `utcnow()` (deprecated since 3.12)",
+              "- `fromisoformat` and `isoformat` for interchange (JSON/APIs)",
+              "Subtracting datetimes gives a `timedelta`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from datetime import datetime, timedelta, timezone, date\n\nstart = datetime(2024, 3, 10, 12, 0, tzinfo=timezone.utc)\nprint(start.isoformat())                         # 2024-03-10T12:00:00+00:00\ncairo = start.astimezone(timezone(timedelta(hours=2)))   # fixed UTC+2 (use ZoneInfo(\"Africa/Cairo\") with tzdata)\nprint(cairo.strftime(\"%Y-%m-%d %H:%M\"))          # 2024-03-10 14:00\nlater = start + timedelta(days=30, hours=3)\nprint(later.date(), (later - start).days)        # 2024-04-09 30\nprint(datetime.strptime(\"05/01/2024\", \"%d/%m/%Y\").date())   # 2024-01-05\nprint(date(2024, 2, 29).weekday())               # 3  (Thursday; Monday is 0)\nprint(datetime.fromisoformat(\"2024-05-01T10:30:00\").hour)   # 10\nnaive = datetime(2024, 1, 1)\ntry:\n    naive - start\nexcept TypeError as e:\n    print(\"TypeError:\", e)   # can't subtract offset-naive and offset-aware datetimes"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "استخدم raw strings والـ named groups في regex.",
+          "greedy مقابل lazy: ضيف ? للـ lazy.",
+          "خزّن الوقت aware بـ UTC وحوّل عند العرض.",
+          "zoneinfo و fromisoformat في الـ stdlib."
+        ],
+        "en": [
+          "Use raw strings and named groups in regex.",
+          "greedy vs lazy: add ? for lazy.",
+          "Store aware UTC time, convert on display.",
+          "zoneinfo and fromisoformat are in the stdlib."
+        ]
+      },
+      "related": [],
+      "part": "p4"
+    },
+    {
+      "id": "python-c22",
+      "level": "intermediate",
+      "title": {
+        "ar": "أدوات النظام: logging و argparse و os و subprocess",
+        "en": "System tools: logging, argparse, os and subprocess"
+      },
+      "intro": {
+        "ar": "بتحتاجهم لما تحول script لأداة حقيقية: تسجّل اللي بيحصل، تاخد arguments، وتتعامل مع الـ OS.",
+        "en": "You need these when turning a script into a real tool: log what happens, take arguments, and talk to the OS."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "logging بدل print",
+            "en": "logging instead of print"
+          },
+          "body": {
+            "ar": [
+              "الـ `logging` بيديك levels (DEBUG < INFO < WARNING < ERROR < CRITICAL)، handlers (console, file)، formatters، وتحكم من بره. كل module بياخد logger باسمه: `logger = logging.getLogger(__name__)`، وبيتم الإعداد مرة واحدة في نقطة الدخول (`basicConfig`).",
+              "استخدم `logger.exception(...)` جوه `except` عشان يسجل الـ traceback، واستخدم lazy formatting `logger.info(\"x=%s\", x)`."
+            ],
+            "en": [
+              "`logging` gives you levels (DEBUG < INFO < WARNING < ERROR < CRITICAL), handlers (console, file), formatters and outside control. Every module gets a named logger: `logger = logging.getLogger(__name__)`, configured once at the entry point (`basicConfig`).",
+              "Use `logger.exception(...)` inside `except` to record the traceback, and lazy formatting `logger.info(\"x=%s\", x)`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import logging, sys\nlogging.basicConfig(stream=sys.stdout, level=logging.INFO,\n                    format=\"%(levelname)s %(name)s: %(message)s\")\nlog = logging.getLogger(\"payments\")\nlog.debug(\"hidden: below INFO\")\nlog.info(\"charging user=%s amount=%.2f\", \"sara\", 9.5)\nlog.warning(\"retrying\")\ntry:\n    1 / 0\nexcept ZeroDivisionError:\n    log.exception(\"charge failed\")   # logs ERROR + traceback\n# INFO payments: charging user=sara amount=9.50\n# WARNING payments: retrying\n# ERROR payments: charge failed  (followed by the traceback)"
+          },
+          "tip": {
+            "ar": "print مش بيتحكم فيه بـ level ولا بيتوجه لملف: في الـ production استخدم logging.",
+            "en": "print cannot be filtered by level or routed to files: use logging in production."
+          }
+        },
+        {
+          "heading": {
+            "ar": "argparse و sys.argv",
+            "en": "argparse and sys.argv"
+          },
+          "body": {
+            "ar": [
+              "`argparse` بيبني CLI كاملة: positional arguments، options، types، defaults، choices، `--help` تلقائي، ورسائل خطأ. `sys.argv` هو الـ list الخام (الأول اسم الـ script).",
+              "ابني `main(argv=None)` تاخد argv ممكن تمررها في الاختبار، وارجع exit code. بدائل: `click` و`typer` (أسهل) لكنها packages خارجية."
+            ],
+            "en": [
+              "`argparse` builds a full CLI: positional arguments, options, types, defaults, choices, automatic `--help` and error messages. `sys.argv` is the raw list (the first item is the script name).",
+              "Write `main(argv=None)` so tests can pass argv, and return an exit code. Alternatives: `click` and `typer` (friendlier) but they are third-party packages."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import argparse\n\ndef main(argv=None):\n    p = argparse.ArgumentParser(prog=\"resize\", description=\"Resize images\")\n    p.add_argument(\"files\", nargs=\"+\", help=\"input files\")\n    p.add_argument(\"-w\", \"--width\", type=int, default=800)\n    p.add_argument(\"--format\", choices=[\"png\", \"jpg\"], default=\"png\")\n    p.add_argument(\"-v\", \"--verbose\", action=\"store_true\")\n    args = p.parse_args(argv)\n    print(args.files, args.width, args.format, args.verbose)\n    return 0\n\nmain([\"a.jpg\", \"b.jpg\", \"-w\", \"300\", \"-v\"])   # ['a.jpg', 'b.jpg'] 300 png True\ntry:\n    main([\"x\", \"--format\", \"gif\"])\nexcept SystemExit as e:\n    print(\"exit code\", e.code)                # exit code 2 (argparse prints an error)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "os و sys و subprocess",
+            "en": "os, sys and subprocess"
+          },
+          "body": {
+            "ar": [
+              "- `os.environ.get(\"KEY\", default)` لقراءة الـ environment variables (للـ config والـ secrets)",
+              "- `sys.exit(code)` و`sys.platform` و`sys.version_info`",
+              "- `shutil` لنسخ ونقل وحذف الشجرات، و`tempfile` للملفات المؤقتة",
+              "`subprocess.run([...], capture_output=True, text=True, check=True)` بتشغل أمر خارجي. مرر **list** مش string، وماتستخدمش `shell=True` مع input من المستخدم (command injection)."
+            ],
+            "en": [
+              "- `os.environ.get(\"KEY\", default)` reads environment variables (for config and secrets)",
+              "- `sys.exit(code)`, `sys.platform`, `sys.version_info`",
+              "- `shutil` copies, moves and deletes trees; `tempfile` makes temporary files",
+              "`subprocess.run([...], capture_output=True, text=True, check=True)` runs an external command. Pass a **list**, not a string, and avoid `shell=True` with user input (command injection)."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "import os, sys, subprocess\n\nos.environ[\"APP_MODE\"] = \"demo\"\nprint(os.environ.get(\"APP_MODE\"), os.environ.get(\"MISSING\", \"default\"))  # demo default\nprint(sys.version_info >= (3, 9))                                         # True\nr = subprocess.run([sys.executable, \"-c\", \"print('child says hi')\"],\n                   capture_output=True, text=True, check=True)\nprint(r.stdout.strip(), r.returncode)                  # child says hi 0\ntry:\n    subprocess.run([sys.executable, \"-c\", \"raise SystemExit(3)\"], check=True)\nexcept subprocess.CalledProcessError as e:\n    print(\"failed with\", e.returncode)                 # failed with 3"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "logging بدل print مع logger لكل module.",
+          "argparse لبناء CLI وmain(argv) قابلة للاختبار.",
+          "الـ config من environment variables.",
+          "subprocess بـ list وبدون shell=True."
+        ],
+        "en": [
+          "logging instead of print, one logger per module.",
+          "argparse for CLIs, with a testable main(argv).",
+          "Config from environment variables.",
+          "subprocess with a list and no shell=True."
+        ]
+      },
+      "related": [
+        "python-l28"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "python-c34",
+      "level": "intermediate",
+      "title": {
+        "ar": "قواعد البيانات: sqlite3 والـ transactions",
+        "en": "Databases: sqlite3 and transactions"
+      },
+      "intro": {
+        "ar": "أي تطبيق تقريبًا بيتكلم مع database. sqlite3 جاهزة في Python وبتعلمك المبادئ اللي بتنطبق على أي db وأي ORM.",
+        "en": "Almost every app talks to a database. sqlite3 ships with Python and teaches principles that apply to any db and ORM."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الاتصال والـ queries والـ parameters",
+            "en": "Connections, queries and parameters"
+          },
+          "body": {
+            "ar": [
+              "`sqlite3.connect(path)` (أو `\":memory:\"`) بترجع connection، و`cursor.execute(sql, params)`. **ماتبنيش الـ SQL بـ f-string أبدًا** مع input من المستخدم: ده SQL injection. استخدم placeholders `?` والـ driver بيعمل escaping.",
+              "`conn.row_factory = sqlite3.Row` بيخلي الصفوف تتقرأ بالاسم. `fetchone`, `fetchall`, `fetchmany`، و`executemany` للـ bulk inserts."
+            ],
+            "en": [
+              "`sqlite3.connect(path)` (or `\":memory:\"`) returns a connection, and `cursor.execute(sql, params)` runs a query. **Never build SQL with f-strings** from user input: that is SQL injection. Use `?` placeholders and the driver escapes for you.",
+              "`conn.row_factory = sqlite3.Row` allows access by column name. `fetchone`, `fetchall`, `fetchmany`, and `executemany` for bulk inserts."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.row_factory = sqlite3.Row\nconn.execute(\"CREATE TABLE users (id INTEGER PRIMARY KEY, name TEXT, age INT)\")\nconn.executemany(\"INSERT INTO users (name, age) VALUES (?, ?)\",\n                 [(\"sara\", 31), (\"omar\", 25), (\"ali\", 28)])\n\nevil = \"x' OR '1'='1\"\nsafe = conn.execute(\"SELECT * FROM users WHERE name = ?\", (evil,)).fetchall()\nprint(len(safe))                                  # 0  (treated as plain text)\nunsafe = conn.execute(f\"SELECT * FROM users WHERE name = '{evil}'\").fetchall()\nprint(len(unsafe))                                # 3  (injection leaked every row!)\n\nrow = conn.execute(\"SELECT * FROM users WHERE age > ? ORDER BY age\", (26,)).fetchone()\nprint(row[\"name\"], row[\"age\"])                    # ali 28\nprint([tuple(r) for r in conn.execute(\"SELECT name, age FROM users ORDER BY name\")])\n# [('ali', 28), ('omar', 25), ('sara', 31)]"
+          },
+          "tip": {
+            "ar": "الـ placeholders بتحمي القيم بس، مش أسماء الجداول والأعمدة: دول لازم allow-list.",
+            "en": "Placeholders protect values only, not table/column names: those need an allow-list."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ transactions والـ ACID",
+            "en": "Transactions and ACID"
+          },
+          "body": {
+            "ar": [
+              "الـ transaction مجموعة عمليات إما تنجح كلها أو تتلغي كلها (atomic). ACID: Atomicity, Consistency, Isolation, Durability. في sqlite3 الـ connection نفسه context manager: `with conn:` بيعمل **commit** لو نجح و**rollback** لو حصل exception (لكنه مش بيقفل الـ connection).",
+              "مثال كلاسيكي: تحويل فلوس: خصم من حساب وإضافة لآخر لازم يحصلوا مع بعض. استخدم constraints (`CHECK`, `UNIQUE`, `FOREIGN KEY`) كخط دفاع تاني في الـ db."
+            ],
+            "en": [
+              "A transaction is a group of operations that either all succeed or all roll back (atomic). ACID: Atomicity, Consistency, Isolation, Durability. In sqlite3 the connection is a context manager: `with conn:` **commits** on success and **rolls back** on exception (but does not close the connection).",
+              "Classic example: a money transfer: debit one account and credit another must happen together. Use constraints (`CHECK`, `UNIQUE`, `FOREIGN KEY`) as a second line of defence in the db."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE acct (name TEXT PRIMARY KEY, balance INT CHECK (balance >= 0))\")\nconn.executemany(\"INSERT INTO acct VALUES (?, ?)\", [(\"a\", 100), (\"b\", 50)])\nconn.commit()\n\ndef transfer(src, dst, amount):\n    with conn:                                   # commit or rollback as a unit\n        conn.execute(\"UPDATE acct SET balance = balance + ? WHERE name = ?\", (amount, dst))\n        conn.execute(\"UPDATE acct SET balance = balance - ? WHERE name = ?\", (amount, src))\n\ntransfer(\"a\", \"b\", 30)\nprint(conn.execute(\"SELECT * FROM acct ORDER BY name\").fetchall())   # [('a', 70), ('b', 80)]\ntry:\n    transfer(\"a\", \"b\", 500)                      # CHECK fails on the debit\nexcept sqlite3.IntegrityError as e:\n    print(\"rolled back:\", e)                     # rolled back: CHECK constraint failed: balance >= 0\nprint(conn.execute(\"SELECT * FROM acct ORDER BY name\").fetchall())   # [('a', 70), ('b', 80)] unchanged"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ ORM مقابل SQL الخام والـ connection pooling",
+            "en": "ORM vs raw SQL and connection pooling"
+          },
+          "body": {
+            "ar": [
+              "الـ ORM (SQLAlchemy, Django ORM) بيحول الجداول لـ classes: أسرع في التطوير، portable، وبيحمي من injection، لكنه ممكن يخفي queries بطيئة (N+1). الـ SQL الخام أوضح للـ reports المعقدة. الاتنين مقبولين: اعرف تقرأ الـ SQL اللي بيولده الـ ORM.",
+              "الـ connection مكلفة: في الـ web apps استخدم **connection pool** (SQLAlchemy engine بيعمل ده) وماتفتحش connection لكل request. الـ **index** على أعمدة الـ WHERE/JOIN بيحول البحث من O(n) لـ O(log n)، و`EXPLAIN` بيوريك الـ plan."
+            ],
+            "en": [
+              "An ORM (SQLAlchemy, Django ORM) maps tables to classes: faster development, portable, injection-safe, but can hide slow queries (N+1). Raw SQL is clearer for complex reports. Both are fine: learn to read the SQL the ORM generates.",
+              "Connections are expensive: in web apps use a **connection pool** (a SQLAlchemy engine does this) and do not open a connection per request. An **index** on WHERE/JOIN columns turns lookup from O(n) to O(log n), and `EXPLAIN` shows the plan."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import sqlite3\nconn = sqlite3.connect(\":memory:\")\nconn.execute(\"CREATE TABLE logs (id INTEGER PRIMARY KEY, user TEXT, msg TEXT)\")\nconn.executemany(\"INSERT INTO logs (user, msg) VALUES (?, ?)\",\n                 [(f\"u{i % 500}\", \"m\") for i in range(20000)])\nq = \"SELECT count(*) FROM logs WHERE user = 'u7'\"\nplan = lambda: conn.execute(\"EXPLAIN QUERY PLAN \" + q).fetchone()[3]\nprint(plan())                                    # SCAN logs   (full table scan)\nconn.execute(\"CREATE INDEX idx_logs_user ON logs(user)\")\nprint(plan())   # SEARCH logs USING COVERING INDEX idx_logs_user (user=?)\nprint(conn.execute(q).fetchone()[0])             # 40"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "placeholders `?` دايمًا: ماتبنيش SQL بـ f-string.",
+          "with conn: = commit أو rollback تلقائي.",
+          "constraints في الـ db خط دفاع ثاني.",
+          "connection pool وindexes للأداء، وORM مقابل SQL حسب الحالة."
+        ],
+        "en": [
+          "Always `?` placeholders: never build SQL with f-strings.",
+          "with conn: = automatic commit or rollback.",
+          "DB constraints are a second line of defence.",
+          "Connection pool and indexes for performance; ORM vs SQL depends on the case."
+        ]
+      },
+      "related": [
+        "python-l16",
+        "python-l27"
+      ],
+      "part": "p4"
     },
     {
       "id": "python-c12",
@@ -1095,7 +2366,300 @@
         "python-l28",
         "python-l29",
         "python-l30"
-      ]
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "python-c26",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Typing بعمق: generics و Protocol و TypedDict",
+        "en": "Typing in depth: generics, Protocol and TypedDict"
+      },
+      "intro": {
+        "ar": "الـ type hints مش بتتفرض وقت التشغيل، لكن مع mypy/pyright بتلقط bugs قبل الـ production وبتوثق الكود.",
+        "en": "Type hints are not enforced at runtime, but with mypy/pyright they catch bugs before production and document your code."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الأساسيات الحديثة: unions و Optional و collections",
+            "en": "Modern basics: unions, Optional and collections"
+          },
+          "body": {
+            "ar": [
+              "من 3.9/3.10 تقدر تكتب `list[int]` و`dict[str, int]` و`int | None` بدل `List` و`Optional`. `Optional[X]` معناها `X | None` (مش \"parameter اختياري\").",
+              "- `Any` بيطفي الفحص: تجنبه، و`object` أحسن لما مش عارف",
+              "- `Callable[[int, str], bool]` لوصف functions",
+              "- `Literal[\"r\", \"w\"]` لقيم محددة، و`Final` للثوابت",
+              "- الـ type checker بيعمل narrowing بعد `if x is not None`"
+            ],
+            "en": [
+              "From 3.9/3.10 you can write `list[int]`, `dict[str, int]` and `int | None` instead of `List` and `Optional`. `Optional[X]` means `X | None` (not \"optional parameter\").",
+              "- `Any` switches checking off: avoid it, and prefer `object` when unsure",
+              "- `Callable[[int, str], bool]` describes functions",
+              "- `Literal[\"r\", \"w\"]` for exact values, `Final` for constants",
+              "- The type checker narrows after `if x is not None`"
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from typing import Callable, Literal, Final\n\nMAX: Final = 3\n\ndef first_word(text: str | None) -> str:\n    if text is None:              # narrowing: below, text is str\n        return \"\"\n    return text.split()[0] if text.strip() else \"\"\n\ndef apply_all(fns: list[Callable[[int], int]], x: int) -> list[int]:\n    return [f(x) for f in fns]\n\ndef open_mode(m: Literal[\"r\", \"w\"]) -> str:\n    return f\"mode={m}\"\n\nprint(first_word(\"hello world\"), repr(first_word(None)))   # hello ''\nprint(apply_all([lambda n: n + 1, lambda n: n * 2], 5))    # [6, 10]\nprint(open_mode(\"r\"))                                      # mode=r\n# open_mode(\"x\")  # mypy: Argument 1 has incompatible type \"Literal['x']\"\nprint(first_word.__annotations__)   # {'text': str | None, 'return': <class 'str'>}"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Generics و TypeVar و صيغة 3.12",
+            "en": "Generics, TypeVar and the 3.12 syntax"
+          },
+          "body": {
+            "ar": [
+              "الـ generics بتخليك تكتب function أو class تشتغل على أنواع مختلفة مع الحفاظ على العلاقة بينهم: \"بتاخد list من T وبترجع T\". قبل 3.12 كنت بتعرّف `T = TypeVar(\"T\")`.",
+              "من **3.12** (PEP 695): `def first[T](xs: list[T]) -> T:` و`class Stack[T]:` و`type Alias = ...` بصياغة مباشرة من غير TypeVar. وفيه `bound=` لتقييد النوع (`T: Comparable`)."
+            ],
+            "en": [
+              "Generics let a function or class work over different types while keeping the relationship: \"takes a list of T and returns a T\". Before 3.12 you declared `T = TypeVar(\"T\")`.",
+              "From **3.12** (PEP 695): `def first[T](xs: list[T]) -> T:`, `class Stack[T]:` and `type Alias = ...` with direct syntax and no TypeVar. A bound restricts the type (`T: Comparable`)."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Stack[T]:\n    def __init__(self) -> None:\n        self._items: list[T] = []\n    def push(self, item: T) -> None:\n        self._items.append(item)\n    def pop(self) -> T:\n        return self._items.pop()\n\ndef first[T](xs: list[T]) -> T:\n    return xs[0]\n\ntype Pair[K, V] = tuple[K, V]\n\ns = Stack[int]()\ns.push(1); s.push(2)\nprint(s.pop())                  # 2\n# s.push(\"x\")  # mypy error: Argument 1 has incompatible type \"str\"; expected \"int\"\nprint(first([\"a\", \"b\"]))        # a\np: Pair[str, int] = (\"age\", 30)\nprint(p)                        # ('age', 30)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "TypedDict و dataclass و runtime validation",
+            "en": "TypedDict, dataclass and runtime validation"
+          },
+          "body": {
+            "ar": [
+              "`TypedDict` بيوصف شكل dict (مفاتيح وأنواعها) لبيانات JSON، لكنه مجرد type hint: وقت التشغيل لسه dict عادي. `Required`/`NotRequired` للمفاتيح الاختيارية. `@overload` لوصف signatures متعددة. `typing.cast` بتقول للـ checker \"أنا عارف\" وبدون فحص.",
+              "لأن الـ hints مش بتتفرض، للـ input الخارجي (API, config) استخدم مكتبة validation زي **pydantic** اللي بتتحقق وتحوّل وقت التشغيل. شغل `mypy` أو `pyright` في الـ CI."
+            ],
+            "en": [
+              "`TypedDict` describes the shape of a dict (keys and types) for JSON data, but it is only a type hint: at runtime it is a plain dict. `Required`/`NotRequired` mark optional keys. `@overload` describes multiple signatures. `typing.cast` tells the checker \"I know\" with no check.",
+              "Since hints are not enforced, validate external input (API, config) with a library like **pydantic**, which validates and converts at runtime. Run `mypy` or `pyright` in CI."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from typing import TypedDict, NotRequired, get_type_hints\n\nclass User(TypedDict):\n    id: int\n    name: str\n    email: NotRequired[str]\n\nu: User = {\"id\": 1, \"name\": \"Sara\"}\nprint(u, type(u).__name__)                 # {'id': 1, 'name': 'Sara'} dict\nbad: User = {\"id\": \"oops\", \"name\": 5}      # mypy error, but NO error at runtime\nprint(bad)                                 # {'id': 'oops', 'name': 5}\nprint(get_type_hints(User)[\"id\"])          # <class 'int'>\n\ndef validate(data: dict, schema: type) -> list[str]:\n    hints = get_type_hints(schema)\n    return [k for k, t in hints.items()\n            if k in data and not isinstance(data[k], t)]\nprint(validate(bad, User))                 # ['id', 'name']"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "اكتب list[int] و X | None بالصيغة الحديثة.",
+          "3.12: def f[T]() و class C[T]: بدون TypeVar.",
+          "TypedDict وصف فقط، مفيش فحص وقت التشغيل.",
+          "للـ input الخارجي استخدم pydantic، وشغل mypy في الـ CI."
+        ],
+        "en": [
+          "Write list[int] and X | None in modern syntax.",
+          "3.12: def f[T]() and class C[T]: without TypeVar.",
+          "TypedDict is description only, no runtime check.",
+          "Validate external input with pydantic; run mypy in CI."
+        ]
+      },
+      "related": [
+        "python-l30"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "python-c27",
+      "level": "intermediate",
+      "title": {
+        "ar": "الاختبارات بعمق: unittest و pytest و mock",
+        "en": "Testing in depth: unittest, pytest and mock"
+      },
+      "intro": {
+        "ar": "الكود من غير اختبارات مش بيتغير بثقة. تعلم تكتب اختبارات صغيرة وسريعة وتعزل التبعيات الخارجية.",
+        "en": "Code without tests cannot change with confidence. Learn to write small fast tests and isolate external dependencies."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أساسيات الاختبار: assert و unittest",
+            "en": "Testing basics: assert and unittest"
+          },
+          "body": {
+            "ar": [
+              "اختبار الوحدة بيتأكد إن function واحدة بترجع الصح لمدخلات معينة. شكله: Arrange (جهز) → Act (نفذ) → Assert (تأكد). كل اختبار مستقل ومبيعتمدش على ترتيب أو حالة مشتركة.",
+              "`unittest` جاي مع Python (classes + `self.assertEqual`). **pytest** هو الأشهر (بـ `pip install pytest`): اختبارات هي functions عادية بتبدأ بـ `test_` وبتستخدم `assert` العادية مع رسائل فشل تفصيلية. pytest بتشغل اختبارات unittest كمان."
+            ],
+            "en": [
+              "A unit test checks that one function returns the right result for given inputs. Shape: Arrange → Act → Assert. Each test is independent and does not rely on order or shared state.",
+              "`unittest` ships with Python (classes + `self.assertEqual`). **pytest** is the most popular (`pip install pytest`): tests are plain functions starting with `test_` using plain `assert` with detailed failure messages. pytest also runs unittest tests."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import io, unittest\n\ndef slugify(text):\n    return \"-\".join(text.lower().split())\n\nclass TestSlugify(unittest.TestCase):\n    def test_basic(self):\n        self.assertEqual(slugify(\"Hello World\"), \"hello-world\")\n    def test_extra_spaces(self):\n        self.assertEqual(slugify(\"  a   b \"), \"a-b\")\n    def test_empty(self):\n        self.assertEqual(slugify(\"\"), \"\")\n    def test_none_raises(self):\n        with self.assertRaises(AttributeError):\n            slugify(None)\n\nsuite = unittest.TestLoader().loadTestsFromTestCase(TestSlugify)\nresult = unittest.TextTestRunner(stream=io.StringIO()).run(suite)\nprint(\"ran\", result.testsRun, \"failures\", len(result.failures))   # ran 4 failures 0"
+          }
+        },
+        {
+          "heading": {
+            "ar": "pytest: fixtures و parametrize",
+            "en": "pytest: fixtures and parametrize"
+          },
+          "body": {
+            "ar": [
+              "الـ **fixture** هي function بتجهز حاجة (db, client, temp dir) وتحقنها في الاختبار بالاسم، وبتنضف بعد الاختبار بـ `yield`. و`@pytest.mark.parametrize` بتشغل نفس الاختبار على جدول من الحالات. `pytest.raises` لاختبار الـ exceptions.",
+              "ملفات الاختبار `test_*.py` وبتتشغل بـ `pytest`، و`conftest.py` بيشيل fixtures مشتركة. الكود ده مش بيشتغل في الـ sandbox لأنه محتاج pytest."
+            ],
+            "en": [
+              "A **fixture** is a function that prepares something (db, client, temp dir) and injects it by name into the test, cleaning up after the test with `yield`. `@pytest.mark.parametrize` runs the same test over a table of cases. `pytest.raises` tests exceptions.",
+              "Test files are `test_*.py` run with `pytest`, and `conftest.py` holds shared fixtures. This code does not run in the sandbox because it needs pytest."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "# test_cart.py   (run with: pytest -q)\nimport pytest\nfrom cart import Cart\n\n@pytest.fixture\ndef cart():\n    c = Cart()\n    c.add(\"book\", 50)\n    yield c            # test runs here\n    c.clear()          # teardown\n\ndef test_total(cart):\n    assert cart.total() == 50\n\n@pytest.mark.parametrize(\"qty, expected\", [(1, 50), (2, 100), (0, 0)])\ndef test_quantity(cart, qty, expected):\n    assert cart.total_for(\"book\", qty) == expected\n\ndef test_negative_price_rejected():\n    with pytest.raises(ValueError, match=\"negative\"):\n        Cart().add(\"x\", -1)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ mocking: unittest.mock",
+            "en": "Mocking: unittest.mock"
+          },
+          "body": {
+            "ar": [
+              "الـ mock بيستبدل تبعية خارجية (network, db, الوقت) بـ object مزيف تتحكم فيه وتتحقق من استدعاءاته. `Mock`/`MagicMock` بيقبلوا أي attribute، و`return_value` و`side_effect` (لرمي exception أو قيم متتالية)، و`assert_called_once_with`.",
+              "`patch` بتستبدل الاسم **في المكان اللي بيُستخدم فيه** مش اللي اتعرّف فيه. ولا تفرط في الـ mocking: اختبر السلوك مش التنفيذ، وفضّل fakes بسيطة أو dependency injection."
+            ],
+            "en": [
+              "A mock replaces an external dependency (network, db, time) with a controllable fake object you can verify. `Mock`/`MagicMock` accept any attribute, plus `return_value`, `side_effect` (raise an exception or return successive values) and `assert_called_once_with`.",
+              "`patch` replaces the name **where it is used**, not where it is defined. Do not over-mock: test behaviour not implementation, and prefer simple fakes or dependency injection."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from unittest.mock import Mock, patch\n\ndef fetch_user_name(client, uid):\n    resp = client.get(f\"/users/{uid}\")\n    return resp[\"name\"].title()\n\nclient = Mock()\nclient.get.return_value = {\"name\": \"sara ali\"}\nprint(fetch_user_name(client, 7))                 # Sara Ali\nclient.get.assert_called_once_with(\"/users/7\")\nprint(client.get.call_count)                      # 1\n\nflaky = Mock()\nflaky.get.side_effect = [ConnectionError(\"down\"), {\"name\": \"x\"}]\ntry:\n    fetch_user_name(flaky, 1)\nexcept ConnectionError as e:\n    print(\"first call failed:\", e)                # first call failed: down\nprint(fetch_user_name(flaky, 1))                  # X\n\nimport time\ndef now_label():\n    return \"t=\" + str(int(time.time()))\nwith patch(\"time.time\", return_value=1000):\n    print(now_label())                            # t=1000"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Arrange/Act/Assert واختبارات مستقلة.",
+          "pytest: assert عادية + fixtures + parametrize.",
+          "mock بيعزل التبعيات: patch حيث يُستخدم الاسم.",
+          "اختبر السلوك مش التنفيذ الداخلي."
+        ],
+        "en": [
+          "Arrange/Act/Assert, independent tests.",
+          "pytest: plain assert + fixtures + parametrize.",
+          "mock isolates dependencies: patch where the name is used.",
+          "Test behaviour, not internals."
+        ]
+      },
+      "related": [
+        "python-l30"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "python-c31",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Packaging وهيكل المشروع: pyproject و uv و build",
+        "en": "Packaging and project layout: pyproject, uv and build"
+      },
+      "intro": {
+        "ar": "مشروع Python محترف ليه هيكل واضح، ملف إعداد واحد، dependencies متثبتة، وطريقة تشغيل وتوزيع موحدة.",
+        "en": "A professional Python project has a clear layout, one config file, pinned dependencies, and a standard way to run and distribute."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "هيكل المشروع و pyproject.toml",
+            "en": "Project layout and pyproject.toml"
+          },
+          "body": {
+            "ar": [
+              "الـ standard الحديث هو `pyproject.toml` (PEP 621): فيه اسم المشروع، الإصدار، `requires-python`، الـ `dependencies`، الـ optional groups (dev/test)، وإعدادات الأدوات (`[tool.pytest]`, `[tool.ruff]`, `[tool.mypy]`). ده بيحل محل `setup.py` و`requirements.txt` المتفرقة.",
+              "الـ **src layout** (`src/mypkg/`) بيمنع إنك تعمل import للكود من المجلد الحالي بالغلط وبيجبرك تختبر النسخة المتثبتة. الـ `__init__.py` بتعرّف الـ package."
+            ],
+            "en": [
+              "The modern standard is `pyproject.toml` (PEP 621): it holds the project name, version, `requires-python`, `dependencies`, optional groups (dev/test), and tool settings (`[tool.pytest]`, `[tool.ruff]`, `[tool.mypy]`). It replaces `setup.py` and scattered `requirements.txt` files.",
+              "The **src layout** (`src/mypkg/`) prevents accidentally importing code from the current directory and forces you to test the installed version. `__init__.py` defines the package."
+            ]
+          },
+          "example": {
+            "lang": "toml",
+            "runnable": false,
+            "code": "# Project tree\n# myapp/\n# ├── pyproject.toml\n# ├── README.md\n# ├── src/myapp/__init__.py\n# ├── src/myapp/cli.py\n# └── tests/test_cli.py\n\n# pyproject.toml\n[build-system]\nrequires = [\"hatchling\"]\nbuild-backend = \"hatchling.build\"\n\n[project]\nname = \"myapp\"\nversion = \"0.1.0\"\nrequires-python = \">=3.12\"\ndependencies = [\"httpx>=0.27\", \"pydantic>=2\"]\n\n[project.optional-dependencies]\ndev = [\"pytest\", \"ruff\", \"mypy\"]\n\n[project.scripts]\nmyapp = \"myapp.cli:main\"      # creates a `myapp` command\n\n[tool.pytest.ini_options]\ntestpaths = [\"tests\"]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ dependencies: pip و uv و lock files",
+            "en": "Dependencies: pip, uv and lock files"
+          },
+          "body": {
+            "ar": [
+              "`pip install -e .` بيثبت مشروعك في وضع التطوير. الفرق المهم: **dependencies** المكتبة (نطاقات مرنة `>=2,<3`) مقابل **lock file** للتطبيق (إصدارات مثبتة بالضبط + hashes) عشان الـ build يتكرر بنفس النتيجة.",
+              "أدوات حديثة بتدير ده كله: **uv** (سريع جدًا، بيعمل venv وlock بـ `uv.lock` و`uv add`/`uv sync`/`uv run`)، و**poetry**، و**pip-tools**. وللتطبيقات: `pip freeze > requirements.txt` طريقة بدائية. دايمًا جوه virtual environment."
+            ],
+            "en": [
+              "`pip install -e .` installs your project in development mode. The key difference: a library's **dependencies** (flexible ranges `>=2,<3`) vs an application's **lock file** (exact pinned versions + hashes) so builds repeat identically.",
+              "Modern tools manage all of this: **uv** (very fast, creates the venv and a `uv.lock` with `uv add`/`uv sync`/`uv run`), **poetry**, and **pip-tools**. For apps, `pip freeze > requirements.txt` is the primitive way. Always inside a virtual environment."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# --- with uv ---\nuv init myapp && cd myapp\nuv add httpx pydantic          # edits pyproject.toml + uv.lock\nuv add --dev pytest ruff\nuv sync                        # make .venv match the lock file exactly\nuv run pytest                  # run inside the project environment\nuv run python -m myapp\n\n# --- classic pip ---\npython -m venv .venv\nsource .venv/bin/activate      # Windows: .venv\\Scripts\\activate\npip install -e \".[dev]\"\npip freeze > requirements.txt"
+          }
+        },
+        {
+          "heading": {
+            "ar": "البناء والتوزيع و entry points",
+            "en": "Building and publishing, entry points"
+          },
+          "body": {
+            "ar": [
+              "`python -m build` بينتج **wheel** (`.whl` جاهز للتثبيت) و**sdist** (`.tar.gz`)، وبعدين `twine upload` أو `uv publish` للـ PyPI. الـ wheel أسرع في التثبيت لأنه مبنى مسبقًا.",
+              "`python -m mypkg` بيشغل `mypkg/__main__.py`. و`[project.scripts]` بتعمل أوامر CLI. ولحزمة بيانات داخل الـ package استخدم `importlib.resources` مش مسارات نسبية. الـ versioning: SemVer (major.minor.patch)."
+            ],
+            "en": [
+              "`python -m build` produces a **wheel** (`.whl`, ready to install) and an **sdist** (`.tar.gz`), then `twine upload` or `uv publish` to PyPI. A wheel installs faster because it is pre-built.",
+              "`python -m mypkg` runs `mypkg/__main__.py`, and `[project.scripts]` creates CLI commands. For data files inside a package use `importlib.resources`, not relative paths. Versioning: SemVer (major.minor.patch)."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "# src/myapp/__main__.py  ->  python -m myapp\nfrom importlib.resources import files\nimport sys\n\ndef main(argv=None):\n    argv = sys.argv[1:] if argv is None else argv\n    template = files(\"myapp\").joinpath(\"data/welcome.txt\").read_text(encoding=\"utf-8\")\n    print(template.format(name=argv[0] if argv else \"world\"))\n    return 0\n\nif __name__ == \"__main__\":\n    raise SystemExit(main())\n\n# Build & publish:\n#   python -m build            ->  dist/myapp-0.1.0-py3-none-any.whl\n#   twine upload dist/*"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "pyproject.toml هو الـ standard الحديث لكل الإعدادات.",
+          "src layout يمنع import بالغلط.",
+          "lock file للتطبيقات، نطاقات مرنة للمكتبات، uv أسرع أداة.",
+          "wheel + sdist للتوزيع، و[project.scripts] للـ CLI."
+        ],
+        "en": [
+          "pyproject.toml is the modern standard for all config.",
+          "src layout prevents accidental imports.",
+          "Lock file for apps, flexible ranges for libraries; uv is the fastest tool.",
+          "wheel + sdist to publish, [project.scripts] for CLIs."
+        ]
+      },
+      "related": [
+        "python-l29",
+        "python-l28"
+      ],
+      "part": "p5"
     },
     {
       "id": "python-c13",
@@ -1194,7 +2758,204 @@
         "python-l23",
         "python-l24",
         "python-l25"
-      ]
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "python-c28",
+      "level": "advanced",
+      "title": {
+        "ar": "أنماط asyncio: gather و TaskGroup و timeouts",
+        "en": "asyncio patterns: gather, TaskGroup and timeouts"
+      },
+      "intro": {
+        "ar": "بعد ما فهمت الـ event loop، دي الأنماط اللي بتستخدمها في الشغل: تشغيل tasks مع بعض، تحديد concurrency، وإلغاء آمن.",
+        "en": "After understanding the event loop, these are the patterns you use at work: running tasks together, limiting concurrency, and safe cancellation."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "gather و create_task",
+            "en": "gather and create_task"
+          },
+          "body": {
+            "ar": [
+              "`await coro()` بيستنى النتيجة قبل ما يكمل. عشان تشغل أكتر من حاجة **متزامنة** استخدم `asyncio.gather(*coros)` (بترجع النتائج بنفس الترتيب) أو `create_task` اللي بتبدأ الـ coroutine فورًا في الخلفية.",
+              "`gather(..., return_exceptions=True)` بترجع الأخطاء كقيم بدل ما توقف الكل. تذكر: الـ async بيفيد في الـ **I/O waiting** مش في حسابات الـ CPU."
+            ],
+            "en": [
+              "`await coro()` waits for the result before continuing. To run several things **concurrently** use `asyncio.gather(*coros)` (results keep the input order) or `create_task`, which starts the coroutine in the background immediately.",
+              "`gather(..., return_exceptions=True)` returns errors as values instead of aborting everything. Remember: async helps with **I/O waiting**, not CPU computation."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import asyncio, time\n\nasync def fetch(name, delay):\n    await asyncio.sleep(delay)          # simulates a network call\n    if name == \"bad\":\n        raise RuntimeError(\"boom\")\n    return f\"{name} done\"\n\nasync def main():\n    t = time.perf_counter()\n    results = await asyncio.gather(fetch(\"a\", 0.2), fetch(\"b\", 0.2), fetch(\"c\", 0.2))\n    print(results)                                   # ['a done', 'b done', 'c done']\n    print(f\"{time.perf_counter() - t:.1f}s\")         # 0.2s (not 0.6s)\n\n    mixed = await asyncio.gather(fetch(\"a\", 0.1), fetch(\"bad\", 0.1), return_exceptions=True)\n    print(mixed)       # ['a done', RuntimeError('boom')]\n\n    task = asyncio.create_task(fetch(\"bg\", 0.1))     # starts right away\n    print(\"doing other work\")                        # doing other work\n    print(await task)                                # bg done\n\nasyncio.run(main())"
+          }
+        },
+        {
+          "heading": {
+            "ar": "TaskGroup و timeout و الإلغاء",
+            "en": "TaskGroup, timeout and cancellation"
+          },
+          "body": {
+            "ar": [
+              "`asyncio.TaskGroup` (3.11+) بتدير مجموعة tasks بـ structured concurrency: لو واحد فشل بتلغي الباقي وتجمع الأخطاء في `ExceptionGroup` (تتمسك بـ `except*`). ده أأمن من gather وtasks يتيمة.",
+              "`async with asyncio.timeout(sec):` بترمي `TimeoutError` لو العملية اتأخرت. الإلغاء بيتم برمي `CancelledError` جوه الـ task: متبلعهاش، نضّف وارمِها تاني."
+            ],
+            "en": [
+              "`asyncio.TaskGroup` (3.11+) manages a set of tasks with structured concurrency: if one fails it cancels the rest and collects errors into an `ExceptionGroup` (caught with `except*`). Safer than gather and orphan tasks.",
+              "`async with asyncio.timeout(sec):` raises `TimeoutError` if the operation takes too long. Cancellation works by raising `CancelledError` inside the task: do not swallow it, clean up and re-raise."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import asyncio\n\nasync def worker(name, delay, fail=False):\n    try:\n        await asyncio.sleep(delay)\n        if fail:\n            raise ValueError(f\"{name} failed\")\n        print(name, \"ok\")\n    except asyncio.CancelledError:\n        print(name, \"cancelled\")        # cleanup, then re-raise\n        raise\n\nasync def main():\n    try:\n        async with asyncio.TaskGroup() as tg:\n            tg.create_task(worker(\"fast\", 0.05))\n            tg.create_task(worker(\"bad\", 0.1, fail=True))\n            tg.create_task(worker(\"slow\", 1))\n    except* ValueError as eg:\n        print(\"caught:\", [str(e) for e in eg.exceptions])\n    try:\n        async with asyncio.timeout(0.1):\n            await asyncio.sleep(5)\n    except TimeoutError:\n        print(\"timed out\")\n\nasyncio.run(main())\n# fast ok\n# slow cancelled\n# caught: ['bad failed']\n# timed out"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Semaphore و Queue والـ blocking code",
+            "en": "Semaphore, Queue and blocking code"
+          },
+          "body": {
+            "ar": [
+              "`asyncio.Semaphore(n)` بتحدد أقصى عدد عمليات متزامنة (مثلاً 10 requests مع بعض بدل 10,000). `asyncio.Queue` لنمط producer/consumer.",
+              "أي كود **blocking** (زي `time.sleep` أو مكتبة sync أو CPU ثقيل) بيوقف الـ event loop كله. الحل: `await asyncio.to_thread(func, ...)` للـ I/O المتزامن، أو `ProcessPoolExecutor` للـ CPU."
+            ],
+            "en": [
+              "`asyncio.Semaphore(n)` caps the number of concurrent operations (say 10 requests at once instead of 10,000). `asyncio.Queue` implements producer/consumer.",
+              "Any **blocking** code (like `time.sleep`, a sync library or heavy CPU) freezes the whole event loop. Fix: `await asyncio.to_thread(func, ...)` for sync I/O, or a `ProcessPoolExecutor` for CPU."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "import asyncio, time\n\nactive = 0\npeak = 0\nasync def call_api(i, sem):\n    global active, peak\n    async with sem:                      # at most 3 inside at a time\n        active += 1\n        peak = max(peak, active)\n        await asyncio.sleep(0.05)\n        active -= 1\n        return i * 2\n\ndef blocking_work():\n    time.sleep(0.1)                      # would freeze the loop if called directly\n    return \"blocking result\"\n\nasync def main():\n    sem = asyncio.Semaphore(3)\n    out = await asyncio.gather(*(call_api(i, sem) for i in range(10)))\n    print(out, \"peak concurrency:\", peak)   # [0, 2, ..., 18] peak concurrency: 3\n    print(await asyncio.to_thread(blocking_work))   # blocking result\n\n    q = asyncio.Queue()\n    async def producer():\n        for n in range(3):\n            await q.put(n)\n        await q.put(None)\n    async def consumer():\n        while (item := await q.get()) is not None:\n            print(\"got\", item)\n    await asyncio.gather(producer(), consumer())    # got 0 / got 1 / got 2\n\nasyncio.run(main())"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "gather بيشغل coroutines مع بعض، create_task بيبدأ فورًا.",
+          "TaskGroup أأمن: بيلغي الباقي عند الفشل.",
+          "timeout وCancelledError: نضّف وارمِ تاني.",
+          "Semaphore للتحكم، to_thread للـ blocking code."
+        ],
+        "en": [
+          "gather runs coroutines together, create_task starts right away.",
+          "TaskGroup is safer: cancels the rest on failure.",
+          "timeout and CancelledError: clean up and re-raise.",
+          "Semaphore to limit, to_thread for blocking code."
+        ]
+      },
+      "related": [
+        "python-l25",
+        "python-l24"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "python-c29",
+      "level": "advanced",
+      "title": {
+        "ar": "concurrent.futures والـ parallelism العملي",
+        "en": "concurrent.futures and practical parallelism"
+      },
+      "intro": {
+        "ar": "بدل ما تتعامل مع threads و processes مباشرة، الـ executors بتدّيك API واحدة بسيطة. وده الاختيار الصح حسب نوع الشغل.",
+        "en": "Instead of dealing with threads and processes directly, executors give you one simple API. And picking the right one depends on the workload."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "اختيار الأداة: I/O مقابل CPU",
+            "en": "Choosing the tool: I/O vs CPU"
+          },
+          "body": {
+            "ar": [
+              "- **I/O-bound** (network, disk, db): `ThreadPoolExecutor` أو `asyncio`. الـ GIL بيتحرر أثناء الانتظار فالـ threads بتنفع.",
+              "- **CPU-bound** (حسابات، صور، parsing ثقيل): `ProcessPoolExecutor`/`multiprocessing`، لأن كل process ليه interpreter وGIL خاص (من 3.13 فيه free-threaded build تجريبي).",
+              "- أو مكتبات بتشتغل بـ C خارج الـ GIL (NumPy, Polars)",
+              "الـ processes بتنقل البيانات بـ pickle فمحتاجة arguments وresults قابلة للـ pickling، وفيها تكلفة start-up."
+            ],
+            "en": [
+              "- **I/O-bound** (network, disk, db): `ThreadPoolExecutor` or `asyncio`. The GIL is released while waiting so threads work.",
+              "- **CPU-bound** (computation, images, heavy parsing): `ProcessPoolExecutor`/`multiprocessing`, since each process has its own interpreter and GIL (3.13 adds an experimental free-threaded build).",
+              "- or libraries running in C outside the GIL (NumPy, Polars)",
+              "Processes transfer data via pickle so arguments and results must be picklable, and there is start-up cost."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "import time\nfrom concurrent.futures import ThreadPoolExecutor\n\ndef fake_download(url):\n    time.sleep(0.2)              # I/O wait: the GIL is released\n    return f\"{url}: 200\"\n\nurls = [f\"site{i}.com\" for i in range(5)]\nt = time.perf_counter()\nwith ThreadPoolExecutor(max_workers=5) as pool:\n    results = list(pool.map(fake_download, urls))   # keeps input order\nprint(results[0], len(results))                      # site0.com: 200 5\nprint(\"fast\" if time.perf_counter() - t < 0.6 else \"slow\")   # fast (about 0.2s, not 1.0s)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "submit و as_completed والـ Future",
+            "en": "submit, as_completed and Future"
+          },
+          "body": {
+            "ar": [
+              "`pool.submit(fn, *args)` بترجع `Future` تقدر تسأله `.result()` (بترمي الـ exception لو الـ task فشلت) أو `.done()` أو `.cancel()`. `as_completed(futures)` بتديك النتائج بترتيب الانتهاء، و`map` بترتيب الإدخال.",
+              "استخدم `with` عشان الـ executor يستنى ويقفل. وحط `timeout=` على `.result()` عشان متتعلقش للأبد."
+            ],
+            "en": [
+              "`pool.submit(fn, *args)` returns a `Future` you can ask for `.result()` (raises the task's exception if it failed), `.done()` or `.cancel()`. `as_completed(futures)` yields results in completion order, while `map` keeps input order.",
+              "Use `with` so the executor waits and closes. Put `timeout=` on `.result()` so you never hang forever."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "# Threads cannot start in the browser (Pyodide), so run this one locally: python example.py\nimport time\nfrom concurrent.futures import ThreadPoolExecutor, as_completed\n\ndef job(n):\n    time.sleep(0.05 * (5 - n))        # later jobs finish first\n    if n == 3:\n        raise ValueError(\"job 3 broke\")\n    return n * n\n\nwith ThreadPoolExecutor(max_workers=5) as pool:\n    futures = {pool.submit(job, n): n for n in range(5)}\n    for fut in as_completed(futures):\n        n = futures[fut]\n        try:\n            print(n, \"->\", fut.result())\n        except ValueError as e:\n            print(n, \"failed:\", e)\n# completion order (not input order), e.g.:\n# 4 -> 16\n# 3 failed: job 3 broke\n# 2 -> 4\n# 1 -> 1\n# 0 -> 0"
+          }
+        },
+        {
+          "heading": {
+            "ar": "ProcessPoolExecutor و multiprocessing",
+            "en": "ProcessPoolExecutor and multiprocessing"
+          },
+          "body": {
+            "ar": [
+              "`ProcessPoolExecutor` بنفس الـ API لكن بـ processes حقيقية، فبتتوزع على الـ cores. على Windows/macOS لازم تحمي نقطة الدخول بـ `if __name__ == \"__main__\":` لأن الـ child بيعمل import للـ module.",
+              "للـ shared state استخدم `multiprocessing.Queue`/`Value`/`Manager` أو (الأفضل) تجنبه: مرر input واستقبل output. وللـ chunking استخدم `chunksize` في `map`."
+            ],
+            "en": [
+              "`ProcessPoolExecutor` has the same API but real processes, so work spreads across cores. On Windows/macOS protect the entry point with `if __name__ == \"__main__\":` since children re-import the module.",
+              "For shared state use `multiprocessing.Queue`/`Value`/`Manager` or (better) avoid it: pass input and receive output. For chunking use `chunksize` in `map`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "# cpu_bound.py - runs in a normal Python, not in the browser sandbox\nfrom concurrent.futures import ProcessPoolExecutor\n\ndef count_primes(limit):\n    return sum(all(n % d for d in range(2, int(n ** 0.5) + 1))\n               for n in range(2, limit))\n\nif __name__ == \"__main__\":          # required on Windows/macOS\n    limits = [50_000, 60_000, 70_000, 80_000]\n    with ProcessPoolExecutor() as pool:     # one worker per core\n        for limit, total in zip(limits, pool.map(count_primes, limits)):\n            print(limit, total)\n# 50000 5133\n# 60000 6057\n# 70000 6935\n# 80000 7837"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "I/O: threads أو asyncio. CPU: processes.",
+          "submit بترجع Future، as_completed بترتيب الانتهاء.",
+          "with للـ executor وtimeout على result.",
+          "if __name__ == \"__main__\" مطلوبة مع processes."
+        ],
+        "en": [
+          "I/O: threads or asyncio. CPU: processes.",
+          "submit returns a Future, as_completed yields in completion order.",
+          "with for the executor and a timeout on result.",
+          "if __name__ == \"__main__\" is required with processes."
+        ]
+      },
+      "related": [
+        "python-l23",
+        "python-l24"
+      ],
+      "part": "p6"
     },
     {
       "id": "python-c14",
@@ -1269,7 +3030,531 @@
       },
       "related": [
         "python-l26"
-      ]
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "python-c30",
+      "level": "advanced",
+      "title": {
+        "ar": "الأداء: القياس والـ profiling والـ caching",
+        "en": "Performance: measuring, profiling and caching"
+      },
+      "intro": {
+        "ar": "القاعدة الذهبية: متحسّنش من غير قياس. اعرف الـ bottleneck الأول، وبعدين اختار الـ data structure والـ algorithm الصح.",
+        "en": "The golden rule: do not optimize without measuring. Find the bottleneck first, then pick the right data structure and algorithm."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "القياس: timeit و cProfile",
+            "en": "Measuring: timeit and cProfile"
+          },
+          "body": {
+            "ar": [
+              "`timeit` بيقيس snippet صغير بتكرار عشان يقلل الـ noise. `time.perf_counter()` للقياس اليدوي. و`cProfile` بيوريك أي function بتاخد الوقت في برنامج كامل (`python -m cProfile -s cumtime script.py`)، وللذاكرة `tracemalloc`.",
+              "ابدأ بالـ profile: غالبًا 90% من الوقت في 10% من الكود."
+            ],
+            "en": [
+              "`timeit` measures a small snippet over many runs to reduce noise. `time.perf_counter()` is for manual timing. `cProfile` shows which function takes the time in a whole program (`python -m cProfile -s cumtime script.py`), and `tracemalloc` is for memory.",
+              "Profile first: usually 90% of the time is in 10% of the code."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import timeit, cProfile, pstats, io\n\nsetup = \"data = list(range(10_000)); s = set(data)\"\nt_list = timeit.timeit(\"9999 in data\", setup=setup, number=2000)\nt_set = timeit.timeit(\"9999 in s\", setup=setup, number=2000)\nprint(\"set is faster:\", t_set < t_list)          # set is faster: True\n\ndef slow():\n    total = 0\n    for i in range(200_000):\n        total += i * i\n    return total\n\npr = cProfile.Profile()\npr.enable(); slow(); pr.disable()\nout = io.StringIO()\npstats.Stats(pr, stream=out).sort_stats(\"cumulative\").print_stats(3)\nprint(\"slow\" in out.getvalue())                  # True (the profile mentions our function)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ caching: lru_cache و cache",
+            "en": "Caching: lru_cache and cache"
+          },
+          "body": {
+            "ar": [
+              "`functools.lru_cache(maxsize=N)` بتخزن نتايج function حسب الـ arguments، و`functools.cache` (3.9+) نسخة بلا حد. بتحول fibonacci الأسي لـ خطي. الشروط: الـ function pure والـ arguments hashable.",
+              "`cache_info()` بتوريك hits/misses و`cache_clear()` بتمسح. انتبه إن الـ cache على methods بيحتفظ بـ `self` ويمنع الـ GC: استخدمه بحذر. `cached_property` للقيم المحسوبة مرة لكل instance."
+            ],
+            "en": [
+              "`functools.lru_cache(maxsize=N)` stores function results by arguments, and `functools.cache` (3.9+) is the unbounded version. It turns exponential fibonacci into linear. Requirements: a pure function and hashable arguments.",
+              "`cache_info()` shows hits/misses and `cache_clear()` clears. Note a cache on methods keeps `self` alive and blocks GC: use with care. `cached_property` computes a value once per instance."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from functools import cache, lru_cache, cached_property\n\n@cache\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(80))                  # 23416728348467685\nprint(fib.cache_info())         # CacheInfo(hits=78, misses=81, maxsize=None, currsize=81)\n\n@lru_cache(maxsize=2)\ndef square(n):\n    print(\"computing\", n)\n    return n * n\nsquare(2); square(2); square(3); square(4)    # computing 2 / computing 3 / computing 4\nsquare(2)                                      # computing 2 again (evicted)\n\nclass Report:\n    @cached_property\n    def heavy(self):\n        print(\"building report\")\n        return [1, 2, 3]\nr = Report()\nr.heavy; r.heavy                               # building report (once)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختيار الـ data structure والـ Big-O",
+            "en": "Choosing data structures and Big-O"
+          },
+          "body": {
+            "ar": [
+              "- `x in list` هو O(n)، لكن `x in set/dict` هو O(1) تقريبًا: أكبر مكسب شائع",
+              "- `list.insert(0, x)` و`pop(0)` هم O(n): استخدم `collections.deque` لـ O(1) من الطرفين",
+              "- `\"\".join` بدل `+=`، و`dict.get`/`setdefault`، والـ comprehensions أسرع من loops اليدوية",
+              "- generators للبيانات الكبيرة، و`array`/NumPy للأرقام الكتيرة",
+              "الـ algorithm الأفضل (O(n log n) بدل O(n²)) بيفرق أكتر من أي micro-optimization. والأداء الحقيقي لـ CPU-bound بيجي من NumPy أو C extensions أو تغيير الـ algorithm."
+            ],
+            "en": [
+              "- `x in list` is O(n) but `x in set/dict` is about O(1): the most common big win",
+              "- `list.insert(0, x)` and `pop(0)` are O(n): use `collections.deque` for O(1) at both ends",
+              "- `\"\".join` instead of `+=`, `dict.get`/`setdefault`, comprehensions beat manual loops",
+              "- generators for big data, and `array`/NumPy for lots of numbers",
+              "A better algorithm (O(n log n) instead of O(n²)) matters more than any micro-optimization. Real CPU-bound speed comes from NumPy, C extensions or changing the algorithm."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import timeit\nsetup = \"from collections import deque; q = list(range(20000)); d = deque(q)\"\nt_list = timeit.timeit(\"q.insert(0, 1); q.pop(0)\", setup=setup, number=2000)\nt_deque = timeit.timeit(\"d.appendleft(1); d.popleft()\", setup=setup, number=2000)\nprint(\"deque faster:\", t_deque < t_list)         # deque faster: True\n\nemails = [f\"u{i}@x.com\" for i in range(2000)]\nlookups = [f\"u{i}@x.com\" for i in range(1000, 3000)]\nslow = sum(1 for e in lookups if e in emails)          # O(n*m)\nknown = set(emails)\nfast = sum(1 for e in lookups if e in known)           # O(n+m)\nprint(slow == fast, fast)                              # True 1000"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "قِس قبل ما تحسّن: timeit و cProfile.",
+          "lru_cache/cache للدوال النقية.",
+          "set/dict للـ membership، deque للطوابير.",
+          "الـ algorithm أهم من الـ micro-optimizations."
+        ],
+        "en": [
+          "Measure before optimizing: timeit and cProfile.",
+          "lru_cache/cache for pure functions.",
+          "set/dict for membership, deque for queues.",
+          "The algorithm matters more than micro-optimizations."
+        ]
+      },
+      "related": [
+        "python-l26",
+        "python-l09"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "python-c32",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ web مع Python: HTTP و FastAPI",
+        "en": "Web with Python: HTTP and FastAPI"
+      },
+      "intro": {
+        "ar": "Python شائعة جدًا في الـ backend. هنفهم الفكرة تحت الـ frameworks وبعدين نشوف FastAPI اللي بتستخدم type hints.",
+        "en": "Python is very common in backend work. We will understand the idea under the frameworks, then see FastAPI, which uses type hints."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الفكرة تحت الـ frameworks: WSGI و ASGI",
+            "en": "The idea under frameworks: WSGI and ASGI"
+          },
+          "body": {
+            "ar": [
+              "أي web framework بيستقبل request ويرجع response. الـ standard بين الـ server والـ app اسمه **WSGI** (sync: Flask, Django التقليدية) و**ASGI** (async: FastAPI, Starlette, Django الحديثة، وبيدعم websockets). الـ servers: gunicorn/uvicorn.",
+              "في الأساس الـ app هي function بتاخد البيانات وترجع status وheaders وbody. تحت الـ routing والـ decorators فيه الكلام ده."
+            ],
+            "en": [
+              "Any web framework receives a request and returns a response. The standard between server and app is **WSGI** (sync: Flask, classic Django) and **ASGI** (async: FastAPI, Starlette, modern Django, supporting websockets). Servers: gunicorn/uvicorn.",
+              "At its core the app is a function taking request data and returning status, headers and body. Routing and decorators sit on top of that."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "# Simulation: a tiny router the way frameworks do it, with a decorator\nimport json\n\nroutes = {}\ndef route(method, path):\n    def register(fn):\n        routes[(method, path)] = fn\n        return fn\n    return register\n\n@route(\"GET\", \"/health\")\ndef health(req):\n    return 200, {\"status\": \"ok\"}\n\n@route(\"GET\", \"/users\")\ndef users(req):\n    limit = int(req[\"query\"].get(\"limit\", 2))\n    return 200, [{\"id\": i} for i in range(limit)]\n\ndef app(req):                       # roughly what a server calls\n    handler = routes.get((req[\"method\"], req[\"path\"]))\n    if handler is None:\n        return 404, {\"error\": \"not found\"}\n    status, body = handler(req)\n    return status, json.dumps(body)\n\nprint(app({\"method\": \"GET\", \"path\": \"/health\", \"query\": {}}))\n# (200, '{\"status\": \"ok\"}')\nprint(app({\"method\": \"GET\", \"path\": \"/users\", \"query\": {\"limit\": \"1\"}}))\n# (200, '[{\"id\": 0}]')\nprint(app({\"method\": \"POST\", \"path\": \"/x\", \"query\": {}}))\n# (404, {'error': 'not found'})"
+          }
+        },
+        {
+          "heading": {
+            "ar": "FastAPI: type hints كـ validation",
+            "en": "FastAPI: type hints as validation"
+          },
+          "body": {
+            "ar": [
+              "FastAPI بتبني على Starlette وpydantic: الـ type hints على parameters الـ function بتتحول تلقائيًا لـ **validation** و**serialization** و**documentation** (OpenAPI/Swagger على `/docs`). `response_model` بتحدد شكل الـ output، والـ errors بترجع 422 تلقائي.",
+              "الـ handlers ممكن تكون `async def` (للـ I/O الـ async) أو `def` عادي (بيشتغل في threadpool). الكود ده محتاج `fastapi` فمش runnable هنا."
+            ],
+            "en": [
+              "FastAPI builds on Starlette and pydantic: type hints on function parameters automatically become **validation**, **serialization** and **documentation** (OpenAPI/Swagger at `/docs`). `response_model` defines the output shape, and bad input returns 422 automatically.",
+              "Handlers can be `async def` (for async I/O) or plain `def` (run in a threadpool). This code needs `fastapi`, so it is not runnable here."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "from fastapi import FastAPI, HTTPException, Query\nfrom pydantic import BaseModel, EmailStr, Field\n\napp = FastAPI()\n\nclass UserIn(BaseModel):\n    name: str = Field(min_length=2)\n    email: EmailStr\n\nclass UserOut(BaseModel):\n    id: int\n    name: str\n\nDB: dict[int, UserOut] = {}\n\n@app.post(\"/users\", response_model=UserOut, status_code=201)\nasync def create_user(user: UserIn):          # body validated against UserIn\n    new = UserOut(id=len(DB) + 1, name=user.name)\n    DB[new.id] = new\n    return new\n\n@app.get(\"/users/{user_id}\", response_model=UserOut)\nasync def get_user(user_id: int):             # path param converted to int\n    if user_id not in DB:\n        raise HTTPException(status_code=404, detail=\"User not found\")\n    return DB[user_id]\n\n@app.get(\"/users\")\nasync def list_users(limit: int = Query(10, le=100)):\n    return list(DB.values())[:limit]\n# run: uvicorn main:app --reload"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Dependency Injection والـ middleware والـ auth",
+            "en": "Dependency injection, middleware and auth"
+          },
+          "body": {
+            "ar": [
+              "`Depends(fn)` بتحقن dependencies (db session, الـ current user, الإعدادات) في الـ endpoints وبتسهل الاختبار (تستبدلها بـ `app.dependency_overrides`). الـ middleware بيلف كل request (logging, CORS, timing).",
+              "الـ auth غالبًا JWT أو OAuth2 بـ `Depends`. الـ background tasks بـ `BackgroundTasks`. والـ ORM الشائع: **SQLAlchemy 2.x** (مع Alembic للـ migrations). **Flask** بديل minimal مبني على WSGI."
+            ],
+            "en": [
+              "`Depends(fn)` injects dependencies (db session, current user, settings) into endpoints and eases testing (replace via `app.dependency_overrides`). Middleware wraps every request (logging, CORS, timing).",
+              "Auth is usually JWT or OAuth2 via `Depends`. Background work uses `BackgroundTasks`. The common ORM is **SQLAlchemy 2.x** (with Alembic for migrations). **Flask** is a minimal WSGI alternative."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "# Simulation: how Depends-style injection works and why it helps testing\ndef get_db():\n    return {\"users\": {1: \"sara\"}}            # real app: a database session\n\ndef get_current_user(db):\n    return db[\"users\"][1]\n\ndef handler(user_id, db_provider=get_db):\n    db = db_provider()                        # \"injected\"\n    return f\"user {user_id}: {db['users'].get(user_id, 'missing')}\"\n\nprint(handler(1))                             # user 1: sara\nfake_db = lambda: {\"users\": {5: \"test-user\"}}\nprint(handler(5, db_provider=fake_db))        # user 5: test-user  (override in tests)\nprint(get_current_user(get_db()))             # sara"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "WSGI sync و ASGI async: الـ framework فوقهم.",
+          "FastAPI: type hints = validation + docs تلقائي.",
+          "Depends لحقن التبعيات وسهولة الاختبار.",
+          "SQLAlchemy للـ ORM وFlask بديل minimal."
+        ],
+        "en": [
+          "WSGI is sync and ASGI async: frameworks sit on top.",
+          "FastAPI: type hints = automatic validation + docs.",
+          "Depends injects dependencies and eases testing.",
+          "SQLAlchemy is the ORM; Flask is a minimal alternative."
+        ]
+      },
+      "related": [
+        "python-l25",
+        "python-l30"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "python-c33",
+      "level": "advanced",
+      "title": {
+        "ar": "Django: المفاهيم الأساسية",
+        "en": "Django: core concepts"
+      },
+      "intro": {
+        "ar": "Django هو framework \"بطاريات متضمنة\": ORM, admin, auth, forms, migrations. هتفهم الفلسفة والأجزاء اللي بتتسأل عنها.",
+        "en": "Django is a \"batteries included\" framework: ORM, admin, auth, forms, migrations. You will learn the philosophy and the parts interviews ask about."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "MTV والـ project structure",
+            "en": "MTV and project structure"
+          },
+          "body": {
+            "ar": [
+              "Django بتتبع نمط **MTV**: Model (البيانات)، Template (العرض)، View (المنطق اللي بياخد request ويرجع response). الـ `urls.py` بيربط الـ URL بـ view. المشروع (project) مقسم لـ **apps** صغيرة قابلة لإعادة الاستخدام، و`settings.py` فيه الإعدادات.",
+              "دورة الطلب: URL → middleware → view → (ORM / template) → response. أوامر مهمة: `startproject`, `startapp`, `runserver`, `makemigrations`, `migrate`, `createsuperuser`."
+            ],
+            "en": [
+              "Django follows the **MTV** pattern: Model (data), Template (presentation), View (the logic taking a request and returning a response). `urls.py` maps a URL to a view. A project is split into small reusable **apps**, and `settings.py` holds configuration.",
+              "Request cycle: URL → middleware → view → (ORM / template) → response. Key commands: `startproject`, `startapp`, `runserver`, `makemigrations`, `migrate`, `createsuperuser`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "# blog/urls.py\nfrom django.urls import path\nfrom . import views\n\nurlpatterns = [\n    path(\"\", views.post_list, name=\"post-list\"),\n    path(\"posts/<int:pk>/\", views.post_detail, name=\"post-detail\"),\n]\n\n# blog/views.py\nfrom django.shortcuts import get_object_or_404, render\nfrom .models import Post\n\ndef post_list(request):\n    posts = Post.objects.filter(published=True).select_related(\"author\")\n    return render(request, \"blog/list.html\", {\"posts\": posts})\n\ndef post_detail(request, pk):\n    post = get_object_or_404(Post, pk=pk, published=True)\n    return render(request, \"blog/detail.html\", {\"post\": post})"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ ORM والـ migrations و N+1",
+            "en": "The ORM, migrations and N+1"
+          },
+          "body": {
+            "ar": [
+              "الـ Model هو class بتتحول لجدول. الـ `QuerySet` **lazy**: مبيتنفذش SQL غير لما تلف عليه أو تعمل `list()` أو `len()`. تقدر تسلسل `.filter().exclude().order_by()`. الـ migrations بتتولد من تغييرات الـ models (`makemigrations`) وتتطبق بـ `migrate`.",
+              "مشكلة **N+1**: لف على 100 post وكل واحد يجيب الـ author = 101 query. الحل `select_related` (JOIN للـ ForeignKey) و`prefetch_related` (query تانية للـ many-to-many). `Q` و`F` للـ conditions المركبة والعمليات على الـ DB. `transaction.atomic` للـ transactions."
+            ],
+            "en": [
+              "A Model is a class turned into a table. A `QuerySet` is **lazy**: no SQL runs until you iterate, call `list()` or `len()`. You can chain `.filter().exclude().order_by()`. Migrations are generated from model changes (`makemigrations`) and applied with `migrate`.",
+              "The **N+1** problem: looping over 100 posts and fetching each author = 101 queries. Fix with `select_related` (JOIN for ForeignKey) and `prefetch_related` (a second query for many-to-many). `Q` and `F` handle complex conditions and DB-side operations. `transaction.atomic` for transactions."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "# Simulation: lazy QuerySet + the N+1 problem, counting \"queries\"\nqueries = 0\nAUTHORS = {1: \"sara\", 2: \"omar\"}\nPOSTS = [{\"id\": i, \"author_id\": 1 + i % 2} for i in range(6)]\n\ndef db_get_author(aid):\n    global queries\n    queries += 1\n    return AUTHORS[aid]\n\n# N+1: one query for posts, then one per post\nqueries = 1\nnames = [db_get_author(p[\"author_id\"]) for p in POSTS]\nprint(\"N+1 queries:\", queries)                 # N+1 queries: 7\n\n# select_related: one JOIN query for everything\nqueries = 1\njoined = [(p[\"id\"], AUTHORS[p[\"author_id\"]]) for p in POSTS]\nprint(\"JOIN queries:\", queries, joined[:2])    # JOIN queries: 1 [(0, 'sara'), (1, 'omar')]\n\nclass LazyQS:                                  # QuerySet is lazy like this\n    def __init__(self, src, preds=()): self.src, self.preds = src, preds\n    def filter(self, p): return LazyQS(self.src, self.preds + (p,))\n    def __iter__(self):\n        print(\"-> SQL executed now\")\n        return (x for x in self.src if all(p(x) for p in self.preds))\nqs = LazyQS(POSTS).filter(lambda p: p[\"id\"] > 3)   # nothing runs yet\nprint(list(qs))                                # -> SQL executed now / [{'id': 4, ...}, {'id': 5, ...}]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Admin و Forms و الأمان و DRF",
+            "en": "Admin, forms, security and DRF"
+          },
+          "body": {
+            "ar": [
+              "- **Admin** واجهة إدارة جاهزة من الـ models بسطرين (`admin.site.register`)",
+              "- **Forms/ModelForms** بتعمل validation وتولد HTML، والـ templates بتعمل auto-escaping (ضد XSS)",
+              "- **الأمان المدمج**: CSRF token (`{% csrf_token %}`)، الـ ORM بيمنع SQL injection، password hashing، `SECRET_KEY` و`DEBUG=False` و`ALLOWED_HOSTS` في الـ production",
+              "- **Django REST Framework**: serializers + viewsets لبناء APIs. و**signals** للـ events (استخدمها بحذر)، و`Celery` للـ background jobs."
+            ],
+            "en": [
+              "- **Admin** is a ready management UI from your models in two lines (`admin.site.register`)",
+              "- **Forms/ModelForms** validate and generate HTML, and templates auto-escape (against XSS)",
+              "- **Built-in security**: CSRF token (`{% csrf_token %}`), the ORM prevents SQL injection, password hashing, `SECRET_KEY`, `DEBUG=False` and `ALLOWED_HOSTS` in production",
+              "- **Django REST Framework**: serializers + viewsets to build APIs. **Signals** for events (use sparingly), and `Celery` for background jobs."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "# blog/models.py\nfrom django.db import models\n\nclass Post(models.Model):\n    author = models.ForeignKey(\"auth.User\", on_delete=models.CASCADE, related_name=\"posts\")\n    title = models.CharField(max_length=200)\n    body = models.TextField()\n    published = models.BooleanField(default=False)\n    created = models.DateTimeField(auto_now_add=True)\n\n    class Meta:\n        ordering = [\"-created\"]\n\n# blog/admin.py\nfrom django.contrib import admin\nfrom .models import Post\n\n@admin.register(Post)\nclass PostAdmin(admin.ModelAdmin):\n    list_display = (\"title\", \"author\", \"published\")\n    list_filter = (\"published\",)\n    search_fields = (\"title\",)\n\n# blog/api.py  (Django REST Framework)\nfrom rest_framework import serializers, viewsets\n\nclass PostSerializer(serializers.ModelSerializer):\n    class Meta:\n        model = Post\n        fields = [\"id\", \"title\", \"body\", \"published\"]\n\nclass PostViewSet(viewsets.ModelViewSet):\n    queryset = Post.objects.select_related(\"author\")\n    serializer_class = PostSerializer"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Django = MTV: models, templates, views مع apps صغيرة.",
+          "QuerySet lazy و N+1 بتتحل بـ select_related/prefetch_related.",
+          "migrations من تغييرات الـ models.",
+          "أمان مدمج: CSRF، escaping، ORM ضد SQL injection."
+        ],
+        "en": [
+          "Django = MTV: models, templates, views with small apps.",
+          "QuerySets are lazy; N+1 is fixed with select_related/prefetch_related.",
+          "Migrations come from model changes.",
+          "Built-in security: CSRF, escaping, ORM against SQL injection."
+        ]
+      },
+      "related": [
+        "python-l17",
+        "python-l28"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "python-c35",
+      "level": "advanced",
+      "title": {
+        "ar": "الأمان وأفضل الممارسات",
+        "en": "Security and safe practices"
+      },
+      "intro": {
+        "ar": "أخطاء الأمان في Python غالبًا من استخدام أدوات خطيرة بشكل عادي. المجموعة دي من القواعد بتمنع أغلبها.",
+        "en": "Security mistakes in Python usually come from using dangerous tools casually. This set of rules prevents most of them."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "eval و exec و pickle والـ deserialization",
+            "en": "eval, exec, pickle and deserialization"
+          },
+          "body": {
+            "ar": [
+              "`eval`/`exec` بتنفذ كود: على input خارجي = ثغرة تنفيذ كود. للـ literals استخدم `ast.literal_eval`، وللبيانات استخدم JSON.",
+              "`pickle` بيفك objects عن طريق **تنفيذ كود**: ماتعملش `pickle.loads` على بيانات من مصدر مش موثوق أبدًا (network, upload, cache مشترك). نفس الكلام لـ `yaml.load` (استخدم `safe_load`) و`marshal`."
+            ],
+            "en": [
+              "`eval`/`exec` run code: on external input that is a code execution hole. For literals use `ast.literal_eval`, and use JSON for data.",
+              "`pickle` rebuilds objects by **executing code**: never `pickle.loads` data from an untrusted source (network, upload, shared cache). Same for `yaml.load` (use `safe_load`) and `marshal`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import ast, json, pickle\n\nprint(ast.literal_eval(\"{'a': [1, 2, 3], 'b': (4, 5)}\"))   # {'a': [1, 2, 3], 'b': (4, 5)}\nfor evil in [\"__import__('os').system('echo hacked')\", \"1 + 1\"]:\n    try:\n        ast.literal_eval(evil)\n    except ValueError:\n        print(\"rejected:\", evil[:20])    # rejected: __import__('os').sys\n# rejected: 1 + 1   (literal_eval only accepts literals, not expressions)\n\nclass Boom:\n    def __reduce__(self):               # pickle will CALL this on load\n        return (print, (\"code ran during pickle.loads!\",))\n\npayload = pickle.dumps(Boom())\npickle.loads(payload)                   # code ran during pickle.loads!\nprint(json.loads('{\"safe\": true}'))     # {'safe': True}  (data only, no code)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ secrets و hashing وكلمات المرور",
+            "en": "secrets, hashing and passwords"
+          },
+          "body": {
+            "ar": [
+              "- للـ tokens والمفاتيح استخدم `secrets` (مثل `secrets.token_urlsafe(32)`) **مش** `random` (متوقع)",
+              "- `hashlib.sha256` للـ checksums والـ integrity، لكنه **مش** مناسب لتخزين كلمات المرور (سريع جدًا). كلمات المرور تتخزن بـ **bcrypt/argon2/scrypt** (salt + بطء مقصود)",
+              "- قارن الـ tokens بـ `secrets.compare_digest` (ضد timing attacks)",
+              "- ماتحطش secrets في الكود أو git: environment variables أو secrets manager، و`.env` في `.gitignore`"
+            ],
+            "en": [
+              "- For tokens and keys use `secrets` (e.g. `secrets.token_urlsafe(32)`), **not** `random` (predictable)",
+              "- `hashlib.sha256` is for checksums and integrity but **not** for storing passwords (too fast). Passwords are stored with **bcrypt/argon2/scrypt** (salt + deliberate slowness)",
+              "- Compare tokens with `secrets.compare_digest` (against timing attacks)",
+              "- Never put secrets in code or git: environment variables or a secrets manager, and `.env` in `.gitignore`"
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import hashlib, hmac, secrets, os\n\ntoken = secrets.token_urlsafe(32)\nprint(len(token) >= 43)                          # True\nprint(hashlib.sha256(b\"hello\").hexdigest()[:16]) # 2cf24dba5fb0a30e\n\n# Password hashing with a salt and a deliberately slow KDF (PBKDF2 is in the stdlib;\n# argon2/bcrypt/scrypt are even better in production)\ndef hash_password(pw, salt=None):\n    salt = salt or os.urandom(16)\n    digest = hashlib.pbkdf2_hmac(\"sha256\", pw.encode(), salt, 200_000)\n    return salt, digest\n\nsalt, stored = hash_password(\"s3cret\")\n_, attempt = hash_password(\"s3cret\", salt)\n_, wrong = hash_password(\"guess\", salt)\nprint(hmac.compare_digest(stored, attempt))      # True\nprint(hmac.compare_digest(stored, wrong))        # False\nprint(secrets.compare_digest(\"abc\", \"abc\"))      # True"
+          }
+        },
+        {
+          "heading": {
+            "ar": "SQL injection و command injection و path traversal",
+            "en": "SQL injection, command injection and path traversal"
+          },
+          "body": {
+            "ar": [
+              "القاعدة العامة: **ماتدمجش input المستخدم في كود/أمر/مسار**. SQL: placeholders. الأوامر: `subprocess.run([...])` بقائمة من غير `shell=True`. الـ templates: auto-escaping (XSS). الـ uploads: تحقق من النوع والحجم وماتثقش في اسم الملف.",
+              "**Path traversal**: لو المستخدم بعت `../../etc/passwd`، حوّل المسار لـ absolute بـ `resolve()` وتأكد إنه جوه المجلد المسموح. وأخيرًا: حدّث الـ dependencies (`pip-audit`)، ماتطبعش secrets في الـ logs، وفعّل `DEBUG=False` في الـ production."
+            ],
+            "en": [
+              "General rule: **never splice user input into code/commands/paths**. SQL: placeholders. Commands: `subprocess.run([...])` as a list without `shell=True`. Templates: auto-escaping (XSS). Uploads: check type and size and do not trust the filename.",
+              "**Path traversal**: if a user sends `../../etc/passwd`, convert the path to absolute with `resolve()` and verify it stays inside the allowed folder. Finally: keep dependencies updated (`pip-audit`), never print secrets in logs, and use `DEBUG=False` in production."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from pathlib import Path, PurePosixPath\nimport shlex\n\nBASE = Path(\"/srv/uploads\").resolve()\n\ndef safe_path(user_filename):\n    p = (BASE / user_filename).resolve()\n    if not p.is_relative_to(BASE):               # 3.9+\n        raise PermissionError(f\"blocked: {user_filename}\")\n    return p\n\nprint(safe_path(\"report.pdf\").name)              # report.pdf\nfor bad in [\"../../etc/passwd\", \"/etc/passwd\"]:\n    try:\n        safe_path(bad)\n    except PermissionError as e:\n        print(e)\n# blocked: ../../etc/passwd\n# blocked: /etc/passwd\n\nuser_input = \"file.txt; rm -rf /\"\nprint(shlex.quote(user_input))                   # 'file.txt; rm -rf /'  (one harmless argument)"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "ماتستخدمش eval ولا pickle على بيانات مش موثوقة.",
+          "secrets للـ tokens، وbcrypt/argon2/scrypt لكلمات المرور.",
+          "ماتدمجش input المستخدم في SQL أو أوامر أو مسارات.",
+          "الـ secrets في environment variables مش في الكود."
+        ],
+        "en": [
+          "Never use eval or pickle on untrusted data.",
+          "secrets for tokens; bcrypt/argon2/scrypt for passwords.",
+          "Never splice user input into SQL, commands or paths.",
+          "Secrets live in environment variables, not code."
+        ]
+      },
+      "related": [
+        "python-l27"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "python-c36",
+      "level": "advanced",
+      "title": {
+        "ar": "Python الحديثة: مميزات 3.8 لـ 3.13 والأسلوب الـ Pythonic",
+        "en": "Modern Python: 3.8 to 3.13 features and Pythonic style"
+      },
+      "intro": {
+        "ar": "Python بتتطور بسرعة. مقابلات 2026 بتتوقع إنك تعرف المميزات الحديثة وتكتب كود Pythonic ونظيف.",
+        "en": "Python evolves quickly. Interviews in 2026 expect you to know modern features and write clean, Pythonic code."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "خريطة المميزات حسب الإصدار",
+            "en": "Feature map by version"
+          },
+          "body": {
+            "ar": [
+              "- **3.8**: walrus `:=`, positional-only `/`, `f\"{x=}\"`",
+              "- **3.9**: `dict | dict` للدمج، `list[int]` كـ hints، `removeprefix`, `zoneinfo`",
+              "- **3.10**: `match`, `X | Y` للـ types، `zip(strict=True)`, رسائل أخطاء أوضح",
+              "- **3.11**: أسرع ~25%، `ExceptionGroup`/`except*`, `TaskGroup`, `tomllib`, `StrEnum`, `add_note`",
+              "- **3.12**: syntax `def f[T]` و`type`, f-strings أحرّ، `itertools.batched`, `@override`, رسائل أخطاء أحسن",
+              "- **3.13**: REPL جديد، **free-threaded** build تجريبي (بدون GIL)، JIT تجريبي",
+              "- **3.14**: t-strings، annotations مؤجلة (lazy)، والـ free-threaded بقى مدعوم رسميًا",
+              "حافظ دايمًا على `requires-python` معقول، وإصدار 3.9 وأقل خرج من الدعم."
+            ],
+            "en": [
+              "- **3.8**: walrus `:=`, positional-only `/`, `f\"{x=}\"`",
+              "- **3.9**: `dict | dict` merging, `list[int]` hints, `removeprefix`, `zoneinfo`",
+              "- **3.10**: `match`, `X | Y` types, `zip(strict=True)`, clearer error messages",
+              "- **3.11**: ~25% faster, `ExceptionGroup`/`except*`, `TaskGroup`, `tomllib`, `StrEnum`, `add_note`",
+              "- **3.12**: `def f[T]` and `type` syntax, freer f-strings, `itertools.batched`, `@override`, better errors",
+              "- **3.13**: new REPL, experimental **free-threaded** build (no GIL), experimental JIT",
+              "- **3.14**: t-strings, deferred (lazy) annotations, free-threaded officially supported",
+              "Keep `requires-python` reasonable; 3.9 and older are out of support."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from itertools import batched          # 3.12+\nfrom typing import override              # 3.12+\nimport tomllib                           # 3.11+\n\ndefaults = {\"debug\": False, \"port\": 80}\noverrides = {\"port\": 8080}\nprint(defaults | overrides)               # {'debug': False, 'port': 8080}  (3.9)\ndefaults |= {\"workers\": 4}\nprint(defaults)                           # {'debug': False, 'port': 80, 'workers': 4}\n\nprint(list(batched(range(7), 3)))         # [(0, 1, 2), (3, 4, 5), (6,)]\ncfg = tomllib.loads('''\n[server]\nhost = \"0.0.0.0\"\nports = [80, 443]\n''')\nprint(cfg[\"server\"][\"ports\"])             # [80, 443]\n\nclass Base:\n    def run(self): return \"base\"\nclass Child(Base):\n    @override                             # type checker verifies Base.run exists\n    def run(self): return \"child\"\nprint(Child().run())                      # child\n\ntry:\n    raise ExceptionGroup(\"batch\", [ValueError(\"a\"), TypeError(\"b\")])\nexcept* ValueError as eg:\n    print(\"value errors:\", len(eg.exceptions))     # value errors: 1\nexcept* TypeError as eg:\n    print(\"type errors:\", len(eg.exceptions))      # type errors: 1"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الأسلوب الـ Pythonic",
+            "en": "Pythonic style"
+          },
+          "body": {
+            "ar": [
+              "- **EAFP** (\"أسهل أطلب السماح من الإذن\"): جرب وامسك الـ exception، بدل ما تفحص كل شرط (LBYL)",
+              "- unpacking: `a, b = b, a` و`first, *rest = xs` و`for k, v in d.items()`",
+              "- `with` للموارد، comprehensions، `enumerate`/`zip` بدل الـ indexes",
+              "- `if __name__ == \"__main__\":` في الـ scripts، وdocstrings للـ public functions",
+              "- PEP 8 للتنسيق: أدوات `ruff` أو `black` + `ruff check` بتعمل ده تلقائي",
+              "- \"Explicit is better than implicit\" و\"Readability counts\" (`import this`)"
+            ],
+            "en": [
+              "- **EAFP** (\"easier to ask forgiveness than permission\"): try and catch the exception instead of checking every condition (LBYL)",
+              "- unpacking: `a, b = b, a`, `first, *rest = xs`, `for k, v in d.items()`",
+              "- `with` for resources, comprehensions, `enumerate`/`zip` instead of indexes",
+              "- `if __name__ == \"__main__\":` in scripts and docstrings on public functions",
+              "- PEP 8 for style: `ruff` or `black` + `ruff check` do it automatically",
+              "- \"Explicit is better than implicit\" and \"Readability counts\" (`import this`)"
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "config = {\"retries\": \"3\"}\n\n# LBYL (check first)\nif \"retries\" in config and config[\"retries\"].isdigit():\n    retries = int(config[\"retries\"])\nelse:\n    retries = 1\n\n# EAFP (just try) - one lookup, handles more failures\ntry:\n    retries = int(config[\"retries\"])\nexcept (KeyError, ValueError):\n    retries = 1\nprint(retries)                            # 3\n\na, b = 1, 2\na, b = b, a\nfirst, *middle, last = [1, 2, 3, 4, 5]\nprint(a, b, first, middle, last)          # 2 1 1 [2, 3, 4] 5\nwords = [\"a\", \"bb\", \"ccc\"]\nlengths = {w: len(w) for w in words if len(w) > 1}\nprint(lengths)                            # {'bb': 2, 'ccc': 3}\nprint(next((w for w in words if len(w) > 5), \"none\"))   # none"
+          }
+        },
+        {
+          "heading": {
+            "ar": "أخطاء شائعة وأسئلة الـ interview الختامية",
+            "en": "Common pitfalls and final interview points"
+          },
+          "body": {
+            "ar": [
+              "- mutable default arguments و late-binding closures في الـ loops (`lambda: i`)",
+              "- تعديل list أثناء الـ loop عليها، و`is` مع الأرقام/الـ strings بدل `==`",
+              "- `except:` عارية (بتبلع `KeyboardInterrupt`) أو `except Exception: pass` بتخفي الأخطاء",
+              "- `import *` وعمل circular imports، وتسمية ملف `random.py` أو `json.py` (بيغطي الـ stdlib)",
+              "- ظن إن الـ threads بتسرّع الـ CPU (الـ GIL)، وكتابة `class A: items = []` (shared بين الـ instances)",
+              "في الـ interview: اشرح الـ *ليه* مع مثال صغير، واذكر الـ trade-offs ومتى تستخدم الـ stdlib بدل مكتبة خارجية."
+            ],
+            "en": [
+              "- mutable default arguments and late-binding closures in loops (`lambda: i`)",
+              "- modifying a list while iterating, and `is` with numbers/strings instead of `==`",
+              "- a bare `except:` (swallows `KeyboardInterrupt`) or `except Exception: pass` hiding errors",
+              "- `import *`, circular imports, and naming a file `random.py` or `json.py` (shadows the stdlib)",
+              "- thinking threads speed up CPU work (the GIL), and writing `class A: items = []` (shared between instances)",
+              "In the interview: explain the *why* with a small example, mention trade-offs, and say when to use the stdlib instead of a third-party library."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "funcs = [lambda: i for i in range(3)]\nprint([f() for f in funcs])               # [2, 2, 2]  (late binding!)\nfixed = [lambda i=i: i for i in range(3)]\nprint([f() for f in fixed])               # [0, 1, 2]\n\nclass Bad:\n    items = []                            # class attribute: shared!\na, b = Bad(), Bad()\na.items.append(1)\nprint(b.items)                            # [1]\n\nclass Good:\n    def __init__(self):\n        self.items = []                   # per-instance\nx, y = Good(), Good()\nx.items.append(1)\nprint(y.items)                            # []\n\ntry:\n    {}[\"k\"]\nexcept Exception as e:                    # never a bare except:\n    print(type(e).__name__)               # KeyError"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "اعرف مميزات كل إصدار: match, TaskGroup, def f[T], free-threaded.",
+          "EAFP والـ unpacking والـ comprehensions = Pythonic.",
+          "ruff/black لتنسيق ثابت.",
+          "احذر المشاكل الكلاسيكية: mutable defaults وlate binding."
+        ],
+        "en": [
+          "Know each version's features: match, TaskGroup, def f[T], free-threaded.",
+          "EAFP, unpacking and comprehensions = Pythonic.",
+          "ruff/black for consistent style.",
+          "Watch the classic traps: mutable defaults and late binding."
+        ]
+      },
+      "related": [
+        "python-l11",
+        "python-l12",
+        "python-l13",
+        "python-l27"
+      ],
+      "part": "p8"
     }
   ]
 }

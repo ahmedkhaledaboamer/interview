@@ -4,6 +4,64 @@
     "ar": "الـ NestJS هو framework لـ Node.js بـ TypeScript بيفرض هيكل واضح (Modules و Controllers و Providers و DI) فوق Express أو Fastify. الكورس ده بياخدك من أول app لحد الـ auth والـ testing، وبيشرح الـ request lifecycle والـ DI اللي بيتسألوا في أي interview.",
     "en": "NestJS is a TypeScript Node.js framework that adds a clear structure (Modules, Controllers, Providers, DI) on top of Express or Fastify. This course goes from your first app to auth and testing, and explains the request lifecycle and DI that every interview asks about."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "الأساسيات والبداية",
+        "en": "Foundations"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الـ Request Pipeline والـ Validation",
+        "en": "The request pipeline and validation"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "الـ DI المتقدم والـ Modules",
+        "en": "Advanced DI and modules"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "الـ Data والـ Caching",
+        "en": "Data and caching"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "الـ Authentication والأمان",
+        "en": "Authentication and security"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "تصميم الـ APIs: GraphQL و Swagger",
+        "en": "API design: GraphQL and Swagger"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "Async و Real-time و Microservices",
+        "en": "Async, real-time and microservices"
+      }
+    },
+    {
+      "id": "p8",
+      "title": {
+        "ar": "المعمارية والـ Testing والـ Production",
+        "en": "Architecture, testing and production"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "nest-c01",
@@ -122,7 +180,123 @@
       "related": [
         "nest-l01",
         "nest-l02"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "nest-c30",
+      "level": "basics",
+      "title": {
+        "ar": "الـ CLI وهيكل المشروع والـ Monorepo",
+        "en": "The CLI, project structure and monorepo"
+      },
+      "intro": {
+        "ar": "قبل ما تكتب كود لازم تعرف تبدأ مشروع Nest وتنظمه صح. الـ CLI بيولد لك الملفات وبيحافظ على نفس الشكل في الفريق.",
+        "en": "Before writing code you should know how to start and organise a Nest project. The CLI generates files and keeps the team consistent."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أوامر الـ Nest CLI",
+            "en": "Nest CLI commands"
+          },
+          "body": {
+            "ar": [
+              "- `nest new app` بيعمل مشروع جديد.",
+              "- `nest g module users` و `nest g controller users` و `nest g service users`.",
+              "- `nest g resource users` بيولد module + controller + service + DTOs + entity مرة واحدة (REST أو GraphQL أو microservice).",
+              "- `nest start --watch` للتطوير و `nest build` للـ production.",
+              "الـ CLI بيسجل الـ module الجديد في `AppModule` أوتوماتيك."
+            ],
+            "en": [
+              "- `nest new app` creates a project.",
+              "- `nest g module users`, `nest g controller users`, `nest g service users`.",
+              "- `nest g resource users` generates module, controller, service, DTOs and entity at once (REST, GraphQL or microservice).",
+              "- `nest start --watch` for development and `nest build` for production.",
+              "The CLI also registers the new module in `AppModule` for you."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "npm i -g @nestjs/cli\nnest new shop\ncd shop\nnest g resource products --no-spec\nnpm run start:dev",
+            "try": {
+              "ar": "جرب `nest g --help` وشوف الـ schematics.",
+              "en": "Run `nest g --help` to see the schematics."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "تنظيم الملفات: بالـ feature مش بالنوع",
+            "en": "Organise by feature, not by type"
+          },
+          "body": {
+            "ar": [
+              "الأحسن إن كل feature يبقى فولدر فيه الـ module والـ controller والـ service والـ dto والـ entity، بدل ما تفصل كل الـ controllers في فولدر وكل الـ services في فولدر تاني. ده بيخلي كل module مستقل وسهل ينتقل لـ microservice بعدين.",
+              "الكود المشترك (decorators, filters, guards عامة) يروح في `common/`، والإعدادات في `config/`."
+            ],
+            "en": [
+              "Prefer one folder per feature with its module, controller, service, DTOs and entity, rather than one folder for all controllers and another for all services. Each module stays independent and can later become a microservice.",
+              "Shared code (decorators, global filters, guards) goes in `common/`, and settings in `config/`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "src/\n  main.ts\n  app.module.ts\n  config/\n  common/            # filters, guards, decorators, pipes\n  users/\n    users.module.ts\n    users.controller.ts\n    users.service.ts\n    dto/\n    entities/\n  orders/\n    ...",
+            "try": {
+              "ar": "ارسم شكل الفولدرات لمشروع e-commerce.",
+              "en": "Sketch the folders for an e-commerce project."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Monorepo و Libraries",
+            "en": "Monorepo and libraries"
+          },
+          "body": {
+            "ar": [
+              "الـ Nest CLI بيدعم monorepo: عدة apps (مثلاً api و worker) وعدة libs مشتركة (مثلاً `libs/common`) في repo واحد. بتولدهم بـ `nest g app worker` و `nest g library common`. ده مفيد لما عندك أكتر من microservice بتشارك DTOs وـ types.",
+              "بيحط الـ aliases في `tsconfig` (زي `@app/common`) فتعمل import نظيف."
+            ],
+            "en": [
+              "The Nest CLI supports a monorepo: several apps (for example `api` and `worker`) and shared libs (for example `libs/common`) in one repo. Generate them with `nest g app worker` and `nest g library common`. It is useful when several microservices share DTOs and types.",
+              "It adds `tsconfig` aliases (like `@app/common`) for clean imports."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "nest g app worker\nnest g library common\nnest start worker --watch\n# import { LoggerModule } from \"@app/common\";",
+            "try": {
+              "ar": "فكر: إيه اللي يستاهل يتحط في lib مشتركة؟",
+              "en": "Think: what belongs in a shared lib?"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`nest g resource` بيولد feature كامل.",
+          "نظم الكود بالـ feature.",
+          "`common/` للمشترك و `config/` للإعدادات.",
+          "Monorepo لما فيه أكتر من app بتشارك كود."
+        ],
+        "en": [
+          "`nest g resource` generates a whole feature.",
+          "Organise code by feature.",
+          "`common/` for shared code, `config/` for settings.",
+          "Use a monorepo when several apps share code."
+        ]
+      },
+      "related": [
+        "nest-l01",
+        "nest-l02",
+        "nest-l04"
+      ],
+      "part": "p1"
     },
     {
       "id": "nest-c02",
@@ -232,7 +406,8 @@
       },
       "related": [
         "nest-l02"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "nest-c03",
@@ -339,7 +514,8 @@
       "related": [
         "nest-l03",
         "nest-l14"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "nest-c04",
@@ -450,7 +626,8 @@
       "related": [
         "nest-l04",
         "nest-l12"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "nest-c05",
@@ -563,7 +740,125 @@
       "related": [
         "nest-l07",
         "nest-l06"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "nest-c13",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Custom Decorators والـ Metadata",
+        "en": "Custom decorators and metadata"
+      },
+      "intro": {
+        "ar": "كل decorator في Nest (زي `@Roles()` و `@CurrentUser()`) بيعتمد على فكرة الـ metadata. لما تفهمها تقدر تبني decorators بتاعتك وتخلي الكود أنضف.",
+        "en": "Every Nest decorator (like `@Roles()` or `@CurrentUser()`) is built on metadata. Once you understand it you can write your own decorators and keep code clean."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Metadata و SetMetadata والـ Reflector",
+            "en": "Metadata, SetMetadata and Reflector"
+          },
+          "body": {
+            "ar": [
+              "الـ decorator نفسه مش بيعمل منطق، هو بس بيحط \"ورقة ملاحظات\" (metadata) على الـ class أو الـ method. بعدين الـ Guard أو الـ Interceptor بيقرا الورقة دي في وقت التنفيذ باستخدام `Reflector`.",
+              "- `SetMetadata(key, value)` بيكتب القيمة.",
+              "- `reflector.getAllAndOverride(key, [handler, class])` بيقرا ويدي الأولوية للـ method على الـ class.",
+              "وده بالظبط أساس الـ `@Roles()` و `@Public()`."
+            ],
+            "en": [
+              "A decorator does not run logic. It just attaches a note (metadata) to a class or method. Later a Guard or Interceptor reads that note at runtime through `Reflector`.",
+              "- `SetMetadata(key, value)` writes the value.",
+              "- `reflector.getAllAndOverride(key, [handler, class])` reads it and lets the method win over the class.",
+              "This is exactly how `@Roles()` and `@Public()` work."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: metadata store + guard that reads it (what Reflector does).\nconst meta = new Map<string, unknown>();\nconst SetMetadata = (key: string, value: unknown) => (target: string) => meta.set(target + \":\" + key, value);\nconst Roles = (...roles: string[]) => SetMetadata(\"roles\", roles);\n\n// \"decorate\" the handler\nRoles(\"admin\", \"editor\")(\"UsersController.remove\");\n\nfunction canActivate(handler: string, userRole: string) {\n  const required = meta.get(handler + \":roles\") as string[] | undefined;\n  if (!required) return true; // no metadata -> public\n  return required.includes(userRole);\n}\nconsole.log(canActivate(\"UsersController.remove\", \"admin\"));  // true\nconsole.log(canActivate(\"UsersController.remove\", \"viewer\")); // false\nconsole.log(canActivate(\"UsersController.list\", \"viewer\"));   // true",
+            "try": {
+              "ar": "غير الدور لـ \"editor\" وشوف النتيجة.",
+              "en": "Try the role \"editor\" and see the result."
+            }
+          },
+          "tip": {
+            "ar": "استخدم `getAllAndOverride` أو `getAllAndMerge` بدل `get` عشان تدعم decorator على الـ class والـ method مع بعض.",
+            "en": "Use `getAllAndOverride` / `getAllAndMerge` instead of `get` so class-level and method-level decorators both work."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Param decorators و createParamDecorator",
+            "en": "Param decorators and createParamDecorator"
+          },
+          "body": {
+            "ar": [
+              "عشان تسحب حاجة من الـ request (زي اليوزر الحالي) من غير ما تكتب `req.user` في كل مكان، بتعمل param decorator بـ `createParamDecorator`. هو بياخد الـ `ExecutionContext` فتقدر تجيب منه الـ request.",
+              "الـ pipes بتشتغل على القيمة اللي الـ decorator بيرجعها زي أي parameter عادي."
+            ],
+            "en": [
+              "To pull something from the request (like the current user) without writing `req.user` everywhere, create a param decorator with `createParamDecorator`. It receives the `ExecutionContext`, so you can reach the request.",
+              "Pipes run on the value it returns like on any normal parameter."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import { createParamDecorator, ExecutionContext } from \"@nestjs/common\";\n\nexport const CurrentUser = createParamDecorator(\n  (field: string | undefined, ctx: ExecutionContext) => {\n    const user = ctx.switchToHttp().getRequest().user;\n    return field ? user?.[field] : user;\n  },\n);\n\n@Get(\"me\")\nme(@CurrentUser() user: User, @CurrentUser(\"id\") id: number) {\n  return { id, email: user.email };\n}",
+            "try": {
+              "ar": "ضيف `@CurrentUser(\"email\")` كـ parameter تالت.",
+              "en": "Add a third parameter `@CurrentUser(\"email\")`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Composition: دمج decorators",
+            "en": "Composing decorators"
+          },
+          "body": {
+            "ar": [
+              "لو بتكرر نفس مجموعة decorators على كل endpoint، استخدم `applyDecorators` عشان تلمهم في decorator واحد.",
+              "كده `@Auth('admin')` ممكن يعمل `UseGuards` + `SetMetadata` + `ApiBearerAuth` مرة واحدة."
+            ],
+            "en": [
+              "If you repeat the same set of decorators on many endpoints, group them with `applyDecorators`.",
+              "Then `@Auth('admin')` can apply `UseGuards`, `SetMetadata` and `ApiBearerAuth` in one go."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import { applyDecorators, SetMetadata, UseGuards } from \"@nestjs/common\";\nimport { ApiBearerAuth, ApiUnauthorizedResponse } from \"@nestjs/swagger\";\n\nexport function Auth(...roles: string[]) {\n  return applyDecorators(\n    SetMetadata(\"roles\", roles),\n    UseGuards(JwtAuthGuard, RolesGuard),\n    ApiBearerAuth(),\n    ApiUnauthorizedResponse({ description: \"Unauthorized\" }),\n  );\n}",
+            "try": {
+              "ar": "استخدمه على controller كامل بدل method.",
+              "en": "Use it on a whole controller instead of one method."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ decorator بيكتب metadata، والـ Guard/Interceptor هو اللي بيقراها بـ `Reflector`.",
+          "`createParamDecorator` بيستخرج بيانات من الـ request.",
+          "`applyDecorators` بيجمع أكتر من decorator في واحد.",
+          "استخدم `getAllAndOverride` عشان الـ method تغلب الـ class."
+        ],
+        "en": [
+          "A decorator writes metadata; a Guard/Interceptor reads it with `Reflector`.",
+          "`createParamDecorator` extracts data from the request.",
+          "`applyDecorators` groups several decorators into one.",
+          "Use `getAllAndOverride` so the method wins over the class."
+        ]
+      },
+      "related": [
+        "nest-l06",
+        "nest-l10",
+        "nest-l14"
+      ],
+      "part": "p2"
     },
     {
       "id": "nest-c06",
@@ -688,7 +983,8 @@
       "related": [
         "nest-l05",
         "nest-l06"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "nest-c07",
@@ -795,7 +1091,128 @@
       "related": [
         "nest-l11",
         "nest-l05"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "nest-c16",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Serialization والـ Versioning ورفع الملفات",
+        "en": "Serialization, API versioning and file upload"
+      },
+      "intro": {
+        "ar": "الـ API الحقيقي لازم يخفي الحقول الحساسة، ويدعم إصدارات، ويستقبل ملفات. Nest بيدّيك أدوات جاهزة لكل ده.",
+        "en": "A real API must hide sensitive fields, support versions and accept files. Nest ships tools for all of it."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Serialization بـ ClassSerializerInterceptor",
+            "en": "Serialization with ClassSerializerInterceptor"
+          },
+          "body": {
+            "ar": [
+              "بدل ما تفتكر تشيل `password` يدوي في كل response، علّم الحقل بـ `@Exclude()` وفعّل `ClassSerializerInterceptor`. هو بيحول الـ class instance لـ JSON ويطبق القواعد.",
+              "- `@Exclude()` يخفي الحقل.",
+              "- `@Expose()` يظهره (مع `strategy: 'excludeAll'`).",
+              "- `@Transform()` يعدل القيمة.",
+              "لازم ترجع instance من الـ class مش object عادي، وإلا الـ decorators متشتغلش."
+            ],
+            "en": [
+              "Instead of remembering to strip `password` in every response, mark the field with `@Exclude()` and enable `ClassSerializerInterceptor`. It turns a class instance into JSON and applies the rules.",
+              "- `@Exclude()` hides a field.",
+              "- `@Expose()` shows it (with `strategy: 'excludeAll'`).",
+              "- `@Transform()` changes the value.",
+              "You must return a class instance, not a plain object, otherwise the decorators do nothing."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: what the serializer does with an \"exclude\" list.\nconst excluded = new WeakMap<object, string[]>();\nclass UserEntity {\n  constructor(public id: number, public email: string, public password: string) {\n    excluded.set(this, [\"password\"]);\n  }\n}\nfunction serialize(obj: object) {\n  const hide = excluded.get(obj) ?? [];\n  return Object.fromEntries(Object.entries(obj).filter(([k]) => !hide.includes(k)));\n}\nconst u = new UserEntity(1, \"a@x.com\", \"$2b$secret\");\nconsole.log(serialize(u));            // { id: 1, email: 'a@x.com' }\nconsole.log(JSON.stringify(u).includes(\"secret\")); // true -> why we need the interceptor",
+            "try": {
+              "ar": "ضيف `email` للـ excluded.",
+              "en": "Add `email` to the excluded list."
+            }
+          },
+          "tip": {
+            "ar": "الأمن إنك تعمل response DTO منفصل بدل ما تعتمد على إنك تخفي حقول من الـ entity.",
+            "en": "The safest approach is a separate response DTO instead of hiding fields from the entity."
+          }
+        },
+        {
+          "heading": {
+            "ar": "API Versioning",
+            "en": "API versioning"
+          },
+          "body": {
+            "ar": [
+              "لما الـ API يتغير بشكل يكسر العملاء، بتطلع version جديدة. Nest بيدعم 4 أنواع: URI (`/v1/users`)، Header، Media Type، Custom. بتفعله بـ `app.enableVersioning({ type: VersioningType.URI })` وبتحط `@Version('2')` على الـ route أو `version` في الـ `@Controller`."
+            ],
+            "en": [
+              "When an API changes in a breaking way you ship a new version. Nest supports four types: URI (`/v1/users`), Header, Media Type and Custom. Turn it on with `app.enableVersioning({ type: VersioningType.URI })` and put `@Version('2')` on a route or `version` in `@Controller`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "app.enableVersioning({ type: VersioningType.URI, defaultVersion: \"1\" });\n\n@Controller({ path: \"users\", version: \"1\" })\nexport class UsersV1Controller {\n  @Get() list() { return [{ name: \"Ali Hassan\" }]; }\n}\n\n@Controller({ path: \"users\", version: \"2\" })\nexport class UsersV2Controller {\n  @Get() list() { return [{ firstName: \"Ali\", lastName: \"Hassan\" }]; }\n}\n// GET /v1/users and GET /v2/users",
+            "try": {
+              "ar": "خلي v2 تقبل `VERSION_NEUTRAL` لو الـ route مش بتتغير.",
+              "en": "Use `VERSION_NEUTRAL` for routes that never change."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "رفع الملفات بـ FileInterceptor",
+            "en": "File upload with FileInterceptor"
+          },
+          "body": {
+            "ar": [
+              "Nest بيستخدم multer تحت الغطا. بتحط `@UseInterceptors(FileInterceptor('file'))` وتاخد الملف بـ `@UploadedFile()`. حط حدود الحجم والنوع بـ `ParseFilePipe` مع `MaxFileSizeValidator` و `FileTypeValidator`.",
+              "للملفات الكبيرة متخزنهاش في الذاكرة، استخدم disk storage أو ارفعها direct لـ S3 بـ presigned URL."
+            ],
+            "en": [
+              "Nest uses multer under the hood. Add `@UseInterceptors(FileInterceptor('file'))` and read the file with `@UploadedFile()`. Limit size and type with `ParseFilePipe`, `MaxFileSizeValidator` and `FileTypeValidator`.",
+              "For big files do not keep them in memory; use disk storage or upload straight to S3 with a presigned URL."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@Post(\"avatar\")\n@UseInterceptors(FileInterceptor(\"file\"))\nupload(\n  @UploadedFile(\n    new ParseFilePipe({\n      validators: [\n        new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }), // 2MB\n        new FileTypeValidator({ fileType: /image\\/(png|jpeg)/ }),\n      ],\n    }),\n  )\n  file: Express.Multer.File,\n) {\n  return { name: file.originalname, size: file.size };\n}",
+            "try": {
+              "ar": "أضف `fileIsRequired: false` للـ pipe.",
+              "en": "Add `fileIsRequired: false` to the pipe."
+            }
+          },
+          "tip": {
+            "ar": "متثقش في `mimetype` بس، ممكن العميل يكذب. افحص الـ magic bytes للملفات الحساسة.",
+            "en": "Do not trust `mimetype` alone, clients can lie. Check magic bytes for sensitive uploads."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`ClassSerializerInterceptor` + `@Exclude()` بيخفي الحقول الحساسة.",
+          "الأفضل response DTO منفصل.",
+          "الـ versioning بـ URI/Header/Media Type.",
+          "`FileInterceptor` + `ParseFilePipe` لرفع الملفات مع validation."
+        ],
+        "en": [
+          "`ClassSerializerInterceptor` with `@Exclude()` hides sensitive fields.",
+          "A separate response DTO is safest.",
+          "Versioning via URI/Header/Media Type.",
+          "`FileInterceptor` plus `ParseFilePipe` for validated uploads."
+        ]
+      },
+      "related": [
+        "nest-l06",
+        "nest-l07"
+      ],
+      "part": "p2"
     },
     {
       "id": "nest-c08",
@@ -915,7 +1332,237 @@
         "nest-l08",
         "nest-l14",
         "nest-l03"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "nest-c27",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ ModuleRef والـ Discovery والـ Lazy Loading",
+        "en": "ModuleRef, discovery and lazy loading"
+      },
+      "intro": {
+        "ar": "أحياناً الـ DI العادي مش كفاية: عايز تجيب provider ديناميكياً، أو تشغل جزء من Nest من غير HTTP، أو تحمّل module وقت الحاجة بس.",
+        "en": "Sometimes plain DI is not enough: you want to resolve a provider dynamically, run part of Nest without HTTP, or load a module only when needed."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ModuleRef: جيب provider ديناميكياً",
+            "en": "ModuleRef: resolving providers dynamically"
+          },
+          "body": {
+            "ar": [
+              "`ModuleRef` بيخليك تجيب instance بالاسم في وقت التنفيذ بدل الـ constructor injection.",
+              "- `moduleRef.get(Service)` للـ singletons.",
+              "- `await moduleRef.resolve(Service)` للـ transient أو request-scoped.",
+              "- `moduleRef.create(Class)` بيبني instance جديد بتحقن dependencies له.",
+              "بيتستخدم في الـ strategy pattern (اختار implementation حسب النوع) أو لتجنب الـ circular dependency."
+            ],
+            "en": [
+              "`ModuleRef` lets you get an instance at runtime instead of constructor injection.",
+              "- `moduleRef.get(Service)` for singletons.",
+              "- `await moduleRef.resolve(Service)` for transient or request-scoped providers.",
+              "- `moduleRef.create(Class)` builds a new instance and injects its dependencies.",
+              "It is used for the strategy pattern (pick an implementation by type) or to avoid circular dependencies."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: strategy lookup through a registry (what ModuleRef.get does).\nclass StripePay { pay(a: number) { return \"stripe:\" + a; } }\nclass PaypalPay { pay(a: number) { return \"paypal:\" + a; } }\nconst container = new Map<string, object>([[\"stripe\", new StripePay()], [\"paypal\", new PaypalPay()]]);\nconst moduleRef = { get: (token: string) => container.get(token) as { pay(a: number): string } };\n\nfunction checkout(method: string, amount: number) {\n  return moduleRef.get(method).pay(amount); // chosen at runtime\n}\nconsole.log(checkout(\"stripe\", 100)); // stripe:100\nconsole.log(checkout(\"paypal\", 50));  // paypal:50",
+            "try": {
+              "ar": "ضيف provider تالت \"fawry\".",
+              "en": "Add a third provider \"fawry\"."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "DiscoveryService والـ Standalone Apps",
+            "en": "DiscoveryService and standalone apps"
+          },
+          "body": {
+            "ar": [
+              "- `DiscoveryService` بيمسح كل الـ providers والـ controllers ويقرا الـ metadata. تقدر تبني decorators زي `@Cron` أو `@OnEvent` بنفسك: تعمل decorator يحط metadata، وبعدين `OnModuleInit` يمسح ويسجل.",
+              "- `NestFactory.createApplicationContext(AppModule)` بيشغل الـ DI container من غير HTTP server. مناسب للـ CLI scripts و cron jobs و seeding و migrations."
+            ],
+            "en": [
+              "- `DiscoveryService` scans all providers and controllers and reads metadata. You can build your own `@Cron`-like decorators: one decorator sets metadata, then `OnModuleInit` scans and registers.",
+              "- `NestFactory.createApplicationContext(AppModule)` runs the DI container without an HTTP server. It suits CLI scripts, cron jobs, seeding and migrations."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// scripts/seed.ts\nasync function main() {\n  const app = await NestFactory.createApplicationContext(AppModule);\n  const users = app.get(UsersService);\n  await users.create({ email: \"admin@acme.com\", role: \"admin\" });\n  await app.close();\n}\nmain();",
+            "try": {
+              "ar": "اعمل script يطبع عدد اليوزرز.",
+              "en": "Write a script that prints the user count."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Lazy-loading Modules",
+            "en": "Lazy-loading modules"
+          },
+          "body": {
+            "ar": [
+              "في الـ serverless أو الـ workers، تحميل كل الـ modules عند البداية بيزود الـ cold start. `LazyModuleLoader` بيحمّل module وقت الاستخدام بس بـ `await lazy.load(() => import('./reports.module'))`.",
+              "لاحظ إن الـ controllers/routes/gateways اللي جوه الـ lazy module مش بتتسجل، فالطريقة دي للـ providers بس."
+            ],
+            "en": [
+              "In serverless or workers, loading every module at startup raises the cold start. `LazyModuleLoader` loads a module only when used with `await lazy.load(() => import('./reports.module'))`.",
+              "Note that controllers, routes and gateways inside a lazy module are not registered, so this suits providers only."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: lazy loading with a cache.\nlet loads = 0;\nconst lazyModules = new Map();\nasync function lazyLoad(name, importer) {\n  if (!lazyModules.has(name)) lazyModules.set(name, await importer());\n  return lazyModules.get(name);\n}\nconst importReports = async () => { loads++; return { build: () => \"report ready\" }; };\n\nconsole.log(\"app started, loads:\", loads);      // app started, loads: 0\nconst m = await lazyLoad(\"reports\", importReports);\nconsole.log(m.build(), \"loads:\", loads);        // report ready loads: 1\nawait lazyLoad(\"reports\", importReports);\nconsole.log(\"loads:\", loads);                   // loads: 1 (cached)",
+            "try": {
+              "ar": "كلم الـ loader 3 مرات وشوف عدد الـ loads.",
+              "en": "Call the loader 3 times and check the load count."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`ModuleRef.get/resolve/create` بيجيب أو يبني providers وقت التنفيذ.",
+          "`DiscoveryService` لمسح الـ metadata وبناء decorators مخصصة.",
+          "`createApplicationContext` للـ scripts من غير HTTP.",
+          "`LazyModuleLoader` للـ cold start."
+        ],
+        "en": [
+          "`ModuleRef.get/resolve/create` fetch or build providers at runtime.",
+          "`DiscoveryService` scans metadata to build custom decorators.",
+          "`createApplicationContext` for scripts without HTTP.",
+          "`LazyModuleLoader` reduces cold start."
+        ]
+      },
+      "related": [
+        "nest-l03",
+        "nest-l08",
+        "nest-l09",
+        "nest-l14"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "nest-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "Circular Dependencies والـ Lifecycle Hooks",
+        "en": "Circular dependencies and lifecycle hooks"
+      },
+      "intro": {
+        "ar": "لما service A يحتاج B و B يحتاج A، الـ container مش عارف يبني أيهم الأول. وفي المقابل الـ lifecycle hooks بتخليك تنضّف وتبدأ الموارد صح.",
+        "en": "When service A needs B and B needs A, the container cannot decide which to build first. Lifecycle hooks, on the other hand, let you start and clean up resources correctly."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "المشكلة وحلها",
+            "en": "The problem and fixes"
+          },
+          "body": {
+            "ar": [
+              "الـ circular dependency بتطلع كـ error: `Nest can't resolve dependencies... circular dependency`. السبب غالبًا تصميم، يعني الـ classes مرتبطة ببعض زيادة.",
+              "الحلول بالترتيب:",
+              "- **أعد التصميم**: اطلّع المنطق المشترك في service تالت C يعتمدوا عليه الاتنين (الأفضل).",
+              "- **Events**: A يبعت event و B يسمعه من غير dependency مباشر.",
+              "- **`forwardRef`**: حل مؤقت، بتستخدمه في الـ provider (`@Inject(forwardRef(() => B))`) وفي الـ modules (`imports: [forwardRef(() => BModule)]`)."
+            ],
+            "en": [
+              "A circular dependency shows up as `Nest can't resolve dependencies... circular dependency`. It is usually a design smell: the classes are too coupled.",
+              "Fixes, in order of preference:",
+              "- **Redesign**: extract the shared logic into a third service C that both depend on (best).",
+              "- **Events**: A emits an event and B listens, no direct dependency.",
+              "- **`forwardRef`**: a stopgap, used on providers (`@Inject(forwardRef(() => B))`) and modules (`imports: [forwardRef(() => BModule)]`)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@Injectable()\nexport class AuthService {\n  constructor(\n    @Inject(forwardRef(() => UsersService)) private users: UsersService,\n  ) {}\n}\n\n@Injectable()\nexport class UsersService {\n  constructor(\n    @Inject(forwardRef(() => AuthService)) private auth: AuthService,\n  ) {}\n}"
+          },
+          "tip": {
+            "ar": "في الـ interview قول: \"forwardRef بيحل العَرَض، لكن الحل الصح إني أكسر الدايرة بـ service مشترك أو events\".",
+            "en": "In the interview say: \"forwardRef treats the symptom; the real fix is breaking the cycle with a shared service or events\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "ليه الدايرة مش ممكنة؟",
+            "en": "Why a cycle cannot be built"
+          },
+          "body": {
+            "ar": [
+              "الـ container بيبني الـ dependencies الأول. لو A ينتظر B و B ينتظر A مفيش حد يتبني أول. الـ simulation بيكشف الدايرة زي ما Nest بيعمل."
+            ],
+            "en": [
+              "The container builds dependencies first. If A waits for B and B waits for A, nobody can be built first. The simulation detects the cycle the way Nest does."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: detecting a circular dependency while resolving.\nconst deps: Record<string, string[]> = {\n  AuthService: [\"UsersService\"],\n  UsersService: [\"AuthService\"],\n  MailService: [],\n  OrdersService: [\"MailService\", \"UsersService\"],\n};\nfunction resolve(name: string, path: string[] = [], built = new Set<string>()): string[] {\n  if (path.includes(name)) throw new Error(\"Circular dependency: \" + [...path, name].join(\" -> \"));\n  if (!built.has(name)) {\n    for (const d of deps[name]) resolve(d, [...path, name], built);\n    built.add(name);\n  }\n  return [...built];\n}\nconsole.log(resolve(\"MailService\")); // [ 'MailService' ]\ntry { resolve(\"OrdersService\"); } catch (e) { console.log((e as Error).message); }\n// Circular dependency: OrdersService -> UsersService -> AuthService -> UsersService",
+            "try": {
+              "ar": "اكسر الدايرة بإنك تشيل dependency من AuthService وشوف إن الـ resolve بينجح.",
+              "en": "Break the cycle by removing a dependency from AuthService and watch resolve succeed."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Lifecycle Hooks",
+            "en": "Lifecycle hooks"
+          },
+          "body": {
+            "ar": [
+              "- `OnModuleInit`: بعد ما الـ module dependencies اتحلّت (مثلاً تعمل warm-up).",
+              "- `OnApplicationBootstrap`: بعد ما كل الـ modules اتهيّأت.",
+              "- `OnModuleDestroy` و `BeforeApplicationShutdown` و `OnApplicationShutdown`: للتنضيف (إغلاق connections).",
+              "لازم تفعّل `app.enableShutdownHooks()` علشان الـ shutdown hooks تشتغل لما توصل SIGTERM (مهم في Docker/Kubernetes)."
+            ],
+            "en": [
+              "- `OnModuleInit`: after the module's dependencies are resolved (e.g. warm-up).",
+              "- `OnApplicationBootstrap`: after all modules are initialised.",
+              "- `OnModuleDestroy`, `BeforeApplicationShutdown`, `OnApplicationShutdown`: cleanup (close connections).",
+              "Call `app.enableShutdownHooks()` so shutdown hooks run on SIGTERM (important in Docker/Kubernetes)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@Injectable()\nexport class QueueService implements OnModuleInit, OnApplicationShutdown {\n  async onModuleInit() { await this.connect(); }\n  async onApplicationShutdown(signal?: string) {\n    await this.disconnect();   // called after enableShutdownHooks() on SIGTERM\n  }\n}"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Circular dependency = غالبًا مشكلة تصميم.",
+          "الحل الأفضل: service مشترك أو events.",
+          "`forwardRef` حل مؤقت.",
+          "`OnModuleInit` للبداية و `OnApplicationShutdown` للتنضيف.",
+          "فعّل `enableShutdownHooks()`."
+        ],
+        "en": [
+          "A circular dependency is usually a design smell.",
+          "Best fix: a shared service or events.",
+          "`forwardRef` is a stopgap.",
+          "`OnModuleInit` to start, `OnApplicationShutdown` to clean up.",
+          "Enable `enableShutdownHooks()`."
+        ]
+      },
+      "related": [
+        "nest-l09"
+      ],
+      "part": "p3"
     },
     {
       "id": "nest-c09",
@@ -1038,7 +1685,337 @@
       },
       "related": [
         "nest-l12"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "nest-c14",
+      "level": "intermediate",
+      "title": {
+        "ar": "التعامل مع الـ Database بـ TypeORM",
+        "en": "Working with a database using TypeORM"
+      },
+      "intro": {
+        "ar": "TypeORM هو أشهر ORM مع Nest. بتعرّف الجداول كـ classes، وبتتعامل معاها من خلال repositories بدل SQL يدوي.",
+        "en": "TypeORM is the most common ORM used with Nest. You describe tables as classes and use repositories instead of hand-written SQL."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Entities والـ Connection",
+            "en": "Entities and the connection"
+          },
+          "body": {
+            "ar": [
+              "الـ `@Entity()` class بتمثل جدول، وكل `@Column()` بيمثل عمود. بتسجل الاتصال بـ `TypeOrmModule.forRootAsync` (بياخد الإعدادات من `ConfigService`)، وكل feature module بيسجل الـ entities بتاعته بـ `TypeOrmModule.forFeature([User])`.",
+              "في الـ production استخدم migrations ومتستخدمش `synchronize: true` لأنه ممكن يمسح بيانات."
+            ],
+            "en": [
+              "An `@Entity()` class is a table and each `@Column()` is a column. You register the connection with `TypeOrmModule.forRootAsync` (reading settings from `ConfigService`) and each feature module registers its entities with `TypeOrmModule.forFeature([User])`.",
+              "In production use migrations and never `synchronize: true`, because it can drop data."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@Entity()\nexport class User {\n  @PrimaryGeneratedColumn() id: number;\n  @Column({ unique: true }) email: string;\n  @Column({ select: false }) passwordHash: string;\n  @OneToMany(() => Post, (p) => p.author) posts: Post[];\n  @CreateDateColumn() createdAt: Date;\n}\n\n@Module({\n  imports: [TypeOrmModule.forFeature([User])],\n  providers: [UsersService],\n})\nexport class UsersModule {}",
+            "try": {
+              "ar": "ضيف عمود `isActive` بـ default true.",
+              "en": "Add an `isActive` column defaulting to true."
+            }
+          },
+          "tip": {
+            "ar": "`select: false` بيخفي العمود (زي الباسورد) من الـ queries العادية.",
+            "en": "`select: false` hides a column (like a password) from normal queries."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Repository والـ QueryBuilder",
+            "en": "Repository and QueryBuilder"
+          },
+          "body": {
+            "ar": [
+              "بتحقن الـ repository بـ `@InjectRepository(User)`. ومعاه `find`, `findOne`, `save`, `update`, `delete`. للـ queries المعقدة (joins, aggregate) استخدم `createQueryBuilder`.",
+              "الـ relations مش بتتحمل لوحدها (lazy)، لازم تطلبها بـ `relations` أو `leftJoinAndSelect` وإلا هتاخد `undefined`."
+            ],
+            "en": [
+              "Inject the repository with `@InjectRepository(User)`. It offers `find`, `findOne`, `save`, `update`, `delete`. For complex queries (joins, aggregates) use `createQueryBuilder`.",
+              "Relations are not loaded automatically, so ask for them with `relations` or `leftJoinAndSelect`, otherwise you get `undefined`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: an in-memory repository with the same shape as TypeORM's.\ninterface User { id: number; email: string; active: boolean }\nclass Repo<T extends { id: number }> {\n  private rows: T[] = [];\n  private seq = 0;\n  save(data: Omit<T, \"id\">): T { const row = { ...data, id: ++this.seq } as T; this.rows.push(row); return row; }\n  find(where: Partial<T> = {}): T[] {\n    return this.rows.filter(r => Object.entries(where).every(([k, v]) => (r as any)[k] === v));\n  }\n  findOneBy(where: Partial<T>): T | null { return this.find(where)[0] ?? null; }\n}\nconst users = new Repo<User>();\nusers.save({ email: \"a@x.com\", active: true });\nusers.save({ email: \"b@x.com\", active: false });\nconsole.log(users.find({ active: true }).length);     // 1\nconsole.log(users.findOneBy({ email: \"b@x.com\" })?.id); // 2\nconsole.log(users.findOneBy({ email: \"zzz\" }));       // null",
+            "try": {
+              "ar": "ضيف method اسمها `delete(id)`.",
+              "en": "Add a `delete(id)` method."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "مشكلة الـ N+1 والـ Pagination",
+            "en": "The N+1 problem and pagination"
+          },
+          "body": {
+            "ar": [
+              "لو جبت 100 post وبعدين لكل واحد عملت query لليوزر بتاعه، دي 101 query وده اسمه N+1. الحل: `relations` أو join واحد.",
+              "وللـ lists استخدم `take`/`skip` (أو cursor) ومتجيبش الجدول كله أبداً."
+            ],
+            "en": [
+              "If you load 100 posts and then query the author for each, that is 101 queries, the N+1 problem. Fix it with `relations` or a single join.",
+              "For lists use `take`/`skip` (or a cursor) and never load a whole table."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: count queries with and without a join.\nlet queries = 0;\nconst posts = Array.from({ length: 5 }, (_, i) => ({ id: i + 1, authorId: i % 2 + 1 }));\nconst authors = { 1: \"Sara\", 2: \"Omar\" };\nconst q = (v) => { queries++; return v; };\n\n// N+1\nconst list = q(posts);\nlist.forEach(p => q(authors[p.authorId]));\nconsole.log(\"N+1 queries:\", queries); // N+1 queries: 6\n\n// single join\nqueries = 0;\nconst joined = q(posts.map(p => ({ ...p, author: authors[p.authorId] })));\nconsole.log(\"join queries:\", queries, joined[0].author); // join queries: 1 Sara",
+            "try": {
+              "ar": "زوّد عدد الـ posts لـ 50 وشوف الفرق.",
+              "en": "Raise posts to 50 and see the difference."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Entity = جدول، و`forFeature` بيسجله في الـ module.",
+          "اتعامل مع الـ DB من خلال repository محقون بـ `@InjectRepository`.",
+          "الـ relations لازم تتطلب صراحة.",
+          "اتجنب N+1 وعمل pagination، واستخدم migrations في الـ production."
+        ],
+        "en": [
+          "An entity is a table; `forFeature` registers it in the module.",
+          "Access the DB through a repository injected with `@InjectRepository`.",
+          "Relations must be requested explicitly.",
+          "Avoid N+1, paginate, and use migrations in production."
+        ]
+      },
+      "related": [
+        "nest-l12"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "nest-c15",
+      "level": "intermediate",
+      "title": {
+        "ar": "Prisma والـ Transactions والـ Migrations",
+        "en": "Prisma, transactions and migrations"
+      },
+      "intro": {
+        "ar": "Prisma بديل حديث لـ TypeORM: schema واحد، client بـ types كاملة. وبغض النظر عن الـ ORM لازم تفهم الـ transactions والـ migrations.",
+        "en": "Prisma is a modern alternative to TypeORM: one schema and a fully typed client. Whatever ORM you pick you must understand transactions and migrations."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Prisma مع Nest",
+            "en": "Prisma with Nest"
+          },
+          "body": {
+            "ar": [
+              "بتكتب الـ models في `schema.prisma`، وبتشغل `prisma generate` فيطلع client بـ types. في Nest بتعمل `PrismaService` بيمد `PrismaClient` وبينفذ `OnModuleInit` عشان يعمل connect، وبتحقنه في أي service.",
+              "مميزاته: types دقيقة جداً. عيبه: مفيش decorators على الـ entities، وفيه migrations خاصة بيه (`prisma migrate`)."
+            ],
+            "en": [
+              "You define models in `schema.prisma` and run `prisma generate` to get a typed client. In Nest you create a `PrismaService` that extends `PrismaClient`, implements `OnModuleInit` to connect, and inject it anywhere.",
+              "Pros: very accurate types. Cons: no entity decorators and it has its own migration flow (`prisma migrate`)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// schema.prisma\n// model User { id Int @id @default(autoincrement())  email String @unique  posts Post[] }\n\n@Injectable()\nexport class PrismaService extends PrismaClient implements OnModuleInit {\n  async onModuleInit() {\n    await this.$connect();\n  }\n}\n\n@Injectable()\nexport class UsersService {\n  constructor(private prisma: PrismaService) {}\n  findAll() {\n    return this.prisma.user.findMany({ include: { posts: true }, take: 20 });\n  }\n}",
+            "try": {
+              "ar": "ضيف `where: { email: { contains: \"@acme.com\" } }`.",
+              "en": "Add `where: { email: { contains: \"@acme.com\" } }`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Transactions",
+            "en": "Transactions"
+          },
+          "body": {
+            "ar": [
+              "الـ transaction معناها مجموعة عمليات يا تنجح كلها يا تفشل كلها (زي تحويل فلوس: خصم + إضافة). لو حصل error في النص بيحصل rollback.",
+              "- Prisma: `prisma.$transaction(async tx => {...})`.",
+              "- TypeORM: `dataSource.transaction(async manager => {...})` أو `QueryRunner` للتحكم اليدوي.",
+              "لازم تستخدم الـ `tx`/`manager` جوه الـ callback، لو استخدمت الـ client العادي العملية بتبقى برة الـ transaction."
+            ],
+            "en": [
+              "A transaction is a group of operations that all succeed or all fail (like a money transfer: debit + credit). If something throws midway, everything is rolled back.",
+              "- Prisma: `prisma.$transaction(async tx => {...})`.",
+              "- TypeORM: `dataSource.transaction(async manager => {...})` or `QueryRunner` for manual control.",
+              "You must use `tx`/`manager` inside the callback; using the normal client runs outside the transaction."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: transaction with rollback.\nconst balances: Record<string, number> = { ali: 100, sara: 50 };\nasync function transaction(fn: (tx: Record<string, number>) => Promise<void>) {\n  const tx = { ...balances };            // work on a copy\n  try { await fn(tx); Object.assign(balances, tx); console.log(\"committed\"); }\n  catch (e) { console.log(\"rolled back:\", (e as Error).message); }\n}\nasync function transfer(from: string, to: string, amount: number) {\n  await transaction(async tx => {\n    tx[from] -= amount;\n    if (tx[from] < 0) throw new Error(\"insufficient funds\");\n    tx[to] += amount;\n  });\n}\nawait transfer(\"ali\", \"sara\", 30);   // committed\nawait transfer(\"ali\", \"sara\", 500);  // rolled back: insufficient funds\nconsole.log(balances);               // { ali: 70, sara: 80 }",
+            "try": {
+              "ar": "حوّل 70 بعد التحويل الأول وشوف.",
+              "en": "Transfer 70 after the first transfer and see."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Migrations",
+            "en": "Migrations"
+          },
+          "body": {
+            "ar": [
+              "الـ migration ملف بيوصف تغيير في شكل الـ database (إضافة عمود، index). بيتخزن في git وبيتنفذ بالترتيب في كل بيئة، فالـ schema بتفضل متزامنة بين dev و staging و prod.",
+              "القواعد: متعدلش migration اتنفذت، اعمل واحدة جديدة. وخلي التغييرات backward compatible (ضيف عمود nullable الأول، وبعدين اعمل backfill، وبعدين شيل القديم) عشان الـ deploy من غير downtime."
+            ],
+            "en": [
+              "A migration is a file describing a database schema change (add a column, an index). It lives in git and runs in order on every environment, so the schema stays in sync across dev, staging and prod.",
+              "Rules: never edit a migration that already ran; add a new one. Keep changes backward compatible (add a nullable column, backfill, then drop the old one) for zero-downtime deploys."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# TypeORM\nnpx typeorm migration:generate src/migrations/AddUserPhone -d src/data-source.ts\nnpx typeorm migration:run -d src/data-source.ts\nnpx typeorm migration:revert -d src/data-source.ts\n\n# Prisma\nnpx prisma migrate dev --name add_user_phone   # dev: create + apply\nnpx prisma migrate deploy                      # prod: apply only",
+            "try": {
+              "ar": "جرب revert لآخر migration في بيئة تجريبية.",
+              "en": "Try reverting the last migration in a test environment."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Prisma بيدّي client بـ types من الـ schema.",
+          "الـ transaction = كله أو مفيش، وبتستخدم الـ `tx` جوه الـ callback.",
+          "الـ migrations بتتحط في git وبتتنفذ بالترتيب.",
+          "في الـ production: `migrate deploy` ومفيش synchronize."
+        ],
+        "en": [
+          "Prisma gives a typed client generated from the schema.",
+          "A transaction is all-or-nothing and you use `tx` inside the callback.",
+          "Migrations live in git and run in order.",
+          "In production use `migrate deploy` and never synchronize."
+        ]
+      },
+      "related": [
+        "nest-l12"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "nest-c18",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Caching",
+        "en": "Caching"
+      },
+      "intro": {
+        "ar": "الـ cache بيخلي الـ API أسرع وبيقلل الضغط على الـ database. المهم تعرف تحط وتشيل الـ cache صح.",
+        "en": "A cache makes the API faster and relieves the database. The hard part is filling and invalidating it correctly."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "CacheModule و CacheInterceptor",
+            "en": "CacheModule and CacheInterceptor"
+          },
+          "body": {
+            "ar": [
+              "Nest بيدّيك `CacheModule` (في الذاكرة بشكل افتراضي، أو Redis عن طريق store). أسهل طريقة: `@UseInterceptors(CacheInterceptor)` على الـ GET endpoint، فالرد بيتخزن بالـ URL كمفتاح ويرجع من الـ cache لحد ما الـ `ttl` يخلص.",
+              "تقدر تغير المفتاح والـ ttl بـ `@CacheKey()` و `@CacheTTL()`. استخدمه على الـ GET بس، متعملش cache لـ POST."
+            ],
+            "en": [
+              "Nest provides `CacheModule` (in-memory by default, or Redis through a store). The easiest way is `@UseInterceptors(CacheInterceptor)` on a GET endpoint: the response is stored under the URL key and served from cache until the `ttl` expires.",
+              "Customise key and ttl with `@CacheKey()` and `@CacheTTL()`. Use it on GET only, never cache POST."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@Module({\n  imports: [CacheModule.register({ ttl: 30_000, isGlobal: true })], // ms in v5+\n})\nexport class AppModule {}\n\n@Controller(\"products\")\n@UseInterceptors(CacheInterceptor)\nexport class ProductsController {\n  @Get()\n  @CacheTTL(60_000)\n  findAll() {\n    return this.products.findAll(); // hits the DB at most once per minute\n  }\n}",
+            "try": {
+              "ar": "غيّر الـ TTL لـ 5 ثواني.",
+              "en": "Change the TTL to 5 seconds."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Cache-aside يدوي",
+            "en": "Manual cache-aside"
+          },
+          "body": {
+            "ar": [
+              "للتحكم الكامل بتحقن `CACHE_MANAGER` وبتعمل pattern اسمه cache-aside: جرب تقرا من الـ cache، لو مفيش (miss) هات من الـ DB وخزّن. وعند التعديل امسح المفتاح (invalidate)."
+            ],
+            "en": [
+              "For full control inject `CACHE_MANAGER` and use the cache-aside pattern: try the cache first; on a miss load from the DB and store it. When data changes, delete the key (invalidate)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: cache-aside with TTL.\nconst cache = new Map();\nlet dbCalls = 0;\nconst db = { getUser: async (id) => { dbCalls++; return { id, name: \"User \" + id }; } };\n\nasync function getUser(id, now) {\n  const hit = cache.get(\"user:\" + id);\n  if (hit && hit.expires > now) return hit.value;       // cache hit\n  const value = await db.getUser(id);                   // miss -> DB\n  cache.set(\"user:\" + id, { value, expires: now + 1000 });\n  return value;\n}\nawait getUser(1, 0);\nawait getUser(1, 500);   // hit\nawait getUser(1, 1500);  // expired -> DB again\nconsole.log(\"db calls:\", dbCalls); // db calls: 2\ncache.delete(\"user:1\");  // invalidate after update\nawait getUser(1, 1600);\nconsole.log(\"db calls:\", dbCalls); // db calls: 3",
+            "try": {
+              "ar": "ضيف update بتعمل invalidate تلقائي.",
+              "en": "Add an update that invalidates automatically."
+            }
+          },
+          "tip": {
+            "ar": "\"There are only two hard things: cache invalidation and naming.\" لو قلتها في الـ interview وشرحت الـ TTL والـ invalidation هتبان senior.",
+            "en": "Mention cache invalidation and TTL strategy in interviews, it shows seniority."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Redis والـ Distributed Cache",
+            "en": "Redis and distributed cache"
+          },
+          "body": {
+            "ar": [
+              "الـ in-memory cache بيبقى منفصل في كل instance، يعني لو عندك 3 instances كل واحد له cache مختلف وممكن يرجعوا بيانات مختلفة. الحل: store مشترك زي Redis (`cache-manager` مع `@keyv/redis`).",
+              "كمان Redis بيتستخدم للـ rate limiting والـ sessions والـ queues، فهو الأداة المشتركة بين كذا feature."
+            ],
+            "en": [
+              "An in-memory cache is separate in each instance, so with 3 instances each has a different cache and may return different data. The fix is a shared store such as Redis (`cache-manager` with `@keyv/redis`).",
+              "Redis also backs rate limiting, sessions and queues, so one piece of infrastructure serves many features."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import { createKeyv } from \"@keyv/redis\";\n\nCacheModule.registerAsync({\n  isGlobal: true,\n  useFactory: (config: ConfigService) => ({\n    stores: [createKeyv(config.get(\"REDIS_URL\"))],\n    ttl: 60_000,\n  }),\n  inject: [ConfigService],\n});",
+            "try": {
+              "ar": "فكر: إيه المشاكل لو الـ Redis وقع؟",
+              "en": "Think: what happens if Redis goes down?"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`CacheInterceptor` للـ GET البسيط.",
+          "`CACHE_MANAGER` لـ cache-aside مع invalidation.",
+          "في أكتر من instance استخدم Redis.",
+          "الـ TTL قصير + invalidate عند التعديل."
+        ],
+        "en": [
+          "`CacheInterceptor` for simple GETs.",
+          "`CACHE_MANAGER` for cache-aside with invalidation.",
+          "With multiple instances use Redis.",
+          "Short TTL plus invalidation on writes."
+        ]
+      },
+      "related": [],
+      "part": "p4"
     },
     {
       "id": "nest-c10",
@@ -1141,119 +2118,961 @@
       "related": [
         "nest-l10",
         "nest-l06"
-      ]
+      ],
+      "part": "p5"
     },
     {
-      "id": "nest-c11",
-      "level": "advanced",
+      "id": "nest-c17",
+      "level": "intermediate",
       "title": {
-        "ar": "Circular Dependencies والـ Lifecycle Hooks",
-        "en": "Circular dependencies and lifecycle hooks"
+        "ar": "أمان الـ API: CORS و Helmet و Rate Limiting و JWT كامل",
+        "en": "API security: CORS, Helmet, rate limiting and full JWT"
       },
       "intro": {
-        "ar": "لما service A يحتاج B و B يحتاج A، الـ container مش عارف يبني أيهم الأول. وفي المقابل الـ lifecycle hooks بتخليك تنضّف وتبدأ الموارد صح.",
-        "en": "When service A needs B and B needs A, the container cannot decide which to build first. Lifecycle hooks, on the other hand, let you start and clean up resources correctly."
+        "ar": "الـ authentication لوحده مش كفاية. لازم تحمي الـ API من الـ brute force والـ headers الضعيفة وتدير الـ tokens صح.",
+        "en": "Authentication alone is not enough. You must protect the API from brute force and weak headers, and manage tokens properly."
       },
       "sections": [
         {
           "heading": {
-            "ar": "المشكلة وحلها",
-            "en": "The problem and fixes"
+            "ar": "Helmet و CORS و CSRF",
+            "en": "Helmet, CORS and CSRF"
           },
           "body": {
             "ar": [
-              "الـ circular dependency بتطلع كـ error: `Nest can't resolve dependencies... circular dependency`. السبب غالبًا تصميم، يعني الـ classes مرتبطة ببعض زيادة.",
-              "الحلول بالترتيب:",
-              "- **أعد التصميم**: اطلّع المنطق المشترك في service تالت C يعتمدوا عليه الاتنين (الأفضل).",
-              "- **Events**: A يبعت event و B يسمعه من غير dependency مباشر.",
-              "- **`forwardRef`**: حل مؤقت، بتستخدمه في الـ provider (`@Inject(forwardRef(() => B))`) وفي الـ modules (`imports: [forwardRef(() => BModule)]`)."
+              "- `helmet()` بيحط security headers (زي `X-Content-Type-Options` و `Strict-Transport-Security`).",
+              "- `app.enableCors({ origin: [...], credentials: true })` بيحدد مين المسموح له يطلب من المتصفح. متستخدمش `origin: '*'` مع credentials.",
+              "- CSRF بيهمك لو بتستخدم cookies للـ auth. لو الـ token في header `Authorization` الخطر أقل.",
+              "وكمان فعّل `ValidationPipe` بـ `whitelist: true` عشان تمنع الحقول الزيادة."
             ],
             "en": [
-              "A circular dependency shows up as `Nest can't resolve dependencies... circular dependency`. It is usually a design smell: the classes are too coupled.",
-              "Fixes, in order of preference:",
-              "- **Redesign**: extract the shared logic into a third service C that both depend on (best).",
-              "- **Events**: A emits an event and B listens, no direct dependency.",
-              "- **`forwardRef`**: a stopgap, used on providers (`@Inject(forwardRef(() => B))`) and modules (`imports: [forwardRef(() => BModule)]`)."
+              "- `helmet()` sets security headers (like `X-Content-Type-Options` and `Strict-Transport-Security`).",
+              "- `app.enableCors({ origin: [...], credentials: true })` decides which browser origins may call you. Never use `origin: '*'` with credentials.",
+              "- CSRF matters if you authenticate with cookies. With a token in the `Authorization` header the risk is lower.",
+              "Also enable `ValidationPipe` with `whitelist: true` to drop unexpected fields."
             ]
           },
           "example": {
             "lang": "ts",
             "runnable": false,
-            "code": "@Injectable()\nexport class AuthService {\n  constructor(\n    @Inject(forwardRef(() => UsersService)) private users: UsersService,\n  ) {}\n}\n\n@Injectable()\nexport class UsersService {\n  constructor(\n    @Inject(forwardRef(() => AuthService)) private auth: AuthService,\n  ) {}\n}"
-          },
-          "tip": {
-            "ar": "في الـ interview قول: \"forwardRef بيحل العَرَض، لكن الحل الصح إني أكسر الدايرة بـ service مشترك أو events\".",
-            "en": "In the interview say: \"forwardRef treats the symptom; the real fix is breaking the cycle with a shared service or events\"."
-          }
-        },
-        {
-          "heading": {
-            "ar": "ليه الدايرة مش ممكنة؟",
-            "en": "Why a cycle cannot be built"
-          },
-          "body": {
-            "ar": [
-              "الـ container بيبني الـ dependencies الأول. لو A ينتظر B و B ينتظر A مفيش حد يتبني أول. الـ simulation بيكشف الدايرة زي ما Nest بيعمل."
-            ],
-            "en": [
-              "The container builds dependencies first. If A waits for B and B waits for A, nobody can be built first. The simulation detects the cycle the way Nest does."
-            ]
-          },
-          "example": {
-            "lang": "ts",
-            "runnable": true,
-            "code": "// Simulation: detecting a circular dependency while resolving.\nconst deps: Record<string, string[]> = {\n  AuthService: [\"UsersService\"],\n  UsersService: [\"AuthService\"],\n  MailService: [],\n  OrdersService: [\"MailService\", \"UsersService\"],\n};\nfunction resolve(name: string, path: string[] = [], built = new Set<string>()): string[] {\n  if (path.includes(name)) throw new Error(\"Circular dependency: \" + [...path, name].join(\" -> \"));\n  if (!built.has(name)) {\n    for (const d of deps[name]) resolve(d, [...path, name], built);\n    built.add(name);\n  }\n  return [...built];\n}\nconsole.log(resolve(\"MailService\")); // [ 'MailService' ]\ntry { resolve(\"OrdersService\"); } catch (e) { console.log((e as Error).message); }\n// Circular dependency: OrdersService -> UsersService -> AuthService -> UsersService",
+            "code": "async function bootstrap() {\n  const app = await NestFactory.create(AppModule);\n  app.use(helmet());\n  app.enableCors({\n    origin: [\"https://app.acme.com\"],\n    credentials: true,\n  });\n  app.useGlobalPipes(new ValidationPipe({ whitelist: true, forbidNonWhitelisted: true }));\n  await app.listen(3000);\n}",
             "try": {
-              "ar": "اكسر الدايرة بإنك تشيل dependency من AuthService وشوف إن الـ resolve بينجح.",
-              "en": "Break the cycle by removing a dependency from AuthService and watch resolve succeed."
+              "ar": "خلي الـ origin بيتقرا من `ConfigService`.",
+              "en": "Read the origin list from `ConfigService`."
             }
           }
         },
         {
           "heading": {
-            "ar": "الـ Lifecycle Hooks",
-            "en": "Lifecycle hooks"
+            "ar": "Rate Limiting بـ @nestjs/throttler",
+            "en": "Rate limiting with @nestjs/throttler"
           },
           "body": {
             "ar": [
-              "- `OnModuleInit`: بعد ما الـ module dependencies اتحلّت (مثلاً تعمل warm-up).",
-              "- `OnApplicationBootstrap`: بعد ما كل الـ modules اتهيّأت.",
-              "- `OnModuleDestroy` و `BeforeApplicationShutdown` و `OnApplicationShutdown`: للتنضيف (إغلاق connections).",
-              "لازم تفعّل `app.enableShutdownHooks()` علشان الـ shutdown hooks تشتغل لما توصل SIGTERM (مهم في Docker/Kubernetes)."
+              "الـ throttler بيحدد عدد الطلبات المسموحة في فترة (مثلاً 10 في الدقيقة لكل IP). بتسجله بـ `ThrottlerModule.forRoot` وبتحط `ThrottlerGuard` كـ global guard. وتقدر تغير الحد لـ endpoint حساس بـ `@Throttle()` أو تلغيه بـ `@SkipThrottle()`.",
+              "لو عندك أكتر من instance استخدم storage مشترك زي Redis، وإلا كل instance بيعد لوحده."
             ],
             "en": [
-              "- `OnModuleInit`: after the module's dependencies are resolved (e.g. warm-up).",
-              "- `OnApplicationBootstrap`: after all modules are initialised.",
-              "- `OnModuleDestroy`, `BeforeApplicationShutdown`, `OnApplicationShutdown`: cleanup (close connections).",
-              "Call `app.enableShutdownHooks()` so shutdown hooks run on SIGTERM (important in Docker/Kubernetes)."
+              "The throttler caps requests in a time window (for example 10 per minute per IP). Register it with `ThrottlerModule.forRoot` and add `ThrottlerGuard` as a global guard. Override the limit on sensitive endpoints with `@Throttle()` or skip with `@SkipThrottle()`.",
+              "With several instances use shared storage such as Redis, otherwise each instance counts alone."
             ]
           },
           "example": {
             "lang": "ts",
-            "runnable": false,
-            "code": "@Injectable()\nexport class QueueService implements OnModuleInit, OnApplicationShutdown {\n  async onModuleInit() { await this.connect(); }\n  async onApplicationShutdown(signal?: string) {\n    await this.disconnect();   // called after enableShutdownHooks() on SIGTERM\n  }\n}"
+            "runnable": true,
+            "code": "// Simulation: fixed-window rate limiter keyed by IP.\nconst hits = new Map<string, { count: number; reset: number }>();\nfunction allow(ip: string, limit: number, ttlMs: number, now: number) {\n  const h = hits.get(ip);\n  if (!h || now > h.reset) { hits.set(ip, { count: 1, reset: now + ttlMs }); return true; }\n  h.count++;\n  return h.count <= limit;\n}\nconst results = [1, 2, 3, 4].map(() => allow(\"1.2.3.4\", 3, 60000, 0));\nconsole.log(results);                       // [ true, true, true, false ]\nconsole.log(allow(\"1.2.3.4\", 3, 60000, 61000)); // true (new window)",
+            "try": {
+              "ar": "ضيف IP تاني وشوف إن العدّاد منفصل.",
+              "en": "Add a second IP and see its counter is separate."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Access و Refresh Tokens وتخزين الباسورد",
+            "en": "Access and refresh tokens, password storage"
+          },
+          "body": {
+            "ar": [
+              "الـ access token بيعيش وقت قصير (10-15 دقيقة) والـ refresh token بيعيش أطول وبيتخزن (hash منه) في الـ DB عشان تقدر تلغيه. لما الـ access ينتهي العميل بيبعت الـ refresh ويحصل على زوج جديد (rotation).",
+              "الباسورد يتخزن بـ `bcrypt` أو `argon2` مع salt، مش `sha256` ولا plain text. والـ JWT secret يجي من config، ومتحطش بيانات حساسة جوه الـ payload لأنه مجرد base64."
+            ],
+            "en": [
+              "The access token lives briefly (10-15 minutes) and the refresh token lives longer and its hash is stored in the DB so you can revoke it. When the access token expires the client sends the refresh token and receives a new pair (rotation).",
+              "Store passwords with `bcrypt` or `argon2` and a salt, never plain or plain `sha256`. The JWT secret comes from config, and do not put secrets in the payload since it is only base64."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: refresh token rotation with revoke.\nconst store = new Map<string, string>(); // userId -> current refresh token\nlet n = 0;\nconst issue = (userId: string) => {\n  const refresh = \"rt_\" + ++n;\n  store.set(userId, refresh);\n  return { access: \"at_\" + n, refresh };\n};\nfunction refresh(userId: string, token: string) {\n  if (store.get(userId) !== token) { store.delete(userId); throw new Error(\"reuse detected, session revoked\"); }\n  return issue(userId);\n}\nconst first = issue(\"u1\");\nconst second = refresh(\"u1\", first.refresh);\nconsole.log(second.refresh); // rt_2\ntry { refresh(\"u1\", first.refresh); } catch (e) { console.log((e as Error).message); } // reuse detected, session revoked",
+            "try": {
+              "ar": "جرب تستخدم الـ token الجديد بعد الـ revoke.",
+              "en": "Try using the new token after the revoke."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: قول \"access قصير + refresh بيتعمله rotation ومتخزن hashed\".",
+            "en": "In interviews say \"short access token + rotating refresh token stored hashed\"."
           }
         }
       ],
       "summary": {
         "ar": [
-          "Circular dependency = غالبًا مشكلة تصميم.",
-          "الحل الأفضل: service مشترك أو events.",
-          "`forwardRef` حل مؤقت.",
-          "`OnModuleInit` للبداية و `OnApplicationShutdown` للتنضيف.",
-          "فعّل `enableShutdownHooks()`."
+          "Helmet للـ headers، و CORS بـ origins محددة.",
+          "Throttler لمنع الـ brute force، مع Redis لو أكتر من instance.",
+          "Access قصير + Refresh بـ rotation.",
+          "Hash للباسورد بـ bcrypt/argon2."
         ],
         "en": [
-          "A circular dependency is usually a design smell.",
-          "Best fix: a shared service or events.",
-          "`forwardRef` is a stopgap.",
-          "`OnModuleInit` to start, `OnApplicationShutdown` to clean up.",
-          "Enable `enableShutdownHooks()`."
+          "Helmet for headers and CORS with explicit origins.",
+          "Throttler stops brute force; use Redis with multiple instances.",
+          "Short access token plus rotating refresh token.",
+          "Hash passwords with bcrypt/argon2."
         ]
       },
       "related": [
-        "nest-l09"
-      ]
+        "nest-l10",
+        "nest-l06"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "nest-c25",
+      "level": "intermediate",
+      "title": {
+        "ar": "توثيق الـ API بـ Swagger / OpenAPI",
+        "en": "API documentation with Swagger / OpenAPI"
+      },
+      "intro": {
+        "ar": "الـ Swagger بيولد documentation تفاعلية لـ API بتاعك من الكود نفسه، فالفرونت إند والـ QA يجربوا من غير ما يسألوك.",
+        "en": "Swagger generates interactive documentation for your API from the code itself, so frontend and QA can try endpoints without asking you."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الإعداد الأساسي",
+            "en": "Basic setup"
+          },
+          "body": {
+            "ar": [
+              "بتستخدم `@nestjs/swagger`: بتبني الـ document بـ `DocumentBuilder` وبتعمل `SwaggerModule.setup('docs', app, document)` فتفتح `/docs`. الـ controllers بتظهر أوتوماتيك.",
+              "في الـ production خلي الـ docs محمية أو مقفولة لو الـ API داخلي."
+            ],
+            "en": [
+              "Use `@nestjs/swagger`: build the document with `DocumentBuilder` and call `SwaggerModule.setup('docs', app, document)` to serve `/docs`. Controllers appear automatically.",
+              "In production protect the docs or disable them if the API is internal."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "const config = new DocumentBuilder()\n  .setTitle(\"Shop API\")\n  .setVersion(\"1.0\")\n  .addBearerAuth()\n  .build();\nconst document = SwaggerModule.createDocument(app, config);\nSwaggerModule.setup(\"docs\", app, document);",
+            "try": {
+              "ar": "ضيف `.addServer(\"https://api.acme.com\")`.",
+              "en": "Add `.addServer(\"https://api.acme.com\")`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Decorators والـ CLI Plugin",
+            "en": "Decorators and the CLI plugin"
+          },
+          "body": {
+            "ar": [
+              "- `@ApiTags('users')` يجمع الـ endpoints.",
+              "- `@ApiProperty()` على حقول الـ DTO عشان تظهر في الـ schema (مع `example` و `description`).",
+              "- `@ApiResponse({ status: 404 })` و `@ApiBearerAuth()`.",
+              "الـ **CLI plugin** (في `nest-cli.json`) بيقرا الـ TypeScript types ويضيف `@ApiProperty` أوتوماتيك، فمبتكتبهاش يدوي."
+            ],
+            "en": [
+              "- `@ApiTags('users')` groups endpoints.",
+              "- `@ApiProperty()` on DTO fields so they appear in the schema (with `example` and `description`).",
+              "- `@ApiResponse({ status: 404 })` and `@ApiBearerAuth()`.",
+              "The **CLI plugin** (in `nest-cli.json`) reads TypeScript types and adds `@ApiProperty` automatically so you do not write it by hand."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "export class CreateUserDto {\n  @ApiProperty({ example: \"ali@acme.com\" })\n  @IsEmail()\n  email: string;\n\n  @ApiPropertyOptional({ minLength: 8 })\n  @IsOptional()\n  @MinLength(8)\n  password?: string;\n}\n\n@ApiTags(\"users\")\n@ApiBearerAuth()\n@Controller(\"users\")\nexport class UsersController {\n  @Post()\n  @ApiResponse({ status: 201, type: UserDto })\n  @ApiResponse({ status: 400, description: \"Validation failed\" })\n  create(@Body() dto: CreateUserDto) {}\n}",
+            "try": {
+              "ar": "فعّل plugin في nest-cli.json.",
+              "en": "Enable the plugin in nest-cli.json."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "من الـ Spec لـ Client",
+            "en": "From spec to client"
+          },
+          "body": {
+            "ar": [
+              "الـ spec (`/docs-json`) ملف OpenAPI بيتقرا بالـ tools. تقدر تولد منه TypeScript client للفرونت إند (`openapi-typescript` أو `orval`)، فالـ types بتفضل متزامنة مع الـ API وبتكتشف الـ breaking changes في الـ build.",
+              "وبيتستخدم برضو في contract testing."
+            ],
+            "en": [
+              "The spec (`/docs-json`) is an OpenAPI file machines can read. You can generate a TypeScript client for the frontend from it (`openapi-typescript` or `orval`), so types stay in sync with the API and breaking changes show up at build time.",
+              "It is also used for contract testing."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: derive a typed-ish client from an OpenAPI-like spec.\nconst spec = {\n  paths: {\n    \"/users\": { get: { operationId: \"listUsers\" } },\n    \"/users/{id}\": { get: { operationId: \"getUser\" } },\n  },\n};\nconst client = {};\nfor (const [path, ops] of Object.entries(spec.paths)) {\n  for (const [method, op] of Object.entries(ops)) {\n    client[op.operationId] = (params = {}) =>\n      method.toUpperCase() + \" \" + path.replace(\"{id}\", params.id);\n  }\n}\nconsole.log(client.listUsers());        // GET /users\nconsole.log(client.getUser({ id: 5 })); // GET /users/5",
+            "try": {
+              "ar": "ضيف endpoint POST للـ spec.",
+              "en": "Add a POST endpoint to the spec."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`DocumentBuilder` + `SwaggerModule.setup` بيطلعوا `/docs`.",
+          "`@ApiProperty` و `@ApiTags` و `@ApiResponse` بيوصفوا الـ API.",
+          "الـ CLI plugin بيوفر الكتابة اليدوية.",
+          "الـ spec بيتحول لـ client typed."
+        ],
+        "en": [
+          "`DocumentBuilder` plus `SwaggerModule.setup` serve `/docs`.",
+          "`@ApiProperty`, `@ApiTags`, `@ApiResponse` describe the API.",
+          "The CLI plugin removes manual annotation.",
+          "The spec can generate a typed client."
+        ]
+      },
+      "related": [
+        "nest-l07"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "nest-c24",
+      "level": "advanced",
+      "title": {
+        "ar": "GraphQL مع Nest",
+        "en": "GraphQL with Nest"
+      },
+      "intro": {
+        "ar": "GraphQL بيخلي العميل يطلب بالظبط الحقول اللي محتاجها في request واحد. Nest بيدعمه بطريقتين: code-first و schema-first.",
+        "en": "GraphQL lets the client ask for exactly the fields it needs in one request. Nest supports it in two ways: code-first and schema-first."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Code-first: Resolvers و Types",
+            "en": "Code-first: resolvers and types"
+          },
+          "body": {
+            "ar": [
+              "في الـ code-first بتكتب classes عليها decorators وـ Nest بيولد الـ schema. `@ObjectType()` للنوع، `@Field()` للحقل، `@Resolver()` للـ class اللي فيه الـ logic. الـ `@Query()` للقراءة و `@Mutation()` للتعديل، و `@Args()` للمدخلات.",
+              "نفس الـ DI والـ guards والـ pipes شغالين، بس الـ `ExecutionContext` بيبقى GraphQL (استخدم `GqlExecutionContext`)."
+            ],
+            "en": [
+              "In code-first you write classes with decorators and Nest generates the schema. `@ObjectType()` defines a type, `@Field()` a field, `@Resolver()` the class with logic. `@Query()` reads, `@Mutation()` writes and `@Args()` takes input.",
+              "The same DI, guards and pipes work, but the `ExecutionContext` is GraphQL (use `GqlExecutionContext`)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@ObjectType()\nexport class Author {\n  @Field(() => Int) id: number;\n  @Field() name: string;\n  @Field(() => [Post]) posts: Post[];\n}\n\n@Resolver(() => Author)\nexport class AuthorsResolver {\n  constructor(private authors: AuthorsService, private posts: PostsService) {}\n\n  @Query(() => Author, { nullable: true })\n  author(@Args(\"id\", { type: () => Int }) id: number) {\n    return this.authors.findOne(id);\n  }\n\n  @ResolveField(() => [Post])\n  posts(@Parent() author: Author) {\n    return this.posts.findByAuthor(author.id);\n  }\n}",
+            "try": {
+              "ar": "ضيف `@Mutation` لإنشاء author.",
+              "en": "Add a `@Mutation` that creates an author."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "مشكلة N+1 والـ DataLoader",
+            "en": "The N+1 problem and DataLoader"
+          },
+          "body": {
+            "ar": [
+              "الـ `@ResolveField` بيتنفذ لكل عنصر. لو رجعت 50 author وكل واحد بيجيب الـ posts بـ query، دي 51 query. الحل: `DataLoader` بيجمع كل الـ ids في نفس الـ tick ويعمل query واحدة (batching) ويعمل cache في نفس الـ request."
+            ],
+            "en": [
+              "`@ResolveField` runs per item. If you return 50 authors and each loads its posts with a query, that is 51 queries. The fix is `DataLoader`, which batches all ids from the same tick into one query and caches within the request."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a tiny DataLoader that batches keys from the same tick.\nlet dbQueries = 0;\nconst fetchPostsByAuthorIds = async (ids) => {\n  dbQueries++;\n  return ids.map(id => [\"post of \" + id]);\n};\nfunction createLoader(batchFn) {\n  let queue = [];\n  return (key) => new Promise(resolve => {\n    queue.push({ key, resolve });\n    if (queue.length === 1) queueMicrotask(async () => {\n      const batch = queue; queue = [];\n      const results = await batchFn(batch.map(b => b.key));\n      batch.forEach((b, i) => b.resolve(results[i]));\n    });\n  });\n}\nconst load = createLoader(fetchPostsByAuthorIds);\nconst out = await Promise.all([1, 2, 3, 4].map(load));\nconsole.log(out.length, \"authors loaded with\", dbQueries, \"query\"); // 4 authors loaded with 1 query",
+            "try": {
+              "ar": "اشيل الـ loader وكلم الـ fetch لكل id.",
+              "en": "Remove the loader and call fetch per id."
+            }
+          },
+          "tip": {
+            "ar": "الـ DataLoader لازم يتعمل instance جديد لكل request (scope REQUEST) عشان الـ cache ميتشاركش بين اليوزرز.",
+            "en": "Create a new DataLoader per request (REQUEST scope) so the cache is not shared between users."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الأمان والـ Performance في GraphQL",
+            "en": "Security and performance in GraphQL"
+          },
+          "body": {
+            "ar": [
+              "لأن العميل بيكتب الـ query، ممكن يطلب query عميقة جداً تضرب السيرفر. الحماية:",
+              "- `depth limit` و `query complexity`.",
+              "- إيقاف الـ introspection والـ playground في الـ production.",
+              "- الـ auth بـ guards على الـ resolvers مش بس على الـ endpoint.",
+              "- pagination (cursor-based / Relay connections)."
+            ],
+            "en": [
+              "Because the client writes the query it can request something very deep that hurts the server. Protections:",
+              "- `depth limit` and `query complexity`.",
+              "- Disable introspection and the playground in production.",
+              "- Auth with guards on resolvers, not only on the endpoint.",
+              "- Pagination (cursor-based / Relay connections)."
+            ]
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Code-first: classes + decorators تولد الـ schema.",
+          "`@ResolveField` لحقول علاقات.",
+          "DataLoader بيحل N+1 بالـ batching.",
+          "حدد depth/complexity وقفل introspection في الـ prod."
+        ],
+        "en": [
+          "Code-first: classes and decorators generate the schema.",
+          "`@ResolveField` for relation fields.",
+          "DataLoader fixes N+1 through batching.",
+          "Limit depth/complexity and disable introspection in prod."
+        ]
+      },
+      "related": [],
+      "part": "p6"
+    },
+    {
+      "id": "nest-c20",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Scheduling والـ Events",
+        "en": "Scheduling and events"
+      },
+      "intro": {
+        "ar": "فيه شغل بيتنفذ بالوقت (كل ليلة) وفيه شغل بيتنفذ كرد فعل على حدث (اتسجل يوزر). Nest بيغطي الاتنين.",
+        "en": "Some work runs on a clock (every night) and some reacts to an event (a user registered). Nest covers both."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "@nestjs/schedule و Cron",
+            "en": "@nestjs/schedule and Cron"
+          },
+          "body": {
+            "ar": [
+              "بتسجل `ScheduleModule.forRoot()` وبتحط `@Cron()` أو `@Interval()` أو `@Timeout()` على method في أي provider. التعبير `CronExpression.EVERY_DAY_AT_MIDNIGHT` بيخلي الكود مقروء.",
+              "تحذير: لو عندك أكتر من instance، الـ cron هيشتغل في كل instance. حل ده بـ distributed lock (Redis) أو إنك تحط الـ cron في worker واحد."
+            ],
+            "en": [
+              "Register `ScheduleModule.forRoot()` and put `@Cron()`, `@Interval()` or `@Timeout()` on a method of any provider. `CronExpression.EVERY_DAY_AT_MIDNIGHT` keeps it readable.",
+              "Warning: with several instances the cron runs on every instance. Solve it with a distributed lock (Redis) or run crons in a single worker."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@Injectable()\nexport class ReportsTasks {\n  private readonly logger = new Logger(ReportsTasks.name);\n\n  @Cron(CronExpression.EVERY_DAY_AT_MIDNIGHT, { timeZone: \"Africa/Cairo\" })\n  async dailyReport() {\n    this.logger.log(\"building daily report\");\n  }\n\n  @Interval(10_000)\n  heartbeat() {\n    this.logger.debug(\"alive\");\n  }\n}",
+            "try": {
+              "ar": "اكتب cron يشتغل كل يوم جمعة 9 صباحاً.",
+              "en": "Write a cron that runs every Friday at 9 AM."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "EventEmitter2: Events داخل التطبيق",
+            "en": "EventEmitter2: in-app events"
+          },
+          "body": {
+            "ar": [
+              "بدل ما الـ `UsersService` يستدعي `MailService` و `AnalyticsService` مباشرة (coupling)، بيعمل `emit('user.created')` والـ listeners اللي مهتمين بيتعاملوا معاه بـ `@OnEvent('user.created')`. كده الـ service الأساسي مش عارف مين بيسمع.",
+              "ده in-process فقط: لو التطبيق وقع الـ event بيضيع. للـ events المهمة استخدم queue أو message broker."
+            ],
+            "en": [
+              "Instead of `UsersService` calling `MailService` and `AnalyticsService` directly (coupling), it does `emit('user.created')` and interested listeners react with `@OnEvent('user.created')`. The core service does not know who listens.",
+              "This is in-process only: if the app crashes the event is lost. For important events use a queue or a message broker."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: a tiny event emitter like EventEmitter2.\ntype Handler = (payload: any) => void;\nconst handlers = new Map<string, Handler[]>();\nconst on = (name: string, fn: Handler) => handlers.set(name, [...(handlers.get(name) ?? []), fn]);\nconst emit = (name: string, payload: any) => (handlers.get(name) ?? []).forEach(fn => fn(payload));\n\non(\"user.created\", u => console.log(\"mail: welcome\", u.email));\non(\"user.created\", u => console.log(\"analytics: signup\", u.id));\n\nfunction createUser(email: string) {\n  const user = { id: 1, email };\n  emit(\"user.created\", user); // service does not know the listeners\n  return user;\n}\ncreateUser(\"a@x.com\");\n// mail: welcome a@x.com\n// analytics: signup 1",
+            "try": {
+              "ar": "ضيف listener تالت للـ Slack notification.",
+              "en": "Add a third listener for a Slack notification."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Async Listeners والـ Errors",
+            "en": "Async listeners and errors"
+          },
+          "body": {
+            "ar": [
+              "الـ listener ممكن يبقى `async`، ومع `{ async: true }` الـ emit مش بيستنى. لو listener رمى error وهو sync ممكن يكسر الـ request، فخلي بالك تلف الكود في try/catch أو استخدم `suppressErrors`."
+            ],
+            "en": [
+              "A listener may be `async`, and with `{ async: true }` the emit does not wait. A sync listener that throws can break the request, so wrap risky code in try/catch or rely on `suppressErrors`."
+            ]
+          },
+          "tip": {
+            "ar": "استخدم events للـ side effects (إيميل، log)، مش للمنطق الأساسي اللي لازم ينجح مع العملية.",
+            "en": "Use events for side effects (email, logging), not for core logic that must succeed with the operation."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`@Cron` للشغل المجدول، وانتبه للـ multi-instance.",
+          "`@OnEvent` بيقلل الـ coupling بين الـ services.",
+          "الـ events دي in-memory وبتضيع لو التطبيق وقع.",
+          "للـ reliability استخدم queue."
+        ],
+        "en": [
+          "`@Cron` for scheduled work, mind multi-instance.",
+          "`@OnEvent` reduces coupling between services.",
+          "These events are in-memory and lost on a crash.",
+          "Use a queue for reliability."
+        ]
+      },
+      "related": [
+        "nest-l05"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "nest-c19",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Queues بـ BullMQ",
+        "en": "Queues with BullMQ"
+      },
+      "intro": {
+        "ar": "الشغل التقيل (إيميلات، معالجة صور، تقارير) ميتعملش جوه الـ request. بتحطه في queue وـ worker يعمله في الخلفية.",
+        "en": "Heavy work (emails, image processing, reports) should not run inside the request. Put it in a queue and let a worker handle it in the background."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه Queue وإزاي بتشتغل",
+            "en": "Why a queue and how it works"
+          },
+          "body": {
+            "ar": [
+              "لو الـ endpoint بيبعت إيميل وبياخد 3 ثواني، العميل مستني. بدل كده الـ controller بيضيف job في queue ويرد فوراً، وـ worker منفصل بياخد الـ job وينفذه. المميزات: ردود أسرع، retries لو فشل، وتحكم في الضغط (concurrency).",
+              "`@nestjs/bullmq` بيستخدم Redis كمخزن للـ jobs. الـ producer بيستخدم `@InjectQueue('mail')` والـ consumer بيكون class عليه `@Processor('mail')`."
+            ],
+            "en": [
+              "If an endpoint sends an email that takes 3 seconds the client waits. Instead the controller adds a job to a queue and replies immediately, and a separate worker picks the job up. Benefits: faster responses, retries on failure, and control over concurrency.",
+              "`@nestjs/bullmq` stores jobs in Redis. The producer injects `@InjectQueue('mail')` and the consumer is a class decorated with `@Processor('mail')`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "BullModule.forRoot({ connection: { host: \"localhost\", port: 6379 } }),\nBullModule.registerQueue({ name: \"mail\" }),\n\n@Injectable()\nexport class AuthService {\n  constructor(@InjectQueue(\"mail\") private mail: Queue) {}\n  async register(email: string) {\n    // ... create user\n    await this.mail.add(\"welcome\", { email }, { attempts: 3, backoff: { type: \"exponential\", delay: 2000 } });\n  }\n}\n\n@Processor(\"mail\")\nexport class MailProcessor extends WorkerHost {\n  async process(job: Job<{ email: string }>) {\n    await this.mailer.send(job.data.email);\n  }\n}",
+            "try": {
+              "ar": "ضيف `delay: 60000` عشان الإيميل يتبعت بعد دقيقة.",
+              "en": "Add `delay: 60000` so the email is sent after a minute."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Simulation: Queue مع Retry",
+            "en": "Simulation: a queue with retries"
+          },
+          "body": {
+            "ar": [
+              "الكود ده بيوضح الفكرة: الـ producer بيضيف jobs، والـ worker بيشغلهم واحد واحد، ولو فشل job بيتعاد لحد عدد المحاولات."
+            ],
+            "en": [
+              "This shows the idea: the producer adds jobs, the worker runs them one by one, and a failing job is retried up to its attempts limit."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: in-memory queue with retries (what BullMQ gives you, minus Redis).\ntype Job = { id: number; data: string; attempts: number; tries: number };\nconst queue: Job[] = [];\nlet id = 0;\nconst add = (data: string, attempts = 3) => queue.push({ id: ++id, data, attempts, tries: 0 });\n\nlet flaky = 0;\nasync function handler(job: Job) {\n  if (job.data === \"flaky\" && ++flaky < 3) throw new Error(\"smtp timeout\");\n  console.log(\"sent\", job.data, \"after\", job.tries, \"tries\");\n}\nasync function worker() {\n  while (queue.length) {\n    const job = queue.shift()!;\n    job.tries++;\n    try { await handler(job); }\n    catch (e) {\n      if (job.tries < job.attempts) { console.log(\"retry\", job.data); queue.push(job); }\n      else console.log(\"failed\", job.data);\n    }\n  }\n}\nadd(\"a@x.com\"); add(\"flaky\");\nawait worker();\n// sent a@x.com after 1 tries / retry flaky / retry flaky / sent flaky after 3 tries",
+            "try": {
+              "ar": "خلي attempts = 2 وشوف الـ job بيفشل.",
+              "en": "Set attempts = 2 and watch the job fail."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Concurrency والـ Idempotency وأنواع الـ Jobs",
+            "en": "Concurrency, idempotency and job types"
+          },
+          "body": {
+            "ar": [
+              "- `concurrency` بيحدد كام job يتنفذوا في نفس الوقت في الـ worker.",
+              "- jobs ممكن تكون delayed أو repeatable (cron) أو ليها priority.",
+              "- لازم الـ job يبقى idempotent: لو اتنفذ مرتين (بسبب retry) متعملش نتيجة غلط، زي إنك تخصم فلوس مرتين. استخدم `jobId` ثابت أو افحص الحالة قبل التنفيذ.",
+              "- شغّل الـ worker في process منفصل عن الـ API لو الشغل تقيل."
+            ],
+            "en": [
+              "- `concurrency` sets how many jobs run in parallel in a worker.",
+              "- Jobs can be delayed, repeatable (cron) or prioritised.",
+              "- A job must be idempotent: if it runs twice (because of a retry) it must not produce a wrong result, like charging twice. Use a stable `jobId` or check state first.",
+              "- Run the worker in a separate process from the API when the work is heavy."
+            ]
+          },
+          "tip": {
+            "ar": "في الـ interview: Queue = decoupling + retries + backpressure.",
+            "en": "In interviews: queue = decoupling + retries + backpressure."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Queue بتخلي الشغل التقيل يتعمل في الخلفية.",
+          "`@InjectQueue` للـ producer و `@Processor` للـ worker.",
+          "Retries مع backoff.",
+          "الـ jobs لازم تكون idempotent."
+        ],
+        "en": [
+          "A queue moves heavy work to the background.",
+          "`@InjectQueue` for the producer, `@Processor` for the worker.",
+          "Retries with backoff.",
+          "Jobs must be idempotent."
+        ]
+      },
+      "related": [],
+      "part": "p7"
+    },
+    {
+      "id": "nest-c21",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ WebSockets والـ Gateways",
+        "en": "WebSockets and gateways"
+      },
+      "intro": {
+        "ar": "لما تحتاج real-time (شات، إشعارات، لوحة live) الـ HTTP العادي مش كفاية. الـ Gateway في Nest بيدّيك اتصال دايم ثنائي الاتجاه.",
+        "en": "For real-time features (chat, notifications, live dashboards) plain HTTP is not enough. A Nest gateway gives a persistent two-way connection."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Gateway والـ Events",
+            "en": "Gateways and events"
+          },
+          "body": {
+            "ar": [
+              "الـ `@WebSocketGateway()` class بيشبه الـ controller لكن للـ sockets. الـ `@SubscribeMessage('chat')` بيشبه الـ route. بتستخدم `@MessageBody()` و `@ConnectedSocket()` للـ parameters، و `@WebSocketServer()` عشان تبعت لكل العملاء.",
+              "افتراضياً Nest بيدعم `socket.io` (`@nestjs/platform-socket.io`) وكمان `ws`. والـ guards والـ pipes والـ interceptors والـ filters كلها بتشتغل مع الـ gateways."
+            ],
+            "en": [
+              "A `@WebSocketGateway()` class is like a controller for sockets. `@SubscribeMessage('chat')` is like a route. Use `@MessageBody()` and `@ConnectedSocket()` for parameters and `@WebSocketServer()` to broadcast to clients.",
+              "By default Nest supports `socket.io` (`@nestjs/platform-socket.io`) and also `ws`. Guards, pipes, interceptors and filters all work with gateways."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@WebSocketGateway({ cors: { origin: \"https://app.acme.com\" } })\nexport class ChatGateway implements OnGatewayConnection, OnGatewayDisconnect {\n  @WebSocketServer() server: Server;\n\n  handleConnection(client: Socket) {\n    console.log(\"connected\", client.id);\n  }\n  handleDisconnect(client: Socket) {\n    console.log(\"left\", client.id);\n  }\n\n  @SubscribeMessage(\"chat\")\n  onChat(@MessageBody() msg: { room: string; text: string }, @ConnectedSocket() client: Socket) {\n    this.server.to(msg.room).emit(\"chat\", { from: client.id, text: msg.text });\n  }\n}",
+            "try": {
+              "ar": "ضيف event اسمه `typing` يبعت للـ room.",
+              "en": "Add a `typing` event that broadcasts to the room."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Rooms والـ Broadcast (Simulation)",
+            "en": "Rooms and broadcast (simulation)"
+          },
+          "body": {
+            "ar": [
+              "الـ room هي مجموعة sockets. `client.join('room1')` بيضيف العميل، و `server.to('room1').emit(...)` بيبعت للي فيها بس. الكود ده بيحاكي الفكرة."
+            ],
+            "en": [
+              "A room is a group of sockets. `client.join('room1')` adds the client and `server.to('room1').emit(...)` sends to that group only. This code simulates the idea."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: rooms and targeted broadcast.\nconst rooms = new Map<string, Set<string>>();\nconst inbox: Record<string, string[]> = {};\nconst join = (client: string, room: string) => {\n  if (!rooms.has(room)) rooms.set(room, new Set());\n  rooms.get(room)!.add(client);\n  inbox[client] ??= [];\n};\nconst emitToRoom = (room: string, msg: string, except?: string) =>\n  rooms.get(room)?.forEach(c => c !== except && inbox[c].push(msg));\n\njoin(\"ali\", \"devs\"); join(\"sara\", \"devs\"); join(\"omar\", \"design\");\nemitToRoom(\"devs\", \"hello devs\", \"ali\"); // sender excluded\nconsole.log(inbox);\n// { ali: [], sara: [ 'hello devs' ], omar: [] }",
+            "try": {
+              "ar": "خلي omar يدخل devs وشوف.",
+              "en": "Let omar join devs and see."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Auth والـ Scaling",
+            "en": "Auth and scaling"
+          },
+          "body": {
+            "ar": [
+              "- الـ auth: افحص الـ JWT في `handleConnection` أو بـ guard على الـ handshake (`client.handshake.auth.token`)، وافصل الاتصال لو غلط.",
+              "- الـ scaling: لو عندك أكتر من instance، العميل A على instance 1 والعميل B على instance 2 مش هيشوفوا بعض. الحل `socket.io-redis-adapter` بيمرر الرسائل بين الـ instances عن طريق Redis.",
+              "- لو الاتصال sticky session مطلوب مع polling."
+            ],
+            "en": [
+              "- Auth: validate the JWT in `handleConnection` or with a guard on the handshake (`client.handshake.auth.token`) and disconnect on failure.",
+              "- Scaling: with several instances, client A on instance 1 and client B on instance 2 cannot see each other. The fix is `socket.io-redis-adapter`, which relays messages between instances through Redis.",
+              "- Sticky sessions are needed when polling transport is used."
+            ]
+          },
+          "tip": {
+            "ar": "لو السؤال \"إزاي تعمل scale للـ websockets؟\" الإجابة: Redis adapter + sticky sessions.",
+            "en": "If asked how to scale websockets: Redis adapter plus sticky sessions."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Gateway = controller للـ sockets.",
+          "`@SubscribeMessage` بيستقبل events و `server.emit` بيبعت.",
+          "Rooms للبث لمجموعة.",
+          "للـ scale استخدم Redis adapter، وتحقق من الـ JWT عند الاتصال."
+        ],
+        "en": [
+          "A gateway is a controller for sockets.",
+          "`@SubscribeMessage` receives events and `server.emit` sends.",
+          "Rooms broadcast to a group.",
+          "Scale with a Redis adapter and verify the JWT on connect."
+        ]
+      },
+      "related": [],
+      "part": "p7"
+    },
+    {
+      "id": "nest-c22",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Microservices: الأساسيات",
+        "en": "Microservices: the basics"
+      },
+      "intro": {
+        "ar": "Nest بيخليك تقسم التطبيق لخدمات صغيرة بتتكلم مع بعض برسايل بدل HTTP. الكود شبه الـ monolith بس الـ transport مختلف.",
+        "en": "Nest lets you split an app into small services that talk by messages instead of HTTP. The code looks like a monolith but the transport differs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Transports و Message Patterns",
+            "en": "Transports and message patterns"
+          },
+          "body": {
+            "ar": [
+              "الـ microservice في Nest هو تطبيق بيسمع على transport غير HTTP: TCP, Redis, NATS, RabbitMQ, Kafka, MQTT, gRPC. بتبنيه بـ `NestFactory.createMicroservice`.",
+              "في الـ controller بتستخدم:",
+              "- `@MessagePattern('sum')` للـ request/response (العميل مستني رد).",
+              "- `@EventPattern('user.created')` للـ fire and forget (مفيش رد).",
+              "الـ guards والـ pipes شغالة برضو."
+            ],
+            "en": [
+              "A Nest microservice is an app that listens on a non-HTTP transport: TCP, Redis, NATS, RabbitMQ, Kafka, MQTT or gRPC. You create it with `NestFactory.createMicroservice`.",
+              "In the controller use:",
+              "- `@MessagePattern('sum')` for request/response (the client waits for a reply).",
+              "- `@EventPattern('user.created')` for fire and forget (no reply).",
+              "Guards and pipes still work."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// main.ts of the \"orders\" service\nconst app = await NestFactory.createMicroservice<MicroserviceOptions>(AppModule, {\n  transport: Transport.TCP,\n  options: { host: \"0.0.0.0\", port: 4001 },\n});\nawait app.listen();\n\n@Controller()\nexport class OrdersController {\n  @MessagePattern({ cmd: \"get_order\" })\n  getOrder(@Payload() id: number) {\n    return { id, status: \"paid\" };\n  }\n\n  @EventPattern(\"order.shipped\")\n  onShipped(@Payload() data: { id: number }) {\n    console.log(\"shipped\", data.id);\n  }\n}",
+            "try": {
+              "ar": "بدّل الـ transport لـ Redis.",
+              "en": "Switch the transport to Redis."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ ClientProxy: استدعاء service من service",
+            "en": "ClientProxy: calling one service from another"
+          },
+          "body": {
+            "ar": [
+              "الـ API gateway بيستدعي الخدمات عن طريق `ClientsModule.register` اللي بيدّيك `ClientProxy`. `client.send(pattern, data)` بيرجع Observable (request/response) و `client.emit(pattern, data)` للـ events.",
+              "لازم تحول الـ Observable لـ promise بـ `firstValueFrom` لو عايز await."
+            ],
+            "en": [
+              "The API gateway calls services through `ClientsModule.register`, which gives a `ClientProxy`. `client.send(pattern, data)` returns an Observable (request/response) and `client.emit(pattern, data)` is for events.",
+              "Convert the Observable to a promise with `firstValueFrom` if you want to await it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "ClientsModule.register([\n  { name: \"ORDERS\", transport: Transport.TCP, options: { host: \"orders\", port: 4001 } },\n]),\n\n@Injectable()\nexport class CheckoutService {\n  constructor(@Inject(\"ORDERS\") private orders: ClientProxy) {}\n\n  getOrder(id: number) {\n    return firstValueFrom(this.orders.send({ cmd: \"get_order\" }, id));\n  }\n  notifyShipped(id: number) {\n    this.orders.emit(\"order.shipped\", { id }); // fire and forget\n  }\n}",
+            "try": {
+              "ar": "ضيف timeout بـ rxjs `timeout(3000)`.",
+              "en": "Add an rxjs `timeout(3000)`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Simulation: send و emit",
+            "en": "Simulation: send vs emit"
+          },
+          "body": {
+            "ar": [
+              "الفرق الأساسي: `send` بيستنى رد و `emit` لا. الكود ده بيحاكي ده."
+            ],
+            "en": [
+              "The core difference: `send` waits for a reply and `emit` does not. This code simulates it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: message bus with request/response and events.\nconst messageHandlers = new Map<string, (d: any) => any>();\nconst eventHandlers = new Map<string, (d: any) => void>();\nmessageHandlers.set(\"get_order\", (id: number) => ({ id, status: \"paid\" }));\neventHandlers.set(\"order.shipped\", d => console.log(\"worker got event\", d.id));\n\nconst send = async (pattern: string, data: any) => messageHandlers.get(pattern)!(data);\nconst emit = (pattern: string, data: any) => { setTimeout(() => eventHandlers.get(pattern)?.(data), 0); };\n\nconsole.log(await send(\"get_order\", 7)); // { id: 7, status: 'paid' }\nemit(\"order.shipped\", { id: 7 });\nconsole.log(\"emit returned immediately\"); // printed BEFORE the event handler\nawait new Promise(r => setTimeout(r, 10)); // worker got event 7",
+            "try": {
+              "ar": "جرب send لـ pattern مش موجود وشوف الخطأ.",
+              "en": "Send an unknown pattern and see the error."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ microservice بيستخدم transport غير HTTP.",
+          "`@MessagePattern` = request/response و `@EventPattern` = event.",
+          "`ClientProxy.send/emit` للاستدعاء.",
+          "`send` بيرجع Observable فاستخدم `firstValueFrom`."
+        ],
+        "en": [
+          "A microservice uses a non-HTTP transport.",
+          "`@MessagePattern` is request/response, `@EventPattern` is an event.",
+          "`ClientProxy.send/emit` makes the calls.",
+          "`send` returns an Observable so use `firstValueFrom`."
+        ]
+      },
+      "related": [],
+      "part": "p7"
+    },
+    {
+      "id": "nest-c23",
+      "level": "advanced",
+      "title": {
+        "ar": "Microservices المتقدمة: Hybrid و gRPC و Resilience",
+        "en": "Advanced microservices: hybrid apps, gRPC and resilience"
+      },
+      "intro": {
+        "ar": "لما تنقل لـ microservices بتظهر مشاكل جديدة: شكل الـ API بين الخدمات، الفشل الجزئي، والـ consistency. هنا الأنماط اللي بتحلها.",
+        "en": "Moving to microservices brings new problems: the contract between services, partial failure and consistency. Here are the patterns that solve them."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Hybrid Application و gRPC",
+            "en": "Hybrid applications and gRPC"
+          },
+          "body": {
+            "ar": [
+              "الـ hybrid app بيشغل HTTP وـ microservice transport في نفس الـ process بـ `app.connectMicroservice()` ثم `startAllMicroservices()`.",
+              "الـ gRPC بيستخدم ملفات `.proto` تعرّف العقد (contract) بين الخدمات بـ types صارمة وهو أسرع من JSON، ومناسب للاتصال الداخلي. بتستخدم `@GrpcMethod('OrdersService', 'FindOne')`."
+            ],
+            "en": [
+              "A hybrid app runs HTTP and a microservice transport in the same process with `app.connectMicroservice()` then `startAllMicroservices()`.",
+              "gRPC uses `.proto` files to define a strictly typed contract between services and is faster than JSON, which suits internal traffic. You use `@GrpcMethod('OrdersService', 'FindOne')`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// orders.proto\n// service OrdersService { rpc FindOne (OrderById) returns (Order); }\n// message OrderById { int32 id = 1; }\n// message Order { int32 id = 1; string status = 2; }\n\nconst app = await NestFactory.create(AppModule);\napp.connectMicroservice<MicroserviceOptions>({\n  transport: Transport.GRPC,\n  options: { package: \"orders\", protoPath: join(__dirname, \"orders.proto\") },\n});\nawait app.startAllMicroservices();\nawait app.listen(3000);\n\n@Controller()\nexport class OrdersController {\n  @GrpcMethod(\"OrdersService\", \"FindOne\")\n  findOne(data: { id: number }) {\n    return { id: data.id, status: \"paid\" };\n  }\n}",
+            "try": {
+              "ar": "ضيف method جديدة `List` في الـ proto.",
+              "en": "Add a new `List` rpc to the proto."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Resilience: Timeout و Retry و Circuit Breaker",
+            "en": "Resilience: timeout, retry, circuit breaker"
+          },
+          "body": {
+            "ar": [
+              "أي استدعاء لخدمة تانية ممكن يفشل أو يبطأ. الحماية:",
+              "- **Timeout**: متستناش للأبد.",
+              "- **Retry** مع backoff للأخطاء المؤقتة بس.",
+              "- **Circuit breaker**: لو الخدمة وقعت، بعد كام فشل بتوقف الاستدعاء فترة (بدل ما تضغط عليها) وبترجع fallback.",
+              "في Nest بتستخدم rxjs (`timeout`, `retry`, `catchError`) أو مكتبة زي `opossum`."
+            ],
+            "en": [
+              "Any call to another service can fail or be slow. Protections:",
+              "- **Timeout**: never wait forever.",
+              "- **Retry** with backoff for transient errors only.",
+              "- **Circuit breaker**: after several failures stop calling for a while (instead of hammering the service) and return a fallback.",
+              "In Nest use rxjs (`timeout`, `retry`, `catchError`) or a library such as `opossum`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: a minimal circuit breaker.\nclass Breaker {\n  private failures = 0;\n  private openUntil = 0;\n  constructor(private max = 2, private cooldown = 1000) {}\n  async call<T>(fn: () => Promise<T>, fallback: T, now: number): Promise<T> {\n    if (now < this.openUntil) return fallback;           // open: skip the call\n    try { const r = await fn(); this.failures = 0; return r; }\n    catch { if (++this.failures >= this.max) this.openUntil = now + this.cooldown; return fallback; }\n  }\n}\nconst b = new Breaker();\nconst down = async () => { throw new Error(\"service down\"); };\nfor (const t of [0, 1, 2, 3]) console.log(t, await b.call(down, \"fallback\", t));\n// every call returns \"fallback\"; after 2 failures the breaker is open and 'down' is not even called\nconsole.log(await b.call(async () => \"ok\", \"fallback\", 1500)); // ok (cooldown passed)",
+            "try": {
+              "ar": "زوّد max لـ 5.",
+              "en": "Raise max to 5."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Consistency: Saga و Outbox",
+            "en": "Consistency: Saga and Outbox"
+          },
+          "body": {
+            "ar": [
+              "مفيش transaction واحدة بين خدمتين. فبتستخدم:",
+              "- **Saga**: سلسلة خطوات، كل واحدة ليها خطوة تعويض (compensation) لو اللي بعدها فشلت (مثلاً: احجز مخزون، اخصم فلوس، لو الخصم فشل ارجّع المخزون).",
+              "- **Outbox pattern**: بتكتب الـ event في جدول `outbox` في نفس الـ DB transaction مع البيانات، وـ process بيبعتها للـ broker بعدين. كده متفقدش event ولا تبعت event من غير ما البيانات تتحفظ.",
+              "- **Idempotent consumers** عشان الرسايل ممكن توصل مرتين."
+            ],
+            "en": [
+              "There is no single transaction across two services, so use:",
+              "- **Saga**: a chain of steps, each with a compensating step if a later one fails (reserve stock, charge money, and if the charge fails release the stock).",
+              "- **Outbox pattern**: write the event into an `outbox` table in the same DB transaction as the data, and a process publishes it to the broker later. You never lose an event or publish one for data that was not saved.",
+              "- **Idempotent consumers**, because messages can be delivered twice."
+            ]
+          },
+          "tip": {
+            "ar": "لو سألك \"ليه نتجنب distributed transactions؟\" قول: بطيئة وبتقفل الموارد، وبنفضل eventual consistency مع saga.",
+            "en": "If asked why avoid distributed transactions: slow and lock resources; prefer eventual consistency with sagas."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Hybrid app = HTTP + microservice في process واحد.",
+          "gRPC بعقد `.proto` وأداء أحسن.",
+          "Timeout + retry + circuit breaker لأي استدعاء خارجي.",
+          "Saga و Outbox للـ consistency."
+        ],
+        "en": [
+          "A hybrid app serves HTTP and a microservice in one process.",
+          "gRPC has a `.proto` contract and better performance.",
+          "Timeout, retry and circuit breaker for every outbound call.",
+          "Saga and Outbox for consistency."
+        ]
+      },
+      "related": [],
+      "part": "p7"
+    },
+    {
+      "id": "nest-c28",
+      "level": "advanced",
+      "title": {
+        "ar": "CQRS والـ Clean Architecture",
+        "en": "CQRS and clean architecture"
+      },
+      "intro": {
+        "ar": "لما التطبيق يكبر، الـ service الواحد بيتحول لـ god class. معمارية أنضف بتفصل القراءة عن الكتابة والـ domain عن الـ framework.",
+        "en": "As an app grows a single service becomes a god class. A cleaner architecture separates reads from writes and the domain from the framework."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "CQRS: Commands و Queries",
+            "en": "CQRS: commands and queries"
+          },
+          "body": {
+            "ar": [
+              "الـ CQRS معناه فصل **الأوامر** (Commands: بتغير الحالة، زي `CreateOrder`) عن **الاستعلامات** (Queries: بتقرا بس، زي `GetOrder`). في `@nestjs/cqrs` كل command ليه handler بـ `@CommandHandler`، وبتبعته بـ `commandBus.execute(new CreateOrderCommand(...))`.",
+              "الفايدة: handlers صغيرة بمسؤولية واحدة، وتقدر تحسّن القراءة (read model/cache) من غير ما تلمس الكتابة. العيب: ملفات أكتر، فمتستخدمهوش لـ CRUD بسيط."
+            ],
+            "en": [
+              "CQRS means separating **commands** (change state, like `CreateOrder`) from **queries** (read only, like `GetOrder`). In `@nestjs/cqrs` each command has a handler with `@CommandHandler`, and you dispatch with `commandBus.execute(new CreateOrderCommand(...))`.",
+              "Benefit: small single-purpose handlers, and you can optimise reads (read model/cache) without touching writes. Drawback: more files, so skip it for plain CRUD."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: a command bus with handlers (what @nestjs/cqrs provides).\ntype Handler<C> = (cmd: C) => unknown;\nconst handlers = new Map<string, Handler<any>>();\nconst register = <C extends { type: string }>(type: string, h: Handler<C>) => handlers.set(type, h);\nconst execute = (cmd: { type: string }) => handlers.get(cmd.type)!(cmd);\n\nconst orders: { id: number; total: number }[] = [];\nregister(\"CreateOrder\", (c: { type: string; total: number }) => {\n  const order = { id: orders.length + 1, total: c.total };\n  orders.push(order);\n  return order;\n});\nregister(\"GetOrder\", (q: { type: string; id: number }) => orders.find(o => o.id === q.id));\n\nconsole.log(execute({ type: \"CreateOrder\", total: 250 } as any)); // { id: 1, total: 250 }\nconsole.log(execute({ type: \"GetOrder\", id: 1 } as any));         // { id: 1, total: 250 }",
+            "try": {
+              "ar": "ضيف command اسمه CancelOrder.",
+              "en": "Add a CancelOrder command."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Domain Events والـ Sagas",
+            "en": "Domain events and sagas"
+          },
+          "body": {
+            "ar": [
+              "بعد ما الـ command ينجح بيطلع event (`OrderCreated`) بـ `EventBus`. handlers تانية بتتفاعل معاه (إيميل، مخزون). والـ `@Saga()` في cqrs بتحول event لـ command جديد، وده بيبني workflow بين الـ modules من غير coupling."
+            ],
+            "en": [
+              "After a command succeeds it publishes an event (`OrderCreated`) on the `EventBus`. Other handlers react to it (email, inventory). A `@Saga()` in cqrs turns an event into a new command, building workflows between modules without coupling."
+            ]
+          }
+        },
+        {
+          "heading": {
+            "ar": "Clean / Hexagonal Architecture",
+            "en": "Clean / hexagonal architecture"
+          },
+          "body": {
+            "ar": [
+              "الفكرة: الـ domain (قواعد العمل) في النص ومبيعرفش حاجة عن Nest أو الـ DB. الـ application layer فيه الـ use cases، والـ infrastructure فيه الـ TypeORM والـ HTTP. الـ domain بيعرّف **port** (interface مثل `OrderRepository`) والـ infrastructure بيعمل **adapter** ليه، وبتربطهم في Nest بـ custom provider (`{ provide: ORDER_REPO, useClass: TypeOrmOrderRepo }`).",
+              "النتيجة: تختبر الـ domain من غير DB، وتبدل الـ ORM بسهولة. لكن ده over-engineering لو المشروع صغير."
+            ],
+            "en": [
+              "The idea: the domain (business rules) sits in the middle and knows nothing about Nest or the DB. The application layer holds use cases, and infrastructure holds TypeORM and HTTP. The domain defines a **port** (an interface like `OrderRepository`) and infrastructure provides an **adapter**, wired in Nest with a custom provider (`{ provide: ORDER_REPO, useClass: TypeOrmOrderRepo }`).",
+              "Result: you test the domain without a DB and can swap the ORM. It is over-engineering for a small project."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: port + adapters, domain unaware of the database.\ninterface OrderRepository { save(o: { total: number }): number }\n\nclass PlaceOrder {                       // use case (application layer)\n  constructor(private repo: OrderRepository) {}\n  execute(total: number) {\n    if (total <= 0) throw new Error(\"total must be positive\"); // domain rule\n    return this.repo.save({ total });\n  }\n}\nclass InMemoryRepo implements OrderRepository { save() { return 1; } }\nclass SqlRepo implements OrderRepository { save() { console.log(\"INSERT INTO orders\"); return 99; } }\n\nconsole.log(new PlaceOrder(new InMemoryRepo()).execute(10)); // 1\nconsole.log(new PlaceOrder(new SqlRepo()).execute(10));      // INSERT INTO orders, then 99",
+            "try": {
+              "ar": "جرب total سالب.",
+              "en": "Try a negative total."
+            }
+          },
+          "tip": {
+            "ar": "استخدم الـ architecture على قد حجم المشكلة، مش كل مشروع يحتاج CQRS و hexagonal.",
+            "en": "Match the architecture to the problem size; not every project needs CQRS and hexagonal."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "CQRS يفصل الكتابة (commands) عن القراءة (queries).",
+          "Events و Sagas بتربط الـ modules من غير coupling.",
+          "Hexagonal: domain في النص وـ ports/adapters حواليه.",
+          "متعملش over-engineering لمشروع بسيط."
+        ],
+        "en": [
+          "CQRS separates writes (commands) from reads (queries).",
+          "Events and sagas connect modules without coupling.",
+          "Hexagonal: domain in the middle with ports and adapters around it.",
+          "Do not over-engineer simple projects."
+        ]
+      },
+      "related": [
+        "nest-l03",
+        "nest-l08"
+      ],
+      "part": "p8"
     },
     {
       "id": "nest-c12",
@@ -1360,7 +3179,233 @@
       "related": [
         "nest-l13",
         "nest-l14"
-      ]
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "nest-c26",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Logging والـ Health Checks والـ Observability",
+        "en": "Logging, health checks and observability"
+      },
+      "intro": {
+        "ar": "لما التطبيق يشتغل في الـ production محتاج تعرف إيه اللي بيحصل فيه: logs واضحة، health endpoints للـ orchestrator، و metrics.",
+        "en": "Once the app is in production you must see what is happening: clear logs, health endpoints for the orchestrator, and metrics."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Logger والـ Structured Logging",
+            "en": "Logger and structured logging"
+          },
+          "body": {
+            "ar": [
+              "Nest فيه `Logger` جاهز (`new Logger(UsersService.name)`) بمستويات: `log`, `warn`, `error`, `debug`, `verbose`. تقدر تغير المستويات في `NestFactory.create(AppModule, { logger: [...] })`.",
+              "في الـ production استخدم logs بصيغة JSON (مع `pino` عن طريق `nestjs-pino`) وحط `requestId` في كل log عشان تتبع request كامل عبر الخدمات. متسجلش باسوردات ولا tokens."
+            ],
+            "en": [
+              "Nest has a built-in `Logger` (`new Logger(UsersService.name)`) with levels `log`, `warn`, `error`, `debug`, `verbose`. Change levels with `NestFactory.create(AppModule, { logger: [...] })`.",
+              "In production use JSON logs (with `pino` via `nestjs-pino`) and include a `requestId` in every log to trace a request across services. Never log passwords or tokens."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: structured logger with a request id.\nfunction makeLogger(context: string, requestId: string) {\n  const write = (level: string, msg: string, extra = {}) =>\n    console.log(JSON.stringify({ level, context, requestId, msg, ...extra }));\n  return {\n    info: (m: string, e?: object) => write(\"info\", m, e),\n    error: (m: string, e?: object) => write(\"error\", m, e),\n  };\n}\nconst log = makeLogger(\"OrdersService\", \"req-42\");\nlog.info(\"order created\", { orderId: 7 });\n// {\"level\":\"info\",\"context\":\"OrdersService\",\"requestId\":\"req-42\",\"msg\":\"order created\",\"orderId\":7}\nlog.error(\"payment failed\", { orderId: 7, code: \"card_declined\" });",
+            "try": {
+              "ar": "ضيف حقل `durationMs`.",
+              "en": "Add a `durationMs` field."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Health Checks بـ Terminus",
+            "en": "Health checks with Terminus"
+          },
+          "body": {
+            "ar": [
+              "`@nestjs/terminus` بيعمل endpoint زي `/health` بيفحص الـ DB والـ Redis ومساحة الـ disk. الـ Kubernetes أو الـ load balancer بيستخدمه:",
+              "- **liveness**: التطبيق شغال؟ لو لأ يعمل restart.",
+              "- **readiness**: جاهز يستقبل traffic؟ (الـ DB متوصل). لو لأ يشيله من الـ load balancer."
+            ],
+            "en": [
+              "`@nestjs/terminus` creates an endpoint like `/health` that checks the DB, Redis and disk space. Kubernetes or a load balancer uses it:",
+              "- **liveness**: is the app alive? If not, restart it.",
+              "- **readiness**: is it ready for traffic (DB connected)? If not, remove it from the load balancer."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "@Controller(\"health\")\nexport class HealthController {\n  constructor(private health: HealthCheckService, private db: TypeOrmHealthIndicator) {}\n\n  @Get(\"ready\")\n  @HealthCheck()\n  ready() {\n    return this.health.check([() => this.db.pingCheck(\"database\")]);\n  }\n\n  @Get(\"live\")\n  live() {\n    return { status: \"ok\" };\n  }\n}",
+            "try": {
+              "ar": "ضيف `MemoryHealthIndicator`.",
+              "en": "Add a `MemoryHealthIndicator`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Metrics و Tracing و Error Tracking",
+            "en": "Metrics, tracing and error tracking"
+          },
+          "body": {
+            "ar": [
+              "- **Metrics** (Prometheus + Grafana): عدد الـ requests، الـ latency، الـ errors. بتعمل interceptor أو بتستخدم `@willsoto/nestjs-prometheus`.",
+              "- **Tracing** (OpenTelemetry): بتتبع request عبر أكتر من service.",
+              "- **Error tracking** (Sentry): بيجمع الـ exceptions مع الـ stack وـ context. اربطه بـ global exception filter.",
+              "الأرقام اللي تهم: p95 latency، error rate، و saturation."
+            ],
+            "en": [
+              "- **Metrics** (Prometheus + Grafana): request count, latency, errors. Use an interceptor or `@willsoto/nestjs-prometheus`.",
+              "- **Tracing** (OpenTelemetry): follow a request across services.",
+              "- **Error tracking** (Sentry): collects exceptions with stack and context. Hook it into a global exception filter.",
+              "Numbers that matter: p95 latency, error rate and saturation."
+            ]
+          },
+          "tip": {
+            "ar": "في الـ interview: logs + metrics + traces هما الـ 3 أعمدة للـ observability.",
+            "en": "In interviews: logs, metrics and traces are the three pillars of observability."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ Logger الجاهز، و JSON logs مع requestId في الـ production.",
+          "Terminus للـ liveness و readiness.",
+          "Metrics بـ Prometheus و Tracing بـ OpenTelemetry.",
+          "Sentry لتتبع الأخطاء."
+        ],
+        "en": [
+          "Use the built-in Logger and JSON logs with a requestId in production.",
+          "Terminus for liveness and readiness.",
+          "Prometheus metrics and OpenTelemetry tracing.",
+          "Sentry for error tracking."
+        ]
+      },
+      "related": [
+        "nest-l11"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "nest-c29",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Performance والـ Deployment",
+        "en": "Performance and deployment"
+      },
+      "intro": {
+        "ar": "تطبيق شغال على جهازك مش معناه جاهز للـ production. هنا اللي بيفرق: السرعة، الـ build، الـ Docker، والـ shutdown الآمن.",
+        "en": "An app that works on your laptop is not production-ready. This chapter covers what matters: speed, the build, Docker and safe shutdown."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Fastify و Compression وتحسينات",
+            "en": "Fastify, compression and tuning"
+          },
+          "body": {
+            "ar": [
+              "- **Fastify adapter** (`@nestjs/platform-fastify`) أسرع من Express في الـ throughput وبياخد نفس الكود تقريباً.",
+              "- **compression**: ضغط الـ responses (gzip/brotli) غالباً الأحسن يتعمل في الـ reverse proxy (nginx).",
+              "- **Cache** للـ GETs التقيلة، و **pagination** دايماً.",
+              "- لا تعمل blocking operations (حلقات تقيلة، `readFileSync`) على الـ event loop، حطها في worker أو queue.",
+              "- استخدم connection pooling للـ DB، وقيس بـ profiling قبل ما تحسّن."
+            ],
+            "en": [
+              "- **Fastify adapter** (`@nestjs/platform-fastify`) has higher throughput than Express with almost the same code.",
+              "- **Compression**: gzip/brotli responses, often best done at the reverse proxy (nginx).",
+              "- **Cache** heavy GETs and **always paginate**.",
+              "- Never block the event loop (heavy loops, `readFileSync`); move it to a worker or queue.",
+              "- Use DB connection pooling and profile before optimising."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: blocking the event loop delays everything.\nconst start = Date.now();\nsetTimeout(() => console.log(\"timer fired after ~\", Math.round((Date.now() - start) / 100) * 100, \"ms\"), 10);\n\nfunction blockFor(ms) { const t = Date.now(); while (Date.now() - t < ms) {} }\nblockFor(300); // a CPU-heavy handler\nconsole.log(\"handler done\");\n// handler done\n// timer fired after ~ 300 ms  (a 10ms timer waited for the blocking code)",
+            "try": {
+              "ar": "اشيل الـ blockFor وشوف الـ timer.",
+              "en": "Remove blockFor and see the timer."
+            }
+          },
+          "tip": {
+            "ar": "قياس الأول: p95 latency و CPU وـ event loop lag قبل أي optimisation.",
+            "en": "Measure first: p95 latency, CPU and event loop lag before any optimisation."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Build و Docker و البيئات",
+            "en": "Build, Docker and environments"
+          },
+          "body": {
+            "ar": [
+              "بتعمل `nest build` فيطلع `dist/` JavaScript، وتشغله بـ `node dist/main`. الـ Dockerfile الأحسن multi-stage: مرحلة build فيها الـ devDependencies، ومرحلة runtime فيها الـ production dependencies بس والـ dist، فالـ image أصغر وآمن.",
+              "الإعدادات من environment variables (config validated at startup)، ومتحطش secrets في الـ image."
+            ],
+            "en": [
+              "`nest build` produces JavaScript in `dist/`, run with `node dist/main`. The best Dockerfile is multi-stage: a build stage with devDependencies and a runtime stage with only production dependencies and `dist`, so the image is smaller and safer.",
+              "Config comes from environment variables (validated at startup) and secrets never go into the image."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# Dockerfile\nFROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY --from=build /app/dist ./dist\nUSER node\nCMD [\"node\", \"dist/main\"]",
+            "try": {
+              "ar": "ضيف HEALTHCHECK للـ image.",
+              "en": "Add a HEALTHCHECK to the image."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Graceful Shutdown والـ Scaling",
+            "en": "Graceful shutdown and scaling"
+          },
+          "body": {
+            "ar": [
+              "لما الـ orchestrator (Kubernetes) يعمل restart بيبعت `SIGTERM`. لو التطبيق مات فجأة الـ requests الجارية بتضيع. فعّل `app.enableShutdownHooks()` وـ Nest هيستدعي `OnModuleDestroy` و `BeforeApplicationShutdown` و `OnApplicationShutdown` عشان تقفل الـ DB والـ queues بعد ما تخلص الشغل الجاري.",
+              "للـ scaling: خلي الـ app **stateless** (الـ sessions والـ cache في Redis مش في الذاكرة)، وشغل أكتر من instance ورا load balancer، أو استخدم cluster mode."
+            ],
+            "en": [
+              "When the orchestrator (Kubernetes) restarts the app it sends `SIGTERM`. If the app dies abruptly in-flight requests are lost. Call `app.enableShutdownHooks()` and Nest invokes `OnModuleDestroy`, `BeforeApplicationShutdown` and `OnApplicationShutdown` so you can close the DB and queues after finishing current work.",
+              "For scaling keep the app **stateless** (sessions and cache in Redis, not memory), run several instances behind a load balancer, or use cluster mode."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "async function bootstrap() {\n  const app = await NestFactory.create(AppModule);\n  app.enableShutdownHooks();\n  await app.listen(3000);\n}\n\n@Injectable()\nexport class DbService implements OnApplicationShutdown {\n  async onApplicationShutdown(signal?: string) {\n    console.log(\"closing connections after\", signal); // e.g. SIGTERM\n    await this.pool.end();\n  }\n}",
+            "try": {
+              "ar": "اعمل Ctrl+C وشوف الـ log.",
+              "en": "Press Ctrl+C and watch the log."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Fastify أسرع من Express، ومتعملش blocking على الـ event loop.",
+          "Multi-stage Docker وإعدادات من env.",
+          "`enableShutdownHooks` لقفل نضيف.",
+          "خلي الـ app stateless عشان تعمل scale."
+        ],
+        "en": [
+          "Fastify beats Express on throughput, and never block the event loop.",
+          "Multi-stage Docker and env-based config.",
+          "`enableShutdownHooks` for clean shutdown.",
+          "Keep the app stateless so it scales."
+        ]
+      },
+      "related": [
+        "nest-l09"
+      ],
+      "part": "p8"
     }
   ]
 }

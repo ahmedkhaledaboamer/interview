@@ -4,7 +4,174 @@
     "ar": "React هي مكتبة JavaScript لبناء واجهات المستخدم من components صغيرة قابلة لإعادة الاستخدام. الكورس ده بياخدك من الـ JSX والـ state لحد الـ Hooks والأداء وReact 19 والـ rendering strategies، بالترتيب اللي يخليك تفهم مش تحفظ.",
     "en": "React is a JavaScript library for building user interfaces from small reusable components. This course takes you from JSX and state through Hooks, performance, React 19 and rendering strategies, in an order that builds understanding rather than memorization."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "الأساسيات",
+        "en": "Fundamentals"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الـ Effects والـ Hooks",
+        "en": "Effects and Hooks"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "الـ State والبيانات",
+        "en": "State and data"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "بنية التطبيق والأنماط",
+        "en": "App structure and patterns"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "الأداء وأسرار React",
+        "en": "Performance and internals"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "React الحديثة والسيرفر",
+        "en": "Modern React and the server"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "الجودة والأمان",
+        "en": "Quality and safety"
+      }
+    }
+  ],
   "chapters": [
+    {
+      "id": "react-c34",
+      "level": "basics",
+      "title": {
+        "ar": "الأدوات وهيكل المشروع",
+        "en": "Tooling and project structure"
+      },
+      "intro": {
+        "ar": "قبل ما تكتب component لازم تعرف تبدأ مشروع، وايه اللي بيحصل في الـ build، وتنظّم الملفات بشكل يكبر معاك.",
+        "en": "Before writing a component you should know how to start a project, what the build does, and how to organize files so the app can grow."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "إنشاء مشروع: Vite أو framework",
+            "en": "Creating a project: Vite or a framework"
+          },
+          "body": {
+            "ar": [
+              "Create React App اتوقف رسمياً. الاختيارات اليوم: **Vite** لو عايز SPA بسيطة وسريعة، أو **Next.js / React Router (framework mode)** لو محتاج routing وSSR وـ data loading جاهزين.",
+              "Vite بيشغّل dev server سريع بالـ native ES modules، وفي الـ build بيجمّع ويصغّر الكود (bundling و minification و tree-shaking)."
+            ],
+            "en": [
+              "Create React App is officially deprecated. Today you pick **Vite** for a fast simple SPA, or **Next.js / React Router (framework mode)** when you need routing, SSR and data loading out of the box.",
+              "Vite runs a fast dev server using native ES modules, and for production it bundles and minifies the code (bundling, minification, tree-shaking)."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "npm create vite@latest my-app -- --template react-ts\ncd my-app\nnpm install\nnpm run dev      # dev server with hot module replacement (HMR)\nnpm run build    # optimized production bundle in dist/\nnpm run preview  # serve the built bundle locally",
+            "try": {
+              "ar": "جرّب template `react` بدل `react-ts` وقارن الملفات.",
+              "en": "Try the `react` template instead of `react-ts` and compare the files."
+            }
+          },
+          "tip": {
+            "ar": "في المقابلة: ليه Vite أسرع من webpack؟ لأنه ميعملش bundle للكود وقت التطوير.",
+            "en": "Interview: why is Vite faster than webpack? It does not bundle your source during development."
+          }
+        },
+        {
+          "heading": {
+            "ar": "هيكل الملفات",
+            "en": "Folder structure"
+          },
+          "body": {
+            "ar": [
+              "مفيش هيكل رسمي، لكن الأفضل التنظيم بالـ feature مش بنوع الملف: كل feature ليها components و hooks و api و tests جنب بعض. الحاجات المشتركة في `shared/`.",
+              "بتتجنب بكده مجلد `components/` ضخم فيه 200 ملف، وبتخلي حذف feature كاملة سهل."
+            ],
+            "en": [
+              "There is no official structure, but organizing by feature beats organizing by file type: each feature keeps its components, hooks, api and tests together, and shared things live in `shared/`.",
+              "This avoids a giant `components/` folder with 200 files and makes deleting a whole feature easy."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "src/\n  features/\n    cart/\n      CartPage.tsx\n      useCart.ts\n      cartApi.ts\n      cart.test.tsx\n    auth/\n      LoginForm.tsx\n      useAuth.ts\n  shared/\n    ui/Button.tsx\n    hooks/useDebounce.ts\n    lib/formatPrice.ts\n  app/\n    App.tsx\n    routes.tsx\n  main.tsx",
+            "try": {
+              "ar": "ارسم هيكل مشروعك الحالي بنفس الأسلوب.",
+              "en": "Sketch your current project in the same style."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ environment variables وماذا يُشحن للمتصفح",
+            "en": "Env variables and what ships to the browser"
+          },
+          "body": {
+            "ar": [
+              "في Vite المتغيرات اللي تبدأ بـ `VITE_` (وفي Next بـ `NEXT_PUBLIC_`) بتتحط **حرفياً** جوه الـ bundle وقت الـ build. يعني أي واحد يفتح DevTools يشوفها.",
+              "عشان كده مفيش secrets (API keys الخاصة، مفاتيح الـ database) في الـ frontend أبداً. الـ secrets مكانها السيرفر."
+            ],
+            "en": [
+              "In Vite, variables that start with `VITE_` (in Next, `NEXT_PUBLIC_`) are **literally inlined** into the bundle at build time, so anyone can read them in DevTools.",
+              "That is why a frontend must never contain secrets (private API keys, database credentials). Secrets belong on the server."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of what the bundler does with import.meta.env at build time\nconst source = 'fetch(import.meta.env.VITE_API_URL + \"/users\")';\nconst env = { VITE_API_URL: 'https://api.example.com' };\n\nconst bundled = source.replace(/import\\.meta\\.env\\.(\\w+)/g, (_, k) => JSON.stringify(env[k]));\nconsole.log(bundled);\n// fetch(\"https://api.example.com\" + \"/users\")\nconsole.log(bundled.includes('import.meta')); // false: the value is now hard-coded in the file",
+            "try": {
+              "ar": "ضيف مفتاح سري في `env` وشوف إزاي بيظهر في الـ output.",
+              "en": "Add a secret key to `env` and see how it appears in the output."
+            }
+          },
+          "tip": {
+            "ar": "`.env` مش بيحمي حاجة في الـ frontend، هو بس بيفصل الـ config.",
+            "en": "`.env` protects nothing in the frontend; it only separates configuration."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "استخدم Vite للـ SPA أو framework لو محتاج SSR وrouting.",
+          "نظّم المشروع بالـ feature.",
+          "متغيرات `VITE_` بتتشحن للمتصفح.",
+          "مفيش secrets في الـ frontend."
+        ],
+        "en": [
+          "Use Vite for an SPA or a framework when you need SSR and routing.",
+          "Organize the project by feature.",
+          "`VITE_` variables ship to the browser.",
+          "Never put secrets in the frontend."
+        ]
+      },
+      "related": [
+        "react-l01",
+        "react-l26"
+      ],
+      "part": "p1"
+    },
     {
       "id": "react-c01",
       "level": "basics",
@@ -117,7 +284,131 @@
         "react-l17",
         "react-l24",
         "react-l14"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "react-c15",
+      "level": "basics",
+      "title": {
+        "ar": "التفكير بطريقة React: التركيب ورفع الـ state",
+        "en": "Thinking in React: composition and lifting state"
+      },
+      "intro": {
+        "ar": "React مش مجرد syntax، هي طريقة تفكير: قسّم الواجهة لـ components صغيرة وحدد مين صاحب كل state.",
+        "en": "React is a way of thinking: split the UI into small components and decide who owns each piece of state."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قسّم الواجهة لـ components",
+            "en": "Break the UI into components"
+          },
+          "body": {
+            "ar": [
+              "ابدأ من التصميم وارسم مربعات حوالين كل جزء له وظيفة واحدة. كل مربع ممكن يبقى component: الـ list، العنصر الواحد، الـ filter.",
+              "القاعدة: component واحد = مسؤولية واحدة. لو الـ component بقى طويل أو بيعمل حاجتين مختلفتين، قسّمه.",
+              "بعد كده حدد الـ state الأدنى المطلوب. أي حاجة تقدر تحسبها من state تاني (زي الـ filtered list) متخزنهاش كـ state."
+            ],
+            "en": [
+              "Start from the design and draw boxes around every part with one job. Each box can become a component: the list, one item, the filter.",
+              "Rule of thumb: one component, one responsibility. If a component grows long or does two unrelated things, split it.",
+              "Then find the minimal state. Anything you can compute from other state (like a filtered list) should not be stored as state."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "const PRODUCTS = [\n  { id: 1, name: 'Keyboard', inStock: true },\n  { id: 2, name: 'Mouse', inStock: false },\n  { id: 3, name: 'Monitor', inStock: true },\n];\n\nfunction ProductRow({ product }) {\n  return (\n    <li style={{ color: product.inStock ? 'black' : 'gray' }}>\n      {product.name} {product.inStock ? '' : '(sold out)'}\n    </li>\n  );\n}\n\nfunction ProductList({ products }) {\n  return <ul>{products.map(p => <ProductRow key={p.id} product={p} />)}</ul>;\n}\n\nfunction App() {\n  return <ProductList products={PRODUCTS} />;\n}\n// Renders 3 rows; \"Mouse (sold out)\" is gray",
+            "try": {
+              "ar": "ضيف component اسمه `Title` يعرض عدد المنتجات.",
+              "en": "Add a `Title` component that shows the number of products."
+            }
+          },
+          "tip": {
+            "ar": "في المقابلة: \"بحسب الـ derived data أثناء الـ render بدل ما أخزنها في state\".",
+            "en": "In an interview say: \"I compute derived data during render instead of storing it in state.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ composition: children و slots",
+            "en": "Composition: children and slots"
+          },
+          "body": {
+            "ar": [
+              "React بتفضّل الـ composition على الـ inheritance. الـ component بيستقبل `children` أو أي prop فيها JSX، وبكده تبني components عامة (Card, Layout) من غير ما تعرف محتواها.",
+              "ده كمان بيحل جزء كبير من الـ prop drilling: بدل ما تمرر بيانات لتحت، مرر الـ JSX الجاهز."
+            ],
+            "en": [
+              "React favors composition over inheritance. A component receives `children` or any prop containing JSX, so you can build generic components (Card, Layout) without knowing their content.",
+              "This also removes a lot of prop drilling: instead of passing data down, pass the finished JSX."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "function Card({ title, footer, children }) {\n  return (\n    <div style={{ border: '1px solid #aaa', padding: 8, marginBottom: 8 }}>\n      <h3 style={{ margin: 0 }}>{title}</h3>\n      <div>{children}</div>\n      {footer && <small>{footer}</small>}\n    </div>\n  );\n}\n\nfunction App() {\n  return (\n    <>\n      <Card title=\"Profile\" footer=\"Last seen today\">\n        <p>Ahmed, Cairo</p>\n      </Card>\n      <Card title=\"Empty card\" />\n    </>\n  );\n}\n// Two cards: the first has content and a footer, the second only a title",
+            "try": {
+              "ar": "مرر prop اسمها `actions` فيها زرار وضعها في الـ Card.",
+              "en": "Add an `actions` prop that holds a button and render it inside the Card."
+            }
+          },
+          "tip": {
+            "ar": "الـ `children` prop عادية: ممكن تبقى نص أو element أو array أو دالة.",
+            "en": "`children` is a normal prop: it can be text, an element, an array or even a function."
+          }
+        },
+        {
+          "heading": {
+            "ar": "رفع الـ state (Lifting state up)",
+            "en": "Lifting state up"
+          },
+          "body": {
+            "ar": [
+              "لو component اتنين محتاجين نفس البيانات، انقل الـ state لأقرب أب مشترك ومرّرها لتحت كـ props مع دوال التعديل. كده في مصدر حقيقة واحد (single source of truth).",
+              "الـ data بتنزل لتحت (props) والأحداث بتطلع لفوق (callbacks). ده اسمه one-way data flow."
+            ],
+            "en": [
+              "If two components need the same data, move the state to their closest common parent and pass it down as props along with updater callbacks. Now there is a single source of truth.",
+              "Data flows down (props) and events flow up (callbacks). This is one-way data flow."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nfunction TempInput({ label, value, onChange }) {\n  return <label>{label}: <input value={value} onChange={e => onChange(e.target.value)} /></label>;\n}\n\nfunction App() {\n  const [celsius, setCelsius] = useState('0');\n  const c = parseFloat(celsius);\n  const fahrenheit = Number.isNaN(c) ? '' : String(c * 9 / 5 + 32);\n  return (\n    <div>\n      <TempInput label=\"C\" value={celsius} onChange={setCelsius} />\n      <br />\n      <TempInput label=\"F\" value={fahrenheit}\n        onChange={f => setCelsius(String((parseFloat(f) - 32) * 5 / 9))} />\n    </div>\n  );\n}\n// Typing 100 in C shows 212 in F, and the other way round",
+            "try": {
+              "ar": "اكتب 212 في الـ F وشوف الـ C.",
+              "en": "Type 212 in F and watch C."
+            }
+          },
+          "tip": {
+            "ar": "لو الـ state اتحرّك لفوق كتير وبقى مزعج، فكّر في Context أو مكتبة state.",
+            "en": "If state keeps moving up and it gets painful, consider Context or a state library."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "قسّم الـ UI لـ components بمسؤولية واحدة.",
+          "خزّن أقل state ممكن واحسب الباقي وقت الـ render.",
+          "استخدم `children` والـ props الـ JSX للـ composition.",
+          "ارفع الـ state لأقرب أب مشترك: الـ data لتحت والـ events لفوق."
+        ],
+        "en": [
+          "Split the UI into components with one responsibility.",
+          "Store the minimum state and compute the rest during render.",
+          "Use `children` and JSX props for composition.",
+          "Lift state to the closest common parent: data down, events up."
+        ]
+      },
+      "related": [
+        "react-l03",
+        "react-l09",
+        "react-l01"
+      ],
+      "part": "p1"
     },
     {
       "id": "react-c02",
@@ -228,7 +519,8 @@
       "related": [
         "react-l03",
         "react-l06"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "react-c03",
@@ -335,7 +627,125 @@
         "react-l03",
         "react-l21",
         "react-l04"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "react-c16",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Immutability وتصميم الـ state",
+        "en": "Immutable updates and structuring state"
+      },
+      "intro": {
+        "ar": "React بتعتمد على مقارنة المراجع. لو عدّلت الـ object مباشرة، React مش هتحس بالتغيير، فلازم تعمل نسخة جديدة.",
+        "en": "React compares references. If you mutate an object in place React will not notice, so you must create a new copy."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه الـ mutation بتبوّظ الـ state؟",
+            "en": "Why mutation breaks state"
+          },
+          "body": {
+            "ar": [
+              "`setState` بتقارن القيمة الجديدة بالقديمة بـ `Object.is`. لو بعتلها نفس الـ object بعد ما عدّلته من جوّه، المرجع واحد فـ React تقول \"مفيش تغيير\" ومتعملش re-render.",
+              "كمان الـ immutability بتخلي `React.memo` و `useMemo` و dependency arrays تشتغل صح، وتسهّل الـ undo والـ debugging."
+            ],
+            "en": [
+              "`setState` compares the new value with the old one using `Object.is`. If you send the same object after mutating it, the reference is identical, so React sees \"no change\" and skips the re-render.",
+              "Immutability also makes `React.memo`, `useMemo` and dependency arrays work correctly, and makes undo and debugging easier."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const state = { name: 'Ali', tags: ['a'] };\n\n// mutation: same reference\nconst mutated = state;\nmutated.name = 'Omar';\nconsole.log(Object.is(state, mutated)); // true  -> React would skip the update\n\n// immutable update: new reference\nconst next = { ...state, name: 'Sara' };\nconsole.log(Object.is(state, next)); // false -> React re-renders\nconsole.log(state.name, next.name); // Omar Sara\nconsole.log(state.tags === next.tags); // true (shallow copy shares nested values)",
+            "try": {
+              "ar": "ضيف `next.tags.push(\"b\")` وشوف إن `state.tags` اتغير كمان.",
+              "en": "Add `next.tags.push(\"b\")` and see that `state.tags` changes too."
+            }
+          },
+          "tip": {
+            "ar": "النسخة بالـ spread سطحية (shallow): الـ nested objects لسه مشتركة.",
+            "en": "Spread makes a shallow copy: nested objects are still shared."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تحديث الـ objects والـ arrays",
+            "en": "Updating objects and arrays"
+          },
+          "body": {
+            "ar": [
+              "للـ objects استخدم spread. للـ arrays: الإضافة `[...arr, x]`، الحذف `filter`، التعديل `map`. تجنب `push` و `splice` و `sort` و `reverse` على الـ state مباشرة لأنها بتعدّل الأصل.",
+              "للـ nested state انسخ كل مستوى في الطريق: `{ ...user, address: { ...user.address, city } }`. ولو ده بقى مزعج استخدم مكتبة Immer."
+            ],
+            "en": [
+              "For objects use spread. For arrays: add with `[...arr, x]`, remove with `filter`, change with `map`. Avoid `push`, `splice`, `sort` and `reverse` directly on state because they mutate the original.",
+              "For nested state copy every level on the path: `{ ...user, address: { ...user.address, city } }`. If that gets noisy, use the Immer library."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const todos = [\n  { id: 1, text: 'Learn React', done: false },\n  { id: 2, text: 'Build app', done: false },\n];\n\nconst added = [...todos, { id: 3, text: 'Deploy', done: false }];\nconst toggled = todos.map(t => (t.id === 2 ? { ...t, done: true } : t));\nconst removed = todos.filter(t => t.id !== 1);\nconst sorted = [...todos].sort((a, b) => b.text.localeCompare(a.text));\n\nconsole.log(added.length, todos.length); // 3 2\nconsole.log(toggled[1].done, todos[1].done); // true false\nconsole.log(removed.map(t => t.id)); // [ 2 ]\nconsole.log(sorted[0].text); // Learn React\nconsole.log(toggled[0] === todos[0]); // true (untouched items keep their reference)",
+            "try": {
+              "ar": "اعمل تحديث nested لـ `user.address.city` بنفس الأسلوب.",
+              "en": "Write a nested update for `user.address.city` the same way."
+            }
+          },
+          "tip": {
+            "ar": "`structuredClone(obj)` بتعمل deep copy جاهزة، بس غالباً مش محتاجها.",
+            "en": "`structuredClone(obj)` gives a ready deep copy, but you rarely need it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تصميم الـ state صح",
+            "en": "Structuring state well"
+          },
+          "body": {
+            "ar": [
+              "مبادئ بسيطة: لا تكرر نفس البيانات في أكتر من state، ولا تخزن حاجة تقدر تحسبها، وخلي الـ state مسطّح (flat) قدر الإمكان.",
+              "مثلاً خزّن `selectedId` بدل ما تخزن نسخة من الـ object المختار: لو الـ object اتحدّث في الـ list هتفضل النسخة قديمة."
+            ],
+            "en": [
+              "Simple principles: do not duplicate data across states, do not store what you can compute, and keep state flat when possible.",
+              "For example store `selectedId` rather than a copy of the selected object: if the list item is updated, the copy would become stale."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nfunction App() {\n  const [users, setUsers] = useState([\n    { id: 1, name: 'Ali', likes: 0 },\n    { id: 2, name: 'Sara', likes: 0 },\n  ]);\n  const [selectedId, setSelectedId] = useState(1);\n  const selected = users.find(u => u.id === selectedId); // derived, not stored\n\n  const like = id => setUsers(us => us.map(u => (u.id === id ? { ...u, likes: u.likes + 1 } : u)));\n\n  return (\n    <div>\n      {users.map(u => (\n        <div key={u.id}>\n          <button onClick={() => setSelectedId(u.id)}>{u.name}</button>{' '}\n          <button onClick={() => like(u.id)}>like ({u.likes})</button>\n        </div>\n      ))}\n      <p>Selected: {selected.name} with {selected.likes} likes</p>\n    </div>\n  );\n}\n// Clicking \"like\" updates the selected line immediately because it is derived",
+            "try": {
+              "ar": "جرّب تخزن `selected` كـ object في state وشوف ازاي بتتأخر.",
+              "en": "Try storing `selected` as an object in state and watch it go stale."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "متعدّلش الـ state مباشرة: اعمل copy جديدة.",
+          "الـ spread سطحي، انسخ كل مستوى nested.",
+          "استخدم `map`/`filter`/spread للـ arrays بدل `push`/`splice`.",
+          "خزّن المعرّف (id) مش نسخة الـ object، واحسب الباقي."
+        ],
+        "en": [
+          "Never mutate state: create a new copy.",
+          "Spread is shallow: copy every nested level.",
+          "Use `map`/`filter`/spread for arrays instead of `push`/`splice`.",
+          "Store the id, not a copy of the object, and derive the rest."
+        ]
+      },
+      "related": [
+        "react-l21",
+        "react-l03",
+        "react-l02"
+      ],
+      "part": "p1"
     },
     {
       "id": "react-c04",
@@ -438,7 +848,8 @@
         "react-l02",
         "react-l11",
         "react-l06"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "react-c05",
@@ -523,7 +934,8 @@
       },
       "related": [
         "react-l07"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "react-c06",
@@ -626,7 +1038,124 @@
         "react-l05",
         "react-l22",
         "react-l16"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "react-c18",
+      "level": "intermediate",
+      "title": {
+        "ar": "جلب البيانات داخل الـ useEffect",
+        "en": "Fetching data with useEffect"
+      },
+      "intro": {
+        "ar": "أغلب التطبيقات بتجيب بيانات من API. نفهم الأنماط الأساسية قبل ما نستخدم مكتبة جاهزة.",
+        "en": "Most apps load data from an API. Let us learn the basic patterns before reaching for a library."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الحالات الثلاث: loading و error و data",
+            "en": "The three states: loading, error and data"
+          },
+          "body": {
+            "ar": [
+              "أي طلب ليه 3 حالات. لازم تعرضهم كلهم: spinner أثناء التحميل، رسالة خطأ مع إعادة المحاولة، ثم البيانات. أغلب الـ bugs بتيجي من نسيان حالة الخطأ.",
+              "الـ pattern: `useEffect` بيشغّل الطلب لما الـ dependency (زي `userId`) تتغير، والـ cleanup بيلغي النتيجة القديمة."
+            ],
+            "en": [
+              "Every request has 3 states and you should render all of them: a spinner while loading, an error message with retry, then the data. Most bugs come from forgetting the error state.",
+              "The pattern: `useEffect` runs the request when a dependency (like `userId`) changes, and cleanup discards the stale result."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, useEffect } from 'react';\n\n// Simulation: fake API with a delay and an occasional failure\nfunction fakeFetchUser(id) {\n  return new Promise((resolve, reject) => {\n    setTimeout(() => {\n      if (id === 3) reject(new Error('User 3 not found'));\n      else resolve({ id, name: 'User ' + id });\n    }, 500);\n  });\n}\n\nfunction User({ id }) {\n  const [state, setState] = useState({ status: 'loading', data: null, error: null });\n\n  useEffect(() => {\n    let ignore = false;\n    setState({ status: 'loading', data: null, error: null });\n    fakeFetchUser(id)\n      .then(data => { if (!ignore) setState({ status: 'success', data, error: null }); })\n      .catch(error => { if (!ignore) setState({ status: 'error', data: null, error }); });\n    return () => { ignore = true; };\n  }, [id]);\n\n  if (state.status === 'loading') return <p>Loading...</p>;\n  if (state.status === 'error') return <p style={{ color: 'red' }}>{state.error.message}</p>;\n  return <p>{state.data.name}</p>;\n}\n\nfunction App() {\n  const [id, setId] = useState(1);\n  return (\n    <div>\n      {[1, 2, 3].map(n => <button key={n} onClick={() => setId(n)}>user {n}</button>)}\n      <User id={id} />\n    </div>\n  );\n}\n// user 1 and 2 show their names after 500ms, user 3 shows the error",
+            "try": {
+              "ar": "اضغط على الأزرار بسرعة وشوف إن النتيجة القديمة بتتجاهل.",
+              "en": "Click the buttons quickly and see that stale results are ignored."
+            }
+          },
+          "tip": {
+            "ar": "استخدم status واحد (state machine) بدل `loading` و `error` منفصلين عشان تتفادى حالات مستحيلة.",
+            "en": "Use one `status` (a tiny state machine) rather than separate `loading` and `error` booleans to avoid impossible states."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ race conditions",
+            "en": "Race conditions"
+          },
+          "body": {
+            "ar": [
+              "لو غيّرت الـ id بسرعة، الطلبات بتوصل بترتيب مختلف: الطلب القديم ممكن يخلص بعد الجديد ويكتب فوقه بنتيجة غلط. الحل: flag `ignore` في الـ cleanup، أو `AbortController`.",
+              "الكود ده بيحاكي المشكلة من غير React."
+            ],
+            "en": [
+              "If the id changes quickly, responses can arrive out of order: an old request can finish after the new one and overwrite it with a wrong result. The fix: an `ignore` flag in cleanup, or an `AbortController`.",
+              "This code simulates the problem without React."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: request A is slow, request B is fast\nconst delay = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));\n\nlet shown = '';\nlet latest = 0;\n\nasync function load(name, ms) {\n  const my = ++latest;\n  const result = await delay(ms, name);\n  if (my !== latest) {\n    console.log('ignored stale result:', result);\n    return;\n  }\n  shown = result;\n  console.log('shown:', shown);\n}\n\nload('A (slow)', 300);\nload('B (fast)', 100);\nsetTimeout(() => console.log('final:', shown), 400);\n// shown: B (fast)\n// ignored stale result: A (slow)\n// final: B (fast)",
+            "try": {
+              "ar": "شيل الـ check `my !== latest` وشوف النتيجة النهائية.",
+              "en": "Remove the `my !== latest` check and see the final result."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الإلغاء الحقيقي بـ AbortController",
+            "en": "Real cancellation with AbortController"
+          },
+          "body": {
+            "ar": [
+              "الـ `ignore` flag بيتجاهل النتيجة لكن الطلب لسه شغال. `AbortController` بيلغي طلب `fetch` فعلاً ويرمي `AbortError` لازم تتجاهله.",
+              "ده مثال بيحاكي `fetch` يدعم `signal`."
+            ],
+            "en": [
+              "The `ignore` flag discards the result but the request keeps running. `AbortController` really cancels a `fetch` and throws an `AbortError` that you should ignore.",
+              "This example simulates a `fetch`-like function that supports `signal`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of fetch that honors an AbortSignal\nfunction fakeFetch(url, { signal }) {\n  return new Promise((resolve, reject) => {\n    const t = setTimeout(() => resolve('data for ' + url), 200);\n    signal.addEventListener('abort', () => {\n      clearTimeout(t);\n      reject(new DOMException('Aborted', 'AbortError'));\n    });\n  });\n}\n\nconst controller = new AbortController();\nfakeFetch('/users/1', { signal: controller.signal })\n  .then(console.log)\n  .catch(e => console.log(e.name === 'AbortError' ? 'cancelled' : 'real error'));\n\ncontroller.abort(); // what the effect cleanup would do\n// cancelled",
+            "try": {
+              "ar": "شيل سطر `abort()` وشوف الـ data بتوصل.",
+              "en": "Remove the `abort()` line and see the data arrive."
+            }
+          },
+          "tip": {
+            "ar": "في الـ production استخدم TanStack Query بدل ما تكتب ده بإيدك كل مرة.",
+            "en": "In production prefer TanStack Query instead of hand-writing this each time."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كل طلب ليه 3 حالات: loading, error, success.",
+          "الـ cleanup بيمنع نتيجة قديمة من الكتابة فوق الجديدة.",
+          "`AbortController` بيلغي الطلب فعلاً.",
+          "للمشاريع الكبيرة استخدم مكتبة data fetching."
+        ],
+        "en": [
+          "Every request has 3 states: loading, error, success.",
+          "Cleanup stops a stale result from overwriting a fresh one.",
+          "`AbortController` really cancels the request.",
+          "For bigger projects use a data fetching library."
+        ]
+      },
+      "related": [
+        "react-l05",
+        "react-l16"
+      ],
+      "part": "p2"
     },
     {
       "id": "react-c07",
@@ -711,7 +1240,8 @@
       },
       "related": [
         "react-l10"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "react-c08",
@@ -811,7 +1341,238 @@
         "react-l18",
         "react-l19",
         "react-l23"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "react-c19",
+      "level": "intermediate",
+      "title": {
+        "ar": "وصفات Custom Hooks مفيدة",
+        "en": "Useful custom hooks recipes"
+      },
+      "intro": {
+        "ar": "أفضل طريقة تفهم بيها الـ custom hooks إنك تبني اللي بتحتاجه كل يوم: debounce، local storage، previous value.",
+        "en": "The best way to understand custom hooks is to build the ones you need every day: debounce, local storage, previous value."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "useDebounce",
+            "en": "useDebounce"
+          },
+          "body": {
+            "ar": [
+              "البحث أثناء الكتابة لو بعت طلب مع كل حرف هيزحم السيرفر. الـ debounce بيستنى المستخدم يوقف كتابة لفترة قبل ما يحدّث القيمة.",
+              "الـ hook بيستخدم `useEffect` مع `setTimeout`، والـ cleanup بيلغي الـ timer القديم كل ما القيمة تتغير."
+            ],
+            "en": [
+              "Firing a request for every keystroke in a search box overloads the server. Debounce waits until the user pauses typing before updating the value.",
+              "The hook uses `useEffect` with `setTimeout`, and the cleanup cancels the previous timer whenever the value changes."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, useEffect } from 'react';\n\nfunction useDebounce(value, delay = 400) {\n  const [debounced, setDebounced] = useState(value);\n  useEffect(() => {\n    const t = setTimeout(() => setDebounced(value), delay);\n    return () => clearTimeout(t);\n  }, [value, delay]);\n  return debounced;\n}\n\nfunction App() {\n  const [text, setText] = useState('');\n  const query = useDebounce(text, 500);\n  return (\n    <div>\n      <input value={text} onChange={e => setText(e.target.value)} placeholder=\"type fast...\" />\n      <p>typed: {text}</p>\n      <p>searching for: {query}</p>\n    </div>\n  );\n}\n// \"searching for\" updates 500ms after you stop typing",
+            "try": {
+              "ar": "قلّل الـ delay لـ 100 وقارن.",
+              "en": "Lower the delay to 100 and compare."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "useLocalStorage",
+            "en": "useLocalStorage"
+          },
+          "body": {
+            "ar": [
+              "الـ hook ده بيعمل `useState` متخزّنة. القيمة الأولية بتتقرا بـ lazy initializer (دالة) عشان القراءة تحصل مرة واحدة بس، والكتابة في `useEffect`.",
+              "لازم `try/catch` لأن الـ storage ممكن يبقى ممنوع (private mode) أو الـ JSON تالف، والـ SSR مفيهوش `window`."
+            ],
+            "en": [
+              "This hook is a persisted `useState`. The initial value is read with a lazy initializer (a function) so reading happens once, and writing happens in `useEffect`.",
+              "Use `try/catch` because storage may be blocked (private mode) or the JSON corrupted, and SSR has no `window`."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, useEffect } from 'react';\n\nfunction useLocalStorage(key, initial) {\n  const [value, setValue] = useState(() => {\n    try {\n      const raw = window.localStorage.getItem(key);\n      return raw !== null ? JSON.parse(raw) : initial;\n    } catch {\n      return initial;\n    }\n  });\n  useEffect(() => {\n    try { window.localStorage.setItem(key, JSON.stringify(value)); } catch {}\n  }, [key, value]);\n  return [value, setValue];\n}\n\nfunction App() {\n  const [name, setName] = useLocalStorage('demo-name', 'guest');\n  return (\n    <div>\n      <input value={name} onChange={e => setName(e.target.value)} />\n      <p>Hello, {name}. Reload and the value stays (if storage is available).</p>\n    </div>\n  );\n}",
+            "try": {
+              "ar": "خزّن object بدل string.",
+              "en": "Store an object instead of a string."
+            }
+          },
+          "tip": {
+            "ar": "الـ hook ده مش بيتزامن بين الـ tabs. ده محتاج `storage` event أو `useSyncExternalStore`.",
+            "en": "This hook does not sync across tabs. That needs the `storage` event or `useSyncExternalStore`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "usePrevious و useToggle",
+            "en": "usePrevious and useToggle"
+          },
+          "body": {
+            "ar": [
+              "`usePrevious` بيخزن القيمة السابقة في `ref` ويحدّثها في effect بعد الـ render، فخلال الـ render الحالي الـ ref لسه فيها القديمة. `useToggle` مثال لـ hook بيرجع قيمة ودالة بتتغير بثبات (`useCallback`).",
+              "كل hook بيرجع إما array (لو هتسمّيه بحرية زي `useState`) أو object (لو فيه قيم كتير)."
+            ],
+            "en": [
+              "`usePrevious` stores the last value in a `ref` and updates it in an effect after render, so during the current render the ref still holds the old value. `useToggle` is an example of a hook returning a value and a stable function (`useCallback`).",
+              "A hook returns either an array (when callers rename freely, like `useState`) or an object (when there are many values)."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useRef, useEffect, useState, useCallback } from 'react';\n\nfunction usePrevious(value) {\n  const ref = useRef();\n  useEffect(() => { ref.current = value; });\n  return ref.current;\n}\n\nfunction useToggle(initial = false) {\n  const [on, setOn] = useState(initial);\n  const toggle = useCallback(() => setOn(v => !v), []);\n  return [on, toggle];\n}\n\nfunction App() {\n  const [count, setCount] = useState(0);\n  const prev = usePrevious(count);\n  const [dark, toggleDark] = useToggle();\n  return (\n    <div style={{ background: dark ? '#222' : '#eee', color: dark ? '#fff' : '#000', padding: 8 }}>\n      <button onClick={() => setCount(c => c + 1)}>count {count}</button>\n      <p>now: {count}, before: {prev === undefined ? 'none' : prev}</p>\n      <button onClick={toggleDark}>dark: {String(dark)}</button>\n    </div>\n  );\n}",
+            "try": {
+              "ar": "استخدم `usePrevious` لعرض سهم زيادة أو نقصان.",
+              "en": "Use `usePrevious` to show an up or down arrow."
+            }
+          },
+          "tip": {
+            "ar": "ابدأ اسم الـ hook بـ `use` دايماً عشان الـ linter يراقب الـ rules.",
+            "en": "Always start a hook name with `use` so the linter enforces the rules."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ hook = منطق متكرر مع state/effects.",
+          "`useDebounce` بـ `setTimeout` والـ cleanup.",
+          "`useLocalStorage` بـ lazy init و `try/catch`.",
+          "ابدأ الاسم بـ `use` ورجّع array أو object."
+        ],
+        "en": [
+          "A hook = reusable logic with state/effects.",
+          "`useDebounce` uses `setTimeout` and cleanup.",
+          "`useLocalStorage` uses lazy init and `try/catch`.",
+          "Start the name with `use` and return an array or object."
+        ]
+      },
+      "related": [
+        "react-l19",
+        "react-l18",
+        "react-l05"
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "react-c24",
+      "level": "advanced",
+      "title": {
+        "ar": "Hooks أقل استخداماً",
+        "en": "Less common hooks"
+      },
+      "intro": {
+        "ar": "في hooks أقل شهرة لكن بتحل مشاكل حقيقية: `useId`، `useImperativeHandle`، `useSyncExternalStore`.",
+        "en": "Some lesser-known hooks solve real problems: `useId`, `useImperativeHandle`, `useSyncExternalStore`."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "useId",
+            "en": "useId"
+          },
+          "body": {
+            "ar": [
+              "`useId` بيولّد id ثابت وفريد، ومتطابق بين السيرفر والـ client، فمفيش hydration mismatch. بيتستخدم لربط `label` بـ `input` أو `aria-describedby`.",
+              "متستخدمهوش كـ `key` في list ولا كـ id للبيانات."
+            ],
+            "en": [
+              "`useId` generates a stable unique id that is identical on server and client, so there is no hydration mismatch. Use it to link a `label` to an `input` or for `aria-describedby`.",
+              "Do not use it as a list `key` or as a data id."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useId } from 'react';\n\nfunction Field({ label, hint }) {\n  const id = useId();\n  return (\n    <div style={{ marginBottom: 8 }}>\n      <label htmlFor={id}>{label}</label>{' '}\n      <input id={id} aria-describedby={id + '-hint'} />\n      <small id={id + '-hint'}> {hint}</small>\n    </div>\n  );\n}\n\nfunction App() {\n  // two instances get different ids, so the labels never collide\n  return (\n    <>\n      <Field label=\"Name\" hint=\"Your full name\" />\n      <Field label=\"City\" hint=\"Where you live\" />\n    </>\n  );\n}\n// Clicking a label focuses its own input",
+            "try": {
+              "ar": "اطبع الـ id في الـ output.",
+              "en": "Print the id in the output."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "useImperativeHandle والـ ref كـ prop",
+            "en": "useImperativeHandle and ref as a prop"
+          },
+          "body": {
+            "ar": [
+              "في React 19 الـ `ref` بقت prop عادية للـ function components، فمش محتاج `forwardRef`. و `useImperativeHandle` بتحدد أيه اللي يتعرض للـ parent عبر الـ ref (مثلاً `focus()` بس) بدل ما تكشف الـ DOM node كله.",
+              "استخدمه نادراً: لو ممكن تحل بـ props، افعل."
+            ],
+            "en": [
+              "In React 19 `ref` is a normal prop for function components, so you do not need `forwardRef`. `useImperativeHandle` controls what the parent can do through the ref (for example only `focus()`) instead of exposing the whole DOM node.",
+              "Use it rarely: if props can solve it, use props."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useRef, useImperativeHandle } from 'react';\n\nfunction FancyInput({ ref, placeholder }) {\n  const inner = useRef(null);\n  useImperativeHandle(ref, () => ({\n    focus: () => inner.current.focus(),\n    clear: () => { inner.current.value = ''; },\n  }), []);\n  return <input ref={inner} placeholder={placeholder} />;\n}\n\nfunction App() {\n  const ref = useRef(null);\n  return (\n    <div>\n      <FancyInput ref={ref} placeholder=\"type here\" />\n      <button onClick={() => ref.current.focus()}>Focus</button>\n      <button onClick={() => ref.current.clear()}>Clear</button>\n    </div>\n  );\n}\n// The parent can only call focus() and clear(), not touch the raw input",
+            "try": {
+              "ar": "ضيف method اسمها `select`.",
+              "en": "Add a method named `select`."
+            }
+          },
+          "tip": {
+            "ar": "قبل React 19 كنت بتلف الـ component بـ `forwardRef`.",
+            "en": "Before React 19 you wrapped the component in `forwardRef`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "useSyncExternalStore",
+            "en": "useSyncExternalStore"
+          },
+          "body": {
+            "ar": [
+              "ده الـ hook الرسمي للاشتراك في مصدر بيانات خارج React (store، `navigator.onLine`، `matchMedia`). بياخد `subscribe` و `getSnapshot` ويضمن عدم حدوث tearing في Concurrent rendering. مكتبات زي Redux و Zustand بتستخدمه من تحت.",
+              "شرط مهم: `getSnapshot` لازم ترجّع نفس القيمة (نفس المرجع) لو مفيش تغيير."
+            ],
+            "en": [
+              "This is the official hook for subscribing to a data source outside React (a store, `navigator.onLine`, `matchMedia`). It takes `subscribe` and `getSnapshot` and prevents tearing in concurrent rendering. Redux and Zustand use it underneath.",
+              "Important rule: `getSnapshot` must return the same value (same reference) when nothing changed."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useSyncExternalStore } from 'react';\n\n// A tiny external store\nconst store = {\n  count: 0,\n  listeners: new Set(),\n  subscribe(fn) { store.listeners.add(fn); return () => store.listeners.delete(fn); },\n  getSnapshot() { return store.count; },\n  increment() { store.count++; store.listeners.forEach(l => l()); },\n};\n\nfunction Counter({ label }) {\n  const count = useSyncExternalStore(store.subscribe, store.getSnapshot);\n  return <p>{label}: {count}</p>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <Counter label=\"A\" />\n      <Counter label=\"B\" />\n      <button onClick={store.increment}>increment</button>\n    </div>\n  );\n}\n// Both counters update together because they subscribe to the same store",
+            "try": {
+              "ar": "ضيف method للـ reset.",
+              "en": "Add a reset method."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`useId` للـ ids المتوافقة مع الـ SSR.",
+          "في React 19 الـ `ref` prop عادية.",
+          "`useImperativeHandle` بيحدد API للـ parent.",
+          "`useSyncExternalStore` للاشتراك في stores خارجية."
+        ],
+        "en": [
+          "`useId` for SSR-safe ids.",
+          "In React 19 `ref` is a plain prop.",
+          "`useImperativeHandle` defines the parent-facing API.",
+          "`useSyncExternalStore` subscribes to external stores."
+        ]
+      },
+      "related": [
+        "react-l10",
+        "react-l04",
+        "react-l12"
+      ],
+      "part": "p2"
     },
     {
       "id": "react-c09",
@@ -915,7 +1676,896 @@
         "react-l12",
         "react-l20",
         "react-l25"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "react-c25",
+      "level": "intermediate",
+      "title": {
+        "ar": "مكتبات الـ State: Redux و Zustand",
+        "en": "State libraries: Redux and Zustand"
+      },
+      "intro": {
+        "ar": "Context كفاية لحاجات كتير، لكن لما الـ state يكبر وكتر المشتركين محتاج أداة أقوى.",
+        "en": "Context is enough for many things, but when state grows and many components subscribe you need a stronger tool."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "فكرة Redux",
+            "en": "The idea behind Redux"
+          },
+          "body": {
+            "ar": [
+              "Redux فيه store واحد، و state بيتغير فقط عن طريق `dispatch(action)`، والـ reducer دالة نقية `(state, action) => newState`. ده بيخلي كل تغيير قابل للتتبّع (time-travel debugging) والمنطق في مكان واحد.",
+              "هنا store مصغّر من الصفر (محاكاة) عشان تفهم الفكرة."
+            ],
+            "en": [
+              "Redux has one store, state changes only through `dispatch(action)`, and the reducer is a pure function `(state, action) => newState`. This makes every change traceable (time-travel debugging) and keeps logic in one place.",
+              "Here is a tiny store built from scratch (simulation) to understand the idea."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function createStore(reducer) {\n  let state = reducer(undefined, { type: '@@init' });\n  const listeners = new Set();\n  return {\n    getState: () => state,\n    dispatch(action) {\n      state = reducer(state, action);\n      listeners.forEach(l => l());\n    },\n    subscribe(l) { listeners.add(l); return () => listeners.delete(l); },\n  };\n}\n\nfunction cart(state = { items: [] }, action) {\n  switch (action.type) {\n    case 'add': return { items: [...state.items, action.item] };\n    case 'clear': return { items: [] };\n    default: return state;\n  }\n}\n\nconst store = createStore(cart);\nstore.subscribe(() => console.log('state:', JSON.stringify(store.getState())));\nstore.dispatch({ type: 'add', item: 'pen' });   // state: {\"items\":[\"pen\"]}\nstore.dispatch({ type: 'add', item: 'book' });  // state: {\"items\":[\"pen\",\"book\"]}\nstore.dispatch({ type: 'clear' });              // state: {\"items\":[]}",
+            "try": {
+              "ar": "ضيف action لحذف عنصر.",
+              "en": "Add an action to remove an item."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Redux Toolkit",
+            "en": "Redux Toolkit"
+          },
+          "body": {
+            "ar": [
+              "اليوم بنستخدم **Redux Toolkit (RTK)**: `createSlice` بيكتب الـ reducer والـ actions مع بعض، وبيستخدم Immer داخلياً فتقدر \"تعدّل\" الـ state مباشرة وهو بيحوّلها لـ immutable updates. `configureStore` بيضبط الـ DevTools. و **RTK Query** للـ data fetching.",
+              "في الـ component: `useSelector` لقراءة جزء، `useDispatch` للإرسال. اختار selector صغير عشان الـ component ميعملش re-render بدون داعي."
+            ],
+            "en": [
+              "Today we use **Redux Toolkit (RTK)**: `createSlice` writes the reducer and actions together and uses Immer internally so you can \"mutate\" state and it becomes immutable updates. `configureStore` sets up DevTools. **RTK Query** handles data fetching.",
+              "In components: `useSelector` reads a slice, `useDispatch` sends actions. Pick a small selector so the component does not re-render needlessly."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { createSlice, configureStore } from '@reduxjs/toolkit';\nimport { useSelector, useDispatch, Provider } from 'react-redux';\n\nconst cartSlice = createSlice({\n  name: 'cart',\n  initialState: { items: [] },\n  reducers: {\n    added(state, action) { state.items.push(action.payload); }, // Immer makes this safe\n    cleared(state) { state.items = []; },\n  },\n});\nexport const { added, cleared } = cartSlice.actions;\n\nconst store = configureStore({ reducer: { cart: cartSlice.reducer } });\n\nfunction CartCount() {\n  const count = useSelector(s => s.cart.items.length); // small selector\n  const dispatch = useDispatch();\n  return <button onClick={() => dispatch(added('pen'))}>items: {count}</button>;\n}\n\nexport default function App() {\n  return <Provider store={store}><CartCount /></Provider>;\n}",
+            "try": {
+              "ar": "ضيف selector بيحسب الـ total.",
+              "en": "Add a selector that computes the total."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Zustand و Jotai: الأخف",
+            "en": "Zustand and Jotai: the lightweight options"
+          },
+          "body": {
+            "ar": [
+              "**Zustand**: store بسيط من غير Provider ولا boilerplate، والـ component بيشترك في الجزء اللي بيختاره. **Jotai**: ذرات (atoms) صغيرة مستقلة، مناسبة للـ state الدقيق.",
+              "هنا store على طريقة Zustand بنبنيه بـ `useSyncExternalStore`."
+            ],
+            "en": [
+              "**Zustand**: a simple store with no Provider and little boilerplate; a component subscribes only to the slice it selects. **Jotai**: small independent atoms, good for fine-grained state.",
+              "Here is a Zustand-style store built with `useSyncExternalStore`."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useSyncExternalStore } from 'react';\n\nfunction create(initializer) {\n  let state;\n  const listeners = new Set();\n  const set = partial => {\n    state = { ...state, ...(typeof partial === 'function' ? partial(state) : partial) };\n    listeners.forEach(l => l());\n  };\n  state = initializer(set);\n  const subscribe = l => { listeners.add(l); return () => listeners.delete(l); };\n  return selector => useSyncExternalStore(subscribe, () => selector(state));\n}\n\nconst useStore = create(set => ({\n  count: 0,\n  name: 'Ahmed',\n  inc: () => set(s => ({ count: s.count + 1 })),\n}));\n\nfunction Count() {\n  const count = useStore(s => s.count);\n  const inc = useStore(s => s.inc);\n  return <button onClick={inc}>count {count}</button>;\n}\nfunction Name() {\n  const name = useStore(s => s.name);\n  return <p>name: {name}</p>;\n}\n\nfunction App() { return <div><Count /><Name /></div>; }\n// Clicking only updates Count; Name selects another slice and stays untouched",
+            "try": {
+              "ar": "ضيف action لتغيير الاسم.",
+              "en": "Add an action that changes the name."
+            }
+          },
+          "tip": {
+            "ar": "القاعدة: Context للـ state اللي بيتغير نادراً (theme)، ومكتبة للـ state اللي بيتغير كتير.",
+            "en": "Rule of thumb: Context for rarely changing values (theme), a library for frequently changing state."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Redux: store واحد + actions + reducer نقي.",
+          "استخدم Redux Toolkit مش Redux القديمة.",
+          "Zustand/Jotai أخف لما مش محتاج الـ ceremony.",
+          "استخدم selectors صغيرة لتقليل الـ re-renders."
+        ],
+        "en": [
+          "Redux: one store, actions and a pure reducer.",
+          "Use Redux Toolkit, not legacy Redux.",
+          "Zustand/Jotai are lighter when you do not need the ceremony.",
+          "Use small selectors to reduce re-renders."
+        ]
+      },
+      "related": [
+        "react-l25",
+        "react-l09",
+        "react-l20"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "react-c26",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Server State مع TanStack Query",
+        "en": "Server state with TanStack Query"
+      },
+      "intro": {
+        "ar": "بيانات السيرفر مختلفة عن الـ UI state: ليها caching ومزامنة وإعادة جلب. مكتبة زي TanStack Query بتحل كل ده.",
+        "en": "Server data differs from UI state: it needs caching, synchronization and refetching. TanStack Query solves all of it."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه Server state مختلف؟",
+            "en": "Why server state is different"
+          },
+          "body": {
+            "ar": [
+              "الـ server state بتملكه جهة تانية (الـ API) وممكن يتغير من غير ما تعرف، فهو ممكن يبقى stale. محتاج: caching، تقليل الطلبات المتكررة، إعادة الجلب في الخلفية، والتعامل مع loading/error.",
+              "لو بتعمل كل ده بـ `useEffect` + `useState` هتكرر نفس الكود وتغلط. الـ UI state (modal مفتوح؟) فيه أدوات تانية."
+            ],
+            "en": [
+              "Server state is owned by another party (the API) and can change without you knowing, so it can be stale. You need caching, de-duplicating requests, background refetching, and loading/error handling.",
+              "Doing all this with `useEffect` + `useState` repeats code and invites bugs. UI state (is the modal open?) needs different tools."
+            ]
+          },
+          "tip": {
+            "ar": "قاعدة: متحطش بيانات الـ API في Redux/Context لو TanStack Query ممكن تديرها.",
+            "en": "Rule: do not copy API data into Redux/Context if TanStack Query can manage it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ cache: query key و staleTime",
+            "en": "The cache: query key and staleTime"
+          },
+          "body": {
+            "ar": [
+              "كل query ليها **key** (مثلاً `[\"user\", 1]`) هي مفتاح الـ cache. نفس الـ key = نفس البيانات ونفس الطلب لو اتطلب في أكتر من مكان في نفس الوقت (dedupe). **staleTime** بتحدد مدة اعتبار البيانات fresh؛ بعدها بتتجلب تاني في الخلفية.",
+              "هنا محاكاة مبسطة للـ cache."
+            ],
+            "en": [
+              "Each query has a **key** (for example `[\"user\", 1]`) that is the cache key. The same key means the same data, and the same request is shared if asked from several places at once (dedupe). **staleTime** sets how long data is considered fresh; after that it is refetched in the background.",
+              "Here is a simplified simulation of the cache."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const cache = new Map(); // key -> { data, time, promise }\nlet requests = 0;\nconst api = id => { requests++; return new Promise(r => setTimeout(() => r({ id }), 50)); };\n\nfunction query(key, fn, staleTime = 1000) {\n  const k = JSON.stringify(key);\n  const hit = cache.get(k);\n  if (hit && hit.promise) return hit.promise;                       // dedupe in-flight request\n  if (hit && Date.now() - hit.time < staleTime) return Promise.resolve(hit.data); // fresh\n  const promise = fn().then(data => { cache.set(k, { data, time: Date.now() }); return data; });\n  cache.set(k, { ...hit, promise });\n  return promise;\n}\n\n(async () => {\n  await Promise.all([query(['user', 1], () => api(1)), query(['user', 1], () => api(1))]);\n  console.log('after 2 parallel calls, requests =', requests); // 1\n  await query(['user', 1], () => api(1));\n  console.log('fresh cache hit, requests =', requests); // 1\n  await query(['user', 2], () => api(2));\n  console.log('different key, requests =', requests); // 2\n})();",
+            "try": {
+              "ar": "خلي `staleTime = 0` وشوف الطلبات.",
+              "en": "Set `staleTime = 0` and see the request count."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "useQuery و useMutation",
+            "en": "useQuery and useMutation"
+          },
+          "body": {
+            "ar": [
+              "`useQuery` للقراءة: بيرجع `data` و `isPending` و `error`. `useMutation` للكتابة (POST/PUT/DELETE). بعد نجاح الـ mutation بتعمل `invalidateQueries` عشان البيانات تتجلب من جديد، أو **optimistic update** تحدّث الـ UI فوراً وترجع لو فشل.",
+              "ملحوظة: `isPending` هو الاسم الحالي (v5)، و `isLoading` معناها pending + fetching."
+            ],
+            "en": [
+              "`useQuery` reads: it returns `data`, `isPending` and `error`. `useMutation` writes (POST/PUT/DELETE). After a successful mutation call `invalidateQueries` so data is refetched, or do an **optimistic update** that updates the UI at once and rolls back on failure.",
+              "Note: `isPending` is the current name (v5), and `isLoading` means pending + fetching."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';\n\nfunction Todos() {\n  const qc = useQueryClient();\n\n  const { data, isPending, error } = useQuery({\n    queryKey: ['todos'],\n    queryFn: () => fetch('/api/todos').then(r => r.json()),\n    staleTime: 60_000,\n  });\n\n  const add = useMutation({\n    mutationFn: text => fetch('/api/todos', { method: 'POST', body: JSON.stringify({ text }) }),\n    onSuccess: () => qc.invalidateQueries({ queryKey: ['todos'] }), // refetch the list\n  });\n\n  if (isPending) return <p>Loading...</p>;\n  if (error) return <p>Error: {error.message}</p>;\n  return (\n    <div>\n      <ul>{data.map(t => <li key={t.id}>{t.text}</li>)}</ul>\n      <button onClick={() => add.mutate('New todo')} disabled={add.isPending}>Add</button>\n    </div>\n  );\n}",
+            "try": {
+              "ar": "حوّل الـ mutation لـ optimistic باستخدام `onMutate`.",
+              "en": "Turn the mutation into an optimistic one with `onMutate`."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ server state ليه caching ومزامنة، غير الـ UI state.",
+          "الـ query key هي مفتاح الـ cache.",
+          "`staleTime` بتحدد الـ freshness.",
+          "بعد الـ mutation استخدم `invalidateQueries`."
+        ],
+        "en": [
+          "Server state needs caching and sync, unlike UI state.",
+          "The query key is the cache key.",
+          "`staleTime` sets freshness.",
+          "After a mutation use `invalidateQueries`."
+        ]
+      },
+      "related": [
+        "react-l16",
+        "react-l25",
+        "react-l15"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "react-c22",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Forms المتقدمة والـ Validation",
+        "en": "Advanced forms and validation"
+      },
+      "intro": {
+        "ar": "الفورم الحقيقية فيها validation وأخطاء وحالة submitting. نشوف الأنماط ومتى نستخدم مكتبة زي React Hook Form.",
+        "en": "Real forms have validation, errors and a submitting state. We cover the patterns and when to use a library such as React Hook Form."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "حالات الفورم: errors و touched و submitting",
+            "en": "Form state: errors, touched and submitting"
+          },
+          "body": {
+            "ar": [
+              "الفورم الكاملة محتاجة تتبع: القيم، الأخطاء، الحقول اللي اتلمست (touched) عشان متعرضش خطأ قبل ما المستخدم يكتب، وحالة الـ submitting لتعطيل الزر ومنع الإرسال المكرر.",
+              "اعرض الخطأ بعد الـ blur أو الـ submit مش من أول حرف."
+            ],
+            "en": [
+              "A complete form tracks values, errors, touched fields (so you do not show an error before the user typed), and the submitting state to disable the button and block double submits.",
+              "Show the error after blur or submit, not from the first keystroke."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nfunction validate(v) {\n  const e = {};\n  if (!v.email.includes('@')) e.email = 'Enter a valid email';\n  if (v.password.length < 6) e.password = 'At least 6 characters';\n  return e;\n}\n\nfunction App() {\n  const [values, setValues] = useState({ email: '', password: '' });\n  const [touched, setTouched] = useState({});\n  const [submitting, setSubmitting] = useState(false);\n  const [done, setDone] = useState(false);\n  const errors = validate(values);\n\n  const field = name => ({\n    value: values[name],\n    onChange: e => setValues(v => ({ ...v, [name]: e.target.value })),\n    onBlur: () => setTouched(t => ({ ...t, [name]: true })),\n  });\n\n  async function onSubmit(e) {\n    e.preventDefault();\n    setTouched({ email: true, password: true });\n    if (Object.keys(errors).length) return;\n    setSubmitting(true);\n    await new Promise(r => setTimeout(r, 600)); // fake request\n    setSubmitting(false);\n    setDone(true);\n  }\n\n  return (\n    <form onSubmit={onSubmit}>\n      <input placeholder=\"email\" {...field('email')} />\n      {touched.email && errors.email && <small style={{ color: 'red' }}> {errors.email}</small>}\n      <br />\n      <input type=\"password\" placeholder=\"password\" {...field('password')} />\n      {touched.password && errors.password && <small style={{ color: 'red' }}> {errors.password}</small>}\n      <br />\n      <button disabled={submitting}>{submitting ? 'Sending...' : 'Sign up'}</button>\n      {done && <p>Account created</p>}\n    </form>\n  );\n}",
+            "try": {
+              "ar": "ضيف حقل confirmPassword وقارنه بالـ password.",
+              "en": "Add a confirmPassword field and compare it to the password."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ validation بالـ schema",
+            "en": "Schema-based validation"
+          },
+          "body": {
+            "ar": [
+              "بدل if/else منتشرة، بتعرّف schema واحدة (Zod, Yup, Valibot) بتوصف شكل البيانات وقواعدها، وبتستخدمها في الـ client والـ server. وفي TypeScript بتطلّع الـ type منها كمان.",
+              "الفكرة بسيطة: كل حقل = دالة validator، والـ schema بتجمعهم وبترجّع الأخطاء."
+            ],
+            "en": [
+              "Instead of scattered if/else, you define one schema (Zod, Yup, Valibot) that describes the data shape and rules, and reuse it on client and server. In TypeScript you can also infer the type from it.",
+              "The idea is simple: each field is a validator function, and the schema combines them and returns the errors."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of a tiny schema validator (real code would use Zod)\nconst rules = {\n  email: v => (/^\\S+@\\S+\\.\\S+$/.test(v) ? null : 'Invalid email'),\n  age: v => (Number.isInteger(v) && v >= 18 ? null : 'Must be an integer >= 18'),\n  name: v => (typeof v === 'string' && v.trim().length >= 2 ? null : 'Name too short'),\n};\n\nfunction parse(data) {\n  const errors = {};\n  for (const [key, check] of Object.entries(rules)) {\n    const msg = check(data[key]);\n    if (msg) errors[key] = msg;\n  }\n  return Object.keys(errors).length ? { success: false, errors } : { success: true, data };\n}\n\nconsole.log(parse({ email: 'a@b.com', age: 20, name: 'Ali' }).success); // true\nconsole.log(parse({ email: 'nope', age: 12, name: 'A' }).errors);\n// { email: 'Invalid email', age: 'Must be an integer >= 18', name: 'Name too short' }",
+            "try": {
+              "ar": "ضيف قاعدة password.",
+              "en": "Add a password rule."
+            }
+          },
+          "tip": {
+            "ar": "الـ validation في الـ client UX فقط: لازم تعيدها في السيرفر.",
+            "en": "Client validation is UX only: always re-validate on the server."
+          }
+        },
+        {
+          "heading": {
+            "ar": "React Hook Form",
+            "en": "React Hook Form"
+          },
+          "body": {
+            "ar": [
+              "React Hook Form بيعتمد على uncontrolled inputs وـ `ref`، فالكتابة في حقل ميعملش re-render للفورم كلها، وده أسرع بكتير في الفورمات الكبيرة. بتربطها بـ Zod عن طريق `resolver`.",
+              "استخدمها لو عندك فورمات كبيرة أو كتير. لفورم من حقلين، الـ useState كفاية."
+            ],
+            "en": [
+              "React Hook Form relies on uncontrolled inputs and `ref`, so typing in one field does not re-render the whole form, which is much faster for large forms. You connect Zod through a `resolver`.",
+              "Use it for large or many forms. For a two-field form plain `useState` is enough."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { useForm } from 'react-hook-form';\nimport { zodResolver } from '@hookform/resolvers/zod';\nimport { z } from 'zod';\n\nconst schema = z.object({\n  email: z.string().email('Invalid email'),\n  password: z.string().min(6, 'At least 6 characters'),\n});\n\nexport function SignUp() {\n  const { register, handleSubmit, formState: { errors, isSubmitting } } =\n    useForm({ resolver: zodResolver(schema) });\n\n  const onSubmit = async data => { await api.signUp(data); };\n\n  return (\n    <form onSubmit={handleSubmit(onSubmit)}>\n      <input {...register('email')} />\n      {errors.email && <p>{errors.email.message}</p>}\n      <input type=\"password\" {...register('password')} />\n      {errors.password && <p>{errors.password.message}</p>}\n      <button disabled={isSubmitting}>Sign up</button>\n    </form>\n  );\n}",
+            "try": {
+              "ar": "ضيف حقل `confirm` مع `refine` في الـ schema.",
+              "en": "Add a `confirm` field with `refine` in the schema."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "تتبّع values و errors و touched و submitting.",
+          "اعرض الخطأ بعد الـ blur أو الـ submit.",
+          "الـ schema تجمع قواعد الـ validation في مكان واحد.",
+          "React Hook Form أسرع للفورمات الكبيرة.",
+          "الـ validation لازم تتعاد في السيرفر."
+        ],
+        "en": [
+          "Track values, errors, touched and submitting.",
+          "Show errors after blur or submit.",
+          "A schema keeps validation rules in one place.",
+          "React Hook Form is faster for large forms.",
+          "Always re-validate on the server."
+        ]
+      },
+      "related": [
+        "react-l07",
+        "react-l03"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "react-c21",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Routing في React",
+        "en": "Routing in React"
+      },
+      "intro": {
+        "ar": "الـ SPA صفحة HTML واحدة، والـ router هو اللي بيوهمك بوجود صفحات كتير من غير ما تعمل reload.",
+        "en": "An SPA is one HTML page, and the router creates the illusion of many pages without a reload."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "إزاي الـ client-side routing بيشتغل",
+            "en": "How client-side routing works"
+          },
+          "body": {
+            "ar": [
+              "الـ router بيعمل 3 حاجات: يقرا الـ URL الحالي، يطابقه على جدول routes، ويعرض الـ component المناسب. وعند الضغط على link بيمنع الـ reload الافتراضي ويستخدم History API (`pushState`) ليغيّر الـ URL.",
+              "الـ route بيحتوي أجزاء ديناميكية زي `/users/:id` والـ router بيستخرج الـ params. ده المحاكاة بدون React."
+            ],
+            "en": [
+              "A router does three things: reads the current URL, matches it against a route table, and renders the matching component. On a link click it prevents the default reload and uses the History API (`pushState`) to change the URL.",
+              "Routes contain dynamic segments like `/users/:id` and the router extracts the params. Here is a React-free simulation."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const routes = ['/', '/users', '/users/:id', '*'];\n\nfunction match(pattern, path) {\n  if (pattern === '*') return {};\n  const p = pattern.split('/').filter(Boolean);\n  const u = path.split('/').filter(Boolean);\n  if (p.length !== u.length) return null;\n  const params = {};\n  for (let i = 0; i < p.length; i++) {\n    if (p[i].startsWith(':')) params[p[i].slice(1)] = u[i];\n    else if (p[i] !== u[i]) return null;\n  }\n  return params;\n}\n\nfunction resolve(path) {\n  for (const r of routes) {\n    const params = match(r, path);\n    if (params) return { route: r, params };\n  }\n}\n\nconsole.log(resolve('/')); // { route: '/', params: {} }\nconsole.log(resolve('/users/42')); // { route: '/users/:id', params: { id: '42' } }\nconsole.log(resolve('/nope/x/y')); // { route: '*', params: {} }",
+            "try": {
+              "ar": "ضيف route `/users/:id/posts/:postId`.",
+              "en": "Add a `/users/:id/posts/:postId` route."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "React Router: الـ API الأساسي",
+            "en": "React Router: the core API"
+          },
+          "body": {
+            "ar": [
+              "في React Router تعرّف الـ routes كـ object، وتستخدم `<Outlet />` لعرض الـ child route داخل layout مشترك، و `<Link>` بدل `<a>`، و hooks: `useParams`, `useNavigate`, `useSearchParams`.",
+              "الـ **loader** بيجيب البيانات قبل ما الصفحة تتعرض، والـ **action** بيعالج الـ forms، فالـ data fetching بيبقى جزء من الـ route مش من الـ component."
+            ],
+            "en": [
+              "In React Router you define routes as objects, use `<Outlet />` to render the child route inside a shared layout, `<Link>` instead of `<a>`, and hooks: `useParams`, `useNavigate`, `useSearchParams`.",
+              "A **loader** fetches data before the page renders and an **action** handles form submits, so data fetching becomes part of the route instead of the component."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { createBrowserRouter, RouterProvider, Outlet, Link, useParams } from 'react-router-dom';\n\nfunction Layout() {\n  return (\n    <div>\n      <nav><Link to=\"/\">Home</Link> | <Link to=\"/users/1\">User 1</Link></nav>\n      <Outlet />  {/* the matched child route renders here */}\n    </div>\n  );\n}\n\nfunction User() {\n  const { id } = useParams();\n  return <h2>User {id}</h2>;\n}\n\nconst router = createBrowserRouter([\n  {\n    path: '/',\n    element: <Layout />,\n    children: [\n      { index: true, element: <h2>Home</h2> },\n      { path: 'users/:id', element: <User />,\n        loader: ({ params }) => fetch('/api/users/' + params.id) },\n      { path: '*', element: <h2>Not found</h2> },\n    ],\n  },\n]);\n\nexport default function App() { return <RouterProvider router={router} />; }",
+            "try": {
+              "ar": "ضيف route لـ `/about` كـ child.",
+              "en": "Add an `/about` child route."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Protected routes والـ navigation",
+            "en": "Protected routes and navigation"
+          },
+          "body": {
+            "ar": [
+              "الـ protected route بيشيك على الـ auth وبيعمل redirect لـ `/login` لو المستخدم مش مسجّل، ويفتكر المكان الأصلي ليرجع له بعد الـ login. ملحوظة: ده UX فقط، الأمان الحقيقي في الـ API.",
+              "الـ routes الثقيلة تتعمل لها `lazy` لتحميلها عند الدخول فقط (code splitting)."
+            ],
+            "en": [
+              "A protected route checks auth and redirects to `/login` when the user is not signed in, remembering the original location to return after login. Note: this is UX only; real security lives in the API.",
+              "Heavy routes should be `lazy` so they load only when visited (code splitting)."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\n// Tiny state-based router just to show the idea\nfunction App() {\n  const [path, setPath] = useState('/dashboard');\n  const [user, setUser] = useState(null);\n\n  const go = p => setPath(p);\n  let page;\n  if (path === '/login') {\n    page = <button onClick={() => { setUser('Ahmed'); go('/dashboard'); }}>Log in</button>;\n  } else if (path === '/dashboard') {\n    // guard: redirect when not authenticated\n    page = user ? <h3>Welcome {user}</h3> : <Redirect to=\"/login\" go={go} />;\n  } else {\n    page = <h3>Home</h3>;\n  }\n  return (\n    <div>\n      <button onClick={() => go('/')}>Home</button>{' '}\n      <button onClick={() => go('/dashboard')}>Dashboard</button>{' '}\n      <button onClick={() => setUser(null)}>Log out</button>\n      <p>path: {path}</p>\n      {page}\n    </div>\n  );\n}\n\nfunction Redirect({ to, go }) {\n  // navigate after render, not during it\n  Promise.resolve().then(() => go(to));\n  return <p>Redirecting...</p>;\n}\n// Clicking Dashboard when logged out sends you to /login; after login you land on /dashboard",
+            "try": {
+              "ar": "خلي الـ login يرجع للصفحة اللي كنت عايزها (حفظ الـ `from`).",
+              "en": "Make login return to the page you wanted (store `from`)."
+            }
+          },
+          "tip": {
+            "ar": "في React Router الـ redirect بيتعمل بـ `<Navigate to=\"/login\" replace />`.",
+            "en": "In React Router the redirect is `<Navigate to=\"/login\" replace />`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ router بيطابق الـ URL على routes ويعرض component.",
+          "التنقل بـ History API من غير reload.",
+          "`Outlet` للـ nested layouts و `loader` لجلب البيانات.",
+          "الـ protected route UX فقط، الأمان في الـ backend."
+        ],
+        "en": [
+          "A router matches the URL to routes and renders a component.",
+          "Navigation uses the History API with no reload.",
+          "`Outlet` for nested layouts and `loader` for data.",
+          "Protected routes are UX only; security lives in the backend."
+        ]
+      },
+      "related": [
+        "react-l01",
+        "react-l13"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "react-c20",
+      "level": "intermediate",
+      "title": {
+        "ar": "التنسيق (Styling) في React",
+        "en": "Styling in React"
+      },
+      "intro": {
+        "ar": "مفيش طريقة واحدة صح للـ styling. لازم تعرف الخيارات ومزايا وعيوب كل واحدة.",
+        "en": "There is no single right way to style. You should know the options and the trade-offs of each."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "CSS عادي و CSS Modules",
+            "en": "Plain CSS and CSS Modules"
+          },
+          "body": {
+            "ar": [
+              "الـ CSS العادي global: اسم class واحد ممكن يتعارض مع حاجة تانية. الـ **CSS Modules** بتحل ده: كل ملف `*.module.css` بيتحول وقت الـ build لأسماء classes فريدة، وتستورده كـ object.",
+              "ده الخيار الأبسط، من غير runtime، وبيشتغل في Vite و Next بدون إعداد."
+            ],
+            "en": [
+              "Plain CSS is global: one class name can collide with another. **CSS Modules** fix this: each `*.module.css` file is transformed at build time into unique class names, and you import it as an object.",
+              "It is the simplest option, has no runtime cost, and works in Vite and Next with zero setup."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "/* Button.module.css */\n.button { padding: 8px 16px; border-radius: 6px; }\n.primary { background: #2563eb; color: white; }\n\n// Button.jsx\nimport styles from './Button.module.css';\n\nexport function Button({ primary, children }) {\n  const cls = primary ? styles.button + ' ' + styles.primary : styles.button;\n  return <button className={cls}>{children}</button>;\n}\n// Rendered class names look like \"Button_button__x7Fa2\": no collisions",
+            "try": {
+              "ar": "اعمل ملفين modules بنفس اسم الـ class `.button` وتأكد إنهم مش بيتعارضوا.",
+              "en": "Create two modules with the same `.button` class and verify they do not collide."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "دمج الـ classes: clsx",
+            "en": "Combining class names: clsx"
+          },
+          "body": {
+            "ar": [
+              "غالباً هتحتاج تضيف classes بشرط. مكتبة `clsx` (أو `classnames`) بتاخد strings وobjects وarrays وبترجع string نظيف. فكرتها بسيطة ونقدر نبنيها.",
+              "ده بيتجنب كتابة template strings طويلة وبتتفادى `undefined` في الـ className."
+            ],
+            "en": [
+              "You will often add classes conditionally. The `clsx` (or `classnames`) library takes strings, objects and arrays and returns a clean string. The idea is simple enough to build ourselves.",
+              "It avoids long template strings and stray `undefined` in `className`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function clsx(...args) {\n  const out = [];\n  for (const a of args) {\n    if (!a) continue;\n    if (typeof a === 'string') out.push(a);\n    else if (Array.isArray(a)) out.push(clsx(...a));\n    else if (typeof a === 'object') {\n      for (const [k, v] of Object.entries(a)) if (v) out.push(k);\n    }\n  }\n  return out.join(' ');\n}\n\nconst isActive = true, disabled = false;\nconsole.log(clsx('btn', { active: isActive, disabled }, ['large', null]));\n// btn active large\nconsole.log(clsx('btn', undefined, false, 'x')); // btn x",
+            "try": {
+              "ar": "ضيف حالة `size === \"lg\"` كـ object.",
+              "en": "Add a `size === \"lg\"` condition as an object entry."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Tailwind و CSS-in-JS والـ dynamic styles",
+            "en": "Tailwind, CSS-in-JS and dynamic styles"
+          },
+          "body": {
+            "ar": [
+              "**Tailwind** utility classes مباشرة في الـ JSX: سريع ومتسق، من غير ملفات CSS، لكن الـ JSX بيطول. **CSS-in-JS** (styled-components، Emotion) بيكتب CSS جوه JS وبيدعم props، لكن عليه تكلفة runtime ومش مناسب مع Server Components؛ البدائل zero-runtime زي Panda و vanilla-extract.",
+              "للقيم الديناميكية البسيطة استخدم `style` inline أو CSS variables: غيّر المتغير من JS وخلي الـ CSS يستخدمه."
+            ],
+            "en": [
+              "**Tailwind** puts utility classes directly in JSX: fast and consistent with no CSS files, but the JSX gets long. **CSS-in-JS** (styled-components, Emotion) writes CSS inside JS and supports props, but has a runtime cost and does not fit Server Components well; zero-runtime alternatives are Panda and vanilla-extract.",
+              "For simple dynamic values use inline `style` or CSS variables: set the variable from JS and let the CSS use it."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nfunction App() {\n  const [hue, setHue] = useState(200);\n  // CSS variable set from JS; the rule below uses var(--hue)\n  return (\n    <div style={{ '--hue': hue }}>\n      <style>{'.box { padding: 16px; border-radius: 8px; background: hsl(var(--hue) 70% 85%); }'}</style>\n      <input type=\"range\" min=\"0\" max=\"360\" value={hue} onChange={e => setHue(+e.target.value)} />\n      <div className=\"box\">Hue is {hue}</div>\n    </div>\n  );\n}\n// Moving the slider changes the box color with no re-created CSS rule",
+            "try": {
+              "ar": "ضيف متغير تاني للـ `--radius`.",
+              "en": "Add a second variable for `--radius`."
+            }
+          },
+          "tip": {
+            "ar": "الـ inline style مفيهوش pseudo-classes (`:hover`) ولا media queries.",
+            "en": "Inline styles cannot do pseudo-classes (`:hover`) or media queries."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "CSS Modules بتمنع تعارض الأسماء بدون runtime.",
+          "`clsx` لدمج الـ classes بشرط.",
+          "Tailwind سريع لكن JSX أطول.",
+          "CSS-in-JS runtime مش مناسب للـ Server Components.",
+          "للقيم الديناميكية استخدم CSS variables."
+        ],
+        "en": [
+          "CSS Modules prevent name collisions with no runtime.",
+          "`clsx` merges conditional classes.",
+          "Tailwind is fast but makes JSX longer.",
+          "Runtime CSS-in-JS fits Server Components poorly.",
+          "For dynamic values use CSS variables."
+        ]
+      },
+      "related": [
+        "react-l01",
+        "react-l15"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "react-c33",
+      "level": "intermediate",
+      "title": {
+        "ar": "TypeScript مع React",
+        "en": "TypeScript with React"
+      },
+      "intro": {
+        "ar": "TypeScript بيمسك أخطاء الـ props والـ state وقت الكتابة. نشوف الأنماط الأساسية للـ components والـ hooks والـ events.",
+        "en": "TypeScript catches prop and state mistakes while you write. We cover the core patterns for components, hooks and events."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تايب الـ props والـ children",
+            "en": "Typing props and children"
+          },
+          "body": {
+            "ar": [
+              "عرّف الـ props بـ `interface` أو `type`. الـ `children` نوعها `ReactNode`. متستخدمش `React.FC` غالباً: كتابة الـ props مباشرة أبسط. الـ callbacks بتتكتب بتوقيعها: `onSelect: (id: number) => void`.",
+              "الـ props الاختيارية بـ `?` ولها default في الـ destructuring."
+            ],
+            "en": [
+              "Define props with an `interface` or `type`. `children` has type `ReactNode`. You rarely need `React.FC`: typing props directly is simpler. Callbacks are typed by signature: `onSelect: (id: number) => void`.",
+              "Optional props use `?` and get defaults in destructuring."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import type { ReactNode } from 'react';\n\ninterface ButtonProps {\n  variant?: 'primary' | 'danger';       // union of literals\n  onClick: () => void;\n  children: ReactNode;\n}\n\nexport function Button({ variant = 'primary', onClick, children }: ButtonProps) {\n  return <button className={variant} onClick={onClick}>{children}</button>;\n}\n\n// <Button variant=\"big\" onClick={f}>x</Button>\n// Error: Type '\"big\"' is not assignable to type '\"primary\" | \"danger\" | undefined'",
+            "try": {
+              "ar": "ضيف prop `disabled?: boolean`.",
+              "en": "Add a `disabled?: boolean` prop."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "تايب الـ hooks والـ events",
+            "en": "Typing hooks and events"
+          },
+          "body": {
+            "ar": [
+              "`useState` بتستنتج النوع من القيمة الأولية. لو القيمة ممكن تكون null أو object معقد، مرّر generic: `useState<User | null>(null)`. و`useRef<HTMLInputElement>(null)` للـ DOM. الـ events: `React.ChangeEvent<HTMLInputElement>` و`React.FormEvent<HTMLFormElement>`.",
+              "الـ generics مفيدة في الـ components والـ hooks العامة. المثال ده بيحاكي `useState` بـ generic."
+            ],
+            "en": [
+              "`useState` infers the type from the initial value. If the value may be null or a complex object, pass a generic: `useState<User | null>(null)`. And `useRef<HTMLInputElement>(null)` for DOM nodes. Events: `React.ChangeEvent<HTMLInputElement>` and `React.FormEvent<HTMLFormElement>`.",
+              "Generics are useful in reusable components and hooks. This example mimics `useState` with a generic."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type User = { id: number; name: string };\n\n// generic function similar to how useState is typed\nfunction createState<T>(initial: T) {\n  let value = initial;\n  const set = (next: T | ((prev: T) => T)) => {\n    value = typeof next === 'function' ? (next as (p: T) => T)(value) : next;\n  };\n  return { get: () => value, set };\n}\n\nconst user = createState<User | null>(null);\nuser.set({ id: 1, name: 'Ali' });\nconsole.log(user.get()); // { id: 1, name: 'Ali' }\n// user.set({ id: 2 }); // ❌ Error: Property 'name' is missing in type '{ id: number; }'\n\nconst count = createState(0); // T inferred as number\ncount.set(prev => prev + 1);\nconsole.log(count.get()); // 1",
+            "try": {
+              "ar": "استنتج النوع بدون generic لـ `null` وشوف المشكلة.",
+              "en": "Create the state with `null` without a generic and see the issue."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Discriminated unions للـ props وللـ state",
+            "en": "Discriminated unions for props and state"
+          },
+          "body": {
+            "ar": [
+              "بدل `{ loading: boolean; error?: string; data?: T }` اللي بيسمح بحالات مستحيلة، استخدم union بـ حقل `status`. TypeScript بيضيّق النوع (narrowing) داخل `switch`/`if` فمفيش وصول لـ `data` وهي مش موجودة.",
+              "نفس الفكرة للـ props: `{ kind: \"link\"; href: string } | { kind: \"button\"; onClick: () => void }`."
+            ],
+            "en": [
+              "Instead of `{ loading: boolean; error?: string; data?: T }`, which allows impossible states, use a union with a `status` field. TypeScript narrows the type inside `switch`/`if`, so you cannot read `data` when it is absent.",
+              "The same idea works for props: `{ kind: \"link\"; href: string } | { kind: \"button\"; onClick: () => void }`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Request<T> =\n  | { status: 'loading' }\n  | { status: 'error'; message: string }\n  | { status: 'success'; data: T };\n\nfunction render(r: Request<string[]>): string {\n  switch (r.status) {\n    case 'loading': return 'Loading...';\n    case 'error': return 'Failed: ' + r.message;   // message exists only here\n    case 'success': return r.data.join(', ');      // data exists only here\n  }\n}\n\nconsole.log(render({ status: 'loading' })); // Loading...\nconsole.log(render({ status: 'error', message: 'timeout' })); // Failed: timeout\nconsole.log(render({ status: 'success', data: ['a', 'b'] })); // a, b\n// ❌ Error: Property 'data' does not exist on type '{ status: \"loading\" }'",
+            "try": {
+              "ar": "ضيف حالة `idle` وشوف TypeScript بيطلب تعالجها.",
+              "en": "Add an `idle` status and see TypeScript ask you to handle it."
+            }
+          },
+          "tip": {
+            "ar": "في المقابلة: \"بعمل illegal states unrepresentable\".",
+            "en": "In an interview say: \"I make illegal states unrepresentable.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "عرّف props بـ interface والـ children بـ `ReactNode`.",
+          "استخدم generics مع `useState` لما القيمة null.",
+          "تايب الـ events بـ `React.ChangeEvent<...>`.",
+          "Discriminated unions بتمنع الحالات المستحيلة."
+        ],
+        "en": [
+          "Define props with an interface and children as `ReactNode`.",
+          "Use generics with `useState` when the value may be null.",
+          "Type events with `React.ChangeEvent<...>`.",
+          "Discriminated unions prevent impossible states."
+        ]
+      },
+      "related": [
+        "react-l03",
+        "react-l10",
+        "react-l20"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "react-c23",
+      "level": "intermediate",
+      "title": {
+        "ar": "أنماط تصميم الـ Components",
+        "en": "Component design patterns"
+      },
+      "intro": {
+        "ar": "كل ما التطبيق يكبر بتحتاج أنماط تخلّي الـ components مرنة وسهلة الاستخدام: compound components، render props، وـ controlled/uncontrolled API.",
+        "en": "As the app grows you need patterns that make components flexible and pleasant to use: compound components, render props, and a controlled/uncontrolled API."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Compound Components",
+            "en": "Compound components"
+          },
+          "body": {
+            "ar": [
+              "الفكرة: مجموعة components بتشتغل مع بعض وبتتشارك state ضمنياً عن طريق Context، زي `<select>` و `<option>`. المستخدم بيركّبهم بحرية من غير ما يمرّر props كتير.",
+              "ده نمط الـ Tabs و Accordion و Menu في المكتبات (Radix, Headless UI)."
+            ],
+            "en": [
+              "The idea: a set of components that work together and share state implicitly through Context, like `<select>` and `<option>`. The user composes them freely without passing many props.",
+              "This is the pattern behind Tabs, Accordion and Menu in libraries (Radix, Headless UI)."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, createContext, useContext } from 'react';\n\nconst TabsContext = createContext(null);\n\nfunction Tabs({ defaultValue, children }) {\n  const [active, setActive] = useState(defaultValue);\n  return <TabsContext value={{ active, setActive }}>{children}</TabsContext>;\n}\nfunction Tab({ value, children }) {\n  const { active, setActive } = useContext(TabsContext);\n  return (\n    <button onClick={() => setActive(value)}\n      style={{ fontWeight: active === value ? 'bold' : 'normal' }}>\n      {children}\n    </button>\n  );\n}\nfunction Panel({ value, children }) {\n  const { active } = useContext(TabsContext);\n  return active === value ? <div style={{ padding: 8 }}>{children}</div> : null;\n}\n\nfunction App() {\n  return (\n    <Tabs defaultValue=\"a\">\n      <Tab value=\"a\">Profile</Tab>\n      <Tab value=\"b\">Settings</Tab>\n      <Panel value=\"a\">Profile content</Panel>\n      <Panel value=\"b\">Settings content</Panel>\n    </Tabs>\n  );\n}\n// Clicking a tab switches the panel; Tabs/Tab/Panel share state via context",
+            "try": {
+              "ar": "ضيف tab تالت.",
+              "en": "Add a third tab."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Render props والـ hooks كبديل",
+            "en": "Render props and hooks as the alternative"
+          },
+          "body": {
+            "ar": [
+              "الـ render prop هو component بياخد دالة (كـ prop أو `children`) ويناديها ببياناته عشان تقرر الشكل. كان الحل الأساسي لمشاركة المنطق قبل الـ Hooks.",
+              "اليوم غالباً custom hook أبسط. لكن الـ render props لسه مفيدة لما المكوّن بيتحكم في الـ layout (زي virtualized lists)."
+            ],
+            "en": [
+              "A render prop is a component that takes a function (as a prop or `children`) and calls it with its data so you decide the markup. It was the main way to share logic before Hooks.",
+              "Today a custom hook is usually simpler. Render props are still useful when the component controls layout (like virtualized lists)."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\n// render-prop version\nfunction Toggle({ children }) {\n  const [on, setOn] = useState(false);\n  return children({ on, toggle: () => setOn(v => !v) });\n}\n\n// hook version of the same logic\nfunction useToggle() {\n  const [on, setOn] = useState(false);\n  return { on, toggle: () => setOn(v => !v) };\n}\n\nfunction ViaHook() {\n  const { on, toggle } = useToggle();\n  return <button onClick={toggle}>hook: {on ? 'ON' : 'OFF'}</button>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <Toggle>{({ on, toggle }) => <button onClick={toggle}>render prop: {on ? 'ON' : 'OFF'}</button>}</Toggle>\n      <br />\n      <ViaHook />\n    </div>\n  );\n}\n// Both buttons behave the same; the hook has less nesting",
+            "try": {
+              "ar": "حوّل الـ Toggle ليأخد `initial`.",
+              "en": "Make Toggle accept an `initial` prop."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ controlled و uncontrolled API للـ component بتاعك",
+            "en": "A controlled and uncontrolled API for your own component"
+          },
+          "body": {
+            "ar": [
+              "المكتبات الجيدة بتدعم الاتنين: لو أبوك مرّر `value` و `onChange` الـ component يبقى controlled، ولو مرّر `defaultValue` يدير الـ state بنفسه. ده بيخلي الـ component سهل للمبتدئ ومرن للمتقدم.",
+              "الـ hook ده بيلخّص النمط."
+            ],
+            "en": [
+              "Good libraries support both: if the parent passes `value` and `onChange` the component is controlled, if it passes `defaultValue` it manages its own state. This makes it easy for beginners and flexible for advanced use.",
+              "The hook below captures the pattern."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nfunction useControllable(value, defaultValue, onChange) {\n  const [inner, setInner] = useState(defaultValue);\n  const controlled = value !== undefined;\n  const current = controlled ? value : inner;\n  const set = next => {\n    if (!controlled) setInner(next);\n    onChange?.(next);\n  };\n  return [current, set];\n}\n\nfunction Stepper({ value, defaultValue = 0, onChange }) {\n  const [n, setN] = useControllable(value, defaultValue, onChange);\n  return <button onClick={() => setN(n + 1)}>{n}</button>;\n}\n\nfunction App() {\n  const [outer, setOuter] = useState(10);\n  return (\n    <div>\n      <Stepper defaultValue={5} />          {/* uncontrolled */}\n      <Stepper value={outer} onChange={setOuter} /> {/* controlled */}\n      <p>parent sees: {outer}</p>\n    </div>\n  );\n}",
+            "try": {
+              "ar": "خلي الـ parent يمنع القيم فوق 12.",
+              "en": "Make the parent reject values above 12."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Compound components بتشارك الـ state بالـ Context.",
+          "الـ render props كانت قبل الـ hooks.",
+          "الـ custom hook غالباً أبسط من الـ render props.",
+          "ادعم controlled و uncontrolled في الـ components العامة."
+        ],
+        "en": [
+          "Compound components share state through Context.",
+          "Render props predate hooks.",
+          "A custom hook is usually simpler than a render prop.",
+          "Support controlled and uncontrolled usage in shared components."
+        ]
+      },
+      "related": [
+        "react-l23",
+        "react-l12",
+        "react-l07",
+        "react-l19"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "react-c17",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Class Components والـ Error Boundaries",
+        "en": "Class components and error boundaries"
+      },
+      "intro": {
+        "ar": "الـ classes قديمة لكن لسه في كود كتير، ولسه الطريقة الوحيدة لعمل Error Boundary.",
+        "en": "Classes are legacy but exist in plenty of code, and are still the only way to write an Error Boundary."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "شكل الـ class وارتباطه بالـ hooks",
+            "en": "Class shape and the hooks mapping"
+          },
+          "body": {
+            "ar": [
+              "الـ class component بيورّث من `Component`، وفيه `this.state` و `this.setState` ودالة `render`. الـ lifecycle: `componentDidMount` (بعد أول render)، `componentDidUpdate` (بعد كل تحديث)، `componentWillUnmount` (قبل الإزالة).",
+              "كلهم بيتحولوا لـ `useEffect`: الـ mount والـ cleanup في effect بـ `[]`، والـ update في effect بـ dependencies. ملحوظة: `setState` في الـ class بتدمج (merge) الـ object، لكن `useState` بتستبدل."
+            ],
+            "en": [
+              "A class component extends `Component` and has `this.state`, `this.setState` and a `render` method. Lifecycle: `componentDidMount` (after first render), `componentDidUpdate` (after each update), `componentWillUnmount` (before removal).",
+              "They all map to `useEffect`: mount and cleanup in an effect with `[]`, updates in an effect with dependencies. Note that class `setState` merges the object while `useState` replaces it."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { Component } from 'react';\n\nclass Counter extends Component {\n  state = { count: 0, note: 'hi' };\n\n  // arrow function keeps \"this\" bound to the instance\n  increment = () => this.setState(prev => ({ count: prev.count + 1 }));\n\n  render() {\n    return (\n      <div>\n        <button onClick={this.increment}>Clicked {this.state.count}</button>\n        <p>note: {this.state.note}</p>\n      </div>\n    );\n  }\n}\n\nfunction App() {\n  return <Counter />;\n}\n// \"note\" stays because setState merges; the count increases on each click",
+            "try": {
+              "ar": "غيّر الـ `increment` لدالة عادية وشوف الـ `this` بقى undefined.",
+              "en": "Change `increment` to a regular method and see `this` become undefined."
+            }
+          },
+          "tip": {
+            "ar": "مشكلة الـ `this`: لازم arrow function أو `bind` في الـ constructor.",
+            "en": "The `this` problem: you need an arrow function or `bind` in the constructor."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Error Boundaries",
+            "en": "Error Boundaries"
+          },
+          "body": {
+            "ar": [
+              "لو component رمى error أثناء الـ render، الشجرة كلها بتتشال وتشوف شاشة بيضا. الـ Error Boundary هو class فيه `getDerivedStateFromError` (يحدد الـ fallback UI) و `componentDidCatch` (للـ logging).",
+              "بيمسك أخطاء الـ render والـ lifecycle للأبناء، لكن **مش** بيمسك: event handlers، الكود الـ async، SSR، وأخطاء الـ boundary نفسه. في الـ function world استخدم مكتبة `react-error-boundary`."
+            ],
+            "en": [
+              "If a component throws while rendering, the whole tree unmounts and you see a blank screen. An Error Boundary is a class with `getDerivedStateFromError` (choose the fallback UI) and `componentDidCatch` (for logging).",
+              "It catches render and lifecycle errors of its children, but **not** event handlers, async code, SSR, or errors in the boundary itself. In the function world use the `react-error-boundary` library."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { Component, useState } from 'react';\n\nclass ErrorBoundary extends Component {\n  state = { error: null };\n  static getDerivedStateFromError(error) { return { error }; }\n  componentDidCatch(error, info) { console.log('logged:', error.message); }\n  render() {\n    if (this.state.error) {\n      return (\n        <div>\n          <p>Something broke: {this.state.error.message}</p>\n          <button onClick={() => this.setState({ error: null })}>Retry</button>\n        </div>\n      );\n    }\n    return this.props.children;\n  }\n}\n\nfunction Bomb({ explode }) {\n  if (explode) throw new Error('Boom');\n  return <p>All good</p>;\n}\n\nfunction App() {\n  const [explode, setExplode] = useState(false);\n  return (\n    <div>\n      <button onClick={() => setExplode(true)}>Explode</button>\n      <ErrorBoundary>\n        <Bomb explode={explode} />\n      </ErrorBoundary>\n    </div>\n  );\n}\n// After clicking Explode: \"Something broke: Boom\"",
+            "try": {
+              "ar": "حط boundary حوالين كل widget لوحده بدل واحد للتطبيق كله.",
+              "en": "Wrap each widget in its own boundary instead of one for the whole app."
+            }
+          },
+          "tip": {
+            "ar": "حط boundaries على مستويات: الصفحة، والـ widgets الخطرة.",
+            "en": "Place boundaries at several levels: the page and risky widgets."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ migration والتفضيل اليوم",
+            "en": "Migration and what to use today"
+          },
+          "body": {
+            "ar": [
+              "React مقالتش إنها هتشيل الـ classes، لكن كل الـ features الجديدة (Hooks، Concurrent، Server Components) متاحة للـ function components. الـ class مفيش فيها hooks، وبتصعّب إعادة استخدام المنطق.",
+              "عند الـ migration اعمله تدريجياً: component component، ومتغيّرش الـ class اللي شغالة من غير سبب."
+            ],
+            "en": [
+              "React has not removed classes, but all new features (Hooks, Concurrent, Server Components) target function components. Classes cannot use hooks and make logic reuse harder.",
+              "Migrate gradually, one component at a time, and do not rewrite working classes without a reason."
+            ]
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ class فيه `state` و `setState` (merge) و lifecycle methods.",
+          "الـ lifecycle بتتحول لـ `useEffect`.",
+          "الـ Error Boundary لسه بيتكتب كـ class.",
+          "الـ boundary مش بيمسك event handlers ولا async."
+        ],
+        "en": [
+          "A class has `state`, `setState` (merges) and lifecycle methods.",
+          "Lifecycle maps to `useEffect`.",
+          "An Error Boundary is still written as a class.",
+          "Boundaries do not catch event handlers or async code."
+        ]
+      },
+      "related": [
+        "react-l14",
+        "react-l04",
+        "react-l05"
+      ],
+      "part": "p4"
     },
     {
       "id": "react-c10",
@@ -1007,7 +2657,230 @@
         "react-l08",
         "react-l15",
         "react-l11"
-      ]
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "react-c27",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Reconciliation من الداخل",
+        "en": "Reconciliation under the hood"
+      },
+      "intro": {
+        "ar": "فهم خوارزمية الـ diffing والـ batching بيفسر لك أغلب الأسئلة الغريبة عن الـ keys والـ state.",
+        "en": "Understanding the diffing algorithm and batching explains most odd questions about keys and state."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قواعد الـ diffing",
+            "en": "The diffing rules"
+          },
+          "body": {
+            "ar": [
+              "المقارنة الكاملة بين شجرتين O(n³)، فـ React استخدمت heuristics تخليها O(n): (1) نوع مختلف للـ element يعني شجرة مختلفة بالكامل: بتتفك وتتبني من جديد وبتضيع الـ state. (2) نفس النوع في نفس المكان: بتتحدّث الـ props بس وبتفضل الـ state. (3) في الـ lists الـ `key` بتحدد الهوية.",
+              "ده بيفسر ليه تغيير `<div>` لـ `<section>` بيمسح الـ state، وليه الـ index كـ key بيبوّظ الـ state عند إعادة الترتيب."
+            ],
+            "en": [
+              "A full tree comparison is O(n³), so React uses heuristics that make it O(n): (1) a different element type means a completely different tree: it is unmounted and rebuilt and state is lost. (2) The same type at the same position keeps the instance: only props update and state stays. (3) In lists, the `key` decides identity.",
+              "This explains why changing `<div>` to `<section>` wipes state, and why index keys break state when you reorder."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: decide what React does for one position\nfunction reconcile(oldNode, newNode) {\n  if (!oldNode) return 'mount';\n  if (!newNode) return 'unmount';\n  if (oldNode.type !== newNode.type) return 'unmount old + mount new (state lost)';\n  if (oldNode.key !== newNode.key) return 'unmount old + mount new (different key)';\n  return 'keep instance, update props (state kept)';\n}\n\nconsole.log(reconcile({ type: 'div' }, { type: 'div' }));\n// keep instance, update props (state kept)\nconsole.log(reconcile({ type: 'div' }, { type: 'section' }));\n// unmount old + mount new (state lost)\nconsole.log(reconcile({ type: 'Form', key: 'a' }, { type: 'Form', key: 'b' }));\n// unmount old + mount new (different key)\nconsole.log(reconcile(null, { type: 'p' })); // mount",
+            "try": {
+              "ar": "استخدم الفكرة دي لتفسير لماذا تغيير `key` بيعمل reset للـ component.",
+              "en": "Use this idea to explain why changing `key` resets a component."
+            }
+          },
+          "tip": {
+            "ar": "حيلة مفيدة: غيّر الـ `key` لتعمل reset للـ state كاملاً.",
+            "en": "Handy trick: change `key` to reset a component state entirely."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Fiber ومرحلتا Render و Commit",
+            "en": "Fiber and the render and commit phases"
+          },
+          "body": {
+            "ar": [
+              "**Fiber** هو إعادة كتابة الـ engine بحيث الشغل يتقسم لوحدات صغيرة قابلة للإيقاف والاستئناف، وده أساس الـ Concurrent rendering. الـ update على مرحلتين: **Render** (بتحسب الـ UI الجديد، نقية وممكن تتقاطع أو تتكرر) و **Commit** (بتطبق التغييرات على الـ DOM وتشغّل الـ layout effects ثم effects).",
+              "عشان كده لازم الـ render يكون نقي: React ممكن تناديه أكتر من مرة."
+            ],
+            "en": [
+              "**Fiber** is the engine rewrite that splits work into small units that can be paused and resumed, the foundation of concurrent rendering. An update has two phases: **Render** (computes the new UI, pure, may be interrupted or repeated) and **Commit** (applies changes to the DOM and runs layout effects, then effects).",
+              "This is why render must be pure: React may call it more than once."
+            ]
+          },
+          "tip": {
+            "ar": "في المقابلة: الـ render phase ممكن يتقاطع، الـ commit phase لأ.",
+            "en": "Interview: the render phase can be interrupted, the commit phase cannot."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Batching والـ StrictMode",
+            "en": "Batching and StrictMode"
+          },
+          "body": {
+            "ar": [
+              "من React 18 كل الـ state updates بتتجمّع (batched) في re-render واحد، سواء جوه event أو promise أو setTimeout. و`<StrictMode>` في الـ development بيشغّل الـ render مرتين والـ effects مرتين (mount → unmount → mount) عشان يكشف impure code وcleanup ناقص.",
+              "ده مش bug في المنتج: في الـ production بيحصل مرة واحدة."
+            ],
+            "en": [
+              "Since React 18 all state updates are batched into one re-render, inside events, promises or timers alike. In development `<StrictMode>` runs render twice and effects twice (mount, unmount, mount) to expose impure code and missing cleanup.",
+              "It is not a bug: in production it happens once."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, useRef } from 'react';\n\nfunction App() {\n  const [a, setA] = useState(0);\n  const [b, setB] = useState(0);\n  const renders = useRef(0);\n  renders.current += 1; // counting renders (for the demo only)\n\n  function both() {\n    setA(x => x + 1);\n    setB(x => x + 1); // batched with the line above: ONE re-render\n  }\n\n  return (\n    <div>\n      <p>a = {a}, b = {b}</p>\n      <button onClick={both}>update both</button>\n      <p>render count: {renders.current}</p>\n    </div>\n  );\n}\n// Each click updates both values but adds only one render",
+            "try": {
+              "ar": "زوّد `setA` تاني وشوف الـ render count.",
+              "en": "Add another `setA` call and see the render count."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "نوع مختلف = شجرة جديدة وفقد الـ state.",
+          "نفس النوع والمكان = نفس الـ instance.",
+          "Render نقي وممكن يتكرر، Commit بيلمس الـ DOM.",
+          "الـ batching بيجمع الـ updates في re-render واحد."
+        ],
+        "en": [
+          "A different type means a new tree and lost state.",
+          "Same type and position keeps the instance.",
+          "Render is pure and repeatable, commit touches the DOM.",
+          "Batching groups updates into one re-render."
+        ]
+      },
+      "related": [
+        "react-l02",
+        "react-l06",
+        "react-l11",
+        "react-l21"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "react-c28",
+      "level": "advanced",
+      "title": {
+        "ar": "تحسين الأداء المتقدم",
+        "en": "Advanced performance"
+      },
+      "intro": {
+        "ar": "بعد memo و useMemo في الفصل السابق، الحلول الأقوى معمارية: قِس، قرّب الـ state، ورتّب الـ components، وحمّل أقل.",
+        "en": "After memo and useMemo, the strongest fixes are architectural: measure, colocate state, restructure components, and render less."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "القياس بالـ Profiler",
+            "en": "Measuring with the Profiler"
+          },
+          "body": {
+            "ar": [
+              "متحسّنش قبل ما تقيس. React DevTools Profiler بيوريك مين اتعمل له render وليه ووقته. وتقدر تستخدم `<Profiler>` بنفسك لتسجيل الـ commits.",
+              "ركّز على الـ interactions اللي المستخدم حاسس إنها بطيئة (الكتابة، الـ scroll)، مش على كل re-render."
+            ],
+            "en": [
+              "Do not optimize before measuring. The React DevTools Profiler shows what rendered, why, and how long. You can also use `<Profiler>` yourself to record commits.",
+              "Focus on interactions the user feels as slow (typing, scrolling), not on every re-render."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { Profiler, useState } from 'react';\n\nfunction Slow() {\n  // artificial work to make the render measurable\n  let x = 0;\n  for (let i = 0; i < 3e6; i++) x += i;\n  return <p>slow component</p>;\n}\n\nfunction App() {\n  const [n, setN] = useState(0);\n  // onRender runs after every commit; log instead of setting state (that would loop)\n  const onRender = (id, phase, actualDuration) =>\n    console.log(id + ' ' + phase + ': ' + actualDuration.toFixed(1) + ' ms');\n  return (\n    <Profiler id=\"demo\" onRender={onRender}>\n      <button onClick={() => setN(n + 1)}>clicks {n}</button>\n      <Slow />\n    </Profiler>\n  );\n}\n// Console: \"demo mount: N ms\" first, then \"demo update: N ms\" after each click",
+            "try": {
+              "ar": "لف `Slow` بـ `memo` وشوف الوقت يقل.",
+              "en": "Wrap `Slow` in `memo` and watch the time drop."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "قرّب الـ state واستخدم children",
+            "en": "Colocate state and use children"
+          },
+          "body": {
+            "ar": [
+              "أرخص تحسين: انقل الـ state لأقرب component محتاجه. لو state بتتغير كتير (input مثلاً) خلّيه في component صغير يخصه، فباقي الصفحة متتعملش لها render.",
+              "وخدعة تانية: لو الـ component ثقيل جنب state سريعة التغيير، مرّر الثقيل كـ `children`. الـ children عنصر اتعمل في الـ parent فبيحتفظ بنفس المرجع، فـ React بتعدّيه."
+            ],
+            "en": [
+              "The cheapest optimization: move state to the nearest component that needs it. If fast-changing state (an input) lives in a small component of its own, the rest of the page never re-renders.",
+              "Another trick: if a heavy component sits next to fast-changing state, pass it as `children`. The element was created by the parent, keeps the same reference, and React skips it."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nlet heavyRenders = 0;\nfunction Heavy() {\n  heavyRenders += 1;\n  return <p>Heavy renders so far: {heavyRenders}</p>;\n}\n\n// state lives here and Heavy comes in as children\nfunction MouseTracker({ children }) {\n  const [x, setX] = useState(0);\n  return (\n    <div onMouseMove={e => setX(e.clientX)} style={{ padding: 16, background: '#eee' }}>\n      <p>mouse x: {x}</p>\n      {children}\n    </div>\n  );\n}\n\nfunction App() {\n  return (\n    <MouseTracker>\n      <Heavy />\n    </MouseTracker>\n  );\n}\n// Move the mouse: x changes constantly but Heavy renders stay at 1",
+            "try": {
+              "ar": "ضع `<Heavy />` جوه MouseTracker مباشرة وقارن.",
+              "en": "Put `<Heavy />` directly inside MouseTracker and compare."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Virtualization و React Compiler",
+            "en": "Virtualization and the React Compiler"
+          },
+          "body": {
+            "ar": [
+              "لو عندك آلاف الصفوف، متعرضهاش كلها: الـ **virtualization** (react-window, TanStack Virtual) بيعرض اللي ظاهر في الشاشة بس. الفكرة حسابية: من الـ `scrollTop` تحسب أول وآخر index ظاهر.",
+              "و**React Compiler** (مستقر في 2025) بيعمل memoization تلقائي وقت الـ build، فبتقل الحاجة لـ `useMemo`/`useCallback` اليدوية بشرط تكتب كود نقي يتبع الـ rules."
+            ],
+            "en": [
+              "With thousands of rows, do not render all of them: **virtualization** (react-window, TanStack Virtual) renders only what is visible. The idea is math: from `scrollTop` you compute the first and last visible index.",
+              "The **React Compiler** (stable since 2025) memoizes automatically at build time, reducing the need for manual `useMemo`/`useCallback`, as long as your code is pure and follows the rules."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: which rows should be rendered for a scroll position?\nfunction visibleRange({ scrollTop, rowHeight, viewportHeight, total, overscan = 2 }) {\n  const first = Math.max(0, Math.floor(scrollTop / rowHeight) - overscan);\n  const last = Math.min(total - 1, Math.ceil((scrollTop + viewportHeight) / rowHeight) + overscan);\n  return { first, last, rendered: last - first + 1 };\n}\n\nconsole.log(visibleRange({ scrollTop: 0, rowHeight: 40, viewportHeight: 400, total: 100000 }));\n// { first: 0, last: 12, rendered: 13 }\nconsole.log(visibleRange({ scrollTop: 40000, rowHeight: 40, viewportHeight: 400, total: 100000 }));\n// { first: 998, last: 1012, rendered: 15 }  -> only ~15 DOM rows instead of 100000",
+            "try": {
+              "ar": "غيّر الـ `overscan`.",
+              "en": "Change `overscan`."
+            }
+          },
+          "tip": {
+            "ar": "أحياناً الحل مش في React: pagination أو تقليل الداتا أفضل من virtualization.",
+            "en": "Sometimes the fix is not in React: pagination or less data beats virtualization."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "قِس بالـ Profiler قبل ما تحسّن.",
+          "قرّب الـ state وخلي الأجزاء الثقيلة children.",
+          "استخدم virtualization للقوائم الضخمة.",
+          "React Compiler بيعمل memoization تلقائي."
+        ],
+        "en": [
+          "Measure with the Profiler before optimizing.",
+          "Colocate state and pass heavy parts as children.",
+          "Virtualize huge lists.",
+          "The React Compiler memoizes automatically."
+        ]
+      },
+      "related": [
+        "react-l15",
+        "react-l08",
+        "react-l11"
+      ],
+      "part": "p5"
     },
     {
       "id": "react-c11",
@@ -1094,7 +2967,8 @@
         "react-l13",
         "react-l27",
         "react-l15"
-      ]
+      ],
+      "part": "p5"
     },
     {
       "id": "react-c12",
@@ -1197,7 +3071,8 @@
         "react-l27",
         "react-l26",
         "react-l07"
-      ]
+      ],
+      "part": "p6"
     },
     {
       "id": "react-c13",
@@ -1274,7 +3149,372 @@
       "related": [
         "react-l26",
         "react-l13"
-      ]
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "react-c31",
+      "level": "advanced",
+      "title": {
+        "ar": "React Server Components و Server Actions",
+        "en": "React Server Components and Server Actions"
+      },
+      "intro": {
+        "ar": "الـ Server Components بتغيّر السؤال: أي كود يشتغل على السيرفر وأي كود في المتصفح؟ ده أساس Next.js App Router.",
+        "en": "Server Components change the question: which code runs on the server and which in the browser? This is the foundation of the Next.js App Router."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Server vs Client Components",
+            "en": "Server vs Client Components"
+          },
+          "body": {
+            "ar": [
+              "الـ **Server Component** بتشتغل على السيرفر فقط: تقدر تقرا database وتستخدم `async/await` مباشرة، وكودها وـ dependencies بتاعتها **مبتتشحنش** للمتصفح. مفيهاش state ولا effects ولا event handlers.",
+              "الـ **Client Component** بتبدأ بـ `\"use client\"`: بتتعمل لها hydration وتدعم state وeffects وـ browser APIs. القاعدة: خلي الـ client components صغيرة وفي أطراف الشجرة."
+            ],
+            "en": [
+              "A **Server Component** runs only on the server: it can read a database and use `async/await` directly, and its code and dependencies are **not shipped** to the browser. It has no state, effects or event handlers.",
+              "A **Client Component** starts with `\"use client\"`: it is hydrated and supports state, effects and browser APIs. Rule: keep client components small and near the leaves of the tree."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/products/page.tsx  -> Server Component (default in the App Router)\nimport { db } from '@/lib/db';\nimport { AddToCart } from './AddToCart';\n\nexport default async function ProductsPage() {\n  const products = await db.product.findMany(); // runs on the server only\n  return (\n    <ul>\n      {products.map(p => (\n        <li key={p.id}>\n          {p.name} <AddToCart id={p.id} />   {/* client island */}\n        </li>\n      ))}\n    </ul>\n  );\n}\n\n// app/products/AddToCart.tsx -> Client Component\n'use client';\nimport { useState } from 'react';\nexport function AddToCart({ id }: { id: number }) {\n  const [added, setAdded] = useState(false);\n  return <button onClick={() => setAdded(true)}>{added ? 'Added' : 'Add'}</button>;\n}",
+            "try": {
+              "ar": "فكّر: لو احتجت `useState` في الصفحة نفسها، إيه الحل؟",
+              "en": "Think: if the page itself needs `useState`, what is the fix?"
+            }
+          },
+          "tip": {
+            "ar": "تقدر تمرر Server Component كـ `children` لـ Client Component.",
+            "en": "You can pass a Server Component as `children` to a Client Component."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Server Actions",
+            "en": "Server Actions"
+          },
+          "body": {
+            "ar": [
+              "الـ Server Action دالة async عليها `\"use server\"` بتشتغل على السيرفر وتناديها من form أو event كأنها دالة عادية، وReact بتبعت الطلب. استخدمها بدل ما تعمل API route للـ mutations البسيطة.",
+              "مهم: الـ action هي endpoint عام! لازم تتحقق من الـ auth والـ input جواها زي أي API."
+            ],
+            "en": [
+              "A Server Action is an async function marked `\"use server\"` that runs on the server and that you call from a form or event like a normal function while React sends the request. Use it instead of an API route for simple mutations.",
+              "Important: an action is a public endpoint! Validate auth and input inside it like any API."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/actions.ts\n'use server';\nimport { z } from 'zod';\nimport { revalidatePath } from 'next/cache';\n\nconst schema = z.object({ title: z.string().min(1) });\n\nexport async function createTodo(prevState: unknown, formData: FormData) {\n  const session = await getSession();\n  if (!session) return { error: 'Not signed in' };          // auth check\n  const parsed = schema.safeParse({ title: formData.get('title') }); // validate input\n  if (!parsed.success) return { error: 'Title is required' };\n  await db.todo.create({ data: { title: parsed.data.title, userId: session.userId } });\n  revalidatePath('/todos');                                  // refresh the cached page\n  return { error: null };\n}",
+            "try": {
+              "ar": "اربطها بـ `useActionState` في Client Component.",
+              "en": "Wire it up with `useActionState` in a Client Component."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ streaming وحدود الـ serialization",
+            "en": "Streaming and the serialization boundary"
+          },
+          "body": {
+            "ar": [
+              "الـ Server Components ممكن تعمل **streaming**: السيرفر بيبعت الـ HTML على أجزاء، وكل جزء ملفوف بـ `<Suspense>` بيظهر لما يجهز. ده بيخلي أول محتوى يظهر بسرعة.",
+              "وكمان الـ props اللي بتتبعت من Server لـ Client component لازم تكون **serializable** (نصوص، أرقام، objects عادية، Date، promises) مش دوال عادية ولا class instances."
+            ],
+            "en": [
+              "Server Components can **stream**: the server sends HTML in chunks, and every part wrapped in `<Suspense>` appears when ready. This shows the first content faster.",
+              "Props passed from a Server to a Client component must be **serializable** (strings, numbers, plain objects, Date, promises), not regular functions or class instances."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of streaming: chunks are flushed as each part becomes ready\nconst wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));\n\nasync function* renderPage() {\n  yield '<header>Shop</header>';                       // instant shell\n  yield '<main>' + (await wait(100, 'Products list')) + '</main>';\n  yield '<aside>' + (await wait(200, 'Recommendations')) + '</aside>';\n}\n\n(async () => {\n  const start = Date.now();\n  for await (const chunk of renderPage()) {\n    console.log(Math.round((Date.now() - start) / 100) * 100 + 'ms', chunk);\n  }\n})();\n// 0ms <header>Shop</header>\n// 100ms <main>Products list</main>\n// 300ms <aside>Recommendations</aside>",
+            "try": {
+              "ar": "ضيف chunk تالت أبطأ.",
+              "en": "Add a slower third chunk."
+            }
+          },
+          "tip": {
+            "ar": "Server Components مش بديل للـ SSR: الاتنين بيكملوا بعض.",
+            "en": "Server Components are not a replacement for SSR: they complement each other."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Server Component: على السيرفر، async، من غير state ولا JS للـ client.",
+          "`\"use client\"` للتفاعل.",
+          "Server Action = endpoint عام: تحقق من auth و input.",
+          "Suspense + streaming بيسرّع الـ first paint."
+        ],
+        "en": [
+          "Server Component: server only, async, no state, no client JS.",
+          "`\"use client\"` for interactivity.",
+          "A Server Action is a public endpoint: validate auth and input.",
+          "Suspense + streaming speeds up first paint."
+        ]
+      },
+      "related": [
+        "react-l26",
+        "react-l27"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "react-c29",
+      "level": "intermediate",
+      "title": {
+        "ar": "إتاحة الاستخدام (Accessibility)",
+        "en": "Accessibility (a11y)"
+      },
+      "intro": {
+        "ar": "التطبيق اللي مش accessible بيطرد مستخدمين وممكن يبقى مخالف قانونياً. وفي المقابلات الـ a11y علامة على الخبرة.",
+        "en": "An inaccessible app excludes users and may be non-compliant. In interviews a11y knowledge signals experience."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ semantic HTML أولاً",
+            "en": "Semantic HTML first"
+          },
+          "body": {
+            "ar": [
+              "أفضل a11y هي استخدام العنصر الصح: `<button>` مش `<div onClick>`، `<nav>` و `<main>` و `<h1>..<h6>` بترتيب. العناصر دي بتيجي جاهزة مع keyboard support وـ roles لـ screen readers.",
+              "وكل `input` لازم label مربوطة (`htmlFor`/`id` أو لفّ الـ input داخل label). والصور محتاجة `alt` مفيد (أو `alt=\"\"` لو زخرفية)."
+            ],
+            "en": [
+              "The best a11y is using the right element: `<button>` not `<div onClick>`, `<nav>`, `<main>` and headings in order. These come with keyboard support and roles for screen readers for free.",
+              "Every `input` needs a linked label (`htmlFor`/`id`, or wrap the input in the label). Images need meaningful `alt` (or `alt=\"\"` if decorative)."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nfunction BadToggle() {\n  const [on, setOn] = useState(false);\n  // div: no keyboard focus, no role, screen reader says nothing useful\n  return <div onClick={() => setOn(!on)} style={{ cursor: 'pointer' }}>bad: {String(on)}</div>;\n}\n\nfunction GoodToggle() {\n  const [on, setOn] = useState(false);\n  // button: focusable, Enter/Space work, announces pressed state\n  return <button aria-pressed={on} onClick={() => setOn(!on)}>good: {String(on)}</button>;\n}\n\nfunction App() {\n  return (\n    <div>\n      <BadToggle />\n      <GoodToggle />\n      <p>Press Tab: only the button is reachable, and Space/Enter toggles it.</p>\n    </div>\n  );\n}",
+            "try": {
+              "ar": "جرّب التنقل بـ Tab فقط من غير الماوس.",
+              "en": "Try navigating with Tab only, no mouse."
+            }
+          },
+          "tip": {
+            "ar": "القاعدة الذهبية: لو في عنصر HTML بيعمل الشغل، استخدمه قبل ARIA.",
+            "en": "Golden rule: if an HTML element does the job, use it before ARIA."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ focus والـ keyboard",
+            "en": "Focus and keyboard"
+          },
+          "body": {
+            "ar": [
+              "كل حاجة تتعمل بالماوس لازم تتعمل بالكيبورد. في الـ modals: انقل الـ focus جوّه عند الفتح، احبسه جوّه، ورجّعه للزرار عند الإغلاق، واقفل بـ `Escape`. بنستخدم `useRef` و`useEffect` لإدارة الـ focus.",
+              "متشيلش outline الـ focus من غير بديل واضح."
+            ],
+            "en": [
+              "Everything doable with a mouse must be doable with a keyboard. In modals: move focus inside on open, keep it trapped, return it to the trigger on close, and close on `Escape`. We use `useRef` and `useEffect` to manage focus.",
+              "Never remove the focus outline without a clear replacement."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, useRef, useEffect } from 'react';\n\nfunction Dialog({ onClose }) {\n  const closeRef = useRef(null);\n  useEffect(() => {\n    closeRef.current.focus(); // move focus inside the dialog\n    const onKey = e => { if (e.key === 'Escape') onClose(); };\n    window.addEventListener('keydown', onKey);\n    return () => window.removeEventListener('keydown', onKey);\n  }, [onClose]);\n  return (\n    <div role=\"dialog\" aria-modal=\"true\" aria-labelledby=\"dlg-title\"\n      style={{ border: '2px solid #333', padding: 12, marginTop: 8 }}>\n      <h3 id=\"dlg-title\">Delete item?</h3>\n      <button ref={closeRef} onClick={onClose}>Cancel (focused)</button>\n    </div>\n  );\n}\n\nfunction App() {\n  const [open, setOpen] = useState(false);\n  const triggerRef = useRef(null);\n  const close = () => { setOpen(false); triggerRef.current.focus(); }; // restore focus\n  return (\n    <div>\n      <button ref={triggerRef} onClick={() => setOpen(true)}>Open dialog</button>\n      {open && <Dialog onClose={close} />}\n    </div>\n  );\n}\n// Open the dialog: focus jumps to Cancel; Escape closes and focus returns to the opener",
+            "try": {
+              "ar": "ضيف زرار تاني وتأكد إن Tab بيفضل جوه.",
+              "en": "Add a second button and verify Tab stays inside."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "ARIA و live regions والاختبار",
+            "en": "ARIA, live regions and testing"
+          },
+          "body": {
+            "ar": [
+              "ARIA بتضيف معنى للـ screen readers لما HTML مش كفاية (`aria-label`, `aria-expanded`, `role`). **Live regions** (`aria-live=\"polite\"`) بتعلن للـ screen reader التغييرات الديناميكية زي رسالة \"تم الحفظ\" من غير نقل الـ focus.",
+              "اختبر بـ `eslint-plugin-jsx-a11y` وـ axe (أو `jest-axe`) وـ Lighthouse، لكن الأدوات بتلقط ~30–40% من المشاكل بس، فجرّب بـ screen reader وكيبورد كمان."
+            ],
+            "en": [
+              "ARIA adds meaning for screen readers when HTML is not enough (`aria-label`, `aria-expanded`, `role`). **Live regions** (`aria-live=\"polite\"`) announce dynamic changes like a \"Saved\" message without moving focus.",
+              "Test with `eslint-plugin-jsx-a11y`, axe (or `jest-axe`) and Lighthouse, but tools catch only ~30–40% of problems, so also try a screen reader and the keyboard."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\nfunction App() {\n  const [status, setStatus] = useState('');\n  const [open, setOpen] = useState(false);\n\n  function save() {\n    setStatus('Saving...');\n    setTimeout(() => setStatus('Saved successfully'), 600);\n  }\n\n  return (\n    <div>\n      <button onClick={save}>Save</button>\n      {/* screen readers announce changes inside this region */}\n      <p role=\"status\" aria-live=\"polite\">{status}</p>\n\n      <button aria-expanded={open} aria-controls=\"more\" onClick={() => setOpen(!open)}>\n        {open ? 'Hide' : 'Show'} details\n      </button>\n      {open && <p id=\"more\">Extra details here</p>}\n    </div>\n  );\n}",
+            "try": {
+              "ar": "ضيف زرار أيقونة بـ `aria-label`.",
+              "en": "Add an icon-only button with `aria-label`."
+            }
+          },
+          "tip": {
+            "ar": "أول قاعدة ARIA: متستخدمش ARIA لو في عنصر HTML مناسب.",
+            "en": "First rule of ARIA: do not use ARIA if a native element fits."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "استخدم semantic HTML قبل ARIA.",
+          "كل input له label.",
+          "كل التفاعلات لازم تشتغل بالكيبورد وتدير الـ focus.",
+          "`aria-live` يعلن التغييرات الديناميكية.",
+          "الأدوات الآلية مش كفاية."
+        ],
+        "en": [
+          "Use semantic HTML before ARIA.",
+          "Every input has a label.",
+          "All interactions must work by keyboard and manage focus.",
+          "`aria-live` announces dynamic changes.",
+          "Automated tools are not enough."
+        ]
+      },
+      "related": [
+        "react-l17",
+        "react-l10"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "react-c30",
+      "level": "intermediate",
+      "title": {
+        "ar": "الاختبار بعمق",
+        "en": "Testing in depth"
+      },
+      "intro": {
+        "ar": "الاختبار الجيد بيختبر السلوك اللي المستخدم يشوفه مش تفاصيل التنفيذ. نغطي الـ queries والـ mocking والـ async.",
+        "en": "Good tests check behavior the user sees, not implementation details. We cover queries, mocking and async."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "إيه اللي نختبره؟",
+            "en": "What to test"
+          },
+          "body": {
+            "ar": [
+              "الـ pyramid: كتير unit tests للمنطق (دوال، hooks)، عدد معقول من component/integration tests بـ React Testing Library، وقليل E2E (Playwright/Cypress) للـ flows الحرجة (login، checkout).",
+              "اختبر \"لو ضغطت على زرار X يظهر Y\" مش \"الـ state بقت كذا\". كده الاختبار بيعيش لو غيرت الـ implementation."
+            ],
+            "en": [
+              "The pyramid: many unit tests for logic (functions, hooks), a fair number of component/integration tests with React Testing Library, and few E2E tests (Playwright/Cypress) for critical flows (login, checkout).",
+              "Test \"if I click X, Y appears\", not \"state became Z\". Then tests survive refactors."
+            ]
+          },
+          "tip": {
+            "ar": "متختبرش المكتبات (React نفسها)، اختبر الكود بتاعك.",
+            "en": "Do not test libraries (React itself); test your own code."
+          }
+        },
+        {
+          "heading": {
+            "ar": "RTL: الـ queries والـ user-event",
+            "en": "RTL: queries and user-event"
+          },
+          "body": {
+            "ar": [
+              "الأولوية في الـ queries: `getByRole` (الأفضل لأنه بيتحقق من الـ a11y كمان) ثم `getByLabelText` ثم `getByText`، و`getByTestId` آخر حل. `getBy` بيرمي error لو مش موجود، `queryBy` بيرجع null (للتأكد من الغياب)، و`findBy` async بيستنى.",
+              "استخدم `userEvent` (بيحاكي المستخدم الحقيقي) بدل `fireEvent`."
+            ],
+            "en": [
+              "Query priority: `getByRole` (best, it also checks a11y), then `getByLabelText`, then `getByText`, and `getByTestId` as a last resort. `getBy` throws if missing, `queryBy` returns null (to assert absence), and `findBy` is async and waits.",
+              "Use `userEvent` (simulates a real user) instead of `fireEvent`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { render, screen } from '@testing-library/react';\nimport userEvent from '@testing-library/user-event';\nimport { Counter } from './Counter';\n\ntest('increments when the button is clicked', async () => {\n  const user = userEvent.setup();\n  render(<Counter />);\n\n  expect(screen.getByText('Count: 0')).toBeInTheDocument();\n  await user.click(screen.getByRole('button', { name: /increment/i }));\n  expect(screen.getByText('Count: 1')).toBeInTheDocument();\n  expect(screen.queryByText('Error')).not.toBeInTheDocument(); // assert absence\n});\n\ntest('shows data after loading', async () => {\n  render(<UserCard id={1} />);\n  expect(await screen.findByText('Ali')).toBeInTheDocument(); // waits for the fetch\n});",
+            "try": {
+              "ar": "اكتب test لفورم login: اكتب email واضغط submit.",
+              "en": "Write a test for a login form: type an email and submit."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ mocking: الدوال والـ API والـ timers",
+            "en": "Mocking: functions, APIs and timers"
+          },
+          "body": {
+            "ar": [
+              "الـ mock function بتسجّل استدعاءاتها (`vi.fn()` / `jest.fn()`). للـ API الأفضل **MSW** (Mock Service Worker): بيعترض الطلبات على مستوى الشبكة فالكود الحقيقي (fetch) يفضل شغال. و`fake timers` للتحكم في `setTimeout`.",
+              "هنا نبني mock function مبسطة لنفهم إيه اللي بتسجله."
+            ],
+            "en": [
+              "A mock function records its calls (`vi.fn()` / `jest.fn()`). For APIs the best option is **MSW** (Mock Service Worker): it intercepts at the network level so your real `fetch` code still runs. `Fake timers` control `setTimeout`.",
+              "Here we build a tiny mock function to see what it records."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function fn(impl = () => undefined) {\n  const mock = (...args) => { mock.calls.push(args); return impl(...args); };\n  mock.calls = [];\n  return mock;\n}\n\n// Code under test: calls onSave only when the title is not empty\nfunction save(title, onSave) {\n  if (!title.trim()) return false;\n  onSave({ title });\n  return true;\n}\n\nconst onSave = fn();\nconsole.log(save('  ', onSave)); // false\nconsole.log(onSave.calls.length); // 0\nconsole.log(save('Learn tests', onSave)); // true\nconsole.log(onSave.calls); // [ [ { title: 'Learn tests' } ] ]\nconsole.log(onSave.calls[0][0].title === 'Learn tests'); // true  (like toHaveBeenCalledWith)",
+            "try": {
+              "ar": "ضيف حالة تبعت فيها title فاضي وتتأكد إن الـ mock مااتناداش.",
+              "en": "Add a case with an empty title and confirm the mock was not called."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختبار الـ custom hooks",
+            "en": "Testing custom hooks"
+          },
+          "body": {
+            "ar": [
+              "استخدم `renderHook` من RTL، ولف الـ updates في `act` (RTL بتعملها تلقائياً مع `userEvent` و`waitFor`). للـ hooks اللي بتعتمد على Context مرّر `wrapper`.",
+              "ولو الـ hook منطقه مستقل عن React، اختبره كدالة عادية."
+            ],
+            "en": [
+              "Use `renderHook` from RTL and wrap updates in `act` (RTL does it automatically with `userEvent` and `waitFor`). For hooks that depend on Context pass a `wrapper`.",
+              "If the hook logic is independent of React, test it as a plain function."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { renderHook, act } from '@testing-library/react';\nimport { useCounter } from './useCounter';\n\ntest('useCounter increments', () => {\n  const { result } = renderHook(() => useCounter(5));\n  expect(result.current.count).toBe(5);\n\n  act(() => result.current.increment());\n  expect(result.current.count).toBe(6);\n});",
+            "try": {
+              "ar": "اختبر hook بيستخدم Context بـ `wrapper`.",
+              "en": "Test a hook that uses Context with a `wrapper`."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كتير unit + شوية integration + قليل E2E.",
+          "اختبر السلوك مش الـ implementation.",
+          "الأولوية: `getByRole` ثم label ثم text.",
+          "استخدم MSW لـ mocking الـ API.",
+          "`renderHook` للـ hooks."
+        ],
+        "en": [
+          "Many unit + some integration + few E2E.",
+          "Test behavior, not implementation.",
+          "Priority: `getByRole`, then label, then text.",
+          "Use MSW to mock APIs.",
+          "`renderHook` for hooks."
+        ]
+      },
+      "related": [
+        "react-l28",
+        "react-l19"
+      ],
+      "part": "p7"
     },
     {
       "id": "react-c14",
@@ -1380,7 +3620,117 @@
         "react-l28",
         "react-l23",
         "react-l16"
-      ]
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "react-c32",
+      "level": "advanced",
+      "title": {
+        "ar": "الأمان في تطبيقات React",
+        "en": "Security in React apps"
+      },
+      "intro": {
+        "ar": "React بتحميك من XSS افتراضياً، لكن في أماكن بتكسر الحماية دي. ولازم تعرف مكان تخزين الـ tokens.",
+        "en": "React protects you from XSS by default, but there are places where you can break that protection. You also need to know where to store tokens."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "XSS والـ escaping",
+            "en": "XSS and escaping"
+          },
+          "body": {
+            "ar": [
+              "أي قيمة في `{ }` بتتعمل لها escape تلقائي، فـ `<script>` يظهر كنص مش بيشتغل. الخطر في `dangerouslySetInnerHTML` (بتحقن HTML خام)، وفي الـ `href`/`src` اللي ممكن تكون `javascript:`، وفي مكتبات تحقن HTML.",
+              "لو لازم تعرض HTML من المستخدم، نظّفه بـ **DOMPurify** قبل ما تحقنه."
+            ],
+            "en": [
+              "Any value inside `{ }` is escaped automatically, so `<script>` appears as text and never runs. The danger is `dangerouslySetInnerHTML` (injects raw HTML), `href`/`src` that may contain `javascript:`, and libraries that inject HTML.",
+              "If you must render user HTML, sanitize it with **DOMPurify** before injecting."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of what React does for {value}\nconst escapeHtml = s => s.replace(/[&<>\"']/g, c =>\n  ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '\"': '&quot;', \"'\": '&#39;' }[c]));\n\nconst userInput = '<img src=x onerror=alert(1)>';\nconsole.log(escapeHtml(userInput));\n// &lt;img src=x onerror=alert(1)&gt;   -> shown as text, harmless\n\n// dangerouslySetInnerHTML skips this step, so the browser would parse the tag\nconsole.log(userInput === '<img src=x onerror=alert(1)>'); // true: raw, executable markup",
+            "try": {
+              "ar": "مرّر `\"` داخل الـ input وشوف الـ escape.",
+              "en": "Include a `\"` in the input and see the escape."
+            }
+          },
+          "tip": {
+            "ar": "الاسم `dangerouslySetInnerHTML` تحذير مقصود.",
+            "en": "The name `dangerouslySetInnerHTML` is an intentional warning."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الروابط الخطيرة وتخزين الـ tokens",
+            "en": "Dangerous URLs and token storage"
+          },
+          "body": {
+            "ar": [
+              "لو `href` جاي من مستخدم، تأكد إن البروتوكول `http` أو `https` أو `mailto`. وبالنسبة للـ tokens: لو خزّنت الـ JWT في `localStorage` أي XSS هيسرقه. الأكثر أماناً **httpOnly cookie** (الـ JS مش بيقراها) مع `SameSite` و`Secure`، ومعاها حماية CSRF.",
+              "مفيش مكان مثالي: كل اختيار له trade-off، المهم تفهمه."
+            ],
+            "en": [
+              "If an `href` comes from a user, make sure the protocol is `http`, `https` or `mailto`. For tokens: a JWT in `localStorage` can be stolen by any XSS. Safer is an **httpOnly cookie** (JS cannot read it) with `SameSite` and `Secure`, plus CSRF protection.",
+              "No place is perfect: each choice has trade-offs, you just need to understand them."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function safeUrl(input) {\n  try {\n    const url = new URL(input, 'https://example.com');\n    return ['http:', 'https:', 'mailto:'].includes(url.protocol) ? url.href : '#';\n  } catch {\n    return '#';\n  }\n}\n\nconsole.log(safeUrl('https://github.com/me')); // https://github.com/me\nconsole.log(safeUrl('javascript:alert(1)'));   // #\nconsole.log(safeUrl('/profile'));              // https://example.com/profile\nconsole.log(safeUrl('mailto:a@b.com'));        // mailto:a@b.com",
+            "try": {
+              "ar": "ضيف `data:` وتأكد إنه ممنوع.",
+              "en": "Try a `data:` URL and confirm it is blocked."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ dependencies والـ secrets والـ CSP",
+            "en": "Dependencies, secrets and CSP"
+          },
+          "body": {
+            "ar": [
+              "الـ supply-chain مصدر خطر: شغّل `npm audit` وثبّت الإصدارات بـ lockfile وراجع الـ packages الجديدة. ومتحطش secrets في الـ frontend (راجع فصل الأدوات).",
+              "الـ **Content Security Policy** header بتحدد مصادر السكريبتات المسموحة، فحتى لو حصل injection المتصفح بيرفض تشغيله. والـ validation الحقيقي دايماً على السيرفر."
+            ],
+            "en": [
+              "The supply chain is a risk: run `npm audit`, pin versions with a lockfile and review new packages. Never put secrets in the frontend (see the tooling chapter).",
+              "A **Content Security Policy** header lists the allowed script sources, so even if injection happens the browser refuses to run it. Real validation always happens on the server."
+            ]
+          },
+          "tip": {
+            "ar": "في المقابلة: React بتـ escape، لكن انت المسؤول عن `dangerouslySetInnerHTML` والـ URLs والـ tokens.",
+            "en": "Interview: React escapes for you, but you own `dangerouslySetInnerHTML`, URLs and tokens."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`{ }` بتـ escape تلقائياً.",
+          "تجنّب `dangerouslySetInnerHTML` أو نظّف بـ DOMPurify.",
+          "تحقق من بروتوكول الـ URLs.",
+          "الـ tokens: httpOnly cookie أأمن من localStorage.",
+          "الـ CSP و audit للـ dependencies."
+        ],
+        "en": [
+          "`{ }` escapes automatically.",
+          "Avoid `dangerouslySetInnerHTML` or sanitize with DOMPurify.",
+          "Validate URL protocols.",
+          "Tokens: httpOnly cookies are safer than localStorage.",
+          "CSP and dependency auditing."
+        ]
+      },
+      "related": [
+        "react-l17",
+        "react-l26"
+      ],
+      "part": "p7"
     }
   ]
 }

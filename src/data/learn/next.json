@@ -4,6 +4,64 @@
     "ar": "Next.js هو framework فوق React بيدّيك routing و rendering على السيرفر و full-stack في مشروع واحد. الكورس ده بيمشي من أساسيات الـ App Router لحد الـ caching و Server Actions والـ hydration والأداء.",
     "en": "Next.js is a framework on top of React that gives you routing, server rendering and full-stack features in one project. This course goes from App Router basics to caching, Server Actions, hydration and performance."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "الأساسيات والإعداد",
+        "en": "Foundations and setup"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الـ Routing والتنقل",
+        "en": "Routing and navigation"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "Server و Client Components",
+        "en": "Server and Client Components"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "الداتا والـ Caching والـ Rendering",
+        "en": "Data, caching and rendering"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "الـ Mutations والـ APIs والأخطاء",
+        "en": "Mutations, APIs and errors"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "الـ Auth والأمان",
+        "en": "Auth and security"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "الـ SEO والـ assets والـ i18n",
+        "en": "SEO, assets and i18n"
+      }
+    },
+    {
+      "id": "p8",
+      "title": {
+        "ar": "الإعدادات والاختبار والنشر والأداء",
+        "en": "Config, testing, deployment and performance"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "next-c01",
@@ -103,7 +161,290 @@
       "related": [
         "next-l01",
         "next-l02"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "next-c14",
+      "level": "basics",
+      "title": {
+        "ar": "إنشاء المشروع وهيكل الفولدرات",
+        "en": "Project setup and folder structure"
+      },
+      "intro": {
+        "ar": "عشان تشتغل صح لازم تفهم الأمر اللي بيبني المشروع والفولدرات اللي بتطلع منه.",
+        "en": "You need to know what the scaffold command creates and where each kind of file belongs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "create-next-app والملفات الأساسية",
+            "en": "create-next-app and the core files"
+          },
+          "body": {
+            "ar": [
+              "الأمر `npx create-next-app@latest` بيسألك عن TypeScript و ESLint و Tailwind و فولدر `src/` و الـ App Router و Turbopack وبيطلّعلك مشروع جاهز.",
+              "- `app/`: الـ routes والـ layouts (قلب الـ App Router)",
+              "- `public/`: ملفات static بتتخدم من الـ root زي `/logo.png`",
+              "- `next.config.ts`: إعدادات المشروع",
+              "- `package.json` فيه scripts: `dev` و `build` و `start` و `lint`",
+              "الـ `next dev` للتطوير (مع Turbopack بسرعة أعلى)، و `next build` بيعمل production build، و `next start` بيشغّل الـ build."
+            ],
+            "en": [
+              "`npx create-next-app@latest` asks about TypeScript, ESLint, Tailwind, a `src/` folder, the App Router and Turbopack, then generates a ready project.",
+              "- `app/`: routes and layouts (the heart of the App Router)",
+              "- `public/`: static files served from the root, e.g. `/logo.png`",
+              "- `next.config.ts`: project settings",
+              "- `package.json` scripts: `dev`, `build`, `start`, `lint`",
+              "`next dev` is for development (faster with Turbopack), `next build` makes the production build, `next start` serves it."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "npx create-next-app@latest my-app --ts --tailwind --eslint --app --src-dir\ncd my-app\nnpm run dev      # http://localhost:3000\nnpm run build    # production build + route table\nnpm run start    # serve the build",
+            "try": {
+              "ar": "جرّب وبص على جدول الـ routes اللي بيطلع بعد build.",
+              "en": "Run it and read the route table printed after build."
+            }
+          },
+          "tip": {
+            "ar": "لو ظهر ○ جنب الـ route يبقى static، و ƒ يبقى dynamic.",
+            "en": "In the build output, ○ means static and ƒ means dynamic."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Colocation والـ private folders",
+            "en": "Colocation and private folders"
+          },
+          "body": {
+            "ar": [
+              "في الـ App Router الـ route بيتعمل بس لما يبقى فيه `page.tsx`. يعني تقدر تحط components و tests و utils جنب الـ page من غير ما تتحول لـ routes.",
+              "- فولدر بيبدأ بـ `_` زي `_components` = private، بيتتجاهل في الـ routing",
+              "- فولدر بين أقواس `(marketing)` = route group، مش بيظهر في الـ URL",
+              "- `src/` اختياري، بيفصل الكود عن ملفات الإعدادات"
+            ],
+            "en": [
+              "In the App Router a route exists only when a folder has a `page.tsx`. So you can keep components, tests and utils next to the page without making them routes.",
+              "- a folder starting with `_` like `_components` is private and ignored by routing",
+              "- a folder in parentheses `(marketing)` is a route group and does not appear in the URL",
+              "- `src/` is optional and separates code from config files"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: which folders become routes?\nconst files = [\"app/page.tsx\",\"app/blog/page.tsx\",\"app/blog/_components/page.tsx\",\"app/(shop)/cart/page.tsx\",\"app/utils.ts\"];\nconst routes = files.filter(f => f.endsWith(\"/page.tsx\") && !f.includes(\"/_\"))\n  .map(f => \"/\" + f.replace(\"app/\",\"\").replace(\"page.tsx\",\"\").replace(/\\(.*?\\)\\//g,\"\").replace(/\\/$/,\"\"));\nconsole.log(routes); // [ '/', '/blog', '/cart' ]",
+            "try": {
+              "ar": "شيل _ من اسم الفولدر وشوف الـ route بيظهر.",
+              "en": "Remove the underscore from the folder name and see the route appear."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "create-next-app بيجهّز كل حاجة",
+          "الـ route محتاج page.tsx",
+          "فولدر بـ _ = private",
+          "فولدر بأقواس = group مش في الـ URL"
+        ],
+        "en": [
+          "create-next-app scaffolds everything",
+          "A route needs page.tsx",
+          "_folder = private",
+          "(folder) = group, not in the URL"
+        ]
+      },
+      "related": [
+        "next-l03",
+        "next-l07"
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "next-c15",
+      "level": "basics",
+      "title": {
+        "ar": "App Router مقابل Pages Router والـ migration",
+        "en": "App Router vs Pages Router and migration"
+      },
+      "intro": {
+        "ar": "لسه فيه مشاريع كتير على Pages Router، ولازم تعرف الفرق وإزاي تنقل بالتدريج.",
+        "en": "Many projects still use the Pages Router, so you must know the differences and how to migrate step by step."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "المقارنة العملية",
+            "en": "The practical comparison"
+          },
+          "body": {
+            "ar": [
+              "الـ Pages Router بيستخدم فولدر `pages/` وكل component فيه Client Component بيتعمله hydrate، والـ data بتيجي من `getServerSideProps` أو `getStaticProps`. الـ App Router بيستخدم `app/` والـ components فيه Server Components افتراضياً.",
+              "- الـ data: `getStaticProps`/`getServerSideProps` بتتبدّل بـ `async` component و `fetch`",
+              "- الـ layout: `_app.tsx` و `_document.tsx` بيتبدّلوا بـ `layout.tsx`",
+              "- الـ API: `pages/api/*` بتتبدّل بـ `route.ts`",
+              "- الـ head: `next/head` بيتبدّل بـ Metadata API"
+            ],
+            "en": [
+              "The Pages Router uses a `pages/` folder, every component is a hydrated Client Component, and data comes from `getServerSideProps` or `getStaticProps`. The App Router uses `app/` and components are Server Components by default.",
+              "- Data: `getStaticProps`/`getServerSideProps` become an `async` component with `fetch`",
+              "- Layout: `_app.tsx` and `_document.tsx` become `layout.tsx`",
+              "- API: `pages/api/*` becomes `route.ts`",
+              "- Head: `next/head` becomes the Metadata API"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// pages/post/[id].tsx  (old)\nexport async function getServerSideProps({ params }) {\n  const post = await getPost(params.id);\n  return { props: { post } };\n}\nexport default function Post({ post }) { return <h1>{post.title}</h1>; }\n\n// app/post/[id]/page.tsx  (new)\nexport default async function Post({ params }: { params: Promise<{ id: string }> }) {\n  const { id } = await params;\n  const post = await getPost(id);\n  return <h1>{post.title}</h1>;\n}",
+            "try": {
+              "ar": "لاحظ إن params في Next 15 بقت Promise.",
+              "en": "Note that params is a Promise in Next 15."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ migration التدريجي",
+            "en": "Incremental migration"
+          },
+          "body": {
+            "ar": [
+              "الاتنين بيشتغلوا مع بعض في نفس المشروع، فمش لازم rewrite كامل. انقل route واحد كل مرة من `pages/` لـ `app/`، ومينفعش يبقى نفس الـ URL في الفولدرين.",
+              "الترتيب المعتاد: انقل الـ layout (`_app`) لـ root layout، بعدين الصفحات البسيطة، وبعدين الصفحات اللي فيها data. استبدل `useRouter` من `next/router` بـ `next/navigation`."
+            ],
+            "en": [
+              "Both routers work together in one project, so no full rewrite is needed. Move one route at a time from `pages/` to `app/`; the same URL must not exist in both.",
+              "Typical order: move `_app` into the root layout, then simple pages, then data-heavy pages. Replace `useRouter` from `next/router` with the one from `next/navigation`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: checking for URL conflicts during migration\nconst pages = [\"/\", \"/about\", \"/blog\"];\nconst app = [\"/blog\", \"/dashboard\"];\nconst conflicts = pages.filter(p => app.includes(p));\nconsole.log(\"conflicts:\", conflicts); // conflicts: [ '/blog' ]",
+            "try": {
+              "ar": "احذف /blog من pages وشوف التعارض بيختفي.",
+              "en": "Remove /blog from pages and the conflict disappears."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview قول: الـ App Router هو الاتجاه الجديد، والـ Pages Router لسه مدعوم.",
+            "en": "In an interview say: the App Router is the future, the Pages Router is still supported."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الاتنين يشتغلوا مع بعض",
+          "data fetching بقى async components",
+          "next/navigation بدل next/router",
+          "انقل route واحد كل مرة"
+        ],
+        "en": [
+          "Both coexist",
+          "Data fetching is now async components",
+          "next/navigation replaces next/router",
+          "Migrate one route at a time"
+        ]
+      },
+      "related": [
+        "next-l03"
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "next-c27",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Styling في Next.js",
+        "en": "Styling in Next.js"
+      },
+      "intro": {
+        "ar": "فيه كذا طريقة لل CSS في الـ App Router، ولازم تعرف إيه بيشتغل مع Server Components.",
+        "en": "There are several ways to style in the App Router, and you must know which work with Server Components."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "CSS Modules و Global و Tailwind",
+            "en": "CSS Modules, global CSS and Tailwind"
+          },
+          "body": {
+            "ar": [
+              "- **CSS Modules** (`Button.module.css`): الـ class names بتتحوّل لأسماء فريدة، فمفيش تعارض. بتشتغل في Server و Client",
+              "- **Global CSS**: بتستورده في الـ root `layout.tsx`",
+              "- **Tailwind**: utility classes، جاهز مع `create-next-app`، وبيشتغل في الاتنين",
+              "- **Sass** بعد `npm i sass`"
+            ],
+            "en": [
+              "- **CSS Modules** (`Button.module.css`): class names become unique, so no clashes; works in Server and Client Components",
+              "- **Global CSS**: import it in the root `layout.tsx`",
+              "- **Tailwind**: utility classes, ready with `create-next-app`, works in both",
+              "- **Sass** after `npm i sass`"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Button.module.css\n// .primary { background: royalblue; color: white; padding: 8px 16px; }\n\n// Button.tsx\nimport styles from \"./Button.module.css\";\nexport default function Button({ children }: { children: React.ReactNode }) {\n  return <button className={styles.primary}>{children}</button>;  // class: Button_primary__x7Yz\n}",
+            "try": {
+              "ar": "افحص الـ class name في DevTools.",
+              "en": "Inspect the class name in DevTools."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "CSS-in-JS والـ dark mode",
+            "en": "CSS-in-JS and dark mode"
+          },
+          "body": {
+            "ar": [
+              "مكتبات runtime CSS-in-JS (styled-components، emotion) محتاجة Client Components وإعداد registry للـ SSR، وعشان كده الاتجاه دلوقتي لـ CSS Modules و Tailwind و zero-runtime (Panda، vanilla-extract).",
+              "للـ dark mode استخدم CSS variables مع `prefers-color-scheme` أو `next-themes` مع `suppressHydrationWarning` على `<html>` عشان تتجنب hydration mismatch."
+            ],
+            "en": [
+              "Runtime CSS-in-JS libraries (styled-components, emotion) need Client Components and an SSR registry, so the trend is CSS Modules, Tailwind and zero-runtime options (Panda, vanilla-extract).",
+              "For dark mode use CSS variables with `prefers-color-scheme`, or `next-themes` with `suppressHydrationWarning` on `<html>` to avoid a hydration mismatch."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: picking a theme without flashing the wrong one\nconst prefersDark = true;      // window.matchMedia(\"(prefers-color-scheme: dark)\").matches\nconst saved = null;            // localStorage / cookie value\nconst theme = saved ?? (prefersDark ? \"dark\" : \"light\");\nconsole.log('<html data-theme=\"' + theme + '\">'); // <html data-theme=\"dark\">",
+            "try": {
+              "ar": "غيّر saved لـ \"light\".",
+              "en": "Set saved to \"light\"."
+            }
+          },
+          "tip": {
+            "ar": "ادي الـ theme من cookie على السيرفر عشان متحصلش وميضة.",
+            "en": "Read the theme from a cookie on the server to avoid a flash."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "CSS Modules scoped",
+          "Global في root layout",
+          "runtime CSS-in-JS = Client",
+          "next-themes للـ dark mode"
+        ],
+        "en": [
+          "CSS Modules are scoped",
+          "Global CSS in the root layout",
+          "Runtime CSS-in-JS = Client",
+          "next-themes for dark mode"
+        ]
+      },
+      "related": [
+        "next-l07",
+        "next-l15"
+      ],
+      "part": "p1"
     },
     {
       "id": "next-c02",
@@ -197,7 +538,8 @@
       "related": [
         "next-l03",
         "next-l06"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "next-c03",
@@ -287,93 +629,196 @@
       "related": [
         "next-l07",
         "next-l12"
-      ]
+      ],
+      "part": "p2"
     },
     {
-      "id": "next-c04",
-      "level": "basics",
+      "id": "next-c16",
+      "level": "intermediate",
       "title": {
-        "ar": "Server Components و Client Components",
-        "en": "Server and Client Components"
+        "ar": "Routing متقدم: Route Groups و Parallel و Intercepting",
+        "en": "Advanced routing: groups, parallel and intercepting routes"
       },
       "intro": {
-        "ar": "ده أهم تغيير في الـ App Router: القرار هو إيه الكود اللي يوصل للمتصفح وإيه اللي يفضل على السيرفر.",
-        "en": "This is the biggest change in the App Router: deciding which code reaches the browser and which stays on the server."
+        "ar": "الـ routing المتقدم بيحل حالات زي الـ dashboards والـ modals اللي بتفتح بـ URL.",
+        "en": "Advanced routing solves dashboards and URL-driven modals."
       },
       "sections": [
         {
           "heading": {
-            "ar": "الـ default هو Server",
-            "en": "Server is the default"
+            "ar": "Catch-all و Route Groups",
+            "en": "Catch-all segments and Route Groups"
           },
           "body": {
             "ar": [
-              "كل component في `app/` هو Server Component افتراضياً. بيتشغل على السيرفر بس، تقدر تقرأ DB وتستخدم secrets، والـ JS بتاعه مابيتبعتش للمتصفح، فالـ bundle أصغر.",
-              "لكن مفيش `useState` ولا `useEffect` ولا event handlers."
+              "- `[...slug]`: بيمسك أي عدد من الـ segments، والـ `slug` بيبقى array",
+              "- `[[...slug]]`: نفس الحاجة لكن بيمسك الـ root كمان (optional)",
+              "- `(group)`: بتنظّم الفولدرات وتديل كل group layout مختلف من غير ما تأثر على الـ URL",
+              "الـ route groups مفيدة تفصل `(marketing)` عن `(app)` وكل واحد ليه root layout."
             ],
             "en": [
-              "Every component in `app/` is a Server Component by default. It runs only on the server, can read a database and use secrets, and its JS is not sent to the browser, so bundles are smaller.",
-              "But it cannot use `useState`, `useEffect` or event handlers."
+              "- `[...slug]`: matches any number of segments, `slug` is an array",
+              "- `[[...slug]]`: same but also matches the root (optional)",
+              "- `(group)`: organises folders and gives each group its own layout without changing the URL",
+              "Route groups let you split `(marketing)` from `(app)`, each with its own root layout."
             ]
           },
           "example": {
-            "lang": "ts",
-            "runnable": false,
-            "code": "// app/products/page.tsx  (Server Component)\nimport { db } from \"@/lib/db\";\n\nexport default async function Products() {\n  const items = await db.product.findMany(); // runs on the server only\n  return (\n    <ul>\n      {items.map((p) => <li key={p.id}>{p.name}</li>)}\n    </ul>\n  );\n}\n",
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: catch-all matching\nfunction match(pattern, url) {\n  const segs = url.split(\"/\").filter(Boolean);\n  if (pattern === \"docs/[...slug]\") return segs[0] === \"docs\" && segs.length > 1 ? { slug: segs.slice(1) } : null;\n  if (pattern === \"docs/[[...slug]]\") return segs[0] === \"docs\" ? { slug: segs.slice(1) } : null;\n}\nconsole.log(match(\"docs/[...slug]\", \"/docs/a/b\"));  // { slug: [ 'a', 'b' ] }\nconsole.log(match(\"docs/[...slug]\", \"/docs\"));      // null\nconsole.log(match(\"docs/[[...slug]]\", \"/docs\"));    // { slug: [] }",
             "try": {
-              "ar": "لاحظ إن مفيش API route خالص.",
-              "en": "Notice there is no API route at all."
+              "ar": "جرّب URL مختلف.",
+              "en": "Try another URL."
             }
           }
         },
         {
           "heading": {
-            "ar": "'use client' والحدود",
-            "en": "'use client' and the boundary"
+            "ar": "Parallel Routes و Intercepting Routes",
+            "en": "Parallel and Intercepting Routes"
           },
           "body": {
             "ar": [
-              "لو محتاج تفاعل، اكتب `'use client'` فوق الملف. ده بيعمل boundary: الملف وكل اللي بيستورده بيبقوا Client. الحل: خلّي الـ Client Components صغيرة وفي الأطراف.",
-              "تقدر تمرر Server Component كـ `children` لـ Client Component، وده بيحافظ عليه على السيرفر."
+              "الـ Parallel Routes بتستخدم فولدرات بتبدأ بـ `@` (slots) وبتتبعت للـ layout كـ props، فتعرض أكتر من page في نفس الـ layout مع loading و error لكل واحد.",
+              "الـ Intercepting Routes (`(.)photo`, `(..)photo`) بتعترض الـ navigation وتعرض route تاني في نفس الصفحة، زي modal الصورة. لو عملت refresh تفتح الصفحة الكاملة. الـ `default.tsx` بيحدد إيه يظهر لما الـ slot مالوش match."
             ],
             "en": [
-              "When you need interactivity, put `'use client'` at the top of a file. This creates a boundary: that file and everything it imports become Client code. Keep Client Components small and at the leaves.",
-              "You can pass a Server Component as `children` to a Client Component, and it stays on the server."
+              "Parallel Routes use folders starting with `@` (slots) passed to the layout as props, so one layout can render several pages, each with its own loading and error states.",
+              "Intercepting Routes (`(.)photo`, `(..)photo`) catch a navigation and show another route inside the current page, like a photo modal. A refresh opens the full page. `default.tsx` defines what to show when a slot has no match."
             ]
           },
           "example": {
-            "lang": "react",
-            "runnable": true,
-            "code": "import { useState } from 'react';\n\n// Pretend this is a Client Component ('use client')\nfunction LikeButton() {\n  const [likes, setLikes] = useState(0);\n  return (\n    <button onClick={() => setLikes(likes + 1)} style={{ padding: 8 }}>\n      Like ({likes})\n    </button>\n  );\n}\n\n// Pretend this is the Server Component: static, no JS needed\nfunction App() {\n  return (\n    <div style={{ fontFamily: 'sans-serif' }}>\n      <h2>Static article (server)</h2>\n      <p>Only the button below needs client JS.</p>\n      <LikeButton />\n    </div>\n  );\n}\n",
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/layout.tsx\nexport default function Layout({ children, modal }: { children: React.ReactNode; modal: React.ReactNode }) {\n  return (<>{children}{modal}</>);\n}\n// app/@modal/(.)photo/[id]/page.tsx  -> modal on soft navigation\n// app/photo/[id]/page.tsx            -> full page on refresh\n// app/@modal/default.tsx             -> export default () => null",
             "try": {
-              "ar": "اضغط الزرار وشوف الـ state.",
-              "en": "Click the button and watch the state."
+              "ar": "اعمل modal للصورة وجرّب refresh.",
+              "en": "Build a photo modal and try a refresh."
             }
           },
           "tip": {
-            "ar": "مش بتقدر تستخدم hooks في Server Component.",
-            "en": "You cannot use hooks in a Server Component."
+            "ar": "الـ slots مش routes، مش بتظهر في الـ URL.",
+            "en": "Slots are not routes; they do not appear in the URL."
           }
         }
       ],
       "summary": {
         "ar": [
-          "Server هو الـ default",
-          "Client بـ 'use client' للتفاعل والـ hooks",
-          "Server بيقلل الـ JS وبيدخل DB مباشرة",
-          "خلّي الـ client components صغيرة"
+          "catch-all بيرجّع array",
+          "[[...slug]] optional",
+          "@slot = parallel route",
+          "(.) intercept = modal بـ URL"
         ],
         "en": [
-          "Server is the default",
-          "Client via 'use client' for interactivity and hooks",
-          "Server reduces JS and can access the DB directly",
-          "Keep client components small"
+          "Catch-all returns an array",
+          "[[...slug]] is optional",
+          "@slot = parallel route",
+          "(.) intercept = URL-driven modal"
         ]
       },
       "related": [
-        "next-l04",
-        "next-l15"
-      ]
+        "next-l03",
+        "next-l06"
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "next-c17",
+      "level": "intermediate",
+      "title": {
+        "ar": "Navigation hooks والـ searchParams",
+        "en": "Navigation hooks and searchParams"
+      },
+      "intro": {
+        "ar": "التنقل بالكود وقراءة الـ URL مهمين لأي app حقيقي: فلاتر وبحث وـ redirects.",
+        "en": "Programmatic navigation and reading the URL matter in real apps: filters, search and redirects."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "hooks الـ Client وAPIs الـ Server",
+            "en": "Client hooks and server APIs"
+          },
+          "body": {
+            "ar": [
+              "من `next/navigation`:",
+              "- `useRouter()`: `push` و `replace` و `back` و `refresh` (Client only)",
+              "- `usePathname()`: المسار الحالي",
+              "- `useSearchParams()`: قراءة الـ query string",
+              "- `redirect('/login')` و `notFound()` بيشتغلوا في Server Components و Actions",
+              "- `permanentRedirect` للـ 308",
+              "الـ `redirect` بيرمي exception داخلي فلا تحطه في try/catch."
+            ],
+            "en": [
+              "From `next/navigation`:",
+              "- `useRouter()`: `push`, `replace`, `back`, `refresh` (Client only)",
+              "- `usePathname()`: the current path",
+              "- `useSearchParams()`: read the query string",
+              "- `redirect('/login')` and `notFound()` work in Server Components and Actions",
+              "- `permanentRedirect` issues a 308",
+              "`redirect` throws an internal exception, so do not wrap it in try/catch."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: what redirect() does internally\nclass NextRedirect extends Error { constructor(url){ super(\"NEXT_REDIRECT\"); this.url = url; } }\nconst redirect = url => { throw new NextRedirect(url); };\nfunction Page(user) { if (!user) redirect(\"/login\"); return \"Welcome \" + user; }\ntry { console.log(Page(\"Ali\")); Page(null); }\ncatch (e) { console.log(e instanceof NextRedirect ? \"redirect to \" + e.url : \"error\"); }\n// Welcome Ali / redirect to /login",
+            "try": {
+              "ar": "حط redirect جوه try/catch عادي وشوف ليه بيتمسك.",
+              "en": "Put it in a normal try/catch and see why it gets caught."
+            }
+          },
+          "tip": {
+            "ar": "لو محتاج try/catch، استخدم redirect بعده مش جواه.",
+            "en": "If you need try/catch, call redirect after it, not inside."
+          }
+        },
+        {
+          "heading": {
+            "ar": "searchParams كـ prop",
+            "en": "searchParams as a prop"
+          },
+          "body": {
+            "ar": [
+              "في الـ `page.tsx` بتاخد `searchParams` كـ prop، وفي Next 15 هو Promise لازم تعمله `await`. استخدامه بيخلّي الصفحة dynamic لأنها بتعتمد على الـ request.",
+              "للـ Client Components استخدم `useSearchParams`. وعشان تحدّث الـ URL ابني `URLSearchParams` جديد وادفعه بـ `router.replace` — الـ URL بقى هو مصدر الحقيقة للفلاتر."
+            ],
+            "en": [
+              "In `page.tsx` you receive `searchParams` as a prop; in Next 15 it is a Promise you must `await`. Using it makes the page dynamic because it depends on the request.",
+              "In Client Components use `useSearchParams`. To update the URL build a new `URLSearchParams` and `router.replace` it, making the URL the source of truth for filters."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: building a filter URL\nconst params = new URLSearchParams(\"q=shoes&page=2\");\nparams.set(\"page\", \"1\");          // reset page when filter changes\nparams.set(\"sort\", \"price\");\nconsole.log(\"/products?\" + params.toString()); // /products?q=shoes&page=1&sort=price\nconsole.log(params.get(\"q\"));                  // shoes",
+            "try": {
+              "ar": "امسح q وشوف الناتج.",
+              "en": "Delete q and see the result."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "useRouter للتنقل بالكود",
+          "redirect بيرمي exception",
+          "searchParams Promise في Next 15",
+          "الـ URL مصدر الحقيقة للفلاتر"
+        ],
+        "en": [
+          "useRouter navigates in code",
+          "redirect throws",
+          "searchParams is a Promise in Next 15",
+          "The URL is the source of truth for filters"
+        ]
+      },
+      "related": [
+        "next-l06",
+        "next-l13"
+      ],
+      "part": "p2"
     },
     {
       "id": "next-c05",
@@ -459,7 +904,273 @@
       "related": [
         "next-l09",
         "next-l13"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "next-c04",
+      "level": "basics",
+      "title": {
+        "ar": "Server Components و Client Components",
+        "en": "Server and Client Components"
+      },
+      "intro": {
+        "ar": "ده أهم تغيير في الـ App Router: القرار هو إيه الكود اللي يوصل للمتصفح وإيه اللي يفضل على السيرفر.",
+        "en": "This is the biggest change in the App Router: deciding which code reaches the browser and which stays on the server."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ default هو Server",
+            "en": "Server is the default"
+          },
+          "body": {
+            "ar": [
+              "كل component في `app/` هو Server Component افتراضياً. بيتشغل على السيرفر بس، تقدر تقرأ DB وتستخدم secrets، والـ JS بتاعه مابيتبعتش للمتصفح، فالـ bundle أصغر.",
+              "لكن مفيش `useState` ولا `useEffect` ولا event handlers."
+            ],
+            "en": [
+              "Every component in `app/` is a Server Component by default. It runs only on the server, can read a database and use secrets, and its JS is not sent to the browser, so bundles are smaller.",
+              "But it cannot use `useState`, `useEffect` or event handlers."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/products/page.tsx  (Server Component)\nimport { db } from \"@/lib/db\";\n\nexport default async function Products() {\n  const items = await db.product.findMany(); // runs on the server only\n  return (\n    <ul>\n      {items.map((p) => <li key={p.id}>{p.name}</li>)}\n    </ul>\n  );\n}\n",
+            "try": {
+              "ar": "لاحظ إن مفيش API route خالص.",
+              "en": "Notice there is no API route at all."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "'use client' والحدود",
+            "en": "'use client' and the boundary"
+          },
+          "body": {
+            "ar": [
+              "لو محتاج تفاعل، اكتب `'use client'` فوق الملف. ده بيعمل boundary: الملف وكل اللي بيستورده بيبقوا Client. الحل: خلّي الـ Client Components صغيرة وفي الأطراف.",
+              "تقدر تمرر Server Component كـ `children` لـ Client Component، وده بيحافظ عليه على السيرفر."
+            ],
+            "en": [
+              "When you need interactivity, put `'use client'` at the top of a file. This creates a boundary: that file and everything it imports become Client code. Keep Client Components small and at the leaves.",
+              "You can pass a Server Component as `children` to a Client Component, and it stays on the server."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\n// Pretend this is a Client Component ('use client')\nfunction LikeButton() {\n  const [likes, setLikes] = useState(0);\n  return (\n    <button onClick={() => setLikes(likes + 1)} style={{ padding: 8 }}>\n      Like ({likes})\n    </button>\n  );\n}\n\n// Pretend this is the Server Component: static, no JS needed\nfunction App() {\n  return (\n    <div style={{ fontFamily: 'sans-serif' }}>\n      <h2>Static article (server)</h2>\n      <p>Only the button below needs client JS.</p>\n      <LikeButton />\n    </div>\n  );\n}\n",
+            "try": {
+              "ar": "اضغط الزرار وشوف الـ state.",
+              "en": "Click the button and watch the state."
+            }
+          },
+          "tip": {
+            "ar": "مش بتقدر تستخدم hooks في Server Component.",
+            "en": "You cannot use hooks in a Server Component."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Server هو الـ default",
+          "Client بـ 'use client' للتفاعل والـ hooks",
+          "Server بيقلل الـ JS وبيدخل DB مباشرة",
+          "خلّي الـ client components صغيرة"
+        ],
+        "en": [
+          "Server is the default",
+          "Client via 'use client' for interactivity and hooks",
+          "Server reduces JS and can access the DB directly",
+          "Keep client components small"
+        ]
+      },
+      "related": [
+        "next-l04",
+        "next-l15"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "next-c18",
+      "level": "intermediate",
+      "title": {
+        "ar": "أنماط التركيب بين Server و Client",
+        "en": "Server and Client composition patterns"
+      },
+      "intro": {
+        "ar": "معرفة إمتى تحط \"use client\" وإزاي تمرّر Server Components جوه Client Components بتفرّق في حجم الـ bundle.",
+        "en": "Knowing where to put \"use client\" and how to pass Server Components into Client ones shapes your bundle size."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "حدّ الـ \"use client\"",
+            "en": "The \"use client\" boundary"
+          },
+          "body": {
+            "ar": [
+              "كتابة `\"use client\"` في أول ملف بتحوّله وكل اللي بيستورده لـ client bundle. فخلّي الـ boundary صغير: اعمل Client Component للجزء التفاعلي بس (زرار، form) وسيب الباقي server.",
+              "- Server: fetch من DB، أسرار، libraries تقيلة",
+              "- Client: state، effects، event handlers، browser APIs",
+              "- الـ props من Server لـ Client لازم تكون serializable (مفيش functions أو class instances)"
+            ],
+            "en": [
+              "Putting `\"use client\"` at the top of a file moves it and everything it imports into the client bundle. Keep the boundary small: only the interactive piece (button, form) should be a Client Component.",
+              "- Server: DB fetches, secrets, heavy libraries",
+              "- Client: state, effects, event handlers, browser APIs",
+              "- Props from Server to Client must be serializable (no functions or class instances)"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/product/page.tsx (server)\nimport AddToCart from \"./AddToCart\";\nexport default async function Page() {\n  const p = await db.product.find(1);\n  return (<div><h1>{p.name}</h1><AddToCart id={p.id} /></div>);\n}\n// app/product/AddToCart.tsx\n\"use client\";\nimport { useState } from \"react\";\nexport default function AddToCart({ id }: { id: number }) {\n  const [n, setN] = useState(0);\n  return <button onClick={() => setN(n + 1)}>Add ({n})</button>;\n}",
+            "try": {
+              "ar": "اعمل الصفحة كلها client وقارن حجم الـ bundle.",
+              "en": "Make the whole page client and compare bundle size."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "children pattern و Context و server-only",
+            "en": "The children pattern, Context and server-only"
+          },
+          "body": {
+            "ar": [
+              "الـ Client Component ممكن يستقبل Server Component كـ `children` أو prop، لأن الـ server بيرندره قبل ويمرر النتيجة. لكن لو استوردته جوه الـ client file يتحول client.",
+              "الـ Context مش بيشتغل في Server Components، فاعمل `Providers` client component يلف `children` وحطه في الـ root layout. وللكود اللي لازم يفضل على السيرفر استخدم `import 'server-only'` عشان الـ build يفشل لو اتستورد في client."
+            ],
+            "en": [
+              "A Client Component can receive a Server Component as `children` or a prop, because the server renders it first and passes the result. If you import it inside the client file it becomes client code.",
+              "Context does not work in Server Components, so create a `Providers` client component that wraps `children` and place it in the root layout. For code that must stay on the server use `import 'server-only'` so the build fails if a client file imports it."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: server renders children first, client wraps them\nconst serverChild = () => \"<p>Rendered on server (DB data)</p>\";\nfunction ClientModal({ children }) { return \"<div class=modal>\" + children + \"</div>\"; }\nconsole.log(ClientModal({ children: serverChild() }));\n// <div class=modal><p>Rendered on server (DB data)</p></div>",
+            "try": {
+              "ar": "غيّر الـ child.",
+              "en": "Change the child."
+            }
+          },
+          "tip": {
+            "ar": "استورد server-only في أي ملف فيه secrets أو DB.",
+            "en": "Import server-only in any file with secrets or DB access."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ boundary صغير",
+          "props لازم serializable",
+          "children pattern بيدمج server في client",
+          "server-only يمنع التسريب"
+        ],
+        "en": [
+          "Keep the boundary small",
+          "Props must be serializable",
+          "The children pattern nests server in client",
+          "server-only prevents leaks"
+        ]
+      },
+      "related": [
+        "next-l04",
+        "next-l15"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "next-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Hydration وأخطاؤها",
+        "en": "Hydration and its errors"
+      },
+      "intro": {
+        "ar": "الـ Hydration هي لحظة ما React بتربط HTML جاهز بالـ JS. أي اختلاف بين الاتنين بيطلّع error.",
+        "en": "Hydration is when React attaches JS to server HTML. Any mismatch between the two raises an error."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "إيه اللي بيحصل؟",
+            "en": "What happens?"
+          },
+          "body": {
+            "ar": [
+              "السيرفر بيبعت HTML، المتصفح بيعرضه فوراً، وبعدين React بتعمل hydrate: بتبني الـ tree في الذاكرة وتقارنه بالـ DOM وتضيف الـ event handlers. لو الـ HTML مختلف عن اللي React متوقعه ينتج Hydration Error.",
+              "أسباب شائعة: `Date.now()` أو `Math.random()` وقت الـ render، استخدام `window` أو `localStorage`، HTML غلط زي `<div>` جوه `<p>`، أو extensions في المتصفح."
+            ],
+            "en": [
+              "The server sends HTML, the browser shows it at once, then React hydrates: it builds the tree in memory, compares it with the DOM and attaches event handlers. If the HTML differs from what React expects you get a Hydration Error.",
+              "Common causes: `Date.now()` or `Math.random()` during render, using `window` or `localStorage`, invalid HTML like `<div>` inside `<p>`, or browser extensions."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: server and client render with different values\nfunction render(now) {\n  return \"<span>\" + now + \"</span>\";\n}\nconst serverHtml = render(1000);   // rendered on the server\nconst clientHtml = render(2500);   // client renders later\nconsole.log(\"server:\", serverHtml); // <span>1000</span>\nconsole.log(\"client:\", clientHtml); // <span>2500</span>\nconsole.log(\"mismatch ->\", serverHtml !== clientHtml); // true\n",
+            "try": {
+              "ar": "ازاي تخلّي القيمتين زي بعض؟",
+              "en": "How would you make both values equal?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الحل الصح",
+            "en": "The right fix"
+          },
+          "body": {
+            "ar": [
+              "الحل إن أول render يطابق السيرفر، وبعد الـ mount تحدّث بـ `useEffect`. أو `suppressHydrationWarning` للحالات البسيطة زي الوقت، أو تحمّل الـ component بـ `dynamic(..., { ssr: false })`.",
+              "الـ demo بيعرض النمط الصحيح."
+            ],
+            "en": [
+              "Make the first render match the server, then update after mount with `useEffect`. Use `suppressHydrationWarning` for simple cases like timestamps, or load the component with `dynamic(..., { ssr: false })`.",
+              "The demo shows the correct pattern."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, useEffect } from 'react';\n\nfunction Clock() {\n  // first render: same on server and client\n  const [time, setTime] = useState(null);\n  useEffect(() => {\n    setTime(new Date().toLocaleTimeString()); // only after mount\n    const id = setInterval(() => setTime(new Date().toLocaleTimeString()), 1000);\n    return () => clearInterval(id);\n  }, []);\n  return <p>{time ?? 'Loading time...'}</p>;\n}\n\nfunction App() {\n  return <div style={{ fontFamily: 'sans-serif' }}><Clock /></div>;\n}\n",
+            "try": {
+              "ar": "خلّي القيمة الابتدائية ثابتة.",
+              "en": "Keep the initial value stable."
+            }
+          },
+          "tip": {
+            "ar": "في المقابلة: السبب هو اختلاف أول render بين السيرفر والـ client.",
+            "en": "In the interview: the cause is a different first render between server and client."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Hydration = ربط الـ JS بالـ HTML",
+          "Mismatch بيطلّع error",
+          "استخدم useEffect للقيم المتغيرة",
+          "تجنب window وقت الـ render"
+        ],
+        "en": [
+          "Hydration = attaching JS to HTML",
+          "A mismatch raises an error",
+          "Use useEffect for changing values",
+          "Avoid window during render"
+        ]
+      },
+      "related": [
+        "next-l15",
+        "next-l04"
+      ],
+      "part": "p3"
     },
     {
       "id": "next-c06",
@@ -544,7 +1255,96 @@
       },
       "related": [
         "next-l05"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "next-c19",
+      "level": "intermediate",
+      "title": {
+        "ar": "أنماط الـ Data Fetching: parallel و sequential و dedupe",
+        "en": "Data fetching patterns: parallel, sequential and dedupe"
+      },
+      "intro": {
+        "ar": "شكل الـ fetch بيحدد سرعة الصفحة: waterfall بطيء، و parallel سريع.",
+        "en": "How you structure fetches decides page speed: a waterfall is slow, parallel is fast."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Waterfall مقابل Promise.all",
+            "en": "Waterfall vs Promise.all"
+          },
+          "body": {
+            "ar": [
+              "لو عملت `await` ورا `await` والـ requests مش معتمدة على بعض، بتعمل waterfall: الوقت = مجموع الأوقات. ابدأ الـ requests مع بعض وانتظرها بـ `Promise.all`.",
+              "- Sequential مطلوب بس لما الـ request التاني محتاج نتيجة الأول",
+              "- ممكن تقسّم الصفحة لـ components كل واحد يعمل fetch لنفسه جوه `Suspense` فيتحمّلوا بالتوازي ويتعرضوا تباعاً"
+            ],
+            "en": [
+              "If you `await` one request after another and they do not depend on each other, you create a waterfall: total time is the sum. Start requests together and await them with `Promise.all`.",
+              "- Sequential is only needed when the second request needs the first result",
+              "- You can split the page into components that fetch for themselves inside `Suspense`, so they load in parallel and appear as they finish"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: sequential vs parallel timing\nconst wait = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));\nlet t = Date.now();\nawait wait(100, \"user\"); await wait(100, \"posts\");\nconsole.log(\"sequential ~\", Math.round((Date.now() - t) / 100) * 100, \"ms\"); // sequential ~ 200 ms\nt = Date.now();\nawait Promise.all([wait(100, \"user\"), wait(100, \"posts\")]);\nconsole.log(\"parallel ~\", Math.round((Date.now() - t) / 100) * 100, \"ms\");   // parallel ~ 100 ms",
+            "try": {
+              "ar": "زوّد request تالت وقارن.",
+              "en": "Add a third request and compare."
+            }
+          },
+          "tip": {
+            "ar": "فكّر دايماً: هل الـ request ده معتمد على اللي قبله فعلاً؟",
+            "en": "Always ask: does this request really depend on the previous one?"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Request memoization و React cache",
+            "en": "Request memoization and React cache"
+          },
+          "body": {
+            "ar": [
+              "الـ `fetch` بنفس الـ URL والـ options جوه render واحد بيتعمله memoize تلقائي، فتقدر تنادي نفس الـ fetch في أكتر من component من غير تكرار. ده بيدوم لحد نهاية الـ request بس.",
+              "لو بتجيب الداتا من DB أو ORM (مش fetch) لفّ الدالة بـ `cache` من React: `export const getUser = cache(async id => ...)`. وممكن تعمل preload بنداء الدالة بدري من غير await."
+            ],
+            "en": [
+              "`fetch` calls with the same URL and options inside one render are memoized automatically, so several components can call the same fetch without duplicating it. This lasts only for that request.",
+              "For DB or ORM calls (not fetch) wrap the function with React's `cache`: `export const getUser = cache(async id => ...)`. You can also preload by calling the function early without awaiting."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: React cache() dedupes calls within one request\nfunction cache(fn) { const m = new Map(); return a => (m.has(a) ? m.get(a) : (m.set(a, fn(a)), m.get(a))); }\nlet dbCalls = 0;\nconst getUser = cache(async id => { dbCalls++; return { id, name: \"Sara\" }; });\nconst [a, b] = await Promise.all([getUser(1), getUser(1)]);\nconsole.log(a === b, \"db calls:\", dbCalls); // true db calls: 1",
+            "try": {
+              "ar": "نادي getUser(2) وشوف العداد.",
+              "en": "Call getUser(2) and watch the counter."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "await ورا await = waterfall",
+          "Promise.all للتوازي",
+          "fetch بيتعمله memoize في الـ render",
+          "cache() للـ DB"
+        ],
+        "en": [
+          "await after await = waterfall",
+          "Promise.all for parallelism",
+          "fetch is memoized per render",
+          "cache() for DB calls"
+        ]
+      },
+      "related": [
+        "next-l05"
+      ],
+      "part": "p4"
     },
     {
       "id": "next-c07",
@@ -634,7 +1434,101 @@
       "related": [
         "next-l02",
         "next-l05"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "next-c20",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Caching في Next 15 بالتفصيل",
+        "en": "Caching in Next 15 in depth"
+      },
+      "intro": {
+        "ar": "الـ caching أكتر موضوع بيلخبط الناس، وNext 15 غيّر الـ defaults. لازم تعرف الطبقات.",
+        "en": "Caching confuses most people, and Next 15 changed the defaults. You must know the layers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أربع طبقات و defaults Next 15",
+            "en": "Four layers and the Next 15 defaults"
+          },
+          "body": {
+            "ar": [
+              "- Request Memoization: dedupe جوه render واحد",
+              "- Data Cache: نتايج `fetch` على السيرفر عبر الـ requests",
+              "- Full Route Cache: الـ HTML والـ RSC payload للـ static routes وقت الـ build",
+              "- Router Cache: على الـ client، بيحفظ الـ pages اللي زرتها",
+              "في Next 15 الـ `fetch` **مش** بيتعمله cache افتراضياً (`no-store`) وكمان الـ Router Cache للـ pages بقى `staleTime: 0`. عشان تعمل cache صراحةً: `fetch(url, { cache: 'force-cache' })` أو `next: { revalidate: 60 }`."
+            ],
+            "en": [
+              "- Request Memoization: dedupe inside one render",
+              "- Data Cache: `fetch` results on the server across requests",
+              "- Full Route Cache: HTML and RSC payload of static routes built at build time",
+              "- Router Cache: on the client, stores pages you visited",
+              "In Next 15 `fetch` is **not** cached by default (`no-store`) and the Router Cache for pages now has `staleTime: 0`. To cache explicitly: `fetch(url, { cache: 'force-cache' })` or `next: { revalidate: 60 }`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Next 15: explicit opt-in caching\nawait fetch(url);                                   // not cached\nawait fetch(url, { cache: \"force-cache\" });         // cached until revalidated\nawait fetch(url, { next: { revalidate: 60 } });     // time-based ISR\nawait fetch(url, { next: { tags: [\"products\"] } }); // tag for on-demand revalidation\n\n// route level\nexport const revalidate = 3600;      // whole route ISR\nexport const dynamic = \"force-static\"; // or \"force-dynamic\"",
+            "try": {
+              "ar": "جرّب force-dynamic وبص على الـ build output.",
+              "en": "Try force-dynamic and check the build output."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Revalidation on-demand و unstable_cache",
+            "en": "On-demand revalidation and unstable_cache"
+          },
+          "body": {
+            "ar": [
+              "بعد ما تغيّر الداتا (في Server Action أو Route Handler) نادي `revalidateTag('products')` أو `revalidatePath('/products')` عشان الـ cache يتحدّث. الـ tags أدق لأنها بتكسّر كل اللي اتحط عليه الـ tag.",
+              "للـ DB queries استخدم `unstable_cache(fn, keys, { tags, revalidate })` (أو `use cache` التجريبي). الـ dynamic APIs زي `cookies()` و `headers()` بقت async في Next 15 واستخدامها بيخلّي الـ route dynamic."
+            ],
+            "en": [
+              "After changing data (in a Server Action or Route Handler) call `revalidateTag('products')` or `revalidatePath('/products')` to refresh the cache. Tags are more precise because they invalidate everything carrying that tag.",
+              "For DB queries use `unstable_cache(fn, keys, { tags, revalidate })` (or the experimental `use cache`). Dynamic APIs like `cookies()` and `headers()` are async in Next 15, and using them makes the route dynamic."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: tag-based cache with revalidateTag\nconst store = new Map(); const tags = new Map();\nasync function cached(key, tag, fn) {\n  if (store.has(key)) return store.get(key) + \" (hit)\";\n  const v = await fn(); store.set(key, v);\n  tags.set(tag, [...(tags.get(tag) || []), key]); return v + \" (miss)\";\n}\nconst revalidateTag = t => (tags.get(t) || []).forEach(k => store.delete(k));\nconsole.log(await cached(\"p1\", \"products\", async () => \"Shoes\")); // Shoes (miss)\nconsole.log(await cached(\"p1\", \"products\", async () => \"Shoes\")); // Shoes (hit)\nrevalidateTag(\"products\");\nconsole.log(await cached(\"p1\", \"products\", async () => \"Shoes\")); // Shoes (miss)",
+            "try": {
+              "ar": "أضف tag تاني وكسّر واحد بس.",
+              "en": "Add another tag and invalidate only one."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: Next 15 غيّرت الـ default من cached لـ uncached.",
+            "en": "In an interview: Next 15 flipped the default from cached to uncached."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "4 طبقات cache",
+          "Next 15: fetch مش cached",
+          "revalidateTag أدق",
+          "cookies/headers async"
+        ],
+        "en": [
+          "4 cache layers",
+          "Next 15: fetch is uncached",
+          "revalidateTag is more precise",
+          "cookies/headers are async"
+        ]
+      },
+      "related": [
+        "next-l02",
+        "next-l05"
+      ],
+      "part": "p4"
     },
     {
       "id": "next-c08",
@@ -721,349 +1615,8 @@
       },
       "related": [
         "next-l02"
-      ]
-    },
-    {
-      "id": "next-c09",
-      "level": "intermediate",
-      "title": {
-        "ar": "الـ Server Actions والـ Forms",
-        "en": "Server Actions and forms"
-      },
-      "intro": {
-        "ar": "الـ Server Actions بتخليك تنادي دالة على السيرفر من الـ form مباشرة من غير API endpoint.",
-        "en": "Server Actions let a form call a server function directly without writing an API endpoint."
-      },
-      "sections": [
-        {
-          "heading": {
-            "ar": "دالة 'use server'",
-            "en": "A 'use server' function"
-          },
-          "body": {
-            "ar": [
-              "بتكتب دالة `async` فيها `'use server'` وبتحطها في `action` بتاع الـ `<form>`. Next بيعمل POST endpoint لوحده. الـ form بيشتغل حتى من غير JS (progressive enhancement).",
-              "الأمان: الـ action هي endpoint عام، فلازم تتأكد من الصلاحيات وتعمل validation للـ input."
-            ],
-            "en": [
-              "You write an `async` function with `'use server'` and pass it to the `<form>` `action`. Next creates a POST endpoint for you. The form works even without JS (progressive enhancement).",
-              "Security: an action is a public endpoint, so check permissions and validate input."
-            ]
-          },
-          "example": {
-            "lang": "ts",
-            "runnable": false,
-            "code": "// app/actions.ts\n\"use server\";\nimport { revalidatePath } from \"next/cache\";\nimport { z } from \"zod\";\n\nconst schema = z.object({ title: z.string().min(3) });\n\nexport async function createPost(formData: FormData) {\n  const parsed = schema.safeParse({ title: formData.get(\"title\") });\n  if (!parsed.success) return { error: \"Title too short\" };\n  await db.post.create({ data: parsed.data });\n  revalidatePath(\"/posts\");\n}\n\n// app/posts/new/page.tsx\nexport default function NewPost() {\n  return (\n    <form action={createPost}>\n      <input name=\"title\" />\n      <button>Save</button>\n    </form>\n  );\n}\n",
-            "try": {
-              "ar": "ضيف redirect('/posts') بعد الحفظ.",
-              "en": "Add redirect('/posts') after saving."
-            }
-          },
-          "tip": {
-            "ar": "اعتبر كل action زي API: validate و authorize.",
-            "en": "Treat every action like an API: validate and authorize."
-          }
-        },
-        {
-          "heading": {
-            "ar": "الحالة مع useActionState",
-            "en": "State with useActionState"
-          },
-          "body": {
-            "ar": [
-              "لعرض الأخطاء و pending في الـ UI بتستخدم `useActionState` و `useFormStatus` في Client Component. الـ demo ده بيحاكي الفكرة بـ React.",
-              "الفكرة: الـ form بيبعت، السيرفر بيرد بـ state جديد، الـ UI بيتحدث."
-            ],
-            "en": [
-              "To show errors and pending UI you use `useActionState` and `useFormStatus` in a Client Component. This demo simulates the idea with React.",
-              "The idea: the form submits, the server returns new state, and the UI updates."
-            ]
-          },
-          "example": {
-            "lang": "react",
-            "runnable": true,
-            "code": "import { useState } from 'react';\n\n// Simulation of a server action\nasync function createPost(title) {\n  await new Promise(r => setTimeout(r, 500));\n  return title.length < 3 ? { error: 'Title too short' } : { ok: true };\n}\n\nfunction App() {\n  const [title, setTitle] = useState('');\n  const [state, setState] = useState({});\n  const [pending, setPending] = useState(false);\n  async function submit(e) {\n    e.preventDefault();\n    setPending(true);\n    setState(await createPost(title));\n    setPending(false);\n  }\n  return (\n    <form onSubmit={submit} style={{ fontFamily: 'sans-serif' }}>\n      <input value={title} onChange={e => setTitle(e.target.value)} />\n      <button disabled={pending}>{pending ? 'Saving...' : 'Save'}</button>\n      {state.error && <p style={{ color: 'crimson' }}>{state.error}</p>}\n      {state.ok && <p style={{ color: 'green' }}>Saved!</p>}\n    </form>\n  );\n}\n",
-            "try": {
-              "ar": "اكتب حرفين وبعدين 5 حروف.",
-              "en": "Type 2 characters, then 5."
-            }
-          }
-        }
       ],
-      "summary": {
-        "ar": [
-          "Server Action = دالة سيرفر من form",
-          "'use server' بيعمل endpoint",
-          "validate و authorize دايماً",
-          "useActionState للـ state والـ pending"
-        ],
-        "en": [
-          "Server Action = server function from a form",
-          "'use server' creates an endpoint",
-          "Always validate and authorize",
-          "useActionState for state and pending"
-        ]
-      },
-      "related": [
-        "next-l08"
-      ]
-    },
-    {
-      "id": "next-c10",
-      "level": "intermediate",
-      "title": {
-        "ar": "Route Handlers و Middleware",
-        "en": "Route Handlers and Middleware"
-      },
-      "intro": {
-        "ar": "لما تحتاج API حقيقي أو تعترض الـ requests قبل ما توصل للصفحة.",
-        "en": "When you need a real API or want to intercept requests before they reach a page."
-      },
-      "sections": [
-        {
-          "heading": {
-            "ar": "Route Handlers",
-            "en": "Route Handlers"
-          },
-          "body": {
-            "ar": [
-              "ملف `route.ts` بيعرّف HTTP methods زي GET و POST بالـ Web Request/Response APIs. بتستخدمه للـ webhooks والـ APIs الخارجية والـ mobile clients.",
-              "مينفعش يبقى `route.ts` و `page.tsx` في نفس الـ folder."
-            ],
-            "en": [
-              "A `route.ts` file exports HTTP methods like GET and POST using the Web Request/Response APIs. Use it for webhooks, external APIs and mobile clients.",
-              "You cannot have `route.ts` and `page.tsx` in the same folder."
-            ]
-          },
-          "example": {
-            "lang": "ts",
-            "runnable": false,
-            "code": "// app/api/health/route.ts\nimport { NextResponse } from \"next/server\";\n\nexport async function GET() {\n  return NextResponse.json({ status: \"ok\" });\n}\n\nexport async function POST(request: Request) {\n  const body = await request.json();\n  return NextResponse.json({ received: body }, { status: 201 });\n}\n",
-            "try": {
-              "ar": "اختبره بـ curl.",
-              "en": "Test it with curl."
-            }
-          }
-        },
-        {
-          "heading": {
-            "ar": "Middleware",
-            "en": "Middleware"
-          },
-          "body": {
-            "ar": [
-              "الـ `middleware.ts` في الـ root بيشتغل قبل الـ request ويقدر يعمل redirect أو rewrite أو يحط headers. بنستخدمه للـ auth و i18n و A/B testing. الـ `matcher` بيحدد المسارات.",
-              "خلّيه خفيف لأنه بيشتغل على كل request مطابق."
-            ],
-            "en": [
-              "`middleware.ts` at the root runs before the request completes and can redirect, rewrite or set headers. Use it for auth, i18n and A/B testing. The `matcher` selects paths.",
-              "Keep it light because it runs on every matching request."
-            ]
-          },
-          "example": {
-            "lang": "js",
-            "runnable": true,
-            "code": "// Simulation: middleware runs before the page\nfunction middleware(req) {\n  if (req.path.startsWith(\"/dashboard\") && !req.cookies.token) {\n    return { redirect: \"/login\" };\n  }\n  return { next: true };\n}\nconst pages = { \"/dashboard\": \"secret page\", \"/\": \"home\" };\nfunction handle(req) {\n  const r = middleware(req);\n  return r.redirect ? \"redirect -> \" + r.redirect : pages[req.path];\n}\nconsole.log(handle({ path: \"/dashboard\", cookies: {} }));            // redirect -> /login\nconsole.log(handle({ path: \"/dashboard\", cookies: { token: \"x\" } })); // secret page\nconsole.log(handle({ path: \"/\", cookies: {} }));                      // home\n",
-            "try": {
-              "ar": "جرّب مسار تاني.",
-              "en": "Try another path."
-            }
-          },
-          "tip": {
-            "ar": "الـ middleware مش بديل للـ authorization الحقيقي جوه الـ data layer.",
-            "en": "Middleware does not replace real authorization in the data layer."
-          }
-        }
-      ],
-      "summary": {
-        "ar": [
-          "route.ts = API endpoints",
-          "Middleware قبل الـ request",
-          "matcher يحدد المسارات",
-          "خلّي الـ middleware خفيف"
-        ],
-        "en": [
-          "route.ts = API endpoints",
-          "Middleware runs before the request",
-          "matcher selects paths",
-          "Keep middleware light"
-        ]
-      },
-      "related": [
-        "next-l10"
-      ]
-    },
-    {
-      "id": "next-c11",
-      "level": "advanced",
-      "title": {
-        "ar": "الـ Hydration وأخطاؤها",
-        "en": "Hydration and its errors"
-      },
-      "intro": {
-        "ar": "الـ Hydration هي لحظة ما React بتربط HTML جاهز بالـ JS. أي اختلاف بين الاتنين بيطلّع error.",
-        "en": "Hydration is when React attaches JS to server HTML. Any mismatch between the two raises an error."
-      },
-      "sections": [
-        {
-          "heading": {
-            "ar": "إيه اللي بيحصل؟",
-            "en": "What happens?"
-          },
-          "body": {
-            "ar": [
-              "السيرفر بيبعت HTML، المتصفح بيعرضه فوراً، وبعدين React بتعمل hydrate: بتبني الـ tree في الذاكرة وتقارنه بالـ DOM وتضيف الـ event handlers. لو الـ HTML مختلف عن اللي React متوقعه ينتج Hydration Error.",
-              "أسباب شائعة: `Date.now()` أو `Math.random()` وقت الـ render، استخدام `window` أو `localStorage`، HTML غلط زي `<div>` جوه `<p>`، أو extensions في المتصفح."
-            ],
-            "en": [
-              "The server sends HTML, the browser shows it at once, then React hydrates: it builds the tree in memory, compares it with the DOM and attaches event handlers. If the HTML differs from what React expects you get a Hydration Error.",
-              "Common causes: `Date.now()` or `Math.random()` during render, using `window` or `localStorage`, invalid HTML like `<div>` inside `<p>`, or browser extensions."
-            ]
-          },
-          "example": {
-            "lang": "js",
-            "runnable": true,
-            "code": "// Simulation: server and client render with different values\nfunction render(now) {\n  return \"<span>\" + now + \"</span>\";\n}\nconst serverHtml = render(1000);   // rendered on the server\nconst clientHtml = render(2500);   // client renders later\nconsole.log(\"server:\", serverHtml); // <span>1000</span>\nconsole.log(\"client:\", clientHtml); // <span>2500</span>\nconsole.log(\"mismatch ->\", serverHtml !== clientHtml); // true\n",
-            "try": {
-              "ar": "ازاي تخلّي القيمتين زي بعض؟",
-              "en": "How would you make both values equal?"
-            }
-          }
-        },
-        {
-          "heading": {
-            "ar": "الحل الصح",
-            "en": "The right fix"
-          },
-          "body": {
-            "ar": [
-              "الحل إن أول render يطابق السيرفر، وبعد الـ mount تحدّث بـ `useEffect`. أو `suppressHydrationWarning` للحالات البسيطة زي الوقت، أو تحمّل الـ component بـ `dynamic(..., { ssr: false })`.",
-              "الـ demo بيعرض النمط الصحيح."
-            ],
-            "en": [
-              "Make the first render match the server, then update after mount with `useEffect`. Use `suppressHydrationWarning` for simple cases like timestamps, or load the component with `dynamic(..., { ssr: false })`.",
-              "The demo shows the correct pattern."
-            ]
-          },
-          "example": {
-            "lang": "react",
-            "runnable": true,
-            "code": "import { useState, useEffect } from 'react';\n\nfunction Clock() {\n  // first render: same on server and client\n  const [time, setTime] = useState(null);\n  useEffect(() => {\n    setTime(new Date().toLocaleTimeString()); // only after mount\n    const id = setInterval(() => setTime(new Date().toLocaleTimeString()), 1000);\n    return () => clearInterval(id);\n  }, []);\n  return <p>{time ?? 'Loading time...'}</p>;\n}\n\nfunction App() {\n  return <div style={{ fontFamily: 'sans-serif' }}><Clock /></div>;\n}\n",
-            "try": {
-              "ar": "خلّي القيمة الابتدائية ثابتة.",
-              "en": "Keep the initial value stable."
-            }
-          },
-          "tip": {
-            "ar": "في المقابلة: السبب هو اختلاف أول render بين السيرفر والـ client.",
-            "en": "In the interview: the cause is a different first render between server and client."
-          }
-        }
-      ],
-      "summary": {
-        "ar": [
-          "Hydration = ربط الـ JS بالـ HTML",
-          "Mismatch بيطلّع error",
-          "استخدم useEffect للقيم المتغيرة",
-          "تجنب window وقت الـ render"
-        ],
-        "en": [
-          "Hydration = attaching JS to HTML",
-          "A mismatch raises an error",
-          "Use useEffect for changing values",
-          "Avoid window during render"
-        ]
-      },
-      "related": [
-        "next-l15",
-        "next-l04"
-      ]
-    },
-    {
-      "id": "next-c12",
-      "level": "advanced",
-      "title": {
-        "ar": "الـ SEO و Metadata والـ Env Variables",
-        "en": "SEO, metadata and environment variables"
-      },
-      "intro": {
-        "ar": "Next.js بتخليك تتحكم في الـ metadata من الكود، وتفصل الـ secrets عن الـ public config.",
-        "en": "Next.js lets you control metadata from code and separate secrets from public config."
-      },
-      "sections": [
-        {
-          "heading": {
-            "ar": "Metadata API",
-            "en": "The Metadata API"
-          },
-          "body": {
-            "ar": [
-              "بتصدّر `metadata` ثابتة أو `generateMetadata` للـ dynamic من أي page أو layout. Next بتحط الـ `<title>` و `<meta>` وـ OpenGraph في الـ HTML اللي السيرفر بيبعته، فالـ crawlers بيشوفوها.",
-              "كمان: `sitemap.ts` و `robots.ts` و canonical URLs وـ structured data (JSON-LD)."
-            ],
-            "en": [
-              "You export static `metadata` or a dynamic `generateMetadata` from any page or layout. Next puts `<title>`, `<meta>` and OpenGraph tags in the server HTML, so crawlers see them.",
-              "Also: `sitemap.ts`, `robots.ts`, canonical URLs and structured data (JSON-LD)."
-            ]
-          },
-          "example": {
-            "lang": "ts",
-            "runnable": false,
-            "code": "// app/blog/[slug]/page.tsx\nimport type { Metadata } from \"next\";\n\nexport async function generateMetadata(\n  { params }: { params: Promise<{ slug: string }> }\n): Promise<Metadata> {\n  const { slug } = await params;\n  const post = await getPost(slug);\n  return {\n    title: post.title,\n    description: post.summary,\n    openGraph: { images: [post.cover] },\n    alternates: { canonical: \"/blog/\" + slug },\n  };\n}\n",
-            "try": {
-              "ar": "افتح view-source وشوف الـ tags.",
-              "en": "Open view-source and look at the tags."
-            }
-          }
-        },
-        {
-          "heading": {
-            "ar": "Environment Variables",
-            "en": "Environment variables"
-          },
-          "body": {
-            "ar": [
-              "الملفات `.env.local` بتتقرا على السيرفر. أي متغير اسمه بيبدأ بـ `NEXT_PUBLIC_` بيتحط في الـ JS بتاع المتصفح وقت الـ build، فمتحطش فيه secrets أبداً.",
-              "الـ simulation بتوضح القاعدة."
-            ],
-            "en": [
-              "`.env.local` files are read on the server. Any variable starting with `NEXT_PUBLIC_` is inlined into browser JS at build time, so never put secrets in it.",
-              "The simulation shows the rule."
-            ]
-          },
-          "example": {
-            "lang": "js",
-            "runnable": true,
-            "code": "// Simulation: which env vars reach the browser?\nconst env = {\n  DATABASE_URL: \"postgres://secret\",\n  NEXT_PUBLIC_API_URL: \"https://api.example.com\",\n};\nconst clientEnv = Object.fromEntries(\n  Object.entries(env).filter(([k]) => k.startsWith(\"NEXT_PUBLIC_\"))\n);\nconsole.log(\"server sees:\", Object.keys(env));   // [ 'DATABASE_URL', 'NEXT_PUBLIC_API_URL' ]\nconsole.log(\"browser sees:\", Object.keys(clientEnv)); // [ 'NEXT_PUBLIC_API_URL' ]\n",
-            "try": {
-              "ar": "ضيف متغير تاني وشوف مين بيوصل للمتصفح.",
-              "en": "Add another variable and see who reaches the browser."
-            }
-          },
-          "tip": {
-            "ar": "NEXT_PUBLIC_ بتتثبت وقت الـ build، مش وقت التشغيل.",
-            "en": "NEXT_PUBLIC_ is fixed at build time, not at runtime."
-          }
-        }
-      ],
-      "summary": {
-        "ar": [
-          "generateMetadata للـ SEO الديناميكي",
-          "الـ metadata بتتحط في server HTML",
-          "sitemap و robots و canonical",
-          "NEXT_PUBLIC_ للمتصفح فقط، ومفيش secrets"
-        ],
-        "en": [
-          "generateMetadata for dynamic SEO",
-          "Metadata lands in server HTML",
-          "sitemap, robots and canonical",
-          "NEXT_PUBLIC_ reaches the browser, so no secrets"
-        ]
-      },
-      "related": [
-        "next-l11",
-        "next-l14"
-      ]
+      "part": "p4"
     },
     {
       "id": "next-c13",
@@ -1157,7 +1710,1442 @@
       "related": [
         "next-l12",
         "next-l01"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "next-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Server Actions والـ Forms",
+        "en": "Server Actions and forms"
+      },
+      "intro": {
+        "ar": "الـ Server Actions بتخليك تنادي دالة على السيرفر من الـ form مباشرة من غير API endpoint.",
+        "en": "Server Actions let a form call a server function directly without writing an API endpoint."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "دالة 'use server'",
+            "en": "A 'use server' function"
+          },
+          "body": {
+            "ar": [
+              "بتكتب دالة `async` فيها `'use server'` وبتحطها في `action` بتاع الـ `<form>`. Next بيعمل POST endpoint لوحده. الـ form بيشتغل حتى من غير JS (progressive enhancement).",
+              "الأمان: الـ action هي endpoint عام، فلازم تتأكد من الصلاحيات وتعمل validation للـ input."
+            ],
+            "en": [
+              "You write an `async` function with `'use server'` and pass it to the `<form>` `action`. Next creates a POST endpoint for you. The form works even without JS (progressive enhancement).",
+              "Security: an action is a public endpoint, so check permissions and validate input."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/actions.ts\n\"use server\";\nimport { revalidatePath } from \"next/cache\";\nimport { z } from \"zod\";\n\nconst schema = z.object({ title: z.string().min(3) });\n\nexport async function createPost(formData: FormData) {\n  const parsed = schema.safeParse({ title: formData.get(\"title\") });\n  if (!parsed.success) return { error: \"Title too short\" };\n  await db.post.create({ data: parsed.data });\n  revalidatePath(\"/posts\");\n}\n\n// app/posts/new/page.tsx\nexport default function NewPost() {\n  return (\n    <form action={createPost}>\n      <input name=\"title\" />\n      <button>Save</button>\n    </form>\n  );\n}\n",
+            "try": {
+              "ar": "ضيف redirect('/posts') بعد الحفظ.",
+              "en": "Add redirect('/posts') after saving."
+            }
+          },
+          "tip": {
+            "ar": "اعتبر كل action زي API: validate و authorize.",
+            "en": "Treat every action like an API: validate and authorize."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الحالة مع useActionState",
+            "en": "State with useActionState"
+          },
+          "body": {
+            "ar": [
+              "لعرض الأخطاء و pending في الـ UI بتستخدم `useActionState` و `useFormStatus` في Client Component. الـ demo ده بيحاكي الفكرة بـ React.",
+              "الفكرة: الـ form بيبعت، السيرفر بيرد بـ state جديد، الـ UI بيتحدث."
+            ],
+            "en": [
+              "To show errors and pending UI you use `useActionState` and `useFormStatus` in a Client Component. This demo simulates the idea with React.",
+              "The idea: the form submits, the server returns new state, and the UI updates."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState } from 'react';\n\n// Simulation of a server action\nasync function createPost(title) {\n  await new Promise(r => setTimeout(r, 500));\n  return title.length < 3 ? { error: 'Title too short' } : { ok: true };\n}\n\nfunction App() {\n  const [title, setTitle] = useState('');\n  const [state, setState] = useState({});\n  const [pending, setPending] = useState(false);\n  async function submit(e) {\n    e.preventDefault();\n    setPending(true);\n    setState(await createPost(title));\n    setPending(false);\n  }\n  return (\n    <form onSubmit={submit} style={{ fontFamily: 'sans-serif' }}>\n      <input value={title} onChange={e => setTitle(e.target.value)} />\n      <button disabled={pending}>{pending ? 'Saving...' : 'Save'}</button>\n      {state.error && <p style={{ color: 'crimson' }}>{state.error}</p>}\n      {state.ok && <p style={{ color: 'green' }}>Saved!</p>}\n    </form>\n  );\n}\n",
+            "try": {
+              "ar": "اكتب حرفين وبعدين 5 حروف.",
+              "en": "Type 2 characters, then 5."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Server Action = دالة سيرفر من form",
+          "'use server' بيعمل endpoint",
+          "validate و authorize دايماً",
+          "useActionState للـ state والـ pending"
+        ],
+        "en": [
+          "Server Action = server function from a form",
+          "'use server' creates an endpoint",
+          "Always validate and authorize",
+          "useActionState for state and pending"
+        ]
+      },
+      "related": [
+        "next-l08"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "next-c21",
+      "level": "intermediate",
+      "title": {
+        "ar": "Server Actions المتقدمة: useActionState و useOptimistic",
+        "en": "Advanced Server Actions: useActionState and useOptimistic"
+      },
+      "intro": {
+        "ar": "بعد الأساسيات، ده اللي بيخلّي الـ forms بتاعتك production-ready: validation وحالة pending و optimistic UI.",
+        "en": "Beyond the basics, this makes your forms production-ready: validation, pending state and optimistic UI."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "useActionState و useFormStatus والـ validation",
+            "en": "useActionState, useFormStatus and validation"
+          },
+          "body": {
+            "ar": [
+              "الـ Server Action بتاخد `(prevState, formData)` لما تستخدمها مع `useActionState` اللي بيرجّعلك `[state, action, isPending]`. تقدر ترجّع errors من الـ validation كـ state بدل ما ترمي exception.",
+              "- `useFormStatus` جوه child للـ form بيقولك `pending`",
+              "- اعمل validation على السيرفر دايماً (zod مثلاً) لأن الـ client validation ممكن يتخطّى",
+              "- بعد النجاح نادي `revalidatePath` ثم `redirect`"
+            ],
+            "en": [
+              "With `useActionState` the Server Action receives `(prevState, formData)` and the hook returns `[state, action, isPending]`. Return validation errors as state instead of throwing.",
+              "- `useFormStatus` inside a child of the form tells you `pending`",
+              "- always validate on the server (zod, for example) because client validation can be bypassed",
+              "- after success call `revalidatePath` then `redirect`"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// actions.ts\n\"use server\";\nimport { z } from \"zod\";\nconst schema = z.object({ email: z.string().email() });\nexport async function subscribe(prev: { error?: string }, fd: FormData) {\n  const r = schema.safeParse({ email: fd.get(\"email\") });\n  if (!r.success) return { error: \"Invalid email\" };\n  await db.subscriber.create({ data: r.data });\n  return { error: undefined };\n}\n// Form.tsx\n\"use client\";\nimport { useActionState } from \"react\";\nexport function Form() {\n  const [state, action, pending] = useActionState(subscribe, {});\n  return (<form action={action}><input name=\"email\" />\n    <button disabled={pending}>Join</button><p>{state.error}</p></form>);\n}",
+            "try": {
+              "ar": "ابعت email غلط وشوف الـ error.",
+              "en": "Submit a bad email and see the error."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Optimistic UI",
+            "en": "Optimistic UI"
+          },
+          "body": {
+            "ar": [
+              "`useOptimistic(state, reducer)` بيعرض النتيجة المتوقعة فوراً قبل ما السيرفر يرد، ولو الـ action فشل الـ UI بيرجع للحالة الحقيقية تلقائياً. ممتاز للـ likes والـ comments والـ todos.",
+              "الـ Server Actions هي HTTP POST endpoints عامة، فاعمل authentication و authorization جوه كل action مش في الـ UI بس."
+            ],
+            "en": [
+              "`useOptimistic(state, reducer)` shows the expected result immediately before the server answers, and if the action fails the UI rolls back to the real state automatically. Great for likes, comments and todos.",
+              "Server Actions are public HTTP POST endpoints, so do authentication and authorization inside every action, not only in the UI."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: optimistic update with rollback\nlet likes = 10;\nasync function like(fail) {\n  const real = likes; let shown = real + 1;\n  console.log(\"optimistic:\", shown);\n  try { await new Promise((ok, no) => setTimeout(fail ? () => no(new Error(\"net\")) : ok, 50)); likes = shown; }\n  catch { shown = real; console.log(\"rolled back:\", shown); }\n  console.log(\"final:\", likes);\n}\nawait like(false); // optimistic: 11 / final: 11\nawait like(true);  // optimistic: 12 / rolled back: 11 / final: 11",
+            "try": {
+              "ar": "غيّر الـ fail.",
+              "en": "Flip the fail flag."
+            }
+          },
+          "tip": {
+            "ar": "كل action = endpoint عام. اتأكد من الـ user جواه.",
+            "en": "Every action is a public endpoint. Verify the user inside."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "useActionState = state + pending",
+          "validate على السيرفر",
+          "useOptimistic + rollback",
+          "الـ action endpoint عام"
+        ],
+        "en": [
+          "useActionState = state + pending",
+          "Validate on the server",
+          "useOptimistic with rollback",
+          "An action is a public endpoint"
+        ]
+      },
+      "related": [
+        "next-l08"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "next-c10",
+      "level": "intermediate",
+      "title": {
+        "ar": "Route Handlers و Middleware",
+        "en": "Route Handlers and Middleware"
+      },
+      "intro": {
+        "ar": "لما تحتاج API حقيقي أو تعترض الـ requests قبل ما توصل للصفحة.",
+        "en": "When you need a real API or want to intercept requests before they reach a page."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Route Handlers",
+            "en": "Route Handlers"
+          },
+          "body": {
+            "ar": [
+              "ملف `route.ts` بيعرّف HTTP methods زي GET و POST بالـ Web Request/Response APIs. بتستخدمه للـ webhooks والـ APIs الخارجية والـ mobile clients.",
+              "مينفعش يبقى `route.ts` و `page.tsx` في نفس الـ folder."
+            ],
+            "en": [
+              "A `route.ts` file exports HTTP methods like GET and POST using the Web Request/Response APIs. Use it for webhooks, external APIs and mobile clients.",
+              "You cannot have `route.ts` and `page.tsx` in the same folder."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/api/health/route.ts\nimport { NextResponse } from \"next/server\";\n\nexport async function GET() {\n  return NextResponse.json({ status: \"ok\" });\n}\n\nexport async function POST(request: Request) {\n  const body = await request.json();\n  return NextResponse.json({ received: body }, { status: 201 });\n}\n",
+            "try": {
+              "ar": "اختبره بـ curl.",
+              "en": "Test it with curl."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Middleware",
+            "en": "Middleware"
+          },
+          "body": {
+            "ar": [
+              "الـ `middleware.ts` في الـ root بيشتغل قبل الـ request ويقدر يعمل redirect أو rewrite أو يحط headers. بنستخدمه للـ auth و i18n و A/B testing. الـ `matcher` بيحدد المسارات.",
+              "خلّيه خفيف لأنه بيشتغل على كل request مطابق."
+            ],
+            "en": [
+              "`middleware.ts` at the root runs before the request completes and can redirect, rewrite or set headers. Use it for auth, i18n and A/B testing. The `matcher` selects paths.",
+              "Keep it light because it runs on every matching request."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: middleware runs before the page\nfunction middleware(req) {\n  if (req.path.startsWith(\"/dashboard\") && !req.cookies.token) {\n    return { redirect: \"/login\" };\n  }\n  return { next: true };\n}\nconst pages = { \"/dashboard\": \"secret page\", \"/\": \"home\" };\nfunction handle(req) {\n  const r = middleware(req);\n  return r.redirect ? \"redirect -> \" + r.redirect : pages[req.path];\n}\nconsole.log(handle({ path: \"/dashboard\", cookies: {} }));            // redirect -> /login\nconsole.log(handle({ path: \"/dashboard\", cookies: { token: \"x\" } })); // secret page\nconsole.log(handle({ path: \"/\", cookies: {} }));                      // home\n",
+            "try": {
+              "ar": "جرّب مسار تاني.",
+              "en": "Try another path."
+            }
+          },
+          "tip": {
+            "ar": "الـ middleware مش بديل للـ authorization الحقيقي جوه الـ data layer.",
+            "en": "Middleware does not replace real authorization in the data layer."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "route.ts = API endpoints",
+          "Middleware قبل الـ request",
+          "matcher يحدد المسارات",
+          "خلّي الـ middleware خفيف"
+        ],
+        "en": [
+          "route.ts = API endpoints",
+          "Middleware runs before the request",
+          "matcher selects paths",
+          "Keep middleware light"
+        ]
+      },
+      "related": [
+        "next-l10"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "next-c34",
+      "level": "intermediate",
+      "title": {
+        "ar": "Route Handlers عملياً: APIs و webhooks و streaming",
+        "en": "Route Handlers in practice: APIs, webhooks and streaming"
+      },
+      "intro": {
+        "ar": "الـ Route Handlers هي الـ backend بتاعك جوه Next: REST و webhooks و ملفات.",
+        "en": "Route Handlers are your backend inside Next: REST, webhooks and files."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "REST API و dynamic params",
+            "en": "A REST API and dynamic params"
+          },
+          "body": {
+            "ar": [
+              "كل ملف `route.ts` بيصدّر دوال باسم الـ HTTP method (`GET`, `POST`, `PUT`, `DELETE`) وبتاخد `Request` وبترجّع `Response` (أو `NextResponse`). الـ params في `[id]` بتيجي في الـ argument التاني كـ Promise.",
+              "في Next 15 الـ `GET` handlers مش بتتعمل cache افتراضياً. ولو عايزها static اكتب `export const dynamic = 'force-static'`. استخدم Server Actions للـ mutations من الـ UI الخاص بيك، و Route Handlers للـ clients الخارجية."
+            ],
+            "en": [
+              "Each `route.ts` file exports functions named after the HTTP method (`GET`, `POST`, `PUT`, `DELETE`) that take a `Request` and return a `Response` (or `NextResponse`). `[id]` params arrive in the second argument as a Promise.",
+              "In Next 15 `GET` handlers are not cached by default. For static output write `export const dynamic = 'force-static'`. Use Server Actions for mutations from your own UI and Route Handlers for external clients."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/api/todos/[id]/route.ts\nimport { NextResponse } from \"next/server\";\nexport async function GET(_req: Request, { params }: { params: Promise<{ id: string }> }) {\n  const { id } = await params;\n  const todo = await db.todo.find(Number(id));\n  if (!todo) return NextResponse.json({ error: \"Not found\" }, { status: 404 });\n  return NextResponse.json(todo);\n}\nexport async function DELETE(_req: Request, { params }: { params: Promise<{ id: string }> }) {\n  await db.todo.delete(Number((await params).id));\n  return new Response(null, { status: 204 });\n}",
+            "try": {
+              "ar": "جرّبها بـ curl.",
+              "en": "Try it with curl."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Webhooks و CORS و streaming",
+            "en": "Webhooks, CORS and streaming"
+          },
+          "body": {
+            "ar": [
+              "- **Webhooks** (Stripe مثلاً): اقرا الـ body الخام بـ `await req.text()` وتحقق من التوقيع قبل ما تثق في الـ payload، وارجّع 200 بسرعة",
+              "- **CORS**: أضف headers (`Access-Control-Allow-Origin`) وعرّف `OPTIONS` handler لو الـ API هيتكلم من دومين تاني",
+              "- **Streaming**: ارجّع `new Response(readableStream)` للـ SSE أو الـ AI responses اللي بتوصل جزء جزء"
+            ],
+            "en": [
+              "- **Webhooks** (Stripe, for example): read the raw body with `await req.text()` and verify the signature before trusting the payload, and return 200 quickly",
+              "- **CORS**: add headers (`Access-Control-Allow-Origin`) and define an `OPTIONS` handler if another domain will call the API",
+              "- **Streaming**: return `new Response(readableStream)` for SSE or AI responses that arrive chunk by chunk"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: streaming a response chunk by chunk\nconst stream = new ReadableStream({\n  async start(c) {\n    for (const w of [\"Hello\", \" from\", \" Next\"]) { c.enqueue(w); await new Promise(r => setTimeout(r, 20)); }\n    c.close();\n  }\n});\nconst reader = stream.getReader(); let out = \"\";\nfor (let r; !(r = await reader.read()).done; ) { out += r.value; console.log(\"chunk:\", r.value); }\nconsole.log(out); // Hello from Next",
+            "try": {
+              "ar": "ضيف كلمة.",
+              "en": "Add a word."
+            }
+          },
+          "tip": {
+            "ar": "اتحقق من توقيع الـ webhook دايماً.",
+            "en": "Always verify the webhook signature."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "route.ts بتصدّر GET/POST",
+          "params Promise",
+          "webhook = raw body + signature",
+          "Response بـ stream"
+        ],
+        "en": [
+          "route.ts exports GET/POST",
+          "params is a Promise",
+          "Webhook = raw body + signature",
+          "Stream a Response"
+        ]
+      },
+      "related": [
+        "next-l10",
+        "next-l05"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "next-c22",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Cookies والـ Headers والـ Sessions",
+        "en": "Cookies, headers and sessions"
+      },
+      "intro": {
+        "ar": "الـ state اللي بين الـ requests (login، تفضيلات) بيتحفظ في cookies، ولازم تتعامل معاها صح.",
+        "en": "State between requests (login, preferences) lives in cookies, and you must handle them correctly."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "cookies() و headers()",
+            "en": "cookies() and headers()"
+          },
+          "body": {
+            "ar": [
+              "من `next/headers` بتقرا الـ request: `const c = await cookies()` و `const h = await headers()`. في Next 15 هما async. القراءة بتخلّي الـ route dynamic. الكتابة (`c.set`) مسموحة بس في Server Actions و Route Handlers مش وقت الـ render.",
+              "للـ cookie الحساس حط الـ flags: `httpOnly` (مفيش JS يقراه) و `secure` (HTTPS بس) و `sameSite: 'lax'` و `maxAge`."
+            ],
+            "en": [
+              "From `next/headers` you read the request: `const c = await cookies()` and `const h = await headers()`. In Next 15 both are async. Reading makes the route dynamic. Writing (`c.set`) is allowed only in Server Actions and Route Handlers, not during render.",
+              "For sensitive cookies set the flags: `httpOnly` (no JS access), `secure` (HTTPS only), `sameSite: 'lax'` and `maxAge`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "\"use server\";\nimport { cookies } from \"next/headers\";\nexport async function setTheme(theme: \"light\" | \"dark\") {\n  const c = await cookies();\n  c.set(\"theme\", theme, { httpOnly: true, secure: true, sameSite: \"lax\", maxAge: 60 * 60 * 24 * 365, path: \"/\" });\n}\nexport async function getTheme() {\n  return (await cookies()).get(\"theme\")?.value ?? \"light\";\n}",
+            "try": {
+              "ar": "جرّب تقرا الـ cookie في layout وشوف الـ route بقى dynamic.",
+              "en": "Read the cookie in a layout and notice the route becomes dynamic."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Session كاملة بـ cookie موقّعة",
+            "en": "A full cookie-signed session"
+          },
+          "body": {
+            "ar": [
+              "الـ session الأبسط: تخزّن session id أو بيانات موقّعة (JWT/HMAC) في cookie `httpOnly`، وفي كل request تتحقق من التوقيع. التوقيع بيمنع المستخدم من تعديل البيانات، لكنه مش تشفير.",
+              "لو محتاج تلغي session فورًا (logout من كل الأجهزة) خزّن الـ sessions في DB أو Redis بدل stateless JWT."
+            ],
+            "en": [
+              "The simplest session stores a session id, or signed data (JWT/HMAC), in an `httpOnly` cookie and verifies the signature on every request. Signing stops users editing the data, but it is not encryption.",
+              "If you need instant revocation (logout everywhere) store sessions in a DB or Redis instead of stateless JWTs."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: HMAC-signed session value (djb2 stand-in for a real HMAC)\nconst SECRET = \"s3cret\";\nconst sign = v => { let h = 5381; for (const c of v + SECRET) h = (h * 33) ^ c.charCodeAt(0); return (h >>> 0).toString(16); };\nconst make = user => user + \".\" + sign(user);\nconst verify = tok => { const [u, s] = tok.split(\".\"); return s === sign(u) ? u : null; };\nconst t = make(\"ali\");\nconsole.log(verify(t));                 // ali\nconsole.log(verify(\"admin.\" + t.split(\".\")[1])); // null (tampered)",
+            "try": {
+              "ar": "ولّف cookie مزوّرة وشوف verify بيرفضها.",
+              "en": "Forge a cookie and see verify reject it."
+            }
+          },
+          "tip": {
+            "ar": "في الإنتاج استخدم مكتبة (jose أو Auth.js) مش توقيع بإيدك.",
+            "en": "In production use a library (jose or Auth.js), not hand-rolled signing."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "cookies() و headers() async",
+          "القراءة = dynamic",
+          "httpOnly + secure + sameSite",
+          "التوقيع مش تشفير"
+        ],
+        "en": [
+          "cookies() and headers() are async",
+          "Reading = dynamic",
+          "httpOnly + secure + sameSite",
+          "Signing is not encryption"
+        ]
+      },
+      "related": [
+        "next-l10",
+        "next-l14"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "next-c33",
+      "level": "intermediate",
+      "title": {
+        "ar": "معالجة الأخطاء بالتفصيل",
+        "en": "Error handling in depth"
+      },
+      "intro": {
+        "ar": "فيه نوعين أخطاء: متوقعة (validation) وغير متوقعة (bug)، ولكل نوع طريقته.",
+        "en": "There are two kinds of errors: expected (validation) and unexpected (bugs), each handled differently."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Expected vs uncaught errors",
+            "en": "Expected vs uncaught errors"
+          },
+          "body": {
+            "ar": [
+              "- **Expected**: ارجّعها كـ value (`return { error }`) من Server Action مع `useActionState`، ومتعملهمش throw",
+              "- **Uncaught**: بتتمسك في `error.tsx` الأقرب، وبتظهر `reset()` تعيد المحاولة",
+              "- `global-error.tsx` بيمسك أخطاء الـ root layout نفسه، ولازم يعرّف `<html>` و `<body>`",
+              "- في production الرسالة بتتشال من الـ Server errors (بتظهر `digest` بس) عشان متسرّبش تفاصيل"
+            ],
+            "en": [
+              "- **Expected**: return them as values (`return { error }`) from a Server Action with `useActionState`; do not throw",
+              "- **Uncaught**: caught by the nearest `error.tsx`, which receives `reset()` to retry",
+              "- `global-error.tsx` catches errors in the root layout itself and must define `<html>` and `<body>`",
+              "- in production server error messages are stripped (only a `digest` is shown) so details do not leak"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/dashboard/error.tsx\n\"use client\";\nexport default function Error({ error, reset }: { error: Error & { digest?: string }; reset: () => void }) {\n  return (<div>\n    <h2>Something went wrong</h2>\n    <p>Ref: {error.digest}</p>\n    <button onClick={() => reset()}>Try again</button>\n  </div>);\n}",
+            "try": {
+              "ar": "ارمي Error في الصفحة وجرّب Try again.",
+              "en": "Throw in the page and press Try again."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Error Boundary والـ retry",
+            "en": "Error boundary and retry"
+          },
+          "body": {
+            "ar": [
+              "الـ `error.tsx` بيتحول لـ React Error Boundary حوالين الـ segment. الأخطاء في event handlers مش بتتمسك فيه (استخدم try/catch). و`notFound()` بيعرض `not-found.tsx` بـ 404.",
+              "نمط مفيد: retry مع backoff للـ fetch المؤقت، وإرسال الخطأ لـ Sentry من `onRequestError` أو من `useEffect` جوه `error.tsx`."
+            ],
+            "en": [
+              "`error.tsx` becomes a React Error Boundary around the segment. Errors in event handlers are not caught by it (use try/catch). `notFound()` renders `not-found.tsx` with a 404.",
+              "A useful pattern: retry with backoff for transient fetch failures, and report errors to Sentry from `onRequestError` or from a `useEffect` inside `error.tsx`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: retry with exponential backoff\nlet attempts = 0;\nconst flaky = async () => { if (++attempts < 3) throw new Error(\"timeout\"); return \"data\"; };\nasync function retry(fn, n = 3, delay = 10) {\n  for (let i = 0; i < n; i++) {\n    try { return await fn(); } catch (e) { console.log(\"attempt\", i + 1, \"failed:\", e.message); await new Promise(r => setTimeout(r, delay * 2 ** i)); }\n  }\n  throw new Error(\"gave up\");\n}\nconsole.log(await retry(flaky)); // attempt 1 failed / attempt 2 failed / data",
+            "try": {
+              "ar": "قلّل n لـ 2.",
+              "en": "Reduce n to 2."
+            }
+          },
+          "tip": {
+            "ar": "الـ validation errors تتعامل كـ state، الـ bugs تتعامل كـ boundary.",
+            "en": "Validation errors are state; bugs are boundaries."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "expected = return value",
+          "uncaught = error.tsx",
+          "global-error للـ root",
+          "digest في الإنتاج"
+        ],
+        "en": [
+          "Expected = return value",
+          "Uncaught = error.tsx",
+          "global-error for the root",
+          "digest in production"
+        ]
+      },
+      "related": [
+        "next-l12"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "next-c23",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Authentication والـ Authorization",
+        "en": "Authentication and authorization"
+      },
+      "intro": {
+        "ar": "الـ auth أكتر حاجة بتتسأل عنها في المشاريع الحقيقية، ولازم تعرف أنهي طبقة بتحمي إيه.",
+        "en": "Auth comes up in every real project, and you must know which layer protects what."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Middleware مش كفاية",
+            "en": "Middleware is not enough"
+          },
+          "body": {
+            "ar": [
+              "الـ Middleware ممتاز لـ redirect سريع للي مش عامل login، لكنه **مش** خط الدفاع الوحيد: بيشتغل قبل الـ routes وممكن يتخطّى (وفيه ثغرة CVE-2025-29927 اتصلحت في الإصدارات الجديدة). الحماية الحقيقية لازم تكون جنب الداتا.",
+              "- Middleware: فحص optimistic للـ cookie و redirect",
+              "- Data Access Layer (DAL): كل دالة بتجيب داتا بتتحقق من الـ session",
+              "- Server Actions و Route Handlers: تتحقق من المستخدم والـ role جواها"
+            ],
+            "en": [
+              "Middleware is great for a quick redirect of logged-out users, but it is **not** your only defence: it runs before routes and can be bypassed (CVE-2025-29927 was patched in recent versions). Real protection must sit next to the data.",
+              "- Middleware: optimistic cookie check and redirect",
+              "- Data Access Layer (DAL): every data function verifies the session",
+              "- Server Actions and Route Handlers: verify the user and role inside"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: DAL function that verifies the session\nconst sessions = { tok1: { id: 1, role: \"admin\" }, tok2: { id: 2, role: \"user\" } };\nconst verifySession = tok => { const s = sessions[tok]; if (!s) throw new Error(\"401\"); return s; };\nfunction getAllUsers(tok) {\n  const s = verifySession(tok);\n  if (s.role !== \"admin\") throw new Error(\"403\");\n  return [\"ali\", \"sara\"];\n}\nfor (const t of [\"tok1\", \"tok2\", \"bad\"]) {\n  try { console.log(t, getAllUsers(t)); } catch (e) { console.log(t, e.message); }\n}\n// tok1 [ 'ali', 'sara' ] / tok2 403 / bad 401",
+            "try": {
+              "ar": "ضيف role جديد.",
+              "en": "Add a new role."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Auth.js وإيه اللي بتختاره",
+            "en": "Auth.js and what to choose"
+          },
+          "body": {
+            "ar": [
+              "Auth.js (NextAuth v5) بيدّيك providers (Google، GitHub، credentials) و sessions جاهزة، وبيشتغل بـ `auth()` في أي مكان. بدائل: Clerk و Supabase Auth و Lucia-style مكتوب بإيدك.",
+              "مفاهيم لازم تعرفها: authentication = إنت مين، authorization = مسموحلك بإيه. خزّن الـ password بـ hash (bcrypt/argon2) أبداً plain text، وحط rate limiting على الـ login."
+            ],
+            "en": [
+              "Auth.js (NextAuth v5) gives you providers (Google, GitHub, credentials) and ready sessions, and works through `auth()` anywhere. Alternatives: Clerk, Supabase Auth, or a hand-rolled approach.",
+              "Know the concepts: authentication = who you are, authorization = what you may do. Hash passwords (bcrypt/argon2), never store plain text, and rate-limit login."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// auth.ts\nimport NextAuth from \"next-auth\";\nimport GitHub from \"next-auth/providers/github\";\nexport const { handlers, auth, signIn, signOut } = NextAuth({ providers: [GitHub] });\n\n// app/api/auth/[...nextauth]/route.ts\nexport const { GET, POST } = handlers;\n\n// app/dashboard/page.tsx\nimport { auth } from \"@/auth\";\nimport { redirect } from \"next/navigation\";\nexport default async function Dashboard() {\n  const session = await auth();\n  if (!session) redirect(\"/login\");\n  return <h1>Hi {session.user?.name}</h1>;\n}",
+            "try": {
+              "ar": "ضيف provider تاني.",
+              "en": "Add another provider."
+            }
+          },
+          "tip": {
+            "ar": "اتحقق من الـ auth جنب الداتا، مش في الـ UI بس.",
+            "en": "Check auth next to the data, not only in the UI."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Middleware مش كفاية",
+          "DAL بيتحقق في كل دالة",
+          "authN ≠ authZ",
+          "hash للـ passwords"
+        ],
+        "en": [
+          "Middleware is not enough",
+          "The DAL verifies in every function",
+          "authN ≠ authZ",
+          "Hash passwords"
+        ]
+      },
+      "related": [
+        "next-l10",
+        "next-l08"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "next-c24",
+      "level": "advanced",
+      "title": {
+        "ar": "الأمان في Next.js",
+        "en": "Security in Next.js"
+      },
+      "intro": {
+        "ar": "السيرفر والـ client في نفس الكود، فسهل تسرّب سر أو تفتح ثغرة من غير ما تاخد بالك.",
+        "en": "Server and client live in one codebase, so it is easy to leak a secret or open a hole without noticing."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تسريب الأسرار والـ XSS والـ CSRF",
+            "en": "Secret leaks, XSS and CSRF"
+          },
+          "body": {
+            "ar": [
+              "- أي env variable بيبدأ بـ `NEXT_PUBLIC_` بيتحط في الـ client bundle، فمتحطش فيه سر",
+              "- الـ props اللي بتعدي من Server لـ Client بتتشاف في الـ HTML/RSC payload، فمتبعتش object كامل فيه حقول حساسة. ابعت اللي محتاجه بس",
+              "- React بيعمل escape للـ output فالـ XSS نادر، لكن `dangerouslySetInnerHTML` خطر: نضّف المحتوى (DOMPurify)",
+              "- الـ Server Actions بتقارن Origin بـ Host فبتحمي من CSRF افتراضياً، لكن Route Handlers مش محمية، فاستخدم CSRF token أو sameSite cookies"
+            ],
+            "en": [
+              "- any env variable starting with `NEXT_PUBLIC_` is inlined into the client bundle, so never put a secret in it",
+              "- props passed from Server to Client are visible in the HTML/RSC payload, so do not pass whole objects with sensitive fields; send only what is needed",
+              "- React escapes output so XSS is rare, but `dangerouslySetInnerHTML` is risky: sanitize content (DOMPurify)",
+              "- Server Actions compare Origin with Host, which protects against CSRF by default, but Route Handlers are not covered, so use CSRF tokens or sameSite cookies"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: pass only what the client needs (DTO)\nconst dbUser = { id: 1, name: \"Ali\", email: \"a@x.com\", passwordHash: \"$2b$10$abc\", role: \"admin\" };\nconst toDTO = u => ({ id: u.id, name: u.name });\nconsole.log(JSON.stringify(dbUser)); // includes passwordHash (leak!)\nconsole.log(JSON.stringify(toDTO(dbUser))); // {\"id\":1,\"name\":\"Ali\"}",
+            "try": {
+              "ar": "ضيف حقل جديد في الـ DTO بوعي.",
+              "en": "Add a field to the DTO deliberately."
+            }
+          },
+          "tip": {
+            "ar": "استخدم experimental_taintObjectReference لو عايز React يمنع تمرير object حساس.",
+            "en": "Use experimental_taintObjectReference to make React block passing a sensitive object."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Security headers وCSP",
+            "en": "Security headers and CSP"
+          },
+          "body": {
+            "ar": [
+              "تضيف headers من `next.config.ts` (`headers()`) أو من الـ middleware: `X-Frame-Options` ضد الـ clickjacking، و `X-Content-Type-Options: nosniff`، و `Strict-Transport-Security`، و `Content-Security-Policy` اللي بتحدد منين مسموح تحمّل scripts.",
+              "الـ CSP مع nonce بيتولّد في الـ middleware لكل request، وده بيخلّي الصفحات dynamic. صدّق دايماً على الـ input بـ zod وكمان ظبّط الـ rate limiting للـ endpoints الحساسة."
+            ],
+            "en": [
+              "Add headers from `next.config.ts` (`headers()`) or middleware: `X-Frame-Options` against clickjacking, `X-Content-Type-Options: nosniff`, `Strict-Transport-Security`, and `Content-Security-Policy`, which states where scripts may load from.",
+              "A CSP with a nonce is generated per request in middleware, which makes pages dynamic. Always validate input with zod and rate-limit sensitive endpoints."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// next.config.ts\nimport type { NextConfig } from \"next\";\nconst config: NextConfig = {\n  async headers() {\n    return [{\n      source: \"/(.*)\",\n      headers: [\n        { key: \"X-Frame-Options\", value: \"DENY\" },\n        { key: \"X-Content-Type-Options\", value: \"nosniff\" },\n        { key: \"Referrer-Policy\", value: \"strict-origin-when-cross-origin\" },\n        { key: \"Strict-Transport-Security\", value: \"max-age=63072000; includeSubDomains\" },\n      ],\n    }];\n  },\n};\nexport default config;",
+            "try": {
+              "ar": "افتح DevTools > Network وشوف الـ headers.",
+              "en": "Open DevTools > Network and inspect the headers."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "NEXT_PUBLIC_ = public",
+          "ابعت DTO مش الـ DB object",
+          "Actions فيها CSRF protection",
+          "CSP و security headers"
+        ],
+        "en": [
+          "NEXT_PUBLIC_ = public",
+          "Send DTOs, not DB objects",
+          "Actions have CSRF protection",
+          "CSP and security headers"
+        ]
+      },
+      "related": [
+        "next-l14",
+        "next-l08"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "next-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ SEO و Metadata والـ Env Variables",
+        "en": "SEO, metadata and environment variables"
+      },
+      "intro": {
+        "ar": "Next.js بتخليك تتحكم في الـ metadata من الكود، وتفصل الـ secrets عن الـ public config.",
+        "en": "Next.js lets you control metadata from code and separate secrets from public config."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Metadata API",
+            "en": "The Metadata API"
+          },
+          "body": {
+            "ar": [
+              "بتصدّر `metadata` ثابتة أو `generateMetadata` للـ dynamic من أي page أو layout. Next بتحط الـ `<title>` و `<meta>` وـ OpenGraph في الـ HTML اللي السيرفر بيبعته، فالـ crawlers بيشوفوها.",
+              "كمان: `sitemap.ts` و `robots.ts` و canonical URLs وـ structured data (JSON-LD)."
+            ],
+            "en": [
+              "You export static `metadata` or a dynamic `generateMetadata` from any page or layout. Next puts `<title>`, `<meta>` and OpenGraph tags in the server HTML, so crawlers see them.",
+              "Also: `sitemap.ts`, `robots.ts`, canonical URLs and structured data (JSON-LD)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/blog/[slug]/page.tsx\nimport type { Metadata } from \"next\";\n\nexport async function generateMetadata(\n  { params }: { params: Promise<{ slug: string }> }\n): Promise<Metadata> {\n  const { slug } = await params;\n  const post = await getPost(slug);\n  return {\n    title: post.title,\n    description: post.summary,\n    openGraph: { images: [post.cover] },\n    alternates: { canonical: \"/blog/\" + slug },\n  };\n}\n",
+            "try": {
+              "ar": "افتح view-source وشوف الـ tags.",
+              "en": "Open view-source and look at the tags."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Environment Variables",
+            "en": "Environment variables"
+          },
+          "body": {
+            "ar": [
+              "الملفات `.env.local` بتتقرا على السيرفر. أي متغير اسمه بيبدأ بـ `NEXT_PUBLIC_` بيتحط في الـ JS بتاع المتصفح وقت الـ build، فمتحطش فيه secrets أبداً.",
+              "الـ simulation بتوضح القاعدة."
+            ],
+            "en": [
+              "`.env.local` files are read on the server. Any variable starting with `NEXT_PUBLIC_` is inlined into browser JS at build time, so never put secrets in it.",
+              "The simulation shows the rule."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: which env vars reach the browser?\nconst env = {\n  DATABASE_URL: \"postgres://secret\",\n  NEXT_PUBLIC_API_URL: \"https://api.example.com\",\n};\nconst clientEnv = Object.fromEntries(\n  Object.entries(env).filter(([k]) => k.startsWith(\"NEXT_PUBLIC_\"))\n);\nconsole.log(\"server sees:\", Object.keys(env));   // [ 'DATABASE_URL', 'NEXT_PUBLIC_API_URL' ]\nconsole.log(\"browser sees:\", Object.keys(clientEnv)); // [ 'NEXT_PUBLIC_API_URL' ]\n",
+            "try": {
+              "ar": "ضيف متغير تاني وشوف مين بيوصل للمتصفح.",
+              "en": "Add another variable and see who reaches the browser."
+            }
+          },
+          "tip": {
+            "ar": "NEXT_PUBLIC_ بتتثبت وقت الـ build، مش وقت التشغيل.",
+            "en": "NEXT_PUBLIC_ is fixed at build time, not at runtime."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "generateMetadata للـ SEO الديناميكي",
+          "الـ metadata بتتحط في server HTML",
+          "sitemap و robots و canonical",
+          "NEXT_PUBLIC_ للمتصفح فقط، ومفيش secrets"
+        ],
+        "en": [
+          "generateMetadata for dynamic SEO",
+          "Metadata lands in server HTML",
+          "sitemap, robots and canonical",
+          "NEXT_PUBLIC_ reaches the browser, so no secrets"
+        ]
+      },
+      "related": [
+        "next-l11",
+        "next-l14"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "next-c25",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Metadata API بالتفصيل",
+        "en": "The Metadata API in depth"
+      },
+      "intro": {
+        "ar": "الـ SEO مش بس title: sitemap و robots و canonical و Open Graph كلهم بيتعملوا بملفات وـ APIs في Next.",
+        "en": "SEO is not just a title: sitemap, robots, canonical and Open Graph are all file conventions and APIs in Next."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "generateMetadata والـ templates",
+            "en": "generateMetadata and templates"
+          },
+          "body": {
+            "ar": [
+              "- `export const metadata` للقيم الثابتة",
+              "- `export async function generateMetadata({ params })` للقيم المبنية على الداتا. الـ fetch جواها بيتعمله memoize مع الصفحة فمفيش تكرار",
+              "- `title: { template: '%s | MyShop', default: 'MyShop' }` في الـ root layout بيضيف اسم الموقع لكل صفحة",
+              "- `alternates.canonical` يمنع مشاكل الـ duplicate content، و `openGraph` و `twitter` للـ social cards"
+            ],
+            "en": [
+              "- `export const metadata` for static values",
+              "- `export async function generateMetadata({ params })` for data-driven values; fetches inside are memoized with the page so nothing is duplicated",
+              "- `title: { template: '%s | MyShop', default: 'MyShop' }` in the root layout appends the site name to every page",
+              "- `alternates.canonical` avoids duplicate-content issues, and `openGraph` and `twitter` drive social cards"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import type { Metadata } from \"next\";\nexport async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {\n  const { slug } = await params;\n  const post = await getPost(slug);\n  return {\n    title: post.title,\n    description: post.excerpt,\n    alternates: { canonical: \"/blog/\" + slug },\n    openGraph: { title: post.title, images: [post.cover] },\n  };\n}",
+            "try": {
+              "ar": "غيّر الـ title وافتح View Source.",
+              "en": "Change the title and open View Source."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "sitemap و robots و OG images",
+            "en": "sitemap, robots and OG images"
+          },
+          "body": {
+            "ar": [
+              "بتعمل ملفات `app/sitemap.ts` و `app/robots.ts` بترجّع objects وNext بيحوّلهم لـ XML/text. وفيه `opengraph-image.tsx` بيولّد صورة بـ `ImageResponse` لكل صفحة، و `icon.tsx` و `manifest.ts`.",
+              "كمان استخدم JSON-LD (structured data) جوه `<script type=\"application/ld+json\">` عشان Google يفهم المقال أو المنتج."
+            ],
+            "en": [
+              "Create `app/sitemap.ts` and `app/robots.ts` that return objects, and Next turns them into XML/text. There is also `opengraph-image.tsx`, which generates an image per page via `ImageResponse`, plus `icon.tsx` and `manifest.ts`.",
+              "Also add JSON-LD (structured data) inside `<script type=\"application/ld+json\">` so Google understands the article or product."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: sitemap.ts -> XML\nconst posts = [{ slug: \"intro\", date: \"2026-01-01\" }, { slug: \"caching\", date: \"2026-02-10\" }];\nconst sitemap = () => posts.map(p => ({ url: \"https://site.com/blog/\" + p.slug, lastModified: p.date }));\nconst xml = sitemap().map(e => \"<url><loc>\" + e.url + \"</loc><lastmod>\" + e.lastModified + \"</lastmod></url>\").join(\"\\n\");\nconsole.log(xml);\n// <url><loc>https://site.com/blog/intro</loc><lastmod>2026-01-01</lastmod></url>\n// <url><loc>https://site.com/blog/caching</loc><lastmod>2026-02-10</lastmod></url>",
+            "try": {
+              "ar": "ضيف post جديد.",
+              "en": "Add a new post."
+            }
+          },
+          "tip": {
+            "ar": "متنساش `metadataBase` في الـ root layout عشان الـ URLs النسبية.",
+            "en": "Do not forget `metadataBase` in the root layout for relative URLs."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "generateMetadata للداتا",
+          "title.template",
+          "sitemap.ts و robots.ts",
+          "opengraph-image و JSON-LD"
+        ],
+        "en": [
+          "generateMetadata for data",
+          "title.template",
+          "sitemap.ts and robots.ts",
+          "opengraph-image and JSON-LD"
+        ]
+      },
+      "related": [
+        "next-l11"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "next-c26",
+      "level": "intermediate",
+      "title": {
+        "ar": "Scripts و Dynamic imports وتقليل الـ bundle",
+        "en": "Scripts, dynamic imports and bundle size"
+      },
+      "intro": {
+        "ar": "كل KB جافاسكربت بيتحمّل بيبطّأ الصفحة. Next بيدّيك أدوات تأجّل وتقسّم الكود.",
+        "en": "Every KB of JavaScript slows the page. Next gives you tools to defer and split code."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "next/script و strategy",
+            "en": "next/script and strategy"
+          },
+          "body": {
+            "ar": [
+              "الـ `<Script>` بيحمّل third-party scripts (analytics، chat) بدون ما يعطّل الـ rendering. الـ `strategy`:",
+              "- `beforeInteractive`: قبل الـ hydration (نادراً، للـ bot detection)",
+              "- `afterInteractive` (default): بعد الـ hydration",
+              "- `lazyOnload`: وقت الـ idle، للحاجات مش مهمة",
+              "- `worker`: في web worker (تجريبي)",
+              "للـ Google Analytics و GTM فيه `@next/third-parties` أسرع من التحميل اليدوي."
+            ],
+            "en": [
+              "`<Script>` loads third-party scripts (analytics, chat) without blocking rendering. The `strategy` options:",
+              "- `beforeInteractive`: before hydration (rare, e.g. bot detection)",
+              "- `afterInteractive` (default): after hydration",
+              "- `lazyOnload`: during idle time, for non-critical things",
+              "- `worker`: in a web worker (experimental)",
+              "For Google Analytics and GTM, `@next/third-parties` is faster than manual loading."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import Script from \"next/script\";\nexport default function Layout({ children }: { children: React.ReactNode }) {\n  return (\n    <html><body>\n      {children}\n      <Script src=\"https://www.googletagmanager.com/gtag/js?id=G-XXXX\" strategy=\"afterInteractive\" />\n      <Script src=\"https://widget.example.com/chat.js\" strategy=\"lazyOnload\" />\n    </body></html>\n  );\n}",
+            "try": {
+              "ar": "قيس الـ LCP قبل وبعد.",
+              "en": "Measure LCP before and after."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "next/dynamic والـ lazy loading",
+            "en": "next/dynamic and lazy loading"
+          },
+          "body": {
+            "ar": [
+              "`dynamic(() => import('./Chart'))` بيقسّم الـ component لـ chunk منفصل بيتحمّل لما يتحتاج، ومعاه `loading` placeholder. لو الـ component بيستخدم `window` (مكتبة charts) استخدم `ssr: false` — ده بيشتغل جوه Client Component بس.",
+              "لتحليل الحجم استخدم `@next/bundle-analyzer`. وراقب الـ First Load JS في جدول الـ build."
+            ],
+            "en": [
+              "`dynamic(() => import('./Chart'))` splits the component into a separate chunk loaded when needed, with a `loading` placeholder. If the component touches `window` (a chart library) use `ssr: false`, which works inside Client Components only.",
+              "To inspect size use `@next/bundle-analyzer`, and watch First Load JS in the build table."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: lazy-load a heavy module on demand\nlet loaded = false;\nconst loadChart = () => new Promise(r => setTimeout(() => { loaded = true; r({ draw: d => \"chart(\" + d + \")\" }); }, 50));\nconsole.log(\"page rendered, chart loaded?\", loaded); // false\nconst mod = await loadChart();  // like dynamic(() => import(...))\nconsole.log(mod.draw([1, 2, 3]), loaded);           // chart(1,2,3) true",
+            "try": {
+              "ar": "نادي loadChart بس عند الضغط على زرار.",
+              "en": "Call loadChart only on a button click."
+            }
+          },
+          "tip": {
+            "ar": "خلّي الـ dynamic import للحاجات تحت الـ fold أو اللي بتتفتح بالضغط.",
+            "en": "Use dynamic imports for below-the-fold or click-triggered pieces."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Script strategy للـ third-party",
+          "dynamic = code splitting",
+          "ssr:false للـ window libs",
+          "راقب First Load JS"
+        ],
+        "en": [
+          "Script strategy for third-party code",
+          "dynamic = code splitting",
+          "ssr:false for window libs",
+          "Watch First Load JS"
+        ]
+      },
+      "related": [
+        "next-l09",
+        "next-l01"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "next-c28",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Internationalization (i18n)",
+        "en": "Internationalization (i18n)"
+      },
+      "intro": {
+        "ar": "موقع عربي/إنجليزي محتاج routing باللغة، وترجمة، واتجاه RTL.",
+        "en": "An Arabic/English site needs locale routing, translations and RTL direction."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Locale في الـ URL",
+            "en": "Locale in the URL"
+          },
+          "body": {
+            "ar": [
+              "الـ App Router مفيهوش i18n routing جاهز زي Pages، فالنمط المعتاد هو segment ديناميكي `app/[locale]/...`. الـ middleware بيقرا `Accept-Language` أو cookie ويعمل redirect من `/` لـ `/ar`.",
+              "- `generateStaticParams` ترجّع اللغات عشان الصفحات تتعمل static",
+              "- الـ `<html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>` في الـ root layout",
+              "- `alternates.languages` في الـ metadata لـ `hreflang`"
+            ],
+            "en": [
+              "The App Router has no built-in i18n routing like Pages, so the usual pattern is a dynamic segment `app/[locale]/...`. Middleware reads `Accept-Language` or a cookie and redirects `/` to `/ar`.",
+              "- `generateStaticParams` returns the locales so pages are static",
+              "- `<html lang={locale} dir={locale === 'ar' ? 'rtl' : 'ltr'}>` in the root layout",
+              "- `alternates.languages` in metadata for `hreflang`"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: middleware picks the locale\nconst supported = [\"ar\", \"en\"];\nfunction detect(path, acceptLang) {\n  const first = path.split(\"/\")[1];\n  if (supported.includes(first)) return null; // already localized\n  const pref = acceptLang.split(\",\")[0].slice(0, 2);\n  return \"/\" + (supported.includes(pref) ? pref : \"en\") + path;\n}\nconsole.log(detect(\"/pricing\", \"ar-EG,ar;q=0.9\")); // /ar/pricing\nconsole.log(detect(\"/en/pricing\", \"ar-EG\"));       // null\nconsole.log(detect(\"/pricing\", \"fr-FR\"));          // /en/pricing",
+            "try": {
+              "ar": "ضيف لغة fr.",
+              "en": "Add the fr locale."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "القواميس والمكتبات",
+            "en": "Dictionaries and libraries"
+          },
+          "body": {
+            "ar": [
+              "أبسط طريقة: ملف JSON لكل لغة، و `getDictionary(locale)` على السيرفر، فمفيش ترجمات بتتبعت للـ client. لو محتاج plurals و تواريخ و أرقام استخدم `next-intl` (الأشهر مع App Router) أو `react-i18next`.",
+              "- استخدم `Intl.NumberFormat` و `Intl.DateTimeFormat` للتنسيق حسب اللغة",
+              "- في CSS استخدم logical properties (`margin-inline-start`) بدل left/right عشان RTL يشتغل لوحده"
+            ],
+            "en": [
+              "The simplest way: one JSON file per locale and `getDictionary(locale)` on the server, so no translations ship to the client. For plurals, dates and numbers use `next-intl` (the most popular with the App Router) or `react-i18next`.",
+              "- use `Intl.NumberFormat` and `Intl.DateTimeFormat` for locale formatting",
+              "- in CSS use logical properties (`margin-inline-start`) instead of left/right so RTL works automatically"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: dictionary lookup + Intl formatting\nconst dict = { ar: { hello: \"أهلاً\", cart: \"السلة\" }, en: { hello: \"Hello\", cart: \"Cart\" } };\nconst t = (locale, key) => dict[locale][key];\nconsole.log(t(\"ar\", \"hello\"), t(\"en\", \"cart\")); // أهلاً Cart\nconsole.log(new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"USD\" }).format(1234.5)); // $1,234.50\nconsole.log(new Intl.NumberFormat(\"de-DE\").format(1234.5)); // 1.234,5",
+            "try": {
+              "ar": "جرّب ar-EG في الـ Intl.",
+              "en": "Try ar-EG in Intl."
+            }
+          },
+          "tip": {
+            "ar": "خلّي الـ dictionaries على السيرفر عشان الـ bundle يفضل صغير.",
+            "en": "Keep dictionaries on the server so the bundle stays small."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "app/[locale]",
+          "middleware يكتشف اللغة",
+          "dir=rtl و lang",
+          "next-intl + Intl APIs"
+        ],
+        "en": [
+          "app/[locale]",
+          "Middleware detects the locale",
+          "dir=rtl and lang",
+          "next-intl + Intl APIs"
+        ]
+      },
+      "related": [
+        "next-l10",
+        "next-l11"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "next-c29",
+      "level": "intermediate",
+      "title": {
+        "ar": "next.config: redirects و rewrites و images",
+        "en": "next.config: redirects, rewrites and images"
+      },
+      "intro": {
+        "ar": "ملف الإعدادات هو المكان اللي بتتحكم منه في الـ URLs والصور والـ build.",
+        "en": "The config file is where you control URLs, images and the build."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "redirects و rewrites و headers",
+            "en": "redirects, rewrites and headers"
+          },
+          "body": {
+            "ar": [
+              "- `redirects()`: بيغيّر الـ URL في المتصفح (307/308)، مفيد لما تنقل صفحة",
+              "- `rewrites()`: بيعرض محتوى URL تاني من غير ما الـ URL يتغير، مفيد للـ proxy لـ API خارجي أو الـ migration التدريجي",
+              "- `headers()`: بيضيف response headers لمسارات معينة",
+              "كلهم بيتقروا وقت الـ build/startup وبيشتغلوا قبل الـ filesystem. للـ logic المعتمد على الـ request استخدم الـ middleware."
+            ],
+            "en": [
+              "- `redirects()`: changes the URL in the browser (307/308), useful when moving a page",
+              "- `rewrites()`: serves another URL's content without changing the address, useful to proxy an external API or migrate gradually",
+              "- `headers()`: adds response headers for given paths",
+              "All are read at build/startup and run before the filesystem. For request-dependent logic use middleware."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// next.config.ts\nimport type { NextConfig } from \"next\";\nconst config: NextConfig = {\n  async redirects() {\n    return [{ source: \"/old-blog/:slug\", destination: \"/blog/:slug\", permanent: true }];\n  },\n  async rewrites() {\n    return [{ source: \"/api/legacy/:path*\", destination: \"https://old.example.com/:path*\" }];\n  },\n};\nexport default config;",
+            "try": {
+              "ar": "افتح /old-blog/x وشوف الـ 308.",
+              "en": "Open /old-blog/x and see the 308."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "images و env و output",
+            "en": "images, env and output"
+          },
+          "body": {
+            "ar": [
+              "- `images.remotePatterns`: لازم تسمح بالدومينات الخارجية للـ `next/image`",
+              "- `output: 'standalone'`: بيطلّع build صغير للـ Docker، و `output: 'export'` للـ static export",
+              "- `env` و `publicRuntimeConfig` قديمين؛ استخدم `.env` ومتغيرات البيئة",
+              "- `reactStrictMode` و `typescript.ignoreBuildErrors` و `eslint.ignoreDuringBuilds` (متستخدمهمش في الإنتاج بدون سبب)"
+            ],
+            "en": [
+              "- `images.remotePatterns`: you must allow external domains for `next/image`",
+              "- `output: 'standalone'` creates a small build for Docker; `output: 'export'` creates a static export",
+              "- `env` and `publicRuntimeConfig` are legacy; use `.env` files and environment variables",
+              "- `reactStrictMode`, `typescript.ignoreBuildErrors`, `eslint.ignoreDuringBuilds` (do not use the ignore flags in production without a reason)"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: remotePatterns check\nconst patterns = [{ protocol: \"https\", hostname: \"cdn.example.com\" }];\nconst allowed = src => { const u = new URL(src); return patterns.some(p => u.protocol === p.protocol + \":\" && u.hostname === p.hostname); };\nconsole.log(allowed(\"https://cdn.example.com/a.jpg\")); // true\nconsole.log(allowed(\"https://evil.com/a.jpg\"));         // false",
+            "try": {
+              "ar": "ضيف pathname للـ pattern.",
+              "en": "Add a pathname to the pattern."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "redirect بيغيّر الـ URL",
+          "rewrite لأ",
+          "remotePatterns للصور",
+          "standalone للـ Docker"
+        ],
+        "en": [
+          "redirect changes the URL",
+          "rewrite does not",
+          "remotePatterns for images",
+          "standalone for Docker"
+        ]
+      },
+      "related": [
+        "next-l09",
+        "next-l10"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "next-c30",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Testing في Next.js",
+        "en": "Testing Next.js apps"
+      },
+      "intro": {
+        "ar": "الاختبار في Next له قيود بسبب Server Components، فلازم تعرف إيه تختبر بإيه.",
+        "en": "Testing has limits because of Server Components, so you must know what to test with what."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Unit و Component tests",
+            "en": "Unit and component tests"
+          },
+          "body": {
+            "ar": [
+              "Jest أو Vitest مع React Testing Library بيشتغلوا كويس للـ Client Components والـ utils والـ Server Actions كدوال عادية. المشكلة إن الـ **async Server Components** مش مدعومة في Vitest/Jest حالياً.",
+              "الحل: اسحب الـ logic لدوال صغيرة واختبرها، واختبر الـ Server Components بـ E2E. وعمل mock لـ `next/navigation` و `next/headers` ضروري."
+            ],
+            "en": [
+              "Jest or Vitest with React Testing Library work well for Client Components, utilities and Server Actions as plain functions. The problem is that **async Server Components** are not supported in Vitest/Jest today.",
+              "The fix: pull logic into small functions and unit-test those, then test Server Components end to end. Mocking `next/navigation` and `next/headers` is usually needed."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: unit-testing extracted logic\nconst calcTotal = (items, tax) => Math.round(items.reduce((s, i) => s + i.price * i.qty, 0) * (1 + tax) * 100) / 100;\nconst assertEq = (a, b, name) => console.log(a === b ? \"PASS\" : \"FAIL\", name);\nassertEq(calcTotal([{ price: 10, qty: 2 }], 0.14), 22.8, \"total with tax\"); // PASS total with tax\nassertEq(calcTotal([], 0.14), 0, \"empty cart\");                               // PASS empty cart",
+            "try": {
+              "ar": "ضيف test لـ qty = 0.",
+              "en": "Add a test for qty = 0."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "E2E مع Playwright",
+            "en": "E2E with Playwright"
+          },
+          "body": {
+            "ar": [
+              "Playwright (أو Cypress) بيشغّل الـ app الحقيقي في متصفح، فبيغطي Server Components والـ routing والـ Actions. شغّله ضد `next build && next start` عشان يطابق الإنتاج، وكمان `webServer` في الـ config بيشغّله لوحده.",
+              "اعمل mock للـ APIs الخارجية بـ MSW أو `page.route`، وخلّي الـ tests مستقلة بـ seed للـ DB."
+            ],
+            "en": [
+              "Playwright (or Cypress) runs the real app in a browser, so it covers Server Components, routing and Actions. Run it against `next build && next start` to match production; the `webServer` config can start it for you.",
+              "Mock external APIs with MSW or `page.route`, and keep tests independent by seeding the DB."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// e2e/cart.spec.ts\nimport { test, expect } from \"@playwright/test\";\ntest(\"add to cart updates the badge\", async ({ page }) => {\n  await page.goto(\"/products/1\");\n  await page.getByRole(\"button\", { name: \"Add to cart\" }).click();\n  await expect(page.getByTestId(\"cart-count\")).toHaveText(\"1\");\n});",
+            "try": {
+              "ar": "ضيف test للـ login.",
+              "en": "Add a login test."
+            }
+          },
+          "tip": {
+            "ar": "اختبر السلوك اللي المستخدم يشوفه مش تفاصيل الـ implementation.",
+            "en": "Test behaviour users see, not implementation details."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Vitest/Jest للـ logic",
+          "async Server Components = E2E",
+          "Playwright ضد build",
+          "mock للـ next/*"
+        ],
+        "en": [
+          "Vitest/Jest for logic",
+          "Async Server Components = E2E",
+          "Playwright against a build",
+          "Mock next/*"
+        ]
+      },
+      "related": [
+        "next-l04"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "next-c31",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Deployment والـ Runtimes",
+        "en": "Deployment and runtimes"
+      },
+      "intro": {
+        "ar": "الكود بيتشغّل في أماكن مختلفة: Vercel أو Docker أو static hosting، ولكل منها قيود.",
+        "en": "Your code runs in different places: Vercel, Docker or static hosting, each with limits."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Vercel و self-hosting و static export",
+            "en": "Vercel, self-hosting and static export"
+          },
+          "body": {
+            "ar": [
+              "- **Vercel**: أسهل طريق، بيدعم كل الـ features (ISR، middleware، image optimization) من غير إعداد",
+              "- **Self-host (Node)**: `next build` ثم `next start` على سيرفر، أو Docker مع `output: 'standalone'`. لازم تعمل shared cache لو شغّلت أكتر من instance",
+              "- **Static export**: `output: 'export'` بيطلّع HTML/JS بس للـ CDN، لكن مفيش Server Actions ولا middleware ولا ISR ولا image optimization الافتراضي"
+            ],
+            "en": [
+              "- **Vercel**: the easiest path, supports every feature (ISR, middleware, image optimization) with no setup",
+              "- **Self-host (Node)**: `next build` then `next start` on a server, or Docker with `output: 'standalone'`. Use a shared cache if you run several instances",
+              "- **Static export**: `output: 'export'` produces HTML/JS only for a CDN, but there are no Server Actions, middleware, ISR or default image optimization"
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# Dockerfile (multi-stage, standalone output)\nFROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build        # next.config.ts has output: \"standalone\"\n\nFROM node:22-alpine\nWORKDIR /app\nENV NODE_ENV=production\nCOPY --from=build /app/.next/standalone ./\nCOPY --from=build /app/.next/static ./.next/static\nCOPY --from=build /app/public ./public\nEXPOSE 3000\nCMD [\"node\", \"server.js\"]",
+            "try": {
+              "ar": "ابني الـ image وقارن حجمه من غير standalone.",
+              "en": "Build the image and compare its size without standalone."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Edge Runtime مقابل Node Runtime",
+            "en": "Edge Runtime vs Node Runtime"
+          },
+          "body": {
+            "ar": [
+              "الـ Node runtime هو الافتراضي: كل APIs و packages شغالة. الـ Edge runtime (`export const runtime = 'edge'`) خفيف وبيبدأ بسرعة وقريب من المستخدم، لكنه محدود: مفيش `fs` ومعظم native modules ولا اتصالات TCP لـ DB تقليدية.",
+              "الـ middleware كان edge، لكن من Next 15.5 بيدعم Node runtime كمان. اختار edge للـ logic الخفيف (redirects، A/B)، و Node لأي حاجة فيها DB أو libraries تقيلة."
+            ],
+            "en": [
+              "The Node runtime is the default: all APIs and packages work. The Edge runtime (`export const runtime = 'edge'`) is lightweight, starts fast and runs close to users, but it is limited: no `fs`, most native modules, or classic TCP DB connections.",
+              "Middleware used to be edge-only, but Next 15.5 also supports the Node runtime. Choose edge for light logic (redirects, A/B) and Node for anything with a DB or heavy libraries."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/api/geo/route.ts\nexport const runtime = \"edge\";\nexport async function GET(req: Request) {\n  const country = req.headers.get(\"x-vercel-ip-country\") ?? \"unknown\";\n  return Response.json({ country });\n}\n\n// app/reports/route.ts  (default Node runtime)\nimport { readFile } from \"node:fs/promises\";   // fs only works on Node\nexport async function GET() { return new Response(await readFile(\"data.csv\")); }",
+            "try": {
+              "ar": "حاول تستخدم fs في edge وشوف الـ build error.",
+              "en": "Use fs in an edge route and see the build error."
+            }
+          },
+          "tip": {
+            "ar": "اختار edge للسرعة والـ latency، مش للـ features.",
+            "en": "Pick edge for latency, not for features."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Vercel أسهل",
+          "standalone للـ Docker",
+          "static export من غير server features",
+          "edge محدود"
+        ],
+        "en": [
+          "Vercel is easiest",
+          "standalone for Docker",
+          "Static export has no server features",
+          "Edge is limited"
+        ]
+      },
+      "related": [
+        "next-l01",
+        "next-l02"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "next-c32",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Performance والـ Core Web Vitals والمراقبة",
+        "en": "Performance, Core Web Vitals and observability"
+      },
+      "intro": {
+        "ar": "الأداء بيتقاس بأرقام: LCP و INP و CLS، وNext بيدّيك أدوات تحسّنها وتراقبها.",
+        "en": "Performance is measured with numbers: LCP, INP and CLS, and Next gives tools to improve and monitor them."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Core Web Vitals وإزاي تحسّنها",
+            "en": "Core Web Vitals and how to improve them"
+          },
+          "body": {
+            "ar": [
+              "- **LCP** (أكبر عنصر ظاهر): استخدم `priority` للصورة الرئيسية و SSG/ISR و `next/font`",
+              "- **INP** (سرعة الرد على التفاعل): قلّل الـ client JS، وأجّل scripts، وخلّي الـ boundaries صغيرة",
+              "- **CLS** (الحركة المفاجئة): حدّد `width`/`height` للصور، و `next/font` بيمنع font swap shift",
+              "استخدم `useReportWebVitals` أو Vercel Analytics لجمع الأرقام من مستخدمين حقيقيين، و Lighthouse للفحص المحلي."
+            ],
+            "en": [
+              "- **LCP** (largest visible element): use `priority` on the hero image, SSG/ISR and `next/font`",
+              "- **INP** (responsiveness to interaction): ship less client JS, defer scripts, keep client boundaries small",
+              "- **CLS** (layout shift): set `width`/`height` on images; `next/font` prevents font-swap shift",
+              "Use `useReportWebVitals` or Vercel Analytics to collect real-user numbers, and Lighthouse for local checks."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: classify Web Vitals (Google thresholds)\nconst rate = (v, good, poor) => v <= good ? \"good\" : v <= poor ? \"needs improvement\" : \"poor\";\nconsole.log(\"LCP 2.1s:\", rate(2.1, 2.5, 4));   // good\nconsole.log(\"INP 350ms:\", rate(350, 200, 500)); // needs improvement\nconsole.log(\"CLS 0.3:\", rate(0.3, 0.1, 0.25));  // poor",
+            "try": {
+              "ar": "غيّر الأرقام.",
+              "en": "Change the numbers."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "instrumentation و after()",
+            "en": "instrumentation and after()"
+          },
+          "body": {
+            "ar": [
+              "- `instrumentation.ts` فيه `register()` بيتنادى مرة عند بدء السيرفر، تحط فيه OpenTelemetry أو Sentry",
+              "- `after(() => ...)` (ثابت في Next 15.1) بيشغّل كود بعد ما الـ response يتبعت، زي logging و analytics من غير ما يبطّأ المستخدم",
+              "- `onRequestError` بيمسك أخطاء السيرفر عشان تبعتها لأداة المراقبة"
+            ],
+            "en": [
+              "- `instrumentation.ts` exports `register()`, called once on server start, where you set up OpenTelemetry or Sentry",
+              "- `after(() => ...)` (stable in Next 15.1) runs code after the response is sent, such as logging and analytics without slowing the user",
+              "- `onRequestError` catches server errors so you can forward them to your monitoring tool"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: after() runs work once the response is sent\nconst afterQueue = [];\nconst after = fn => afterQueue.push(fn);\nasync function handle() {\n  after(() => console.log(\"log: request handled\"));\n  console.log(\"sending response\");\n  return \"OK\";\n}\nawait handle();\nafterQueue.forEach(fn => fn());\n// sending response / log: request handled",
+            "try": {
+              "ar": "ضيف after تاني.",
+              "en": "Add another after call."
+            }
+          },
+          "tip": {
+            "ar": "قيس بيانات حقيقية، مش بس Lighthouse على جهازك.",
+            "en": "Measure real-user data, not only Lighthouse on your machine."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "LCP/INP/CLS",
+          "priority و next/font",
+          "instrumentation.ts",
+          "after() بعد الـ response"
+        ],
+        "en": [
+          "LCP/INP/CLS",
+          "priority and next/font",
+          "instrumentation.ts",
+          "after() runs post-response"
+        ]
+      },
+      "related": [
+        "next-l09",
+        "next-l01"
+      ],
+      "part": "p8"
     }
   ]
 }

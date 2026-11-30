@@ -4,6 +4,71 @@
     "ar": "Node.js هو runtime بيشغّل JavaScript على السيرفر باستخدام V8 وlibuv. الكورس ده بيمشي معاك من الأساسيات (modules, npm, async, event loop) لحد الـ streams وExpress والأمان والـ scaling.",
     "en": "Node.js is a runtime that runs JavaScript on the server using V8 and libuv. This course goes from the basics (modules, npm, async, the event loop) to streams, Express, security and scaling."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "الأساسيات",
+        "en": "Basics"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الـ Async وبيئة التشغيل",
+        "en": "Async and the runtime"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "الوحدات الأساسية والمميزات الحديثة",
+        "en": "Core modules and modern Node"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "بناء الـ HTTP APIs",
+        "en": "Building HTTP APIs"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "الـ Authentication والأمان",
+        "en": "Authentication and security"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "قواعد البيانات والـ caching",
+        "en": "Databases and caching"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "الاختبارات",
+        "en": "Testing"
+      }
+    },
+    {
+      "id": "p8",
+      "title": {
+        "ar": "Real-time والمعمارية",
+        "en": "Real-time and architecture"
+      }
+    },
+    {
+      "id": "p9",
+      "title": {
+        "ar": "الـ Production والأداء",
+        "en": "Production and performance"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "node-c01",
@@ -124,7 +189,127 @@
       "related": [
         "node-l01",
         "node-l20"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "node-c14",
+      "level": "basics",
+      "title": {
+        "ar": "الإعدادات والـ environment variables",
+        "en": "Configuration and environment variables"
+      },
+      "intro": {
+        "ar": "أي تطبيق Node بيتشغل في أكتر من بيئة (local, staging, production)، والإعدادات بتتغير بينهم من غير ما تغيّر الكود.",
+        "en": "Every Node app runs in several environments, and config changes between them without code changes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "process.env و NODE_ENV",
+            "en": "process.env and NODE_ENV"
+          },
+          "body": {
+            "ar": [
+              "`process.env` object فيه متغيرات البيئة بتاعة العملية، وكلها **strings** دايماً. يعني `PORT=3000` بتيجي `\"3000\"` مش رقم.",
+              "`NODE_ENV` بيقول `development` / `test` / `production`، وكتير libraries (Express مثلاً) بتغيّر سلوكها بيه.",
+              "القاعدة: الأسرار (passwords, API keys) تيجي من الـ environment ومتتكتبش في الكود ولا تتـ commit."
+            ],
+            "en": [
+              "`process.env` holds the process environment variables, and they are always **strings**. So `PORT=3000` arrives as `\"3000\"`, not a number.",
+              "`NODE_ENV` is `development` / `test` / `production`, and many libraries (Express for one) change behavior based on it.",
+              "Rule: secrets (passwords, API keys) come from the environment and are never written in code or committed."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: process.env is an object of strings\nconst env = { PORT: '3000', DEBUG: 'false', NODE_ENV: 'production' };\n\nconsole.log(typeof env.PORT);          // string\nconsole.log(env.PORT + 1);             // 30001  (string concat!)\nconsole.log(Number(env.PORT) + 1);     // 3001\n\n// \"false\" is truthy - a classic bug\nconsole.log(Boolean(env.DEBUG));       // true\nconsole.log(env.DEBUG === 'true');     // false (correct check)",
+            "try": {
+              "ar": "غيّر DEBUG لـ \"true\" وشوف الفرق.",
+              "en": "Change DEBUG to \"true\" and compare."
+            }
+          },
+          "tip": {
+            "ar": "متعملش `if (process.env.DEBUG)` — الـ string \"false\" truthy. قارن بـ `=== \"true\"`.",
+            "en": "Never write `if (process.env.DEBUG)` - the string \"false\" is truthy. Compare with `=== \"true\"`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "ملفات .env وconfig متحقق منه",
+            "en": ".env files and a validated config"
+          },
+          "body": {
+            "ar": [
+              "من Node 20.6+ تقدر تحمّل ملف `.env` من غير أي package: `node --env-file=.env app.js`. قبلها كان الناس بيستخدموا `dotenv`.",
+              "الأحسن تعمل ملف `config.js` واحد يقرأ كل المتغيرات، يحوّل الأنواع، ويـ fail بسرعة لو في حاجة ناقصة بدل ما التطبيق يقع بعدين.",
+              "- ضيف `.env` في `.gitignore`، وأعمل `.env.example` من غير قيم حقيقية."
+            ],
+            "en": [
+              "Since Node 20.6 you can load a `.env` file with no package: `node --env-file=.env app.js`. Before that people used `dotenv`.",
+              "Better: one `config.js` that reads every variable, converts types, and fails fast if something is missing instead of crashing later.",
+              "- Put `.env` in `.gitignore` and commit a `.env.example` without real values."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a config module that validates env once at startup\nfunction loadConfig(env) {\n  const missing = ['DATABASE_URL', 'JWT_SECRET'].filter((k) => !env[k]);\n  if (missing.length) throw new Error('Missing env: ' + missing.join(', '));\n  return Object.freeze({\n    port: Number(env.PORT ?? 3000),\n    isProd: env.NODE_ENV === 'production',\n    databaseUrl: env.DATABASE_URL,\n    jwtSecret: env.JWT_SECRET,\n  });\n}\n\nconsole.log(loadConfig({ DATABASE_URL: 'postgres://db/app', JWT_SECRET: 's3cret' }));\n// { port: 3000, isProd: false, databaseUrl: 'postgres://db/app', jwtSecret: 's3cret' }\ntry { loadConfig({ PORT: '8080' }); } catch (e) { console.log(e.message); }\n// Missing env: DATABASE_URL, JWT_SECRET",
+            "try": {
+              "ar": "ضيف متغير مطلوب جديد في المصفوفة.",
+              "en": "Add a new required variable to the array."
+            }
+          },
+          "tip": {
+            "ar": "في production الأسرار بتيجي من secret manager أو إعدادات المنصة مش من ملف.",
+            "en": "In production, secrets come from a secret manager or platform settings, not a file."
+          }
+        },
+        {
+          "heading": {
+            "ar": "process.argv و CLI صغير",
+            "en": "process.argv and a small CLI"
+          },
+          "body": {
+            "ar": [
+              "`process.argv` مصفوفة: أول عنصرين مسار node والسكريبت، والباقي arguments بتاعتك. Node 18.3+ فيه `util.parseArgs` بيـ parse الـ flags من غير مكتبة.",
+              "`process.exit(code)` بيقفل العملية؛ code `0` نجاح وأي رقم تاني فشل، والـ CI بيعتمد عليه."
+            ],
+            "en": [
+              "`process.argv` is an array: the first two items are the node path and the script, the rest are your arguments. Node 18.3+ has `util.parseArgs` to parse flags without a library.",
+              "`process.exit(code)` ends the process; `0` is success and anything else is failure, which CI relies on."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of flag parsing for: node app.js --port 8080 --verbose\nconst argv = ['node', 'app.js', '--port', '8080', '--verbose'];\nconst args = argv.slice(2);\nconst opts = {};\nfor (let i = 0; i < args.length; i++) {\n  if (!args[i].startsWith('--')) continue;\n  const key = args[i].slice(2);\n  const next = args[i + 1];\n  if (next && !next.startsWith('--')) { opts[key] = next; i++; }\n  else opts[key] = true;\n}\nconsole.log(opts); // { port: '8080', verbose: true }",
+            "try": {
+              "ar": "زوّد flag جديد في argv.",
+              "en": "Add another flag to argv."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`process.env` كله strings؛ حوّل الأنواع بنفسك.",
+          "الأسرار من الـ environment مش من الكود.",
+          "`node --env-file=.env` بديل لـ dotenv.",
+          "اعمل config واحد يتحقق ويـ fail سريع."
+        ],
+        "en": [
+          "`process.env` is all strings; convert types yourself.",
+          "Secrets come from the environment, not code.",
+          "`node --env-file=.env` replaces dotenv.",
+          "Build one config module that validates and fails fast."
+        ]
+      },
+      "related": [
+        "node-l01"
+      ],
+      "part": "p1"
     },
     {
       "id": "node-c02",
@@ -238,7 +423,8 @@
       },
       "related": [
         "node-l10"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "node-c03",
@@ -332,7 +518,8 @@
       "related": [
         "node-l11",
         "node-l12"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "node-c04",
@@ -441,7 +628,8 @@
       "related": [
         "node-l05",
         "node-l04"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "node-c05",
@@ -568,7 +756,8 @@
         "node-l03",
         "node-l06",
         "node-l07"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "node-c06",
@@ -683,7 +872,8 @@
       "related": [
         "node-l16",
         "node-l17"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "node-c07",
@@ -800,7 +990,8 @@
       "related": [
         "node-l08",
         "node-l16"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "node-c08",
@@ -886,7 +1077,242 @@
       "related": [
         "node-l04",
         "node-l08"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "node-c15",
+      "level": "intermediate",
+      "title": {
+        "ar": "وحدات مفيدة: URL, crypto, os, child_process",
+        "en": "Handy core modules: URL, crypto, os, child_process"
+      },
+      "intro": {
+        "ar": "فوق http و fs في Node modules كتير جاهزة بتوفر عليك مكتبات، ولازم تعرف أهمها.",
+        "en": "Beyond http and fs, Node ships many modules that save you libraries; you should know the main ones."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "URL و URLSearchParams",
+            "en": "URL and URLSearchParams"
+          },
+          "body": {
+            "ar": [
+              "`URL` class (global) بيـ parse أي رابط لأجزاءه: protocol, host, pathname, searchParams. بدل ما تقسّم strings بإيدك وتغلط.",
+              "`URLSearchParams` بيبني ويقرأ الـ query string ويعمل encoding صح."
+            ],
+            "en": [
+              "The global `URL` class parses a link into protocol, host, pathname, and searchParams, so you do not split strings by hand and get it wrong.",
+              "`URLSearchParams` builds and reads the query string and encodes it correctly."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const url = new URL('https://api.shop.com/products?category=books&page=2');\nconsole.log(url.hostname);                    // api.shop.com\nconsole.log(url.pathname);                    // /products\nconsole.log(url.searchParams.get('page'));    // 2\n\nurl.searchParams.set('q', 'node & express');\nconsole.log(url.search);  // ?category=books&page=2&q=node+%26+express\nconsole.log(Object.fromEntries(url.searchParams));\n// { category: 'books', page: '2', q: 'node & express' }",
+            "try": {
+              "ar": "ضيف searchParams.append بنفس المفتاح.",
+              "en": "Try searchParams.append with the same key."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "crypto: hashing, random, HMAC",
+            "en": "crypto: hashing, random, HMAC"
+          },
+          "body": {
+            "ar": [
+              "`node:crypto` فيه `randomUUID()`, `randomBytes()`, `createHash()` و `createHmac()`. استخدم `randomBytes` للـ tokens مش `Math.random()` لأنه مش آمن.",
+              "- Hash (SHA-256): بصمة ثابتة للبيانات، مفيد للـ checksums لكن **مش** للـ passwords.",
+              "- HMAC: hash بسر، بيثبت إن الرسالة جاية من حد يعرف السر (webhook signatures)."
+            ],
+            "en": [
+              "`node:crypto` offers `randomUUID()`, `randomBytes()`, `createHash()`, and `createHmac()`. Use `randomBytes` for tokens, not `Math.random()`, which is not secure.",
+              "- Hash (SHA-256): a fixed fingerprint of data, good for checksums but **not** for passwords.",
+              "- HMAC: a hash with a secret, proving a message came from someone who knows it (webhook signatures)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';\n\nconst sha = createHash('sha256').update('hello').digest('hex');\nconst token = randomBytes(32).toString('hex'); // 64 hex chars\n\n// Verify a webhook signature safely\nfunction verify(body: string, signature: string, secret: string) {\n  const expected = createHmac('sha256', secret).update(body).digest();\n  const given = Buffer.from(signature, 'hex');\n  return given.length === expected.length && timingSafeEqual(given, expected);\n}",
+            "try": {
+              "ar": "شغّلها في Node وغيّر الـ body وشوف verify بترجع false.",
+              "en": "Run it in Node, change the body, and see verify return false."
+            }
+          },
+          "tip": {
+            "ar": "قارن الـ signatures بـ `timingSafeEqual` مش `===` عشان تتفادى timing attacks.",
+            "en": "Compare signatures with `timingSafeEqual`, not `===`, to avoid timing attacks."
+          }
+        },
+        {
+          "heading": {
+            "ar": "os و child_process",
+            "en": "os and child_process"
+          },
+          "body": {
+            "ar": [
+              "`os` بيدي معلومات الجهاز (`os.cpus().length`, `os.totalmem()`)، مفيد تحدد عدد الـ workers.",
+              "`child_process` بيشغّل برامج تانية: `execFile` (آمن، arguments منفصلة)، `spawn` (stream للـ output)، `fork` (Node process تاني بقناة رسائل). `exec` بيعدي على shell فخطر مع input المستخدم."
+            ],
+            "en": [
+              "`os` gives machine info (`os.cpus().length`, `os.totalmem()`), useful for sizing workers.",
+              "`child_process` runs other programs: `execFile` (safe, separate arguments), `spawn` (streams output), `fork` (another Node process with a message channel). `exec` goes through a shell, so it is dangerous with user input."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// Real Node code (not runnable in the browser)\nimport { execFile } from 'node:child_process';\nimport { promisify } from 'node:util';\nimport os from 'node:os';\n\nconst run = promisify(execFile);\nconst { stdout } = await run('git', ['rev-parse', '--short', 'HEAD']);\nconsole.log('commit:', stdout.trim(), 'cpus:', os.cpus().length);",
+            "try": {
+              "ar": "جرّب execFile بأمر تاني.",
+              "en": "Try execFile with another command."
+            }
+          },
+          "tip": {
+            "ar": "`exec(\"convert \" + userInput)` = command injection. استخدم `execFile` مع array.",
+            "en": "`exec(\"convert \" + userInput)` is command injection. Use `execFile` with an array."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`URL` و `URLSearchParams` بدل string splitting.",
+          "`randomBytes` للـ tokens، HMAC للـ signatures.",
+          "`execFile` أأمن من `exec`."
+        ],
+        "en": [
+          "Use `URL` and `URLSearchParams` instead of string splitting.",
+          "`randomBytes` for tokens, HMAC for signatures.",
+          "`execFile` is safer than `exec`."
+        ]
+      },
+      "related": [
+        "node-l16",
+        "node-l17"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "node-c16",
+      "level": "intermediate",
+      "title": {
+        "ar": "مميزات Node الحديثة (18–22)",
+        "en": "Modern Node features (18-22)"
+      },
+      "intro": {
+        "ar": "Node اتطور كتير: fetch وtest runner و--watch بقوا built-in، وتقدر تستغنى عن packages كتيرة.",
+        "en": "Node evolved a lot: fetch, a test runner, and --watch are built in, so many packages are no longer needed."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "fetch و AbortController و structuredClone",
+            "en": "fetch, AbortController and structuredClone"
+          },
+          "body": {
+            "ar": [
+              "`fetch` global في Node من 18 (مبني على undici) — مفيش داعي لـ axios/node-fetch في الحالات العادية. بيرجع Promise لـ `Response`، و `fetch` **مبيرميش error** على status زي 404؛ لازم تشيك `res.ok`.",
+              "`AbortController` بيلغي request أو timeout: `AbortSignal.timeout(3000)`. و `structuredClone` بيعمل deep copy حقيقي (Date, Map, Set) بدل `JSON.parse(JSON.stringify())`."
+            ],
+            "en": [
+              "`fetch` is global since Node 18 (built on undici), so axios/node-fetch are not needed for common cases. It resolves to a `Response`, and `fetch` does **not throw** on a 404; you must check `res.ok`.",
+              "`AbortController` cancels a request or sets a timeout: `AbortSignal.timeout(3000)`. `structuredClone` makes a true deep copy (Date, Map, Set) instead of `JSON.parse(JSON.stringify())`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a fetch-like function that respects an AbortSignal\nfunction fakeFetch(url, { signal } = {}) {\n  return new Promise((resolve, reject) => {\n    const t = setTimeout(() => resolve({ ok: true, status: 200, url }), 100);\n    signal?.addEventListener('abort', () => {\n      clearTimeout(t);\n      reject(signal.reason);\n    });\n  });\n}\n\nconst res = await fakeFetch('/users', { signal: AbortSignal.timeout(500) });\nconsole.log(res.ok, res.status); // true 200\n\ntry {\n  await fakeFetch('/slow', { signal: AbortSignal.timeout(20) });\n} catch (e) {\n  console.log(e.name); // TimeoutError\n}\n\nconst src = { when: new Date(0), tags: new Set(['a']) };\nconst copy = structuredClone(src);\nconsole.log(copy.when instanceof Date, copy.tags.has('a')); // true true",
+            "try": {
+              "ar": "زوّد الـ timeout لـ 500 وشوف النتيجة.",
+              "en": "Raise the timeout to 500 and compare."
+            }
+          },
+          "tip": {
+            "ar": "`fetch` من غير timeout ممكن يستنى للأبد؛ حط `AbortSignal.timeout` دايماً.",
+            "en": "`fetch` without a timeout can wait forever; always add `AbortSignal.timeout`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "--watch و --env-file والـ test runner",
+            "en": "--watch, --env-file and the test runner"
+          },
+          "body": {
+            "ar": [
+              "- `node --watch app.js`: بيعيد التشغيل لما الملفات تتغير (بدل nodemon).",
+              "- `node --env-file=.env`: بيحمّل المتغيرات.",
+              "- `node --test`: test runner مدمج (`node:test`) بيدعم describe/it, mocks, و coverage `--experimental-test-coverage`.",
+              "- Node 22: `require()` لـ ES modules (من 22.12)، وـ WebSocket client مدمج، و`--run` لتشغيل scripts من package.json."
+            ],
+            "en": [
+              "- `node --watch app.js`: restarts when files change (replaces nodemon).",
+              "- `node --env-file=.env`: loads variables.",
+              "- `node --test`: a built-in test runner (`node:test`) with describe/it, mocks, and `--experimental-test-coverage`.",
+              "- Node 22: `require()` of ES modules (from 22.12), a built-in WebSocket client, and `--run` to run package.json scripts."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"type\": \"module\",\n  \"scripts\": {\n    \"dev\": \"node --watch --env-file=.env src/server.js\",\n    \"test\": \"node --test\",\n    \"start\": \"node src/server.js\"\n  },\n  \"engines\": { \"node\": \">=22\" }\n}",
+            "try": {
+              "ar": "اعمل npm run dev وعدّل ملف.",
+              "en": "Run npm run dev and edit a file."
+            }
+          },
+          "tip": {
+            "ar": "اختار LTS (22 دلوقتي) في production؛ الإصدارات الفردية مش LTS.",
+            "en": "Use an LTS release (22 now) in production; odd-numbered versions are not LTS."
+          }
+        },
+        {
+          "heading": {
+            "ar": "node: prefix و top-level await",
+            "en": "node: prefix and top-level await"
+          },
+          "body": {
+            "ar": [
+              "اكتب `import fs from \"node:fs\"` بالـ prefix `node:` — بيوضح إنه core module مش package من npm، وبيحميك من تضارب أسماء.",
+              "في ES modules تقدر تستخدم `await` على مستوى الملف من غير function. ده بيخلي الـ startup أبسط (`await db.connect()`)."
+            ],
+            "en": [
+              "Write `import fs from \"node:fs\"` with the `node:` prefix: it makes clear it is a core module, not an npm package, and avoids name clashes.",
+              "In ES modules you can use `await` at file level without a function, which simplifies startup (`await db.connect()`)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: top-level await for startup tasks\nconst connectDb = () => new Promise((r) => setTimeout(() => r({ ready: true }), 50));\n\nconst db = await connectDb();\nconsole.log('db ready:', db.ready); // db ready: true\n\nconst [a, b] = await Promise.all([\n  Promise.resolve('config'),\n  Promise.resolve('cache'),\n]);\nconsole.log(a, b); // config cache",
+            "try": {
+              "ar": "حوّل واحد من الـ promises لـ reject.",
+              "en": "Make one promise reject."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`fetch` و`AbortController` مدمجين.",
+          "`--watch`, `--env-file`, `--test` بيستغنوا عن nodemon/dotenv/jest البسيط.",
+          "استخدم `node:` prefix وLTS."
+        ],
+        "en": [
+          "`fetch` and `AbortController` are built in.",
+          "`--watch`, `--env-file`, `--test` replace nodemon/dotenv/simple jest.",
+          "Use the `node:` prefix and LTS."
+        ]
+      },
+      "related": [
+        "node-l01",
+        "node-l10"
+      ],
+      "part": "p3"
     },
     {
       "id": "node-c09",
@@ -999,7 +1425,250 @@
       "related": [
         "node-l09",
         "node-l13"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "node-c17",
+      "level": "intermediate",
+      "title": {
+        "ar": "تصميم الـ REST API",
+        "en": "REST API design"
+      },
+      "intro": {
+        "ar": "الـ API الكويس بيتفهم من غير documentation: URLs واضحة، status codes صح، وردود متناسقة.",
+        "en": "A good API is understandable without docs: clear URLs, correct status codes, consistent responses."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ resources والـ HTTP methods",
+            "en": "Resources and HTTP methods"
+          },
+          "body": {
+            "ar": [
+              "REST بيفكر في **أسماء (resources)** مش أفعال: `/users`, `/users/42/orders`. الـ method هو الفعل.",
+              "- `GET`: قراءة، safe و idempotent.",
+              "- `POST`: إنشاء، مش idempotent.",
+              "- `PUT`: استبدال كامل، `PATCH`: تعديل جزئي، `DELETE`: حذف (idempotent).",
+              "Idempotent يعني تكرار نفس الـ request بيدي نفس النتيجة النهائية، وده مهم لإعادة المحاولة بعد network failure."
+            ],
+            "en": [
+              "REST thinks in **nouns (resources)**, not verbs: `/users`, `/users/42/orders`. The method is the verb.",
+              "- `GET`: read; safe and idempotent.",
+              "- `POST`: create; not idempotent.",
+              "- `PUT`: full replace, `PATCH`: partial update, `DELETE`: remove (idempotent).",
+              "Idempotent means repeating the same request gives the same end state, which matters for retries after network failures."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a resource table and what each method does\nconst users = new Map([[1, { id: 1, name: 'Ali' }]]);\nlet nextId = 2;\n\nconst api = {\n  'GET /users/1': () => ({ status: 200, body: users.get(1) }),\n  'POST /users': (b) => { const u = { id: nextId++, ...b }; users.set(u.id, u); return { status: 201, body: u }; },\n  'PATCH /users/1': (b) => { Object.assign(users.get(1), b); return { status: 200, body: users.get(1) }; },\n  'DELETE /users/1': () => { users.delete(1); return { status: 204 }; },\n};\n\nconsole.log(api['POST /users']({ name: 'Mona' }).status);    // 201\nconsole.log(api['PATCH /users/1']({ name: 'Ali K' }).body);  // { id: 1, name: 'Ali K' }\nconsole.log(api['DELETE /users/1']().status);                // 204\nconsole.log(api['DELETE /users/1']().status);                // 204 (same result: idempotent)",
+            "try": {
+              "ar": "اعمل POST مرتين وقارن بالـ DELETE.",
+              "en": "Call POST twice and compare with DELETE."
+            }
+          },
+          "tip": {
+            "ar": "الأسماء بالجمع وبدون أفعال: `/users` مش `/getUsers`.",
+            "en": "Use plural nouns and no verbs: `/users`, not `/getUsers`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Status codes والـ error format",
+            "en": "Status codes and error format"
+          },
+          "body": {
+            "ar": [
+              "- `200` OK، `201` Created، `204` No Content.",
+              "- `400` input غلط، `401` مش مسجل دخول، `403` مسجل بس ممنوع، `404` مش موجود، `409` تعارض، `422` فشل validation، `429` ريكويستات كتير.",
+              "- `500` غلطة سيرفر، `502/503/504` مشاكل upstream.",
+              "اتفق على شكل واحد للأخطاء في كل الـ API، مثلاً `{ error: { code, message, details } }` (أو RFC 9457 Problem Details)."
+            ],
+            "en": [
+              "- `200` OK, `201` Created, `204` No Content.",
+              "- `400` bad input, `401` not authenticated, `403` authenticated but forbidden, `404` not found, `409` conflict, `422` validation failed, `429` too many requests.",
+              "- `500` server error, `502/503/504` upstream problems.",
+              "Agree on one error shape across the API, e.g. `{ error: { code, message, details } }` (or RFC 9457 Problem Details)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: one error shape and a mapper\nclass ApiError extends Error {\n  constructor(status, code, message, details) {\n    super(message);\n    Object.assign(this, { status, code, details });\n  }\n}\nconst toResponse = (e) => e instanceof ApiError\n  ? { status: e.status, body: { error: { code: e.code, message: e.message, details: e.details } } }\n  : { status: 500, body: { error: { code: 'INTERNAL', message: 'Something went wrong' } } };\n\nconsole.log(toResponse(new ApiError(422, 'VALIDATION', 'Invalid input', { email: 'required' })));\n// { status: 422, body: { error: { code: 'VALIDATION', message: 'Invalid input', details: { email: 'required' } } } }\nconsole.log(toResponse(new Error('db password leaked')).body.error.message);\n// Something went wrong",
+            "try": {
+              "ar": "ضيف ApiError بـ 404.",
+              "en": "Add an ApiError with 404."
+            }
+          },
+          "tip": {
+            "ar": "متبعتش stack trace أو رسالة DB للعميل؛ سجّلها عندك بس.",
+            "en": "Never send stack traces or DB messages to the client; log them server-side."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Pagination والـ filtering والـ versioning",
+            "en": "Pagination, filtering and versioning"
+          },
+          "body": {
+            "ar": [
+              "أي list endpoint لازم يتقسّم صفحات. نوعين: **offset** (`?page=2&limit=20`) بسيط لكن بطيء ومش ثابت لو البيانات بتتغير، و**cursor** (`?after=<id>`) أسرع وثابت للـ feeds الكبيرة.",
+              "الـ versioning: غالباً `/v1/...` في الـ URL، أو header. غيّر النسخة بس مع breaking changes. حط حد أقصى لـ `limit` دايماً."
+            ],
+            "en": [
+              "Every list endpoint needs pagination. Two kinds: **offset** (`?page=2&limit=20`) is simple but slow on big tables and unstable when data changes, and **cursor** (`?after=<id>`) is faster and stable for large feeds.",
+              "Versioning: usually `/v1/...` in the URL, or a header. Bump the version only for breaking changes. Always cap `limit`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const rows = Array.from({ length: 10 }, (_, i) => ({ id: i + 1 }));\n\n// Cursor pagination: \"give me N items after this id\"\nfunction page({ after = 0, limit = 4 }) {\n  const lim = Math.min(limit, 100);                 // cap the limit\n  const items = rows.filter((r) => r.id > after).slice(0, lim + 1);\n  const hasMore = items.length > lim;\n  const data = items.slice(0, lim);\n  return { data: data.map((d) => d.id), nextCursor: hasMore ? data.at(-1).id : null };\n}\n\nconst p1 = page({});\nconsole.log(p1);                       // { data: [ 1, 2, 3, 4 ], nextCursor: 4 }\nconsole.log(page({ after: p1.nextCursor })); // { data: [ 5, 6, 7, 8 ], nextCursor: 8 }\nconsole.log(page({ after: 8 }));       // { data: [ 9, 10 ], nextCursor: null }",
+            "try": {
+              "ar": "غيّر limit وشوف nextCursor.",
+              "en": "Change limit and watch nextCursor."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Resources أسماء والـ method هو الفعل.",
+          "استخدم status codes الصح وشكل خطأ موحد.",
+          "Cursor pagination أحسن للبيانات الكبيرة.",
+          "Idempotency مهم لإعادة المحاولة."
+        ],
+        "en": [
+          "Resources are nouns; the method is the verb.",
+          "Use correct status codes and one error shape.",
+          "Cursor pagination is better for big data.",
+          "Idempotency matters for retries."
+        ]
+      },
+      "related": [
+        "node-l09",
+        "node-l13"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "node-c18",
+      "level": "intermediate",
+      "title": {
+        "ar": "تنظيم Express: Routers وـ validation وـ structure",
+        "en": "Organizing Express: routers, validation and structure"
+      },
+      "intro": {
+        "ar": "لما الـ API يكبر، app.js واحد ملو routes مش هيفضل صالح؛ محتاج routers وطبقات وتحقق من الـ input.",
+        "en": "When the API grows, one app.js full of routes does not scale; you need routers, layers, and input validation."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "express.Router وتقسيم المشروع",
+            "en": "express.Router and project layout"
+          },
+          "body": {
+            "ar": [
+              "`express.Router()` بيخليك تجمّع routes لـ resource واحد وتركّبها بـ prefix: `app.use(\"/users\", usersRouter)`.",
+              "تقسيم شائع بالـ layers: **route** (HTTP بس) ← **controller/handler** (يقرا req ويرد) ← **service** (business logic) ← **repository** (الـ DB). كل طبقة تعرف اللي بعدها بس."
+            ],
+            "en": [
+              "`express.Router()` groups the routes of one resource and mounts them under a prefix: `app.use(\"/users\", usersRouter)`.",
+              "A common layered split: **route** (HTTP only) -> **controller/handler** (reads req, sends res) -> **service** (business logic) -> **repository** (the DB). Each layer knows only the next."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// src/routes/users.js\nimport { Router } from 'express';\nimport * as users from '../controllers/users.js';\n\nconst router = Router();\nrouter.get('/', users.list);\nrouter.post('/', users.create);\nrouter.get('/:id', users.getOne);\nexport default router;\n\n// src/app.js\nimport express from 'express';\nimport usersRouter from './routes/users.js';\n\nexport const app = express();           // exported without listen() so tests can import it\napp.use(express.json());\napp.use('/v1/users', usersRouter);",
+            "try": {
+              "ar": "صدّر app من غير listen عشان الاختبارات.",
+              "en": "Export app without listen so tests can use it."
+            }
+          },
+          "tip": {
+            "ar": "افصل `app` عن `server.listen` — ده بيسهّل الـ testing.",
+            "en": "Separate `app` from `server.listen`; it makes testing easy."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Validation للـ input",
+            "en": "Input validation"
+          },
+          "body": {
+            "ar": [
+              "متثقش في `req.body` أبداً. اعمل validation بـ schema (zod, joi, ajv) في بداية الـ route، وارجع `422` بتفاصيل الأخطاء.",
+              "الـ schema بيعمل كمان coercion وتنضيف: يشيل الـ fields الزيادة ويحوّل الأرقام."
+            ],
+            "en": [
+              "Never trust `req.body`. Validate with a schema (zod, joi, ajv) at the start of the route and return `422` with error details.",
+              "A schema also coerces and cleans: strips unknown fields and converts numbers."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a tiny schema validator (zod/joi do this for real)\nconst rules = {\n  name: (v) => typeof v === 'string' && v.length >= 2 || 'min 2 chars',\n  age: (v) => Number.isInteger(v) && v >= 18 || 'must be an integer >= 18',\n};\n\nfunction validate(body) {\n  const errors = {};\n  const clean = {};\n  for (const [key, check] of Object.entries(rules)) {\n    const r = check(body[key]);\n    if (r === true) clean[key] = body[key]; else errors[key] = r;\n  }\n  return Object.keys(errors).length ? { ok: false, errors } : { ok: true, data: clean };\n}\n\nconsole.log(validate({ name: 'Sara', age: 25, isAdmin: true })); // { ok: true, data: { name: 'Sara', age: 25 } }\nconsole.log(validate({ name: 'S', age: 12 }));\n// { ok: false, errors: { name: 'min 2 chars', age: 'must be an integer >= 18' } }",
+            "try": {
+              "ar": "لاحظ إن isAdmin اتشال (حماية من mass assignment).",
+              "en": "Notice isAdmin was stripped (protection from mass assignment)."
+            }
+          },
+          "tip": {
+            "ar": "الـ whitelist للـ fields بيمنع mass assignment (مثلاً user يبعت `isAdmin: true`).",
+            "en": "A field whitelist prevents mass assignment (a user sending `isAdmin: true`)."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Async handlers وملف الإعداد الكامل",
+            "en": "Async handlers and wiring"
+          },
+          "body": {
+            "ar": [
+              "في Express 4 لو async handler رمى error الـ request بيتعلق (unhandled rejection). الحل wrapper بيمرر الـ error لـ `next`. Express 5 بيعمل ده تلقائياً.",
+              "الترتيب مهم: parsers ثم routes ثم 404 handler ثم error handler في الآخر."
+            ],
+            "en": [
+              "In Express 4, an async handler that throws leaves the request hanging (unhandled rejection). The fix is a wrapper that passes errors to `next`. Express 5 does this automatically.",
+              "Order matters: parsers, then routes, then a 404 handler, then the error handler last."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: asyncHandler wrapper for Express 4\nconst asyncHandler = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);\n\nconst handler = asyncHandler(async () => { throw new Error('db down'); });\nhandler({}, {}, (err) => console.log('next(err):', err.message)); // next(err): db down",
+            "try": {
+              "ar": "شيل الـ wrapper وشوف إن الـ error مبيوصلش لـ next.",
+              "en": "Remove the wrapper to see the error never reaches next."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Router لكل resource وفصل layers.",
+          "Validate كل input بـ schema.",
+          "Express 4 محتاج async wrapper.",
+          "صدّر `app` منفصل عن `listen`."
+        ],
+        "en": [
+          "One Router per resource and layered code.",
+          "Validate all input with a schema.",
+          "Express 4 needs an async wrapper.",
+          "Export `app` separately from `listen`."
+        ]
+      },
+      "related": [
+        "node-l09",
+        "node-l13"
+      ],
+      "part": "p4"
     },
     {
       "id": "node-c10",
@@ -1118,121 +1787,246 @@
       "related": [
         "node-l13",
         "node-l09"
-      ]
+      ],
+      "part": "p4"
     },
     {
-      "id": "node-c11",
-      "level": "advanced",
+      "id": "node-c19",
+      "level": "intermediate",
       "title": {
-        "ar": "الـ Scaling: Cluster و Worker Threads",
-        "en": "Scaling: Cluster and Worker Threads"
+        "ar": "الـ Authentication: Sessions و JWT",
+        "en": "Authentication: sessions and JWT"
       },
       "intro": {
-        "ar": "Node بيستخدم core واحد افتراضياً. عشان تستغل الجهاز كله أو تعمل حسابات تقيلة محتاج Cluster أو Workers.",
-        "en": "Node uses one core by default. To use the whole machine or run heavy computation you need Cluster or Workers."
+        "ar": "الـ authentication معناه \"إنت مين؟\". في Node في طريقتين أساسيتين: session على السيرفر أو token موقّع زي JWT.",
+        "en": "Authentication answers \"who are you?\". In Node there are two main ways: a server session or a signed token like JWT."
       },
       "sections": [
         {
           "heading": {
-            "ar": "الـ Cluster module",
-            "en": "The Cluster module"
+            "ar": "Session-based auth",
+            "en": "Session-based auth"
           },
           "body": {
             "ar": [
-              "الـ Cluster بيعمل **عدة processes** (workers) من نفس التطبيق، كل واحد على core، وكلهم بيشاركوا نفس الـ port. الـ primary process بيوزّع الـ connections (round-robin على Linux).",
-              "كل worker له ذاكرته الخاصة، يعني مفيش state مشترك: استخدم Redis أو DB لو محتاج تشارك."
+              "بعد login السيرفر بيعمل session id عشوائي، يخزّن بياناته (في Redis أو DB)، ويبعت الـ id في cookie. كل request بيرجّع الـ cookie والسيرفر يبحث عن الـ session.",
+              "الميزة: تقدر تلغي أي session فوراً. العيب: محتاج storage مشترك لو عندك أكتر من instance.",
+              "الـ cookie لازم يكون `HttpOnly` (الـ JS مايقراهوش)، `Secure` (HTTPS بس)، و `SameSite=Lax` أو `Strict` (حماية من CSRF)."
             ],
             "en": [
-              "Cluster forks **multiple processes** (workers) of the same app, one per core, all sharing the same port. The primary process distributes connections (round-robin on Linux).",
-              "Each worker has its own memory, so no shared state: use Redis or a DB to share."
-            ]
-          },
-          "example": {
-            "lang": "js",
-            "runnable": false,
-            "code": "import cluster from 'node:cluster';\nimport http from 'node:http';\nimport { availableParallelism } from 'node:os';\n\nif (cluster.isPrimary) {\n  for (let i = 0; i < availableParallelism(); i++) cluster.fork();\n  cluster.on('exit', (worker) => {\n    console.log('worker', worker.process.pid, 'died, restarting');\n    cluster.fork();\n  });\n} else {\n  http.createServer((req, res) => res.end('handled by ' + process.pid)).listen(3000);\n}",
-            "try": {
-              "ar": "افتح localhost:3000 كذا مرة وراقب الـ pid.",
-              "en": "Hit localhost:3000 several times and watch the pid."
-            }
-          }
-        },
-        {
-          "heading": {
-            "ar": "الـ Worker Threads",
-            "en": "Worker Threads"
-          },
-          "body": {
-            "ar": [
-              "الـ Worker Threads بتشغّل JS في **thread** منفصل جوه نفس الـ process. بتناسب الـ CPU-bound (ضغط صور، حسابات، parsing تقيل) لأن الـ thread الرئيسي بيفضل حر.",
-              "الاتصال بالرسائل (`postMessage`)، وممكن تشارك ذاكرة بـ `SharedArrayBuffer`.",
-              "- Cluster: processes، لزيادة الـ throughput للـ I/O (scale الـ server).",
-              "- Workers: threads، لحسابات تقيلة من غير ما تعطّل الـ event loop."
-            ],
-            "en": [
-              "Worker Threads run JS in a separate **thread** inside the same process. They suit CPU-bound work (image processing, calculation, heavy parsing) because the main thread stays free.",
-              "They communicate by messages (`postMessage`) and can share memory with `SharedArrayBuffer`.",
-              "- Cluster: processes, to raise I/O throughput (scale the server).",
-              "- Workers: threads, for heavy computation without blocking the event loop."
-            ]
-          },
-          "example": {
-            "lang": "js",
-            "runnable": false,
-            "code": "// main.js\nimport { Worker } from 'node:worker_threads';\nconst worker = new Worker('./fib-worker.js', { workerData: 40 });\nworker.on('message', (result) => console.log('fib(40) =', result)); // fib(40) = 102334155\n\n// fib-worker.js\nimport { parentPort, workerData } from 'node:worker_threads';\nconst fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));\nparentPort.postMessage(fib(workerData));",
-            "try": {
-              "ar": "اشغّل الـ server وبعدين اطلب route تاني أثناء الحساب.",
-              "en": "Run it inside a server and hit another route during the calculation."
-            }
-          },
-          "tip": {
-            "ar": "الـ pool: متعملش Worker جديد لكل request، استخدم pool زي piscina.",
-            "en": "Use a pool: do not spawn a Worker per request; use something like piscina."
-          }
-        },
-        {
-          "heading": {
-            "ar": "محاكاة: round-robin بين workers",
-            "en": "Simulation: round-robin between workers"
-          },
-          "body": {
-            "ar": [
-              "ده الشكل المبسط للي الـ primary بيعمله:"
-            ],
-            "en": [
-              "A simplified view of what the primary does:"
+              "After login the server creates a random session id, stores its data (in Redis or a DB), and sends the id in a cookie. Each request returns the cookie and the server looks up the session.",
+              "Upside: you can revoke any session instantly. Downside: you need shared storage when running several instances.",
+              "The cookie must be `HttpOnly` (JS cannot read it), `Secure` (HTTPS only), and `SameSite=Lax` or `Strict` (CSRF protection)."
             ]
           },
           "example": {
             "lang": "js",
             "runnable": true,
-            "code": "// Simulation: primary distributes connections round-robin\nconst workers = ['worker-1', 'worker-2', 'worker-3'];\nlet next = 0;\nconst dispatch = (req) => workers[next++ % workers.length] + ' <- ' + req;\n['/a', '/b', '/c', '/d'].forEach((r) => console.log(dispatch(r)));\n// worker-1 <- /a\n// worker-2 <- /b\n// worker-3 <- /c\n// worker-1 <- /d",
+            "code": "// Simulation: server-side sessions\nconst sessions = new Map();\n\nfunction login(userId) {\n  const sid = crypto.randomUUID();\n  sessions.set(sid, { userId, createdAt: 0 });\n  return sid;                        // sent as a Set-Cookie: sid=...; HttpOnly; Secure; SameSite=Lax\n}\nconst whoAmI = (sid) => sessions.get(sid)?.userId ?? null;\n\nconst sid = login(42);\nconsole.log(whoAmI(sid));      // 42\nsessions.delete(sid);          // logout / revoke\nconsole.log(whoAmI(sid));      // null",
             "try": {
-              "ar": "اشطب worker وشوف التوزيع.",
-              "en": "Remove a worker and see the distribution."
+              "ar": "الغي الـ session وشوف الـ request اللي بعدها.",
+              "en": "Delete the session and check the next request."
+            }
+          },
+          "tip": {
+            "ar": "الـ session بتتلغي فوراً؛ ده أهم فرق عملي مع JWT.",
+            "en": "A session can be revoked instantly; that is the key practical difference from JWT."
+          }
+        },
+        {
+          "heading": {
+            "ar": "JWT: الشكل والتوقيع",
+            "en": "JWT: structure and signing"
+          },
+          "body": {
+            "ar": [
+              "JWT = ثلاث أجزاء بنقطة: `header.payload.signature`. الـ payload (claims زي `sub`, `exp`) متشفّر base64 **مش مشفّر سري**، أي حد يقراه. التوقيع بس بيثبت إن محدش عدّله.",
+              "السيرفر يتحقق من التوقيع بالـ secret (HS256) أو public key (RS256) من غير DB lookup، فده stateless وبيسهّل الـ scale.",
+              "العيب: مفيش revoke سهل قبل `exp`. فاخلّي الـ access token قصير (5–15 دقيقة)."
+            ],
+            "en": [
+              "A JWT has three dot-separated parts: `header.payload.signature`. The payload (claims like `sub`, `exp`) is base64-encoded, **not secret**, anyone can read it. The signature only proves it was not altered.",
+              "The server verifies the signature with a secret (HS256) or public key (RS256) with no DB lookup, so it is stateless and scales easily.",
+              "Downside: no easy revoke before `exp`, so keep access tokens short (5-15 minutes)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a minimal HS256 JWT (use the jsonwebtoken or jose library in real code)\nconst b64 = (o) => btoa(JSON.stringify(o)).replace(/=/g, '');\nconst sign = (data, secret) => { let x = 0; for (const c of data + secret) x = (x * 31 + c.charCodeAt(0)) >>> 0; return x.toString(16); }; // toy signature, NOT secure\n\nfunction createToken(payload, secret) {\n  const head = b64({ alg: 'HS256', typ: 'JWT' });\n  const body = b64(payload);\n  return head + '.' + body + '.' + sign(head + '.' + body, secret);\n}\nfunction verifyToken(token, secret) {\n  const [h, p, s] = token.split('.');\n  if (sign(h + '.' + p, secret) !== s) throw new Error('invalid signature');\n  const payload = JSON.parse(atob(p));\n  if (payload.exp < 100) throw new Error('expired'); // \"now\" is 100 in this toy\n  return payload;\n}\n\nconst t = createToken({ sub: 42, role: 'admin', exp: 200 }, 'secret');\nconsole.log(verifyToken(t, 'secret'));   // { sub: 42, role: 'admin', exp: 200 }\nconst parts = t.split('.');\nparts[1] = b64({ sub: 42, role: 'god', exp: 200 });          // attacker edits the payload\ntry { verifyToken(parts.join('.'), 'secret'); } catch (e) { console.log(e.message); } // invalid signature",
+            "try": {
+              "ar": "غيّر exp لـ 50 وشوف expired.",
+              "en": "Set exp to 50 and see expired."
+            }
+          },
+          "tip": {
+            "ar": "متخزنش في الـ JWT حاجة سرية؛ أي حد يقدر يـ decode الـ payload.",
+            "en": "Never put secrets in a JWT; anyone can decode the payload."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Access + Refresh tokens وين تخزّن",
+            "en": "Access + refresh tokens and where to store them"
+          },
+          "body": {
+            "ar": [
+              "النمط الشائع: **access token** قصير العمر (يتبعت في `Authorization: Bearer`) + **refresh token** طويل العمر بيتخزن في DB وفي cookie `HttpOnly`. لما الـ access ينتهي، العميل يطلب واحد جديد بالـ refresh.",
+              "اعمل **rotation**: كل refresh بيطلّع refresh جديد ويلغي القديم؛ لو القديم اتستخدم تاني يبقى اتسرق فالغي كل الـ family.",
+              "التخزين في الـ browser: `localStorage` معرّض لـ XSS، و cookie `HttpOnly` معرّض لـ CSRF (يتحل بـ SameSite)."
+            ],
+            "en": [
+              "The common pattern: a short-lived **access token** (sent in `Authorization: Bearer`) plus a long-lived **refresh token** stored in the DB and in an `HttpOnly` cookie. When the access token expires, the client asks for a new one with the refresh token.",
+              "Use **rotation**: each refresh issues a new refresh token and invalidates the old one; if an old one is reused, it was stolen, so revoke the whole family.",
+              "Browser storage: `localStorage` is exposed to XSS, an `HttpOnly` cookie is exposed to CSRF (solved with SameSite)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: refresh token rotation with reuse detection\nconst store = new Map(); // refreshToken -> { user, used }\nlet n = 0;\n\nfunction issue(user) { const t = 'rt' + ++n; store.set(t, { user, used: false }); return t; }\nfunction refresh(token) {\n  const rec = store.get(token);\n  if (!rec) throw new Error('unknown token');\n  if (rec.used) { store.clear(); throw new Error('reuse detected: all sessions revoked'); }\n  rec.used = true;\n  return issue(rec.user);\n}\n\nconst t1 = issue('ali');\nconst t2 = refresh(t1);\nconsole.log(t2);                                     // rt2\ntry { refresh(t1); } catch (e) { console.log(e.message); } // reuse detected: all sessions revoked",
+            "try": {
+              "ar": "استخدم t2 بعد المسح وشوف unknown token.",
+              "en": "Use t2 after the clear and see unknown token."
             }
           }
         }
       ],
       "summary": {
         "ar": [
-          "Cluster = processes متعددة",
-          "Workers = threads للـ CPU",
-          "الـ workers في Cluster مش بتشارك ذاكرة",
-          "استخدم pool للـ workers"
+          "Session: stateful وبتتلغي فوراً.",
+          "JWT: stateless، الـ payload مقروء مش سري.",
+          "Access قصير + Refresh بـ rotation.",
+          "Cookie بـ HttpOnly/Secure/SameSite."
         ],
         "en": [
-          "Cluster = multiple processes",
-          "Workers = threads for CPU work",
-          "Cluster workers do not share memory",
-          "Use a pool of workers"
+          "Session: stateful and revocable instantly.",
+          "JWT: stateless; payload is readable, not secret.",
+          "Short access + rotating refresh tokens.",
+          "Cookies with HttpOnly/Secure/SameSite."
         ]
       },
       "related": [
-        "node-l14",
-        "node-l15",
-        "node-l02"
-      ]
+        "node-l18"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "node-c20",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Passwords والـ Authorization و OAuth",
+        "en": "Passwords, authorization and OAuth"
+      },
+      "intro": {
+        "ar": "بعد ما تعرف المستخدم مين، لازم تخزّن الـ password صح وتقرر هو مسموح له بإيه.",
+        "en": "Once you know who the user is, you must store the password correctly and decide what they are allowed to do."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تخزين الـ password",
+            "en": "Storing passwords"
+          },
+          "body": {
+            "ar": [
+              "متخزنش password نصي أبداً، ولا SHA-256 عادي (سريع جداً فيتكسر بالـ brute force). استخدم hash **بطيء ومعاه salt**: `argon2` (الأفضل)، `bcrypt`، أو `crypto.scrypt` المدمج.",
+              "الـ salt عشوائي لكل مستخدم وبيتخزن مع الـ hash، فنفس الـ password بيدي hash مختلف."
+            ],
+            "en": [
+              "Never store a plain password, nor plain SHA-256 (too fast, easy to brute force). Use a **slow, salted** hash: `argon2` (best), `bcrypt`, or the built-in `crypto.scrypt`.",
+              "The salt is random per user and stored with the hash, so the same password gives different hashes."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { scrypt, randomBytes, timingSafeEqual } from 'node:crypto';\nimport { promisify } from 'node:util';\nconst scryptAsync = promisify(scrypt);\n\nexport async function hashPassword(password) {\n  const salt = randomBytes(16);\n  const key = await scryptAsync(password, salt, 64);\n  return salt.toString('hex') + ':' + key.toString('hex');\n}\n\nexport async function verifyPassword(password, stored) {\n  const [saltHex, keyHex] = stored.split(':');\n  const key = await scryptAsync(password, Buffer.from(saltHex, 'hex'), 64);\n  return timingSafeEqual(key, Buffer.from(keyHex, 'hex'));\n}",
+            "try": {
+              "ar": "اعمل hash لنفس الـ password مرتين وقارن.",
+              "en": "Hash the same password twice and compare."
+            }
+          },
+          "tip": {
+            "ar": "الـ hash بيتحسب async عشان ميعطّلش الـ event loop.",
+            "en": "Compute the hash asynchronously so it does not block the event loop."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Authorization: roles و permissions",
+            "en": "Authorization: roles and permissions"
+          },
+          "body": {
+            "ar": [
+              "Authentication = مين؟، Authorization = مسموح له؟. أبسط نموذج **RBAC**: كل user له role، وكل role له permissions.",
+              "اعمل middleware `requireRole(\"admin\")` على الـ routes الحساسة. وكمان تحقق من **الملكية**: مجرد إنك مسجل مش معناه تعدّل order حد تاني (IDOR)."
+            ],
+            "en": [
+              "Authentication = who?, authorization = allowed? The simplest model is **RBAC**: each user has a role and each role has permissions.",
+              "Add a `requireRole(\"admin\")` middleware on sensitive routes. Also check **ownership**: being logged in does not mean you can edit someone else's order (IDOR)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: RBAC middleware + ownership check\nconst perms = { admin: ['read', 'write', 'delete'], user: ['read', 'write'], guest: ['read'] };\nconst can = (role, action) => perms[role]?.includes(action) ?? false;\n\nconst requirePerm = (action) => (req, res, next) =>\n  can(req.user.role, action) ? next() : res(403);\n\nconst run = (mw, user) => { let r = 'allowed'; mw({ user }, (c) => (r = 'status ' + c), () => {}); return r; };\nconsole.log(run(requirePerm('delete'), { role: 'admin' })); // allowed\nconsole.log(run(requirePerm('delete'), { role: 'user' }));  // status 403\n\n// Ownership (IDOR protection)\nconst order = { id: 7, ownerId: 1 };\nconst canEdit = (user, o) => user.role === 'admin' || o.ownerId === user.id;\nconsole.log(canEdit({ id: 2, role: 'user' }, order)); // false",
+            "try": {
+              "ar": "جرّب role مش موجود.",
+              "en": "Try a role that does not exist."
+            }
+          },
+          "tip": {
+            "ar": "شيك الملكية في الـ query نفسه: `WHERE id = ? AND owner_id = ?`.",
+            "en": "Check ownership in the query itself: `WHERE id = ? AND owner_id = ?`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "OAuth 2.0 و OpenID Connect",
+            "en": "OAuth 2.0 and OpenID Connect"
+          },
+          "body": {
+            "ar": [
+              "OAuth 2.0 بيسمح لتطبيق ياخد access محدود لحساب المستخدم عند provider (Google, GitHub) من غير ما يعرف الـ password. OpenID Connect بيضيف فوقه الـ identity (ID token).",
+              "الـ flow الأساسي للـ web: **Authorization Code (+ PKCE)**: تحوّل المستخدم للـ provider ← يرجع بـ `code` ← السيرفر بيبدّل الـ code بـ token.",
+              "استخدم `state` parameter عشوائي لحماية من CSRF، و library جاهزة (passport, openid-client, Auth.js) مش تكتبها بنفسك."
+            ],
+            "en": [
+              "OAuth 2.0 lets an app get limited access to a user's account at a provider (Google, GitHub) without knowing the password. OpenID Connect adds identity (the ID token) on top.",
+              "The standard web flow is **Authorization Code (+ PKCE)**: redirect to the provider, they return with a `code`, and the server exchanges the code for tokens.",
+              "Use a random `state` parameter against CSRF and a ready library (passport, openid-client, Auth.js) instead of writing it yourself."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: authorization code exchange (state check + one-time code)\nconst codes = new Map();\nconst provider = {\n  authorize(state) { const code = 'code123'; codes.set(code, { user: 'ali@mail.com' }); return { code, state }; },\n  token(code) { const r = codes.get(code); codes.delete(code); if (!r) throw new Error('invalid_grant'); return { access_token: 'at-xyz', id: r.user }; },\n};\n\nconst myState = 'rnd42';\nconst cb = provider.authorize(myState);              // user returns to /callback?code=..&state=..\nif (cb.state !== myState) throw new Error('CSRF');   // always verify state\nconsole.log(provider.token(cb.code));                // { access_token: 'at-xyz', id: 'ali@mail.com' }\ntry { provider.token(cb.code); } catch (e) { console.log(e.message); } // invalid_grant (codes are one-time)",
+            "try": {
+              "ar": "غيّر state وشوف CSRF.",
+              "en": "Change state to trigger CSRF."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Hash بطيء وsalt (argon2/bcrypt/scrypt).",
+          "RBAC + فحص الملكية ضد IDOR.",
+          "OAuth Authorization Code + PKCE.",
+          "استخدم libraries ناضجة للـ auth."
+        ],
+        "en": [
+          "Slow salted hash (argon2/bcrypt/scrypt).",
+          "RBAC plus ownership checks against IDOR.",
+          "OAuth Authorization Code + PKCE.",
+          "Use mature auth libraries."
+        ]
+      },
+      "related": [
+        "node-l18"
+      ],
+      "part": "p5"
     },
     {
       "id": "node-c12",
@@ -1352,7 +2146,1147 @@
       },
       "related": [
         "node-l18"
-      ]
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "node-c21",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Databases من Node: SQL و connection pool",
+        "en": "Databases from Node: SQL and connection pools"
+      },
+      "intro": {
+        "ar": "الـ API بدون database مش مفيد. لازم تفهم الـ pool والـ parameterized queries والـ transactions قبل أي ORM.",
+        "en": "An API without a database is not useful. Understand pools, parameterized queries, and transactions before any ORM."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "SQL ولا NoSQL؟",
+            "en": "SQL or NoSQL?"
+          },
+          "body": {
+            "ar": [
+              "**SQL** (PostgreSQL, MySQL): جداول وعلاقات وـ ACID transactions، مناسب لبيانات مترابطة (orders, payments). **NoSQL** (MongoDB, Redis, DynamoDB): مرونة schema وscale أفقي، مناسب للـ documents والـ caching والـ events.",
+              "الاختيار الافتراضي لمعظم الـ apps: PostgreSQL. اختار NoSQL لما شكل البيانات أو الـ access pattern بيبرره."
+            ],
+            "en": [
+              "**SQL** (PostgreSQL, MySQL): tables, relations, and ACID transactions, suited to related data (orders, payments). **NoSQL** (MongoDB, Redis, DynamoDB): flexible schema and horizontal scale, suited to documents, caching, and events.",
+              "The default for most apps is PostgreSQL. Choose NoSQL when your data shape or access pattern justifies it."
+            ]
+          },
+          "tip": {
+            "ar": "\"إيه الفرق؟\" إجابة قوية: ACID والعلاقات مقابل المرونة والـ scale.",
+            "en": "A strong answer to \"what is the difference?\": ACID and relations versus flexibility and scale."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Connection pool و parameterized queries",
+            "en": "Connection pool and parameterized queries"
+          },
+          "body": {
+            "ar": [
+              "فتح connection جديد لكل request بطيء. الـ **pool** بيحتفظ بعدد connections مفتوحة (مثلاً 10) ويعيد استخدامها. لو الكل مشغول الـ request بيستنى. لازم ترجّع الـ connection للـ pool دايماً.",
+              "**Parameterized queries**: `db.query(\"SELECT * FROM users WHERE id = $1\", [id])`. القيمة بتتبعت منفصلة عن الـ SQL فمستحيل تتحول لـ SQL injection. متدمجش input في string أبداً."
+            ],
+            "en": [
+              "Opening a new connection per request is slow. A **pool** keeps a number of connections open (say 10) and reuses them; if all are busy, requests wait. Always release the connection back to the pool.",
+              "**Parameterized queries**: `db.query(\"SELECT * FROM users WHERE id = $1\", [id])`. The value travels separately from the SQL, so it can never become SQL injection. Never concatenate input into a string."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a connection pool with a size limit\nclass Pool {\n  constructor(size) { this.free = Array.from({ length: size }, (_, i) => ({ id: i + 1 })); this.waiting = []; }\n  async acquire() {\n    if (this.free.length) return this.free.pop();\n    return new Promise((res) => this.waiting.push(res)); // wait for a release\n  }\n  release(c) { const w = this.waiting.shift(); w ? w(c) : this.free.push(c); }\n}\n\nconst pool = new Pool(2);\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function query(name) {\n  const c = await pool.acquire();\n  console.log(name, 'got connection', c.id);\n  await sleep(20);\n  pool.release(c);\n}\nawait Promise.all([query('A'), query('B'), query('C')]);\n// A got connection 2\n// B got connection 1\n// C got connection 2   (C waited until A released its connection)",
+            "try": {
+              "ar": "كبّر الـ pool لـ 3.",
+              "en": "Increase the pool to 3."
+            }
+          },
+          "tip": {
+            "ar": "`pool.query()` بيعمل acquire/release لوحده؛ استخدم `pool.connect()` بس للـ transactions.",
+            "en": "`pool.query()` acquires/releases for you; use `pool.connect()` only for transactions."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Transactions",
+            "en": "Transactions"
+          },
+          "body": {
+            "ar": [
+              "الـ transaction بيخلي مجموعة عمليات تتنفذ كلها أو متتنفذش ولا واحدة (ACID). مثال كلاسيكي: تحويل فلوس = خصم من حساب وإضافة لحساب تاني.",
+              "النمط: `BEGIN` ← العمليات ← `COMMIT`، ولو أي error ← `ROLLBACK`. وكل ده على **نفس الـ connection**."
+            ],
+            "en": [
+              "A transaction makes a group of operations all happen or none (ACID). Classic example: a money transfer is a debit from one account and a credit to another.",
+              "The pattern: `BEGIN`, the operations, `COMMIT`, and on any error `ROLLBACK`, all on the **same connection**."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: transaction with rollback\nconst accounts = { ali: 100, mona: 50 };\n\nfunction transfer(from, to, amount) {\n  const snapshot = { ...accounts };          // BEGIN\n  try {\n    accounts[from] -= amount;\n    if (accounts[from] < 0) throw new Error('insufficient funds');\n    accounts[to] += amount;                  // COMMIT (implicit)\n    return 'ok';\n  } catch (e) {\n    Object.assign(accounts, snapshot);       // ROLLBACK\n    return 'failed: ' + e.message;\n  }\n}\n\nconsole.log(transfer('ali', 'mona', 30), accounts); // ok { ali: 70, mona: 80 }\nconsole.log(transfer('ali', 'mona', 500), accounts); // failed: insufficient funds { ali: 70, mona: 80 }",
+            "try": {
+              "ar": "اعمل تحويل بقيمة 70 بالظبط.",
+              "en": "Transfer exactly 70."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "PostgreSQL هو الافتراضي؛ NoSQL لما يبرره الـ access pattern.",
+          "Pool بيعيد استخدام connections.",
+          "Parameterized queries ضد SQL injection.",
+          "Transaction = الكل أو لا شيء."
+        ],
+        "en": [
+          "PostgreSQL is the default; NoSQL when the access pattern justifies it.",
+          "A pool reuses connections.",
+          "Parameterized queries stop SQL injection.",
+          "A transaction is all or nothing."
+        ]
+      },
+      "related": [
+        "node-l18"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "node-c22",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ ORMs والـ migrations و MongoDB",
+        "en": "ORMs, migrations and MongoDB"
+      },
+      "intro": {
+        "ar": "الـ ORM بيوفر وقتك لكن بيخبي SQL؛ لازم تفهم إيه بيعمله تحت عشان متقعش في مشاكل performance.",
+        "en": "An ORM saves time but hides SQL; you must understand what it does underneath to avoid performance traps."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Query builder و ORM",
+            "en": "Query builders and ORMs"
+          },
+          "body": {
+            "ar": [
+              "- **Raw driver** (`pg`): تحكم كامل، SQL بإيدك.",
+              "- **Query builder** (Knex, Kysely): SQL بـ JS/TS آمن.",
+              "- **ORM** (Prisma, Drizzle, TypeORM, Sequelize, Mongoose للـ MongoDB): models و relations و migrations.",
+              "اختار حسب الفريق: Prisma/Drizzle ممتازين مع TypeScript. ومهما كان، اعرف تكتب SQL عند الحاجة."
+            ],
+            "en": [
+              "- **Raw driver** (`pg`): full control, hand-written SQL.",
+              "- **Query builder** (Knex, Kysely): type-safe SQL in JS/TS.",
+              "- **ORM** (Prisma, Drizzle, TypeORM, Sequelize, Mongoose for MongoDB): models, relations, and migrations.",
+              "Choose by team: Prisma/Drizzle are excellent with TypeScript. Either way, know how to write SQL when needed."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Prisma example\nconst user = await prisma.user.findUnique({\n  where: { email: 'ali@mail.com' },\n  include: { orders: { where: { status: 'PAID' }, take: 5 } },\n});\n\nawait prisma.$transaction([\n  prisma.account.update({ where: { id: 1 }, data: { balance: { decrement: 30 } } }),\n  prisma.account.update({ where: { id: 2 }, data: { balance: { increment: 30 } } }),\n]);",
+            "try": {
+              "ar": "قارن ده بالـ SQL المقابل.",
+              "en": "Compare it with the equivalent SQL."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "مشكلة الـ N+1",
+            "en": "The N+1 problem"
+          },
+          "body": {
+            "ar": [
+              "بتحصل لما تجيب قائمة (query واحد) وبعدين تعمل query لكل عنصر عشان تجيب العلاقة: 1 + N queries. مع 100 order يبقى 101 query!",
+              "الحل: **eager loading** (`include`/`JOIN`) أو batching بـ `WHERE id IN (...)`، أو DataLoader في GraphQL."
+            ],
+            "en": [
+              "It happens when you fetch a list (one query) and then run one query per item to load a relation: 1 + N queries. With 100 orders that is 101 queries!",
+              "The fix: **eager loading** (`include`/`JOIN`) or batching with `WHERE id IN (...)`, or DataLoader in GraphQL."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "let queries = 0;\nconst db = {\n  orders: [{ id: 1, userId: 1 }, { id: 2, userId: 2 }, { id: 3, userId: 1 }],\n  users: { 1: { name: 'Ali' }, 2: { name: 'Mona' } },\n  getOrders() { queries++; return this.orders; },\n  getUser(id) { queries++; return this.users[id]; },\n  getUsers(ids) { queries++; return ids.map((i) => this.users[i]); },\n};\n\n// N+1\nfor (const o of db.getOrders()) o.user = db.getUser(o.userId);\nconsole.log('N+1 queries:', queries); // N+1 queries: 4\n\n// Batched: 2 queries total\nqueries = 0;\nconst orders = db.getOrders();\nconst ids = [...new Set(orders.map((o) => o.userId))];\nconst users = db.getUsers(ids);\nconsole.log('batched queries:', queries, users.length); // batched queries: 2 2",
+            "try": {
+              "ar": "زوّد orders وشوف الفرق.",
+              "en": "Add more orders and compare."
+            }
+          },
+          "tip": {
+            "ar": "افتح الـ query logging في dev وشوف عدد الـ queries لكل request.",
+            "en": "Turn on query logging in dev and watch the query count per request."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Migrations و MongoDB/Mongoose",
+            "en": "Migrations and MongoDB/Mongoose"
+          },
+          "body": {
+            "ar": [
+              "**Migration** = ملف versioned بيغيّر الـ schema (create table, add column) ويتنفذ بالترتيب على كل البيئات. متعدّلش الـ DB بإيدك في production، ولا تعدّل migration اتنفذت؛ اعمل واحدة جديدة.",
+              "في MongoDB: بتخزن documents (JSON-like). Mongoose بيضيف schema و validation. التصميم: **embed** لو البيانات بتتقرا مع بعض (عناوين اليوزر)، و**reference** لو كبيرة أو مشتركة. مفيش joins سهلة فصمم حسب الاستعلامات.",
+              "حط **index** على الأعمدة اللي بتفلتر أو ترتب بيها؛ من غيره الـ query بيعمل full scan."
+            ],
+            "en": [
+              "A **migration** is a versioned file that changes the schema (create table, add column) and runs in order on every environment. Never edit the production DB by hand and never edit a migration that already ran; write a new one.",
+              "In MongoDB you store JSON-like documents. Mongoose adds schemas and validation. Design: **embed** when data is read together (a user's addresses), **reference** when it is large or shared. There are no cheap joins, so design around your queries.",
+              "Add an **index** on columns you filter or sort by; without it the query does a full scan."
+            ]
+          },
+          "example": {
+            "lang": "sql",
+            "runnable": false,
+            "code": "-- migrations/003_add_orders_index.sql\nALTER TABLE orders ADD COLUMN status text NOT NULL DEFAULT 'pending';\nCREATE INDEX CONCURRENTLY idx_orders_user_status ON orders (user_id, status);\n\n-- check that the index is used\nEXPLAIN ANALYZE SELECT * FROM orders WHERE user_id = 7 AND status = 'paid';",
+            "try": {
+              "ar": "شغّل EXPLAIN قبل وبعد الـ index.",
+              "en": "Run EXPLAIN before and after the index."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "ORM بيوفر وقت لكن لازم تفهم SQL.",
+          "N+1: حلها بـ eager loading أو batching.",
+          "Migrations versioned ومتتعدلش بعد التنفيذ.",
+          "Index على أعمدة الفلترة والترتيب."
+        ],
+        "en": [
+          "An ORM saves time but you must know SQL.",
+          "N+1: fix with eager loading or batching.",
+          "Migrations are versioned and never edited after running.",
+          "Index filter and sort columns."
+        ]
+      },
+      "related": [],
+      "part": "p6"
+    },
+    {
+      "id": "node-c23",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Caching و Redis والـ background jobs",
+        "en": "Caching, Redis and background jobs"
+      },
+      "intro": {
+        "ar": "أسرع query هو اللي مبيحصلش. والشغل التقيل (إيميل، صور) مكانه background مش جوه الـ request.",
+        "en": "The fastest query is the one that never runs, and heavy work (emails, images) belongs in the background, not in the request."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Cache-aside و TTL",
+            "en": "Cache-aside and TTL"
+          },
+          "body": {
+            "ar": [
+              "النمط الأشهر **cache-aside**: اقرا من الـ cache ← لو مفيش (miss) اقرا من الـ DB واكتب في الـ cache بـ **TTL** (مدة صلاحية).",
+              "الصعب هو الـ **invalidation**: لما البيانات تتغير لازم تمسح أو تحدّث الـ cache، وإلا المستخدم يشوف بيانات قديمة. TTL قصير بيحميك من الغلط.",
+              "**Cache stampede**: لما key مشهور ينتهي والآلاف يروحوا للـ DB مرة واحدة؛ الحل lock أو تجميع الـ requests."
+            ],
+            "en": [
+              "The most common pattern is **cache-aside**: read from the cache; on a miss read the DB and write to the cache with a **TTL** (time to live).",
+              "The hard part is **invalidation**: when data changes you must delete or update the cache, or users see stale data. A short TTL is your safety net.",
+              "**Cache stampede**: when a hot key expires and thousands hit the DB at once; fix with a lock or by coalescing requests."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: cache-aside with TTL (Redis plays the Map's role)\nconst cache = new Map();\nlet now = 0, dbHits = 0;\n\nasync function getUser(id) {\n  const hit = cache.get(id);\n  if (hit && hit.expires > now) return { ...hit.value, from: 'cache' };\n  dbHits++;                                          // miss: go to the DB\n  const value = { id, name: 'Ali' };\n  cache.set(id, { value, expires: now + 60 });       // TTL = 60\n  return { ...value, from: 'db' };\n}\n\nconsole.log((await getUser(1)).from); // db\nconsole.log((await getUser(1)).from); // cache\nnow = 61;                              // time passes, TTL expired\nconsole.log((await getUser(1)).from); // db\nconsole.log('db hits:', dbHits);       // db hits: 2",
+            "try": {
+              "ar": "اعمل cache.delete بعد update.",
+              "en": "Call cache.delete after an update."
+            }
+          },
+          "tip": {
+            "ar": "قبل ما تعمل cache تأكد إن الـ query فعلاً هو الـ bottleneck.",
+            "en": "Before caching, make sure the query really is the bottleneck."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Redis في Node",
+            "en": "Redis in Node"
+          },
+          "body": {
+            "ar": [
+              "Redis in-memory key-value store سريع جداً. بيستخدم كـ cache، sessions، rate limiting counters، pub/sub، وqueues. من Node بتستخدم `ioredis` أو `redis`.",
+              "الأوامر الأساسية: `SET key value EX 60`, `GET`, `INCR` (عدّاد atomic), `DEL`, `EXPIRE`. الـ in-memory Map جوه الـ process مش بيشتغل لما يبقى عندك أكتر من instance؛ Redis مشترك بينهم."
+            ],
+            "en": [
+              "Redis is a very fast in-memory key-value store used for caches, sessions, rate-limit counters, pub/sub, and queues. From Node you use `ioredis` or `redis`.",
+              "Basic commands: `SET key value EX 60`, `GET`, `INCR` (an atomic counter), `DEL`, `EXPIRE`. An in-process Map breaks with several instances; Redis is shared across them."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import Redis from 'ioredis';\nconst redis = new Redis(process.env.REDIS_URL);\n\nexport async function getProduct(id) {\n  const key = 'product:' + id;\n  const cached = await redis.get(key);\n  if (cached) return JSON.parse(cached);\n\n  const product = await db.products.findById(id);\n  await redis.set(key, JSON.stringify(product), 'EX', 300); // 5 minutes\n  return product;\n}\n\n// Fixed-window rate limit: 100 requests / minute per IP\nconst count = await redis.incr('rl:' + ip);\nif (count === 1) await redis.expire('rl:' + ip, 60);\nif (count > 100) throw new Error('429');",
+            "try": {
+              "ar": "جرّب بـ docker run redis.",
+              "en": "Try it with docker run redis."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Queues والـ background jobs",
+            "en": "Queues and background jobs"
+          },
+          "body": {
+            "ar": [
+              "مثال: المستخدم سجّل ← محتاج تبعت welcome email. لو عملتها جوه الـ request، الرد هيتأخر ولو الإيميل فشل المستخدم يشوف error. الأحسن تحط **job** في queue ويرد فوراً، و**worker** منفصل ينفذه.",
+              "مكتبات: BullMQ (على Redis)، أو RabbitMQ/SQS. المميزات: retries مع backoff، delayed jobs، جدولة (cron)، وconcurrency محكومة. اكتب الـ jobs **idempotent** لأنها ممكن تتنفذ مرتين."
+            ],
+            "en": [
+              "Example: a user signs up and needs a welcome email. If you send it inside the request, the response is slow and an email failure becomes a user error. Better to put a **job** on a queue and respond right away; a separate **worker** runs it.",
+              "Libraries: BullMQ (on Redis), or RabbitMQ/SQS. Benefits: retries with backoff, delayed jobs, scheduling (cron), and controlled concurrency. Write jobs **idempotent** since they may run twice."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: queue + worker with retries\nconst queue = [];\nconst add = (name, data) => queue.push({ name, data, attempts: 0 });\n\nlet flaky = 0;\nasync function sendEmail(to) {\n  if (++flaky < 2) throw new Error('SMTP timeout'); // fails the first time\n  console.log('email sent to', to);\n}\n\nasync function worker(maxAttempts = 3) {\n  while (queue.length) {\n    const job = queue.shift();\n    try { await sendEmail(job.data.to); }\n    catch (e) {\n      if (++job.attempts < maxAttempts) { console.log('retry', job.attempts); queue.push(job); }\n      else console.log('job failed permanently');\n    }\n  }\n}\n\nadd('welcome', { to: 'ali@mail.com' });\nconsole.log('responded to the user immediately');\nawait worker();\n// responded to the user immediately\n// retry 1\n// email sent to ali@mail.com",
+            "try": {
+              "ar": "خلّي sendEmail يفشل دايماً.",
+              "en": "Make sendEmail always fail."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: \"أي حاجة بطيئة أو ممكن تفشل تتنقل لـ background job\".",
+            "en": "In interviews: \"anything slow or failure-prone moves to a background job\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Cache-aside مع TTL.",
+          "الـ invalidation أصعب جزء.",
+          "Redis مشترك بين الـ instances.",
+          "Queue + worker للشغل التقيل مع retries."
+        ],
+        "en": [
+          "Cache-aside with a TTL.",
+          "Invalidation is the hard part.",
+          "Redis is shared across instances.",
+          "A queue plus worker for heavy work, with retries."
+        ]
+      },
+      "related": [
+        "node-l14",
+        "node-l19"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "node-c24",
+      "level": "intermediate",
+      "title": {
+        "ar": "Unit testing بـ node:test والـ mocks",
+        "en": "Unit testing with node:test and mocks"
+      },
+      "intro": {
+        "ar": "الاختبارات بتخليك تغيّر الكود وإنت مطمّن. من Node 18+ فيه test runner مدمج من غير Jest.",
+        "en": "Tests let you change code with confidence. Since Node 18 there is a built-in test runner, no Jest needed."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "هرم الاختبارات و node:test",
+            "en": "The test pyramid and node:test"
+          },
+          "body": {
+            "ar": [
+              "الهرم: **unit** كتير وسريعة (function واحدة)، **integration** أقل (أكتر من جزء مع DB حقيقية)، **e2e** قليلة وبطيئة (النظام كله). كل ما تطلع فوق بتبقى أبطأ وأغلى.",
+              "الاختبار الكويس: AAA (Arrange, Act, Assert)، مستقل عن غيره، وبيفشل لسبب واحد واضح."
+            ],
+            "en": [
+              "The pyramid: many fast **unit** tests (one function), fewer **integration** tests (several parts with a real DB), and a few slow **e2e** tests (whole system). Higher means slower and more expensive.",
+              "A good test follows AAA (Arrange, Act, Assert), is independent, and fails for one clear reason."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// math.test.js  ->  run with: node --test\nimport { describe, it } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { applyDiscount } from './pricing.js';\n\ndescribe('applyDiscount', () => {\n  it('takes 10% off', () => {\n    assert.equal(applyDiscount(200, 10), 180);\n  });\n  it('rejects negative percentages', () => {\n    assert.throws(() => applyDiscount(200, -5), /percent/);\n  });\n  it('is async friendly', async () => {\n    await assert.rejects(fetchUser(0), { message: 'not found' });\n  });\n});",
+            "try": {
+              "ar": "شغّل node --test --watch.",
+              "en": "Run node --test --watch."
+            }
+          },
+          "tip": {
+            "ar": "الـ coverage العالي مش ضمان؛ اختبر السلوك مش الـ lines.",
+            "en": "High coverage is no guarantee; test behavior, not lines."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Mocks و stubs و dependency injection",
+            "en": "Mocks, stubs and dependency injection"
+          },
+          "body": {
+            "ar": [
+              "الـ unit test مينفعش يكلم DB أو network حقيقي. بتستبدلهم بـ **fakes/stubs/mocks**. أسهل طريقة: **dependency injection** — الـ function تاخد اعتمادياتها كـ parameters بدل ما تعمل import ثابت.",
+              "- **Stub**: بيرجّع قيمة جاهزة.",
+              "- **Mock/spy**: بيسجّل الاستدعاءات عشان تتأكد منها."
+            ],
+            "en": [
+              "A unit test must not hit a real DB or network. You replace them with **fakes/stubs/mocks**. The easiest way is **dependency injection**: functions receive their dependencies as parameters instead of importing them statically.",
+              "- **Stub**: returns a canned value.",
+              "- **Mock/spy**: records calls so you can assert on them."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Service with injected dependencies\nfunction makeSignup({ users, mailer }) {\n  return async function signup(email) {\n    if (await users.findByEmail(email)) throw new Error('email taken');\n    const user = await users.create({ email });\n    await mailer.send(email, 'Welcome!');\n    return user;\n  };\n}\n\n// Test doubles\nconst calls = [];\nconst users = { findByEmail: async () => null, create: async (u) => ({ id: 1, ...u }) }; // stub\nconst mailer = { send: async (to, msg) => calls.push({ to, msg }) };                      // spy\n\nconst signup = makeSignup({ users, mailer });\nconst user = await signup('ali@mail.com');\nconsole.log(user);   // { id: 1, email: 'ali@mail.com' }\nconsole.log(calls);  // [ { to: 'ali@mail.com', msg: 'Welcome!' } ]\n\nconst taken = makeSignup({ users: { findByEmail: async () => ({ id: 9 }) }, mailer });\nawait taken('x@mail.com').catch((e) => console.log(e.message)); // email taken",
+            "try": {
+              "ar": "اتأكد إن mailer مبيتندهش لما الإيميل مأخوذ.",
+              "en": "Assert the mailer is not called when the email is taken."
+            }
+          },
+          "tip": {
+            "ar": "Mock الحدود الخارجية بس (DB, HTTP, الوقت) مش المنطق الداخلي.",
+            "en": "Mock only the boundaries (DB, HTTP, time), not internal logic."
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختبار الـ async والوقت",
+            "en": "Testing async code and time"
+          },
+          "body": {
+            "ar": [
+              "اختبر الـ promises بـ `await` أو `assert.rejects`. الوقت: بدل ما تستنى `setTimeout` حقيقي استخدم **fake timers** (`mock.timers.enable()` في node:test) أو مرّر \"clock\" كـ dependency."
+            ],
+            "en": [
+              "Test promises with `await` or `assert.rejects`. For time, instead of waiting on a real `setTimeout` use **fake timers** (`mock.timers.enable()` in node:test) or inject a \"clock\" dependency."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Injecting a clock makes time-based logic deterministic\nfunction isExpired(token, now = () => Date.now()) {\n  return token.exp <= now();\n}\n\nconsole.log(isExpired({ exp: 1000 }, () => 999));   // false\nconsole.log(isExpired({ exp: 1000 }, () => 1000));  // true\n\n// Retry helper tested without real waiting\nasync function retry(fn, times, sleep = async () => {}) {\n  for (let i = 1; ; i++) {\n    try { return await fn(i); }\n    catch (e) { if (i >= times) throw e; await sleep(i * 100); }\n  }\n}\nconsole.log(await retry(async (i) => { if (i < 3) throw new Error('x'); return 'ok on try ' + i; }, 5));\n// ok on try 3",
+            "try": {
+              "ar": "خلّي times = 2 وشوف الـ error.",
+              "en": "Set times = 2 and see the error."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`node --test` مدمج.",
+          "Dependency injection بيسهّل الـ mocking.",
+          "Mock الحدود الخارجية بس.",
+          "الوقت dependency مش `Date.now()` مباشر."
+        ],
+        "en": [
+          "`node --test` is built in.",
+          "Dependency injection makes mocking easy.",
+          "Mock only external boundaries.",
+          "Treat time as a dependency, not a direct `Date.now()`."
+        ]
+      },
+      "related": [
+        "node-l13"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "node-c25",
+      "level": "intermediate",
+      "title": {
+        "ar": "Integration testing للـ API",
+        "en": "API integration testing"
+      },
+      "intro": {
+        "ar": "الـ unit tests مش بتكشف إن الـ routes والـ DB والـ middleware مش شغالين مع بعض؛ ده شغل الـ integration tests.",
+        "en": "Unit tests do not reveal that routes, DB, and middleware fail together; that is the job of integration tests."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "اختبار الـ HTTP من غير شبكة",
+            "en": "Testing HTTP without a network"
+          },
+          "body": {
+            "ar": [
+              "لو صدّرت `app` من غير `listen`، الـ library زي **supertest** بتشغّله على port مؤقت وتبعتله requests وتفحص status والـ body. Node 22 كمان بيسمح تستخدم `fetch` على سيرفر بتشغله في الـ test نفسه.",
+              "اختبر الـ happy path والـ errors: 400/401/403/404 وكمان الـ validation."
+            ],
+            "en": [
+              "If you export `app` without `listen`, a library like **supertest** runs it on a temporary port, sends requests, and checks status and body. In Node 22 you can also use `fetch` against a server you start inside the test.",
+              "Test the happy path and the errors: 400/401/403/404 and validation."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import request from 'supertest';\nimport { describe, it, before } from 'node:test';\nimport assert from 'node:assert/strict';\nimport { app } from '../src/app.js';\n\ndescribe('POST /v1/users', () => {\n  it('creates a user', async () => {\n    const res = await request(app).post('/v1/users').send({ name: 'Sara', age: 25 });\n    assert.equal(res.status, 201);\n    assert.equal(res.body.name, 'Sara');\n  });\n  it('rejects invalid input with 422', async () => {\n    const res = await request(app).post('/v1/users').send({ name: 'S' });\n    assert.equal(res.status, 422);\n  });\n  it('requires auth on /me', async () => {\n    const res = await request(app).get('/v1/me');\n    assert.equal(res.status, 401);\n  });\n});",
+            "try": {
+              "ar": "زوّد test لـ token منتهي.",
+              "en": "Add a test for an expired token."
+            }
+          },
+          "tip": {
+            "ar": "اختبار الـ 401/403 مهم قد الـ 200 بالظبط.",
+            "en": "Testing 401/403 matters as much as 200."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Test database وعزل البيانات",
+            "en": "Test database and data isolation"
+          },
+          "body": {
+            "ar": [
+              "استخدم DB منفصلة للاختبار (Postgres في docker أو Testcontainers)، مش الـ dev DB. قبل كل test نضّف البيانات أو شغّله جوه transaction بتتعمله rollback.",
+              "الـ test لازم يعمل الـ data بتاعته (**fixtures/factories**) ولا يعتمد على ترتيب الاختبارات."
+            ],
+            "en": [
+              "Use a separate DB for tests (Postgres in docker or Testcontainers), never the dev DB. Before each test clean the data, or run it inside a transaction that you roll back.",
+              "Each test creates its own data (**fixtures/factories**) and never depends on test order."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: reset state before each test + a factory\nconst db = { users: [] };\nconst resetDb = () => { db.users.length = 0; };\nlet seq = 0;\nconst makeUser = (over = {}) => {\n  const u = { id: ++seq, name: 'User' + seq, role: 'user', ...over };\n  db.users.push(u);\n  return u;\n};\n\nasync function test(name, fn) {\n  resetDb();                                    // beforeEach\n  await fn();\n  console.log('PASS', name);\n}\n\nawait test('lists users', () => {\n  makeUser(); makeUser({ role: 'admin' });\n  console.log(db.users.length);                 // 2\n});\nawait test('starts empty again', () => {\n  console.log(db.users.length);                 // 0\n});",
+            "try": {
+              "ar": "شيل resetDb وشوف التسريب بين الاختبارات.",
+              "en": "Remove resetDb and see data leak between tests."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ CI والـ coverage",
+            "en": "CI and coverage"
+          },
+          "body": {
+            "ar": [
+              "شغّل الاختبارات تلقائياً في كل push بـ CI (GitHub Actions). الـ pipeline المعتاد: install ← lint ← typecheck ← test ← build.",
+              "`node --test --experimental-test-coverage` بيطلّع coverage. حط حد أدنى معقول لكن متطاردش 100%."
+            ],
+            "en": [
+              "Run tests automatically on every push in CI (GitHub Actions). The usual pipeline: install, lint, typecheck, test, build.",
+              "`node --test --experimental-test-coverage` prints coverage. Set a reasonable floor but do not chase 100%."
+            ]
+          },
+          "example": {
+            "lang": "yaml",
+            "runnable": false,
+            "code": "# .github/workflows/ci.yml\nname: CI\non: [push, pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    services:\n      postgres:\n        image: postgres:16\n        env: { POSTGRES_PASSWORD: test }\n        ports: ['5432:5432']\n    steps:\n      - uses: actions/checkout@v4\n      - uses: actions/setup-node@v4\n        with: { node-version: 22, cache: npm }\n      - run: npm ci\n      - run: npm run lint\n      - run: npm test\n        env: { DATABASE_URL: postgres://postgres:test@localhost:5432/postgres }",
+            "try": {
+              "ar": "ضيف خطوة build.",
+              "en": "Add a build step."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "صدّر app واستخدم supertest.",
+          "DB منفصلة ونضّف بين الاختبارات.",
+          "اختبر الـ error paths.",
+          "الـ CI يشغّل كل حاجة تلقائي."
+        ],
+        "en": [
+          "Export app and use supertest.",
+          "A separate DB and cleanup between tests.",
+          "Test the error paths.",
+          "CI runs everything automatically."
+        ]
+      },
+      "related": [
+        "node-l09",
+        "node-l13"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "node-c27",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Real-time: WebSockets و SSE",
+        "en": "Real-time: WebSockets and SSE"
+      },
+      "intro": {
+        "ar": "لما السيرفر لازم يبعت للعميل من غير ما العميل يسأل (chat, notifications)، الـ HTTP العادي مش كفاية.",
+        "en": "When the server must push to the client without being asked (chat, notifications), plain HTTP is not enough."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الاختيارات: Polling و SSE و WebSocket",
+            "en": "Options: polling, SSE and WebSocket"
+          },
+          "body": {
+            "ar": [
+              "- **Polling**: العميل يسأل كل شوية. بسيط لكن مهدر.",
+              "- **SSE (Server-Sent Events)**: اتجاه واحد server ← client على HTTP عادي، وبيعيد الاتصال تلقائي. ممتاز للـ notifications والـ live feeds.",
+              "- **WebSocket**: اتصال دائم ثنائي الاتجاه. للـ chat والألعاب والـ collaboration.",
+              "اختار الأبسط اللي يغطي الاحتياج: لو الـ push في اتجاه واحد استخدم SSE."
+            ],
+            "en": [
+              "- **Polling**: the client asks every few seconds. Simple but wasteful.",
+              "- **SSE (Server-Sent Events)**: one-way server to client over plain HTTP with automatic reconnect. Great for notifications and live feeds.",
+              "- **WebSocket**: a persistent two-way connection. For chat, games, and collaboration.",
+              "Pick the simplest that fits: if push is one-way, use SSE."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// SSE endpoint in Express\napp.get('/events', (req, res) => {\n  res.set({ 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' });\n  res.flushHeaders();\n\n  const send = (data) => res.write('data: ' + JSON.stringify(data) + '\\n\\n');\n  const timer = setInterval(() => send({ time: Date.now() }), 1000);\n\n  req.on('close', () => clearInterval(timer)); // always clean up\n});\n\n// Browser: const es = new EventSource('/events'); es.onmessage = (e) => console.log(e.data);",
+            "try": {
+              "ar": "افتح /events في المتصفح.",
+              "en": "Open /events in a browser."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "WebSocket server والـ rooms",
+            "en": "WebSocket server and rooms"
+          },
+          "body": {
+            "ar": [
+              "المكتبات: `ws` (خفيفة، standard) أو `socket.io` (rooms, reconnection, fallback جاهزة). التفكير: كل client connection، وبتحتفظ بـ Set من الـ connections، وبتعمل **broadcast** أو ترسل لـ **room**.",
+              "أمّن الـ handshake (تحقق من الـ token وقت الاتصال)، حدّد حجم الرسائل، وراقب الـ connections الميتة بـ ping/pong."
+            ],
+            "en": [
+              "Libraries: `ws` (light, standard) or `socket.io` (rooms, reconnection, fallback built in). The model: each client is a connection, you keep a Set of them, and you **broadcast** or send to a **room**.",
+              "Secure the handshake (verify the token at connect), limit message size, and detect dead connections with ping/pong."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: rooms and broadcast with plain objects\nclass Hub {\n  rooms = new Map();\n  join(room, client) { (this.rooms.get(room) ?? this.rooms.set(room, new Set()).get(room)).add(client); }\n  leave(room, client) { this.rooms.get(room)?.delete(client); }\n  broadcast(room, from, msg) {\n    for (const c of this.rooms.get(room) ?? []) if (c !== from) c.send(msg);\n  }\n}\nconst client = (name) => ({ name, send: (m) => console.log(name, 'got:', m) });\n\nconst hub = new Hub();\nconst ali = client('ali'), mona = client('mona'), omar = client('omar');\nhub.join('general', ali); hub.join('general', mona); hub.join('dev', omar);\n\nhub.broadcast('general', ali, 'hello everyone');\n// mona got: hello everyone   (omar is in another room, ali is the sender)",
+            "try": {
+              "ar": "انقل omar لـ general.",
+              "en": "Move omar into general."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "التحجيم: أكتر من instance",
+            "en": "Scaling beyond one instance"
+          },
+          "body": {
+            "ar": [
+              "الـ WebSocket stateful: الـ connection ماسكها instance معين. لو ali على instance 1 و mona على instance 2، الـ broadcast مش هيوصل. الحل **pub/sub** (Redis) بين الـ instances، وـ sticky sessions في الـ load balancer لو محتاج."
+            ],
+            "en": [
+              "WebSockets are stateful: a connection lives on one instance. If ali is on instance 1 and mona on instance 2, a broadcast will not reach her. The fix is **pub/sub** (Redis) between instances, plus sticky sessions in the load balancer when needed."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: Redis pub/sub fans a message out to every instance\nconst channel = new Set();\nconst publish = (msg) => channel.forEach((fn) => fn(msg));\n\nfunction makeInstance(name, localClients) {\n  channel.add((msg) => localClients.forEach((c) => console.log(name + ' -> ' + c + ': ' + msg)));\n  return { send: (msg) => publish(msg) };      // instead of broadcasting locally only\n}\nconst i1 = makeInstance('instance1', ['ali']);\nmakeInstance('instance2', ['mona']);\n\ni1.send('new message');\n// instance1 -> ali: new message\n// instance2 -> mona: new message",
+            "try": {
+              "ar": "ضيف instance تالت.",
+              "en": "Add a third instance."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "SSE للاتجاه الواحد، WebSocket للثنائي.",
+          "Rooms للتجميع، broadcast للبث.",
+          "Redis pub/sub لما تكبر لأكتر من instance.",
+          "أمّن الـ handshake."
+        ],
+        "en": [
+          "SSE for one-way, WebSocket for two-way.",
+          "Rooms group clients; broadcast sends to many.",
+          "Redis pub/sub when you scale past one instance.",
+          "Secure the handshake."
+        ]
+      },
+      "related": [
+        "node-l02",
+        "node-l17"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "node-c28",
+      "level": "advanced",
+      "title": {
+        "ar": "معمارية التطبيق: Layers و DI و TypeScript",
+        "en": "Application architecture: layers, DI and TypeScript"
+      },
+      "intro": {
+        "ar": "الكود اللي يكبر من غير هيكل بيتحول لكرة طين. دي أدوات تخلّيه قابل للتغيير والاختبار.",
+        "en": "Code that grows without structure becomes a ball of mud. These tools keep it changeable and testable."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Layered architecture و Dependency Injection",
+            "en": "Layered architecture and dependency injection"
+          },
+          "body": {
+            "ar": [
+              "فصل المسؤوليات: **controller** (HTTP)، **service** (business rules)، **repository** (DB). الـ service مبيعرفش Express ولا SQL؛ فتقدر تختبره وتغيّر الـ DB من غير ما تلمس القواعد.",
+              "**DI** معناها الـ class/function تستلم اعتمادياتها من بره. بتعملها يدوي في ملف `composition root` واحد، أو بـ container (NestJS, awilix, tsyringe)."
+            ],
+            "en": [
+              "Separate concerns: **controller** (HTTP), **service** (business rules), **repository** (DB). The service knows neither Express nor SQL, so you can test it and swap the DB without touching the rules.",
+              "**DI** means a class or function receives its dependencies from outside. Do it by hand in one `composition root`, or with a container (NestJS, awilix, tsyringe)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Repository, service and wiring\nclass UserRepo {\n  rows = new Map();\n  async save(u) { this.rows.set(u.id, u); return u; }\n  async byId(id) { return this.rows.get(id) ?? null; }\n}\nclass UserService {\n  constructor(repo, clock) { this.repo = repo; this.clock = clock; }\n  async register(id, name) {\n    if (await this.repo.byId(id)) throw new Error('exists');\n    return this.repo.save({ id, name, createdAt: this.clock() });\n  }\n}\n\n// composition root: the only place that knows concrete classes\nconst service = new UserService(new UserRepo(), () => 0);\nconsole.log(await service.register(1, 'Ali')); // { id: 1, name: 'Ali', createdAt: 0 }\nawait service.register(1, 'Again').catch((e) => console.log(e.message)); // exists",
+            "try": {
+              "ar": "بدّل UserRepo بـ repo تاني من غير ما تغيّر service.",
+              "en": "Swap UserRepo for another repo without changing the service."
+            }
+          },
+          "tip": {
+            "ar": "الـ controllers رفيعة: parse ← استدعي service ← رجّع response.",
+            "en": "Keep controllers thin: parse, call the service, return a response."
+          }
+        },
+        {
+          "heading": {
+            "ar": "TypeScript مع Node",
+            "en": "TypeScript with Node"
+          },
+          "body": {
+            "ar": [
+              "TypeScript بيكتشف الأخطاء وقت الكتابة. الـ types **بتتشال** وقت التشغيل، فمش بتحميك من input غلط في runtime؛ لسه محتاج validation (zod بيولّد type من الـ schema).",
+              "التشغيل: `tsx` أو `ts-node` في dev، و`tsc` للـ build في production. Node 22.6+ فيه `--experimental-strip-types` لتشغيل .ts مباشرة. فعّل `\"strict\": true`."
+            ],
+            "en": [
+              "TypeScript catches errors at write time. Types are **erased** at runtime, so they do not protect you from bad input; you still need validation (zod can infer the type from the schema).",
+              "Running: `tsx` or `ts-node` in dev, `tsc` for the production build. Node 22.6+ has `--experimental-strip-types` to run .ts directly. Turn on `\"strict\": true`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Types are erased at runtime; the runtime check is what really protects you\ninterface CreateUser { name: string; age: number }\n\nfunction parseCreateUser(input: unknown): CreateUser {\n  const o = input as Record<string, unknown>;\n  if (typeof o?.name !== 'string' || typeof o?.age !== 'number') {\n    throw new Error('invalid body');\n  }\n  return { name: o.name, age: o.age };\n}\n\nconsole.log(parseCreateUser({ name: 'Sara', age: 25 })); // { name: 'Sara', age: 25 }\ntry { parseCreateUser({ name: 'Sara', age: '25' }); } catch (e) { console.log(e.message); } // invalid body\n// const x: CreateUser = { name: 'a', age: '5' }; // Error: Type 'string' is not assignable to type 'number'",
+            "try": {
+              "ar": "جرّب تبعت age كـ string.",
+              "en": "Try passing age as a string."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "API styles وـ microservices",
+            "en": "API styles and microservices"
+          },
+          "body": {
+            "ar": [
+              "**REST** هو الافتراضي. **GraphQL** يخلي العميل يطلب الـ fields اللي عايزها (يحل over/under-fetching) لكن بيضيف تعقيد (N+1, caching). **tRPC** ممتاز لو frontend و backend TypeScript في نفس الـ repo. **gRPC** للتواصل بين الخدمات.",
+              "**Monolith** الأول: أبسط في الـ deploy والـ debugging. روح لـ **microservices** لما فرق مستقلة أو أجزاء محتاجة تتحجم لوحدها تبرر التعقيد (شبكة، consistency، monitoring). **modular monolith** وسط ممتاز."
+            ],
+            "en": [
+              "**REST** is the default. **GraphQL** lets the client ask for exactly the fields it needs (fixing over/under-fetching) but adds complexity (N+1, caching). **tRPC** is great when frontend and backend are TypeScript in one repo. **gRPC** suits service-to-service calls.",
+              "Start with a **monolith**: simpler to deploy and debug. Move to **microservices** when independent teams or parts needing separate scaling justify the complexity (network, consistency, monitoring). A **modular monolith** is a great middle step."
+            ]
+          },
+          "tip": {
+            "ar": "\"إبدأ monolith\" إجابة ناضجة في الـ interviews.",
+            "en": "\"Start with a monolith\" is a mature interview answer."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Controller ← Service ← Repository.",
+          "DI بيسهّل الاختبار والتبديل.",
+          "TypeScript types بتتشال في runtime؛ اعمل validation.",
+          "Monolith أول، microservices لما تحتاج."
+        ],
+        "en": [
+          "Controller -> Service -> Repository.",
+          "DI makes testing and swapping easy.",
+          "TS types are erased at runtime; still validate.",
+          "Monolith first, microservices when you need them."
+        ]
+      },
+      "related": [
+        "node-l20",
+        "node-l09"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "node-c26",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Logging والـ observability والـ graceful shutdown",
+        "en": "Logging, observability and graceful shutdown"
+      },
+      "intro": {
+        "ar": "في production مش هتعمل debugger. اللي بيدلّك على المشكلة هو الـ logs والـ metrics والـ health checks.",
+        "en": "In production you cannot use a debugger. Logs, metrics, and health checks are what point you to the problem."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Structured logging",
+            "en": "Structured logging"
+          },
+          "body": {
+            "ar": [
+              "`console.log(\"user created \" + id)` صعب تبحث فيه. الأحسن logs بصيغة **JSON** (مكتبات: pino, winston) فيها level, time, message وحقول: `{\"level\":\"info\",\"userId\":42,\"msg\":\"order created\"}`.",
+              "استخدم levels: `error`, `warn`, `info`, `debug`. ولف كل request بـ **request id** (correlation id) يتكرر في كل log عشان تتبع request كامل. **متسجلش** passwords أو tokens أو بيانات شخصية."
+            ],
+            "en": [
+              "`console.log(\"user created \" + id)` is hard to search. Better to log **JSON** (libraries: pino, winston) with level, time, message, and fields: `{\"level\":\"info\",\"userId\":42,\"msg\":\"order created\"}`.",
+              "Use levels: `error`, `warn`, `info`, `debug`. Tag each request with a **request id** (correlation id) repeated in every log so you can follow one request. **Never log** passwords, tokens, or personal data."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a tiny structured logger with a child (request-scoped) logger\nfunction createLogger(base = {}, level = 'info') {\n  const order = ['debug', 'info', 'warn', 'error'];\n  const log = (lvl) => (msg, extra = {}) => {\n    if (order.indexOf(lvl) < order.indexOf(level)) return;\n    console.log(JSON.stringify({ level: lvl, msg, ...base, ...extra }));\n  };\n  return { debug: log('debug'), info: log('info'), warn: log('warn'), error: log('error'),\n           child: (b) => createLogger({ ...base, ...b }, level) };\n}\n\nconst logger = createLogger({ service: 'orders' });\nconst reqLog = logger.child({ reqId: 'a1b2' });\nreqLog.info('order created', { orderId: 7 });\n// {\"level\":\"info\",\"msg\":\"order created\",\"service\":\"orders\",\"reqId\":\"a1b2\",\"orderId\":7}\nreqLog.debug('hidden at info level');           // prints nothing\nreqLog.error('payment failed', { code: 'CARD_DECLINED' });",
+            "try": {
+              "ar": "غيّر level لـ debug.",
+              "en": "Change level to debug."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview اذكر correlation id — بيربط logs الخدمات المتعددة.",
+            "en": "In interviews, mention a correlation id; it ties logs across services."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Health checks و metrics",
+            "en": "Health checks and metrics"
+          },
+          "body": {
+            "ar": [
+              "اعمل endpoints: `/health/live` (العملية شغالة؟) و`/health/ready` (متصلة بالـ DB وجاهزة تاخد traffic؟). الـ orchestrator (Kubernetes/load balancer) بيستخدمهم عشان يوجّه الـ traffic ويعمل restart.",
+              "**Metrics** (Prometheus): عدد الـ requests، latency (p50/p95/p99)، error rate، heap size، event loop lag. و**tracing** (OpenTelemetry) بيتتبع request عبر خدمات. ثلاثتهم = logs + metrics + traces."
+            ],
+            "en": [
+              "Expose endpoints: `/health/live` (is the process up?) and `/health/ready` (connected to the DB and ready for traffic?). The orchestrator (Kubernetes/load balancer) uses them to route traffic and restart.",
+              "**Metrics** (Prometheus): request count, latency (p50/p95/p99), error rate, heap size, event loop lag. **Tracing** (OpenTelemetry) follows a request across services. Together: logs + metrics + traces."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: readiness depends on dependencies; liveness does not\nconst deps = { db: async () => true, redis: async () => false };\n\nasync function ready() {\n  const results = {};\n  for (const [name, check] of Object.entries(deps)) {\n    try { results[name] = (await check()) ? 'up' : 'down'; } catch { results[name] = 'down'; }\n  }\n  const ok = Object.values(results).every((v) => v === 'up');\n  return { status: ok ? 200 : 503, body: results };\n}\nconsole.log({ status: 200, body: 'alive' });  // liveness: always 200 if the process runs\nconsole.log(await ready());                   // { status: 503, body: { db: 'up', redis: 'down' } }",
+            "try": {
+              "ar": "خلّي redis يرجع true.",
+              "en": "Make redis return true."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Graceful shutdown",
+            "en": "Graceful shutdown"
+          },
+          "body": {
+            "ar": [
+              "لما الـ deploy يعمل restart بيبعت `SIGTERM`. لو العملية اتقتلت فجأة الـ requests الشغالة بتتقطع. الـ graceful shutdown: وقّف قبول connections جديدة (`server.close()`)، استنى الشغال يخلص، اقفل DB وRedis، وبعدين `process.exit(0)` مع timeout احتياطي."
+            ],
+            "en": [
+              "A deploy restart sends `SIGTERM`. If the process is killed abruptly in-flight requests are cut off. Graceful shutdown: stop accepting new connections (`server.close()`), wait for active ones, close DB and Redis, then `process.exit(0)` with a fallback timeout."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "const server = app.listen(3000);\n\nasync function shutdown(signal) {\n  console.log(signal, 'received, shutting down');\n  const force = setTimeout(() => process.exit(1), 10_000); // hard deadline\n  force.unref();\n  server.close(async () => {          // waits for in-flight requests\n    await db.end();\n    await redis.quit();\n    process.exit(0);\n  });\n}\nprocess.on('SIGTERM', () => shutdown('SIGTERM'));\nprocess.on('SIGINT', () => shutdown('SIGINT'));",
+            "try": {
+              "ar": "جرّب Ctrl+C أثناء request طويل.",
+              "en": "Press Ctrl+C during a long request."
+            }
+          },
+          "tip": {
+            "ar": "Docker بيبعت SIGTERM بس لو الـ process هو PID 1 صح؛ استخدم `CMD [\"node\", ...]` مش npm start.",
+            "en": "Docker only delivers SIGTERM properly to PID 1; use `CMD [\"node\", ...]`, not `npm start`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Logs بـ JSON وـ request id.",
+          "Liveness وReadiness منفصلين.",
+          "Logs + metrics + traces.",
+          "Graceful shutdown عند SIGTERM."
+        ],
+        "en": [
+          "JSON logs with a request id.",
+          "Separate liveness and readiness.",
+          "Logs + metrics + traces.",
+          "Graceful shutdown on SIGTERM."
+        ]
+      },
+      "related": [
+        "node-l13",
+        "node-l19"
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "node-c29",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Deployment: Docker و PM2 و CI/CD",
+        "en": "Deployment: Docker, PM2 and CI/CD"
+      },
+      "intro": {
+        "ar": "الكود اللي بيشتغل على جهازك مش كفاية؛ لازم يتشغل بنفس الشكل في أي سيرفر وبطريقة آمنة وقابلة للتكرار.",
+        "en": "Code that works on your machine is not enough; it must run the same everywhere, safely and repeatably."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Dockerfile لتطبيق Node",
+            "en": "A Dockerfile for a Node app"
+          },
+          "body": {
+            "ar": [
+              "الـ Docker بيحزّم التطبيق مع dependencies في **image**. أفضل ممارسات: image صغيرة (`node:22-alpine` أو slim)، **multi-stage build** (build مرحلة وruntime مرحلة)، نسخ `package*.json` الأول عشان layer الـ install يتخزن (cache)، تشغيل كـ user مش root."
+            ],
+            "en": [
+              "Docker packages the app with its dependencies into an **image**. Best practices: a small image (`node:22-alpine` or slim), a **multi-stage build** (a build stage and a runtime stage), copy `package*.json` first so the install layer is cached, and run as a non-root user."
+            ]
+          },
+          "example": {
+            "lang": "dockerfile",
+            "runnable": false,
+            "code": "FROM node:22-alpine AS build\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci\nCOPY . .\nRUN npm run build\n\nFROM node:22-alpine\nENV NODE_ENV=production\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci --omit=dev\nCOPY --from=build /app/dist ./dist\nUSER node\nEXPOSE 3000\nCMD [\"node\", \"dist/server.js\"]",
+            "try": {
+              "ar": "ضيف .dockerignore فيه node_modules و .env.",
+              "en": "Add a .dockerignore with node_modules and .env."
+            }
+          },
+          "tip": {
+            "ar": "`.dockerignore` ضروري؛ ومتحطش الأسرار جوه الـ image.",
+            "en": "`.dockerignore` is essential; never bake secrets into the image."
+          }
+        },
+        {
+          "heading": {
+            "ar": "PM2 والـ process managers",
+            "en": "PM2 and process managers"
+          },
+          "body": {
+            "ar": [
+              "من غير حاجة تشغّل Node، لو اتعمله crash مفيش حد هيرجّعه. **PM2** بيعمل restart تلقائي، cluster mode (instance لكل core)، logs، و zero-downtime reload. في Docker/Kubernetes الـ orchestrator هو اللي بيعمل ده فمش محتاج PM2."
+            ],
+            "en": [
+              "Without a supervisor, a crashed Node process stays dead. **PM2** auto-restarts, offers cluster mode (one instance per core), logs, and zero-downtime reload. In Docker/Kubernetes the orchestrator does this, so PM2 is unnecessary."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// ecosystem.config.cjs\nmodule.exports = {\n  apps: [{\n    name: 'orders-api',\n    script: 'dist/server.js',\n    instances: 'max',          // one per CPU core (cluster mode)\n    exec_mode: 'cluster',\n    max_memory_restart: '500M',\n    env: { NODE_ENV: 'production', PORT: 3000 },\n  }],\n};\n// pm2 start ecosystem.config.cjs && pm2 reload orders-api",
+            "try": {
+              "ar": "قارن ده بـ replicas في Kubernetes.",
+              "en": "Compare this with replicas in Kubernetes."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "12-factor و CI/CD و reverse proxy",
+            "en": "12-factor, CI/CD and reverse proxy"
+          },
+          "body": {
+            "ar": [
+              "مبادئ **12-factor** المهمة: الإعدادات في environment، logs لـ stdout، processes stateless (الحالة في DB/Redis)، dev/prod متشابهين، وـ graceful shutdown.",
+              "الـ **CI/CD**: كل push يشغّل الاختبارات، ولو نجحت يبني image ويـ deploy تلقائي (أو بعد موافقة). استراتيجيات: rolling update، blue/green، canary، وعندك دايماً طريقة **rollback** سريعة.",
+              "قدّام Node حط **reverse proxy** (Nginx أو load balancer): TLS، compression، static files، rate limiting. ولو ورا proxy اضبط `app.set(\"trust proxy\", 1)` عشان تاخد الـ IP الحقيقي."
+            ],
+            "en": [
+              "Key **12-factor** principles: config in the environment, logs to stdout, stateless processes (state in DB/Redis), dev/prod parity, and graceful shutdown.",
+              "**CI/CD**: every push runs the tests, and on success builds an image and deploys automatically (or after approval). Strategies: rolling update, blue/green, canary, and always a fast **rollback**.",
+              "Put a **reverse proxy** (Nginx or a load balancer) in front of Node for TLS, compression, static files, and rate limiting. Behind a proxy set `app.set(\"trust proxy\", 1)` to read the real client IP."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: why \"trust proxy\" matters - which IP do we see?\nfunction clientIp(req, trustProxy) {\n  const forwarded = req.headers['x-forwarded-for'];\n  return trustProxy && forwarded ? forwarded.split(',')[0].trim() : req.socketIp;\n}\nconst req = { socketIp: '10.0.0.5', headers: { 'x-forwarded-for': '203.0.113.9, 10.0.0.5' } };\n\nconsole.log(clientIp(req, false)); // 10.0.0.5   (the proxy's IP: rate limit hits everyone!)\nconsole.log(clientIp(req, true));  // 203.0.113.9 (the real client)",
+            "try": {
+              "ar": "لاحظ إن بدون trust proxy كل الناس بنفس الـ IP.",
+              "en": "Notice that without trust proxy everyone shares one IP."
+            }
+          },
+          "tip": {
+            "ar": "متفعّلش `trust proxy` لو مفيش proxy فعلاً؛ المستخدم يقدر يزوّر الـ header.",
+            "en": "Do not enable `trust proxy` without a real proxy; a client can forge the header."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Multi-stage Dockerfile وـ non-root user.",
+          "PM2 أو الـ orchestrator للـ restart والـ scale.",
+          "12-factor: config في env وlogs لـ stdout.",
+          "Reverse proxy مع trust proxy."
+        ],
+        "en": [
+          "Multi-stage Dockerfile and a non-root user.",
+          "PM2 or the orchestrator handles restart and scale.",
+          "12-factor: config in env, logs to stdout.",
+          "A reverse proxy with trust proxy."
+        ]
+      },
+      "related": [
+        "node-l14",
+        "node-l15"
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "node-c30",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Profiling وأداء الـ API",
+        "en": "Profiling and API performance"
+      },
+      "intro": {
+        "ar": "قبل ما تحسّن أي حاجة لازم تقيس. ودي الأدوات والتقنيات اللي بتغيّر أرقام الـ API فعلاً.",
+        "en": "Before optimizing you must measure. These are the tools and techniques that actually move API numbers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قيس الأول",
+            "en": "Measure first"
+          },
+          "body": {
+            "ar": [
+              "- `node --inspect` + Chrome DevTools: CPU profile وheap snapshot.",
+              "- `node --cpu-prof` بيطلّع ملف profile، و`clinic.js` أو `0x` بيعملوا flamegraph.",
+              "- Load testing: `autocannon` أو `k6` عشان تعرف الـ requests/sec والـ latency تحت ضغط.",
+              "قيس الـ **p95/p99 latency** مش المتوسط بس؛ المتوسط بيخبي الـ slow requests.",
+              "`performance.now()` و`console.time` مفيدين لقياس سريع جوه الكود."
+            ],
+            "en": [
+              "- `node --inspect` + Chrome DevTools: CPU profile and heap snapshot.",
+              "- `node --cpu-prof` writes a profile file, and `clinic.js` or `0x` produce flamegraphs.",
+              "- Load testing: `autocannon` or `k6` to learn requests/sec and latency under load.",
+              "Measure **p95/p99 latency**, not just the average; averages hide slow requests.",
+              "`performance.now()` and `console.time` are handy for quick measurements in code."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Percentiles tell the truth the average hides\nconst latencies = [20, 22, 21, 19, 23, 20, 22, 21, 20, 900]; // one very slow request\nconst avg = latencies.reduce((a, b) => a + b) / latencies.length;\nconst sorted = [...latencies].sort((a, b) => a - b);\nconst pct = (p) => sorted[Math.ceil((p / 100) * sorted.length) - 1];\n\nconsole.log('avg:', avg);        // avg: 108.8\nconsole.log('p50:', pct(50));    // p50: 21\nconsole.log('p99:', pct(99));    // p99: 900",
+            "try": {
+              "ar": "شيل الـ 900 وشوف الفرق.",
+              "en": "Remove the 900 and compare."
+            }
+          },
+          "tip": {
+            "ar": "حسّن الـ bottleneck اللي اتقاس مش اللي إنت متخيله.",
+            "en": "Fix the measured bottleneck, not the imagined one."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تحسينات الـ API",
+            "en": "API optimizations"
+          },
+          "body": {
+            "ar": [
+              "- **Compression** (gzip/brotli) للـ responses الكبيرة، غالباً على الـ proxy.",
+              "- **Pagination** وحدّد الـ fields المرجّعة؛ متجيبش جدول كامل.",
+              "- **Indexes** وتجنّب N+1.",
+              "- شغل متوازي بـ `Promise.all` للـ calls المستقلة.",
+              "- **HTTP caching** (`Cache-Control`, `ETag`) و Redis.",
+              "- **Keep-alive** connections و `undici` للـ outgoing requests."
+            ],
+            "en": [
+              "- **Compression** (gzip/brotli) for large responses, often at the proxy.",
+              "- **Pagination** and limit returned fields; never return a whole table.",
+              "- **Indexes** and avoiding N+1.",
+              "- Parallel work with `Promise.all` for independent calls.",
+              "- **HTTP caching** (`Cache-Control`, `ETag`) and Redis.",
+              "- **Keep-alive** connections and `undici` for outgoing requests."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst getUser = async () => { await sleep(100); return 'user'; };\nconst getOrders = async () => { await sleep(100); return ['o1']; };\nconst getRecs = async () => { await sleep(100); return ['r1']; };\n\nlet t = performance.now();\nawait getUser(); await getOrders(); await getRecs();                 // sequential: ~300ms\nconsole.log('sequential ms ~', Math.round((performance.now() - t) / 100) * 100); // 300\n\nt = performance.now();\nawait Promise.all([getUser(), getOrders(), getRecs()]);              // parallel: ~100ms\nconsole.log('parallel ms ~', Math.round((performance.now() - t) / 100) * 100);   // 100",
+            "try": {
+              "ar": "ضيف call رابع.",
+              "en": "Add a fourth call."
+            }
+          },
+          "tip": {
+            "ar": "لو الـ calls معتمدة على بعض مينفعش Promise.all؛ متوازي بس للمستقل.",
+            "en": "If calls depend on each other you cannot use Promise.all; parallelize only independent ones."
+          }
+        },
+        {
+          "heading": {
+            "ar": "HTTP caching والـ ETag",
+            "en": "HTTP caching and ETag"
+          },
+          "body": {
+            "ar": [
+              "`Cache-Control: max-age=60` بيخلي المتصفح/الـ CDN يحتفظ بالرد. **ETag** هو بصمة للـ response: العميل يبعتها في `If-None-Match` والسيرفر يرد `304 Not Modified` من غير body لو لسه زي ما هو، فتوفر bandwidth."
+            ],
+            "en": [
+              "`Cache-Control: max-age=60` lets the browser/CDN keep the response. An **ETag** is a fingerprint of the response: the client sends it in `If-None-Match` and the server answers `304 Not Modified` with no body if nothing changed, saving bandwidth."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: conditional GET with an ETag\nconst etagOf = (body) => {\n  let x = 0;\n  for (const ch of JSON.stringify(body)) x = (x * 31 + ch.charCodeAt(0)) >>> 0;\n  return '\"' + x.toString(16) + '\"';\n};\n\nfunction handle(req, data) {\n  const etag = etagOf(data);\n  if (req.headers['if-none-match'] === etag) return { status: 304 };\n  return { status: 200, headers: { ETag: etag }, body: data };\n}\n\nconst first = handle({ headers: {} }, { id: 1, name: 'Ali' });\nconsole.log(first.status, first.headers.ETag);   // 200 \"ba19fb07\"\nconst second = handle({ headers: { 'if-none-match': first.headers.ETag } }, { id: 1, name: 'Ali' });\nconsole.log(second.status);                      // 304\nconst third = handle({ headers: { 'if-none-match': first.headers.ETag } }, { id: 1, name: 'Changed' });\nconsole.log(third.status);                       // 200 (data changed)",
+            "try": {
+              "ar": "غيّر الـ data وشوف 200.",
+              "en": "Change the data to get 200."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "قيس بـ profiler وload test والـ percentiles.",
+          "Promise.all للـ calls المستقلة.",
+          "Index وpagination وcaching.",
+          "ETag/304 بيوفر bandwidth."
+        ],
+        "en": [
+          "Measure with a profiler, load tests, and percentiles.",
+          "Promise.all for independent calls.",
+          "Index, paginate, and cache.",
+          "ETag/304 saves bandwidth."
+        ]
+      },
+      "related": [
+        "node-l19",
+        "node-l04"
+      ],
+      "part": "p9"
     },
     {
       "id": "node-c13",
@@ -1477,7 +3411,123 @@
       "related": [
         "node-l19",
         "node-l20"
-      ]
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "node-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Scaling: Cluster و Worker Threads",
+        "en": "Scaling: Cluster and Worker Threads"
+      },
+      "intro": {
+        "ar": "Node بيستخدم core واحد افتراضياً. عشان تستغل الجهاز كله أو تعمل حسابات تقيلة محتاج Cluster أو Workers.",
+        "en": "Node uses one core by default. To use the whole machine or run heavy computation you need Cluster or Workers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Cluster module",
+            "en": "The Cluster module"
+          },
+          "body": {
+            "ar": [
+              "الـ Cluster بيعمل **عدة processes** (workers) من نفس التطبيق، كل واحد على core، وكلهم بيشاركوا نفس الـ port. الـ primary process بيوزّع الـ connections (round-robin على Linux).",
+              "كل worker له ذاكرته الخاصة، يعني مفيش state مشترك: استخدم Redis أو DB لو محتاج تشارك."
+            ],
+            "en": [
+              "Cluster forks **multiple processes** (workers) of the same app, one per core, all sharing the same port. The primary process distributes connections (round-robin on Linux).",
+              "Each worker has its own memory, so no shared state: use Redis or a DB to share."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import cluster from 'node:cluster';\nimport http from 'node:http';\nimport { availableParallelism } from 'node:os';\n\nif (cluster.isPrimary) {\n  for (let i = 0; i < availableParallelism(); i++) cluster.fork();\n  cluster.on('exit', (worker) => {\n    console.log('worker', worker.process.pid, 'died, restarting');\n    cluster.fork();\n  });\n} else {\n  http.createServer((req, res) => res.end('handled by ' + process.pid)).listen(3000);\n}",
+            "try": {
+              "ar": "افتح localhost:3000 كذا مرة وراقب الـ pid.",
+              "en": "Hit localhost:3000 several times and watch the pid."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Worker Threads",
+            "en": "Worker Threads"
+          },
+          "body": {
+            "ar": [
+              "الـ Worker Threads بتشغّل JS في **thread** منفصل جوه نفس الـ process. بتناسب الـ CPU-bound (ضغط صور، حسابات، parsing تقيل) لأن الـ thread الرئيسي بيفضل حر.",
+              "الاتصال بالرسائل (`postMessage`)، وممكن تشارك ذاكرة بـ `SharedArrayBuffer`.",
+              "- Cluster: processes، لزيادة الـ throughput للـ I/O (scale الـ server).",
+              "- Workers: threads، لحسابات تقيلة من غير ما تعطّل الـ event loop."
+            ],
+            "en": [
+              "Worker Threads run JS in a separate **thread** inside the same process. They suit CPU-bound work (image processing, calculation, heavy parsing) because the main thread stays free.",
+              "They communicate by messages (`postMessage`) and can share memory with `SharedArrayBuffer`.",
+              "- Cluster: processes, to raise I/O throughput (scale the server).",
+              "- Workers: threads, for heavy computation without blocking the event loop."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// main.js\nimport { Worker } from 'node:worker_threads';\nconst worker = new Worker('./fib-worker.js', { workerData: 40 });\nworker.on('message', (result) => console.log('fib(40) =', result)); // fib(40) = 102334155\n\n// fib-worker.js\nimport { parentPort, workerData } from 'node:worker_threads';\nconst fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));\nparentPort.postMessage(fib(workerData));",
+            "try": {
+              "ar": "اشغّل الـ server وبعدين اطلب route تاني أثناء الحساب.",
+              "en": "Run it inside a server and hit another route during the calculation."
+            }
+          },
+          "tip": {
+            "ar": "الـ pool: متعملش Worker جديد لكل request، استخدم pool زي piscina.",
+            "en": "Use a pool: do not spawn a Worker per request; use something like piscina."
+          }
+        },
+        {
+          "heading": {
+            "ar": "محاكاة: round-robin بين workers",
+            "en": "Simulation: round-robin between workers"
+          },
+          "body": {
+            "ar": [
+              "ده الشكل المبسط للي الـ primary بيعمله:"
+            ],
+            "en": [
+              "A simplified view of what the primary does:"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: primary distributes connections round-robin\nconst workers = ['worker-1', 'worker-2', 'worker-3'];\nlet next = 0;\nconst dispatch = (req) => workers[next++ % workers.length] + ' <- ' + req;\n['/a', '/b', '/c', '/d'].forEach((r) => console.log(dispatch(r)));\n// worker-1 <- /a\n// worker-2 <- /b\n// worker-3 <- /c\n// worker-1 <- /d",
+            "try": {
+              "ar": "اشطب worker وشوف التوزيع.",
+              "en": "Remove a worker and see the distribution."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Cluster = processes متعددة",
+          "Workers = threads للـ CPU",
+          "الـ workers في Cluster مش بتشارك ذاكرة",
+          "استخدم pool للـ workers"
+        ],
+        "en": [
+          "Cluster = multiple processes",
+          "Workers = threads for CPU work",
+          "Cluster workers do not share memory",
+          "Use a pool of workers"
+        ]
+      },
+      "related": [
+        "node-l14",
+        "node-l15",
+        "node-l02"
+      ],
+      "part": "p9"
     }
   ]
 }

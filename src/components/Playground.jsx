@@ -21,6 +21,7 @@ const LANG_LABEL = {
   dockerfile: 'Dockerfile',
   json: 'JSON',
   ini: 'INI',
+  toml: 'TOML',
 };
 
 const LINE_STYLE = {

@@ -4,6 +4,71 @@
     "ar": "React Native بيخليك تبني تطبيقات iOS و Android بـ JavaScript و React وبـ UI native حقيقي. الكورس ده بياخدك من الفكرة والأدوات (Expo, Metro, Hermes) للمكونات والـ layout والتنقل والـ state والـ native، لحد الأداء والأنيميشن والـ testing والنشر.",
     "en": "React Native lets you build iOS and Android apps with JavaScript and React and real native UI. This course goes from the idea and tooling (Expo, Metro, Hermes) through components, layout, navigation, state and native features, up to performance, animation, testing and release."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "الأساسيات",
+        "en": "Fundamentals"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الواجهة والتفاعل",
+        "en": "UI and interaction"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "التنقل ودورة الحياة",
+        "en": "Navigation and lifecycle"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "الـ state والداتا",
+        "en": "State and data"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "إمكانيات الجهاز والـ native",
+        "en": "Device features and native code"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "المعمارية الجديدة والأداء والأنيميشن",
+        "en": "New Architecture, performance and animation"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "الجودة والأمان",
+        "en": "Quality and security"
+      }
+    },
+    {
+      "id": "p8",
+      "title": {
+        "ar": "معمارية التطبيق",
+        "en": "App architecture"
+      }
+    },
+    {
+      "id": "p9",
+      "title": {
+        "ar": "البناء والإصدار والصيانة",
+        "en": "Build, release and maintenance"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "rn-c01",
@@ -97,7 +162,8 @@
       "related": [
         "rn-l01",
         "rn-l02"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "rn-c02",
@@ -211,7 +277,100 @@
         "rn-l03",
         "rn-l05",
         "rn-l06"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "rn-c14",
+      "level": "intermediate",
+      "title": {
+        "ar": "TypeScript مع React Native",
+        "en": "TypeScript with React Native"
+      },
+      "intro": {
+        "ar": "TypeScript بيمسك أخطاء الـ props والـ navigation قبل ما التطبيق يتشغل على الموبايل، وده بيوفر وقت كبير في التجربة على الأجهزة.",
+        "en": "TypeScript catches prop and navigation mistakes before the app runs on a device, which saves a lot of time."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تايب للـ props والـ styles",
+            "en": "Typing props and styles"
+          },
+          "body": {
+            "ar": [
+              "الـ component بياخد props، فاعمل لها `type` واضح. للـ styles استخدم `ViewStyle` و `TextStyle` و `StyleProp` لو بتستقبل `style` من بره.",
+              "لو الـ prop اختياري حطه بـ `?` وادّيله default في الـ destructuring. وللـ children استخدم `ReactNode`."
+            ],
+            "en": [
+              "Give every component a clear `type` for its props. For styles use `ViewStyle`, `TextStyle` and `StyleProp` when you accept a `style` from the parent.",
+              "Mark optional props with `?` and give a default when destructuring. Use `ReactNode` for children."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Types are stripped here, but this is how you write them in a real RN file\ntype ButtonProps = {\n  title: string;\n  variant?: 'primary' | 'danger';\n  onPress: () => void;\n};\n\nconst colors = { primary: '#2563eb', danger: '#dc2626' } as const;\n\nfunction describeButton({ title, variant = 'primary', onPress }: ButtonProps) {\n  onPress();\n  return title + ' uses ' + colors[variant];\n}\n\nconsole.log(describeButton({ title: 'Save', onPress: () => console.log('pressed') }));\n// pressed\n// Save uses #2563eb\n// describeButton({ title: 'Save', variant: 'green', onPress() {} });\n// ❌ Error: Type '\"green\"' is not assignable to type '\"primary\" | \"danger\"'",
+            "try": {
+              "ar": "جرب تشيل الـ default وشوف إزاي variant بيبقى undefined.",
+              "en": "Try removing the default and see how variant becomes undefined."
+            }
+          },
+          "tip": {
+            "ar": "استخدم union types بدل string عشان الـ editor يقترح عليك القيم.",
+            "en": "Prefer union types over plain string so the editor autocompletes values."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تايب للـ navigation والـ API",
+            "en": "Typing navigation and API data"
+          },
+          "body": {
+            "ar": [
+              "مع Expo Router تقدر تفعّل `typedRoutes` فتبقى الـ href معمولة check. ومع React Navigation بتعرّف `ParamList` لكل stack وبتديها لـ `NativeStackScreenProps`.",
+              "للـ API الأفضل تعمل type لكل response، ومع `zod` تقدر تعمل validation وقت التشغيل وتطلّع الـ type منه، لأن TypeScript بيختفي وقت الـ runtime ومش بيحميك من داتا غلط جاية من السيرفر."
+            ],
+            "en": [
+              "With Expo Router you can enable `typedRoutes` so every href is checked. With React Navigation you define a `ParamList` per stack and pass it to `NativeStackScreenProps`.",
+              "For APIs, type each response; with `zod` you can validate at runtime and infer the type, because TypeScript disappears at runtime and cannot protect you from bad data from the server."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: a tiny runtime validator like zod, narrowing unknown data\ntype User = { id: number; name: string };\n\nfunction parseUser(data: unknown): User {\n  const d = data as Record<string, unknown>;\n  if (typeof d?.id !== 'number' || typeof d?.name !== 'string') {\n    throw new Error('Invalid user payload');\n  }\n  return { id: d.id, name: d.name };\n}\n\nconsole.log(parseUser({ id: 1, name: 'Sara' })); // { id: 1, name: 'Sara' }\ntry {\n  parseUser({ id: '1' });\n} catch (e) {\n  console.log((e as Error).message); // Invalid user payload\n}",
+            "try": {
+              "ar": "غيّر الـ payload وشوف الـ error.",
+              "en": "Change the payload and watch the error."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: قول إن الـ type بيحمي وقت الكتابة، والـ validation بيحمي وقت التشغيل.",
+            "en": "In an interview: types protect at compile time, validation protects at runtime."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "عرّف type للـ props وللـ style المستلم",
+          "استخدم union types بدل strings",
+          "فعّل typedRoutes أو ParamList للـ navigation",
+          "اعمل validation للداتا الجاية من السيرفر"
+        ],
+        "en": [
+          "Type props and incoming styles",
+          "Prefer union types over strings",
+          "Use typedRoutes or ParamList for navigation",
+          "Validate data coming from the server"
+        ]
+      },
+      "related": [
+        "rn-l15",
+        "rn-l16",
+        "rn-l27"
+      ],
+      "part": "p1"
     },
     {
       "id": "rn-c03",
@@ -297,7 +456,97 @@
       "related": [
         "rn-l07",
         "rn-l08"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "rn-c15",
+      "level": "basics",
+      "title": {
+        "ar": "مكوّنات UI مهمة تانية",
+        "en": "More built-in UI components"
+      },
+      "intro": {
+        "ar": "فيه مكوّنات جاهزة زي `Modal` و `ActivityIndicator` و `RefreshControl` بتتكرر في كل تطبيق تقريباً، ولازم تعرفها.",
+        "en": "Components like `Modal`, `ActivityIndicator` and `RefreshControl` appear in almost every app, so know them well."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Modal و ActivityIndicator و Switch",
+            "en": "Modal, ActivityIndicator and Switch"
+          },
+          "body": {
+            "ar": [
+              "`Modal` بيعرض محتوى فوق الشاشة كلها، وبتتحكم فيه بـ `visible` و `onRequestClose` (مهم لزرار الرجوع في Android). `ActivityIndicator` هو spinner جاهز، و `Switch` هو toggle native.",
+              "كل واحد منهم controlled: الـ state عندك إنت وبتبعته كـ prop."
+            ],
+            "en": [
+              "`Modal` shows content above the whole screen; control it with `visible` and `onRequestClose` (needed for the Android back button). `ActivityIndicator` is a ready spinner and `Switch` is a native toggle.",
+              "All of them are controlled: you own the state and pass it as a prop."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { Modal, Pressable, Switch, Text, View, ActivityIndicator } from 'react-native';\n\nfunction App() {\n  const [open, setOpen] = useState(false);\n  const [notify, setNotify] = useState(true);\n  return (\n    <View style={{ padding: 20, gap: 12 }}>\n      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>\n        <Text>Notifications</Text>\n        <Switch value={notify} onValueChange={setNotify} />\n      </View>\n      <ActivityIndicator size=\"small\" />\n      <Pressable onPress={() => setOpen(true)}><Text>Open modal</Text></Pressable>\n      <Modal visible={open} transparent animationType=\"fade\" onRequestClose={() => setOpen(false)}>\n        <View style={{ flex: 1, justifyContent: 'center', backgroundColor: 'rgba(0,0,0,0.4)' }}>\n          <View style={{ backgroundColor: 'white', margin: 24, padding: 20, borderRadius: 12 }}>\n            <Text>Hello from the modal</Text>\n            <Pressable onPress={() => setOpen(false)}><Text>Close</Text></Pressable>\n          </View>\n        </View>\n      </Modal>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "افتح الـ modal واقفله.",
+              "en": "Open and close the modal."
+            }
+          },
+          "tip": {
+            "ar": "لازم `onRequestClose` على Android وإلا زرار الرجوع مش هيقفل الـ modal.",
+            "en": "Always set `onRequestClose` or the Android back button will not close the modal."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Pull to refresh و KeyboardAvoidingView و StatusBar",
+            "en": "Pull to refresh, KeyboardAvoidingView and StatusBar"
+          },
+          "body": {
+            "ar": [
+              "في `FlatList` بتستخدم `refreshing` + `onRefresh` للـ pull to refresh، وفي `ScrollView` بتستخدم `RefreshControl` في prop اسمه `refreshControl`. `KeyboardAvoidingView` بيزق المحتوى فوق الكيبورد، وبتحدد `behavior` حسب الـ platform.",
+              "`StatusBar` بيتحكم في لون وستايل شريط الحالة، و `SafeAreaView` من `react-native-safe-area-context` بيحمي من الـ notch."
+            ],
+            "en": [
+              "In `FlatList` use `refreshing` + `onRefresh` for pull to refresh; in a `ScrollView` pass a `RefreshControl` to the `refreshControl` prop. `KeyboardAvoidingView` pushes content above the keyboard; choose `behavior` per platform.",
+              "`StatusBar` controls the status bar style and colour, and `SafeAreaView` from `react-native-safe-area-context` protects against the notch."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { FlatList, Text, View } from 'react-native';\n\nfunction App() {\n  const [items, setItems] = useState(['A', 'B', 'C']);\n  const [refreshing, setRefreshing] = useState(false);\n\n  const onRefresh = () => {\n    setRefreshing(true);\n    setTimeout(() => {\n      setItems(prev => [...prev, 'New ' + prev.length]);\n      setRefreshing(false);\n    }, 600);\n  };\n\n  return (\n    <View style={{ height: 220 }}>\n      <FlatList\n        data={items}\n        keyExtractor={x => x}\n        refreshing={refreshing}\n        onRefresh={onRefresh}\n        renderItem={({ item }) => <Text style={{ padding: 12 }}>{item}</Text>}\n      />\n    </View>\n  );\n}",
+            "try": {
+              "ar": "اسحب لتحت (في الموبايل الحقيقي) وشوف العنصر الجديد.",
+              "en": "Pull down on a real device and see the new item appear."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`Modal` محتاج `onRequestClose`",
+          "`ActivityIndicator` و `Switch` جاهزين و controlled",
+          "`refreshing` + `onRefresh` للـ pull to refresh",
+          "`KeyboardAvoidingView` حسب الـ platform"
+        ],
+        "en": [
+          "`Modal` needs `onRequestClose`",
+          "`ActivityIndicator` and `Switch` are ready and controlled",
+          "`refreshing` + `onRefresh` give pull to refresh",
+          "`KeyboardAvoidingView` depends on platform"
+        ]
+      },
+      "related": [
+        "rn-l07",
+        "rn-l11",
+        "rn-l12",
+        "rn-l14"
+      ],
+      "part": "p1"
     },
     {
       "id": "rn-c04",
@@ -385,7 +634,8 @@
       "related": [
         "rn-l09",
         "rn-l14"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "rn-c05",
@@ -494,7 +744,267 @@
       "related": [
         "rn-l10",
         "rn-l12"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "rn-c18",
+      "level": "intermediate",
+      "title": {
+        "ar": "الفورم والـ validation",
+        "en": "Forms and validation"
+      },
+      "intro": {
+        "ar": "الفورم الحقيقي فيه validation وأخطاء وحالة submitting. بدل ما تكتب كل ده بإيدك استخدم مكتبة زي `react-hook-form`.",
+        "en": "Real forms need validation, errors and a submitting state. Instead of hand-writing all of it, use a library such as `react-hook-form`."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الفورم الـ controlled بإيدك",
+            "en": "A hand-written controlled form"
+          },
+          "body": {
+            "ar": [
+              "الأساس إن كل `TextInput` له `value` و `onChangeText`، وبتجمع القيم والأخطاء في state. الـ validation بيتعمل وقت الـ submit، وممكن عند الـ blur كمان.",
+              "ركّز على: لا تعرض الخطأ قبل ما المستخدم يلمس الحقل، وعطّل الزرار أثناء الإرسال علشان مايتبعتش مرتين."
+            ],
+            "en": [
+              "The base is that each `TextInput` has `value` and `onChangeText`, and you hold values and errors in state. Validate on submit, and optionally on blur.",
+              "Do not show an error before the user touched the field, and disable the button while submitting to avoid double sends."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { Pressable, Text, TextInput, View } from 'react-native';\n\nfunction validate(v) {\n  const e = {};\n  if (!/^\\S+@\\S+\\.\\S+$/.test(v.email)) e.email = 'Invalid email';\n  if (v.password.length < 6) e.password = 'Min 6 characters';\n  return e;\n}\n\nfunction App() {\n  const [values, setValues] = useState({ email: '', password: '' });\n  const [errors, setErrors] = useState({});\n  const [done, setDone] = useState(false);\n\n  const submit = () => {\n    const e = validate(values);\n    setErrors(e);\n    setDone(Object.keys(e).length === 0);\n  };\n\n  return (\n    <View style={{ padding: 16, gap: 8 }}>\n      <TextInput placeholder=\"Email\" autoCapitalize=\"none\" value={values.email}\n        onChangeText={t => setValues({ ...values, email: t })} style={{ borderWidth: 1, padding: 8 }} />\n      {errors.email && <Text style={{ color: 'red' }}>{errors.email}</Text>}\n      <TextInput placeholder=\"Password\" secureTextEntry value={values.password}\n        onChangeText={t => setValues({ ...values, password: t })} style={{ borderWidth: 1, padding: 8 }} />\n      {errors.password && <Text style={{ color: 'red' }}>{errors.password}</Text>}\n      <Pressable onPress={submit}><Text>Submit</Text></Pressable>\n      {done && <Text>Valid!</Text>}\n    </View>\n  );\n}",
+            "try": {
+              "ar": "ادخل إيميل غلط وباسورد قصير.",
+              "en": "Enter a bad email and a short password."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "react-hook-form و zod",
+            "en": "react-hook-form and zod"
+          },
+          "body": {
+            "ar": [
+              "على الموبايل `react-hook-form` بيستخدم `Controller` لأن الـ `TextInput` مش input عادي. الميزة: بيقلل الـ re-renders لأنه ما بيخزنش كل ضغطة في state عندك، وبيدمج مع `zod` عن طريق `zodResolver` علشان schema واحد للـ validation والـ types.",
+              "نصيحة UX: خلّي `returnKeyType=\"next\"` وانقل الـ focus للحقل اللي بعده بـ `ref`، ونفّذ submit من آخر حقل."
+            ],
+            "en": [
+              "On mobile `react-hook-form` uses `Controller` because `TextInput` is not a DOM input. Its benefit is fewer re-renders since it does not store each keystroke in your state, and it integrates with `zod` through `zodResolver` so one schema gives validation and types.",
+              "UX tip: use `returnKeyType=\"next\"`, move focus to the next field with a `ref`, and submit from the last field."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable): react-hook-form + zod\nimport { useForm, Controller } from 'react-hook-form';\nimport { zodResolver } from '@hookform/resolvers/zod';\nimport { z } from 'zod';\n\nconst schema = z.object({\n  email: z.string().email(),\n  password: z.string().min(6),\n});\ntype FormData = z.infer<typeof schema>;\n\nexport function LoginForm() {\n  const { control, handleSubmit, formState: { errors, isSubmitting } } =\n    useForm<FormData>({ resolver: zodResolver(schema) });\n\n  return (\n    <Controller control={control} name=\"email\"\n      render={({ field: { value, onChange, onBlur } }) => (\n        <TextInput value={value} onChangeText={onChange} onBlur={onBlur} />\n      )} />\n  );\n}",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كل input له value و onChangeText",
+          "اعرض الأخطاء بعد اللمس مش قبله",
+          "عطّل الزرار أثناء الإرسال",
+          "react-hook-form + zod = schema واحد"
+        ],
+        "en": [
+          "Each input has value and onChangeText",
+          "Show errors after touch, not before",
+          "Disable the button while submitting",
+          "react-hook-form + zod gives one schema"
+        ]
+      },
+      "related": [
+        "rn-l12",
+        "rn-l17"
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "rn-c16",
+      "level": "intermediate",
+      "title": {
+        "ar": "تصميم متجاوب، Dark mode وTheming",
+        "en": "Responsive design, dark mode and theming"
+      },
+      "intro": {
+        "ar": "الموبايلات والتابلت بأحجام مختلفة، والمستخدم ممكن يفعّل الـ dark mode. التطبيق الشاطر بيتأقلم مع الاتنين.",
+        "en": "Phones and tablets differ in size, and users may enable dark mode. A good app adapts to both."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الحجم والاتجاه",
+            "en": "Size and orientation"
+          },
+          "body": {
+            "ar": [
+              "استخدم `useWindowDimensions` بدل `Dimensions.get` لأنه بيتحدّث لما الشاشة تتدور أو تتغير في الـ split view. اعتمد على النِسب و `flex` أكتر من الأرقام الثابتة.",
+              "للتابلت اعمل breakpoint بسيط: لو العرض أكبر من 600 اعرض 3 أعمدة بدل 2."
+            ],
+            "en": [
+              "Use `useWindowDimensions` instead of `Dimensions.get` because it updates on rotation and split view. Prefer ratios and `flex` over fixed numbers.",
+              "For tablets add a simple breakpoint: if width is above 600 show 3 columns instead of 2."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { Text, View, useWindowDimensions } from 'react-native';\n\nfunction App() {\n  const { width } = useWindowDimensions();\n  const columns = width > 600 ? 3 : 2;\n  return (\n    <View style={{ padding: 12 }}>\n      <Text>Width: {Math.round(width)} - columns: {columns}</Text>\n      <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>\n        {Array.from({ length: 6 }, (_, i) => (\n          <View key={i} style={{ width: (100 / columns) + '%', padding: 4 }}>\n            <View style={{ height: 50, backgroundColor: '#93c5fd' }} />\n          </View>\n        ))}\n      </View>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "صغّر عرض نافذة المتصفح.",
+              "en": "Resize the browser window."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Dark mode و theme",
+            "en": "Dark mode and themes"
+          },
+          "body": {
+            "ar": [
+              "`useColorScheme()` بيرجّع `light` أو `dark` حسب إعدادات الجهاز. حط الألوان في object للـ theme واختار منه، وماتكتبش ألوان hardcoded في كل component.",
+              "ولو عايز المستخدم يختار بنفسه، خزّن اختياره (في AsyncStorage) واعمل Context يوزّع الـ theme. تأكد كمان من `userInterfaceStyle` في `app.json` وإلا الـ dark mode مش هيشتغل."
+            ],
+            "en": [
+              "`useColorScheme()` returns `light` or `dark` from device settings. Keep colours in a theme object and pick from it instead of hardcoding colours in every component.",
+              "If users can choose themselves, persist the choice (AsyncStorage) and share the theme through Context. Also set `userInterfaceStyle` in `app.json` or dark mode will not follow the system."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { Pressable, Text, View } from 'react-native';\n\nconst themes = {\n  light: { bg: '#ffffff', text: '#111827' },\n  dark: { bg: '#111827', text: '#f9fafb' },\n};\n\nfunction App() {\n  // In a real app: const system = useColorScheme();\n  const [mode, setMode] = useState('light');\n  const t = themes[mode];\n  return (\n    <View style={{ backgroundColor: t.bg, padding: 20 }}>\n      <Text style={{ color: t.text, marginBottom: 12 }}>Current theme: {mode}</Text>\n      <Pressable onPress={() => setMode(mode === 'light' ? 'dark' : 'light')}>\n        <Text style={{ color: t.text, textDecorationLine: 'underline' }}>Toggle theme</Text>\n      </Pressable>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "اضغط Toggle.",
+              "en": "Press Toggle."
+            }
+          },
+          "tip": {
+            "ar": "لا تحط لون أسود ثابت للنص، دايماً من الـ theme.",
+            "en": "Never hardcode black text; always read from the theme."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`useWindowDimensions` بيتحدّث تلقائي",
+          "استخدم flex ونسب بدل أرقام ثابتة",
+          "`useColorScheme` لقراءة الـ dark mode",
+          "ركّز الألوان في theme واحد"
+        ],
+        "en": [
+          "`useWindowDimensions` updates automatically",
+          "Use flex and ratios, not fixed numbers",
+          "`useColorScheme` reads dark mode",
+          "Centralise colours in one theme"
+        ]
+      },
+      "related": [
+        "rn-l08",
+        "rn-l09",
+        "rn-l14"
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "rn-c28",
+      "level": "intermediate",
+      "title": {
+        "ar": "إمكانية الوصول والتدويل وRTL",
+        "en": "Accessibility, i18n and RTL"
+      },
+      "intro": {
+        "ar": "لو التطبيق بيخدم مستخدمين عرب لازم يدعم RTL والترجمة، ولازم يبقى مناسب لقارئات الشاشة. دي حاجات بيتسأل عنها كتير.",
+        "en": "If your app serves Arabic users it must support RTL and translation, and work with screen readers. These come up often."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Accessibility",
+            "en": "Accessibility"
+          },
+          "body": {
+            "ar": [
+              "الـ screen readers (VoiceOver و TalkBack) بتقرا الـ props دي: `accessible` و `accessibilityLabel` و `accessibilityRole` و `accessibilityState` و `accessibilityHint`. الأزرار اللي فيها أيقونة بس لازم label.",
+              "وخلّي حجم الضغط 44x44 على الأقل (`hitSlop`)، وسيب الخطوط تتكبر مع إعدادات النظام (`allowFontScaling`)، وماتعتمدش على اللون وحده لنقل المعنى."
+            ],
+            "en": [
+              "Screen readers (VoiceOver, TalkBack) read these props: `accessible`, `accessibilityLabel`, `accessibilityRole`, `accessibilityState` and `accessibilityHint`. Icon-only buttons need a label.",
+              "Keep touch targets at least 44x44 (`hitSlop`), let fonts scale with system settings (`allowFontScaling`), and do not rely on colour alone to convey meaning."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { Pressable, Text, View } from 'react-native';\n\nfunction App() {\n  const [liked, setLiked] = useState(false);\n  return (\n    <View style={{ padding: 24 }}>\n      <Pressable\n        accessibilityRole=\"button\"\n        accessibilityLabel={liked ? 'Remove from favourites' : 'Add to favourites'}\n        accessibilityState={{ selected: liked }}\n        hitSlop={12}\n        onPress={() => setLiked(!liked)}\n        style={{ width: 44, height: 44, alignItems: 'center', justifyContent: 'center' }}\n      >\n        <Text style={{ fontSize: 24 }}>{liked ? '♥' : '♡'}</Text>\n      </Pressable>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "زرار القلب ليه label بيتغير.",
+              "en": "The heart button has a label that changes."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "RTL والترجمة",
+            "en": "RTL and translation"
+          },
+          "body": {
+            "ar": [
+              "للعربي: `I18nManager.forceRTL(true)` ثم إعادة تشغيل التطبيق (في Expo `expo-localization` + `supportsRTL: true` في الـ config). مع RTL الـ Flexbox بيتعكس تلقائي، فاستخدم `start` و `end` (`marginStart`, `paddingEnd`) بدل `left` و `right`.",
+              "للترجمة استخدم `i18next` مع `react-i18next` و `expo-localization` لقراءة لغة الجهاز. وماتكتبش نصوص في الكود، حطها في ملفات ترجمة، وانتبه للـ plurals والتواريخ والأرقام (`Intl`)."
+            ],
+            "en": [
+              "For Arabic: `I18nManager.forceRTL(true)` then restart the app (in Expo use `expo-localization` and `supportsRTL: true` in config). With RTL, flexbox reverses automatically, so use `start` and `end` (`marginStart`, `paddingEnd`) instead of `left` and `right`.",
+              "For translation use `i18next` with `react-i18next` and `expo-localization` to read the device language. Keep strings in translation files, not code, and watch plurals, dates and numbers (`Intl`)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a tiny translate function with interpolation\nconst dict = {\n  en: { hello: 'Hello {{name}}', items: '{{n}} items' },\n  ar: { hello: 'أهلاً {{name}}', items: '{{n}} عناصر' },\n};\n\nfunction t(lang, key, vars = {}) {\n  return dict[lang][key].replace(/{{(\\w+)}}/g, (_, k) => vars[k]);\n}\n\nconsole.log(t('en', 'hello', { name: 'Ahmed' })); // Hello Ahmed\nconsole.log(t('ar', 'hello', { name: 'Ahmed' })); // أهلاً Ahmed\nconsole.log(new Intl.NumberFormat('ar-EG').format(1234)); // ١٬٢٣٤",
+            "try": {
+              "ar": "أضف لغة تالتة.",
+              "en": "Add a third language."
+            }
+          },
+          "tip": {
+            "ar": "اكتب `marginStart` مش `marginLeft` من أول يوم.",
+            "en": "Write `marginStart`, not `marginLeft`, from day one."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`accessibilityLabel` و `Role` و `State`",
+          "أهداف لمس 44px على الأقل",
+          "استخدم start/end بدل left/right",
+          "ملفات ترجمة و `Intl` للتواريخ والأرقام"
+        ],
+        "en": [
+          "`accessibilityLabel`, `Role` and `State`",
+          "Touch targets at least 44px",
+          "Use start/end instead of left/right",
+          "Translation files and `Intl` for dates and numbers"
+        ]
+      },
+      "related": [
+        "rn-l08",
+        "rn-l09",
+        "rn-l07"
+      ],
+      "part": "p2"
     },
     {
       "id": "rn-c06",
@@ -607,100 +1117,95 @@
       "related": [
         "rn-l11",
         "rn-l13"
-      ]
+      ],
+      "part": "p2"
     },
     {
-      "id": "rn-c07",
+      "id": "rn-c34",
       "level": "intermediate",
       "title": {
-        "ar": "إدارة الـ State",
-        "en": "State management"
+        "ar": "Native APIs مفيدة: WebView وHaptics والمشاركة",
+        "en": "Handy native APIs: WebView, haptics and sharing"
       },
       "intro": {
-        "ar": "كل تطبيق محتاج يحدد فين كل نوع state يعيش. الخلط بين server state و UI state هو أكتر سبب لتعقيد التطبيقات.",
-        "en": "Every app must decide where each kind of state lives. Mixing server state with UI state is the biggest cause of tangled apps."
+        "ar": "فيه مجموعة APIs صغيرة بتحسّن تجربة التطبيق وبتتكرر كتير، ومعرفتها بتوفر عليك وقت.",
+        "en": "A set of small APIs improves the feel of an app and appears often; knowing them saves time."
       },
       "sections": [
         {
           "heading": {
-            "ar": "أنواع الـ state",
-            "en": "Kinds of state"
+            "ar": "Haptics وClipboard وShare",
+            "en": "Haptics, Clipboard and Share"
           },
           "body": {
             "ar": [
-              "- Local state: `useState` / `useReducer` جوه الـ component.",
-              "- Shared client state: بيتشارك بين شاشات (theme, auth, cart) باستخدام Context أو Zustand أو Redux Toolkit.",
-              "- Server state: داتا جاية من API، وبتتعامل بـ TanStack Query (caching, refetch, retry).",
-              "- URL/Navigation state: الـ params والـ route.",
-              "القاعدة: ابدأ بأبسط حاجة. معظم التطبيقات كفاية معاها `useState` + TanStack Query + Zustand صغير."
+              "`expo-haptics` بيدّي اهتزاز خفيف عند الأفعال المهمة (نجاح، تحديد). و `expo-clipboard` للنسخ واللصق. و `Share.share` من React Native بيفتح قايمة المشاركة بتاعة النظام.",
+              "استخدم الـ haptics بتقتير، ولازم تتأكد من الـ platform لأن بعض الأجهزة ما بتدعمهاش."
             ],
             "en": [
-              "- Local state: `useState` / `useReducer` inside a component.",
-              "- Shared client state: shared across screens (theme, auth, cart) using Context, Zustand or Redux Toolkit.",
-              "- Server state: data from an API, handled by TanStack Query (caching, refetch, retry).",
-              "- URL/Navigation state: params and the route.",
-              "Rule: start with the simplest option. Most apps are fine with `useState` + TanStack Query + a small Zustand store."
+              "`expo-haptics` gives a light vibration on key actions (success, selection). `expo-clipboard` copies and pastes. `Share.share` from React Native opens the system share sheet.",
+              "Use haptics sparingly and check platform support since some devices lack it."
             ]
           },
           "example": {
-            "lang": "js",
-            "runnable": true,
-            "code": "// Simulation: a tiny Zustand-like store with subscribe\nfunction createStore(init) {\n  let state = init;\n  const listeners = new Set();\n  return {\n    get: () => state,\n    set: patch => { state = { ...state, ...patch }; listeners.forEach(l => l(state)); },\n    subscribe: l => { listeners.add(l); return () => listeners.delete(l); },\n  };\n}\nconst cart = createStore({ items: 0 });\nconst unsubscribe = cart.subscribe(s => console.log('cart changed:', s.items));\ncart.set({ items: 1 }); // cart changed: 1\ncart.set({ items: 2 }); // cart changed: 2\nunsubscribe();\ncart.set({ items: 3 }); // (no output)\nconsole.log(cart.get().items); // 3",
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable)\nimport * as Haptics from 'expo-haptics';\nimport * as Clipboard from 'expo-clipboard';\nimport { Share } from 'react-native';\n\nexport async function copyCode(code: string) {\n  await Clipboard.setStringAsync(code);\n  await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);\n}\n\nexport function shareProduct(url: string) {\n  return Share.share({ message: 'Check this out: ' + url });\n}",
             "try": {
-              "ar": "الـ store ده هو جوهر Zustand: state + subscribe. الـ hook بيعمل subscribe ويعمل re-render.",
-              "en": "This store is the core of Zustand: state + subscribe. The hook subscribes and re-renders."
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
             }
           }
         },
         {
           "heading": {
-            "ar": "Context مقابل Store خارجي",
-            "en": "Context vs an external store"
+            "ar": "WebView والـ Web Browser",
+            "en": "WebView and the web browser"
           },
           "body": {
             "ar": [
-              "الـ Context بيعمل re-render لكل المستهلكين لما القيمة تتغير، فمناسب لقيم بتتغير نادراً (theme, user). للـ state اللي بيتغير كتير استخدم store بـ selectors (Zustand) عشان كل component يشترك في الجزء اللي محتاجه بس.",
-              "استخدم `useReducer` لما الـ state فيها منطق انتقالات واضحة."
+              "`react-native-webview` بيعرض صفحة ويب جوه التطبيق، ومناسب لمحتوى ويب موجود (دفع، شروط). وبتتواصل معاه بـ `postMessage` و `injectedJavaScript`. لكن هو أبطأ من native وأي صفحة غير موثوقة فيها خطر، فحدد `originWhitelist`.",
+              "لو بس عايز تفتح رابط (مثل OAuth) استخدم `expo-web-browser` اللي بيفتح متصفح النظام داخل التطبيق وبيشارك الـ cookies والـ sessions بشكل آمن."
             ],
             "en": [
-              "Context re-renders all consumers when its value changes, so it fits rarely changing values (theme, user). For frequently changing state use a store with selectors (Zustand) so each component subscribes to only the slice it needs.",
-              "Use `useReducer` when state has clear transition logic."
+              "`react-native-webview` shows a web page inside the app, good for existing web content (payment, terms). You talk to it with `postMessage` and `injectedJavaScript`. It is slower than native and untrusted pages are risky, so set `originWhitelist`.",
+              "To just open a link (such as OAuth) use `expo-web-browser`, which opens the system browser inside the app and handles cookies and sessions safely."
             ]
           },
           "example": {
-            "lang": "rn",
+            "lang": "js",
             "runnable": true,
-            "code": "import { useReducer } from 'react';\nimport { View, Text, Pressable } from 'react-native';\n\nfunction reducer(state, action) {\n  switch (action.type) {\n    case 'add': return { items: [...state.items, action.name] };\n    case 'clear': return { items: [] };\n    default: return state;\n  }\n}\n\nfunction App() {\n  const [state, dispatch] = useReducer(reducer, { items: [] });\n  return (\n    <View style={{ padding: 20, gap: 8 }}>\n      <Pressable onPress={() => dispatch({ type: 'add', name: 'Item ' + (state.items.length + 1) })}>\n        <Text style={{ color: '#2563eb' }}>Add item</Text>\n      </Pressable>\n      <Pressable onPress={() => dispatch({ type: 'clear' })}>\n        <Text style={{ color: '#dc2626' }}>Clear</Text>\n      </Pressable>\n      <Text>Cart: {state.items.join(', ') || 'empty'}</Text>\n    </View>\n  );\n}",
+            "code": "// Simulation: message bridge between app and a web page\nconst page = { onMessage: null, postToApp(data) { this.onMessage?.(JSON.stringify(data)); } };\n\n// App side\npage.onMessage = raw => {\n  const msg = JSON.parse(raw);\n  console.log('app received:', msg.type, msg.value);\n};\n\n// Web page side\npage.postToApp({ type: 'payment', value: 'success' }); // app received: payment success",
             "try": {
-              "ar": "ضيف action جديدة اسمها remove.",
-              "en": "Add a new action called remove."
+              "ar": "ابعت type تاني.",
+              "en": "Send another type."
             }
           },
           "tip": {
-            "ar": "في الانترفيو: server state مش مكانه Redux، مكانه TanStack Query.",
-            "en": "In the interview: server state belongs in TanStack Query, not Redux."
+            "ar": "تأكد من origin الرسالة قبل ما تنفذ أي حاجة.",
+            "en": "Verify the message origin before acting on it."
           }
         }
       ],
       "summary": {
         "ar": [
-          "صنّف الـ state: local, shared, server, URL",
-          "TanStack Query للـ server state",
-          "Zustand/Redux للـ shared client state",
-          "Context للقيم النادرة التغيير",
-          "ابدأ بالأبسط"
+          "haptics للتأكيد الخفيف",
+          "Clipboard وShare جاهزين",
+          "WebView لمحتوى ويب موجود",
+          "`expo-web-browser` للـ OAuth"
         ],
         "en": [
-          "Classify state: local, shared, server, URL",
-          "TanStack Query for server state",
-          "Zustand/Redux for shared client state",
-          "Context for rarely changing values",
-          "Start with the simplest"
+          "Haptics for light feedback",
+          "Clipboard and Share are ready to use",
+          "WebView for existing web content",
+          "`expo-web-browser` for OAuth"
         ]
       },
       "related": [
-        "rn-l17"
-      ]
+        "rn-l19",
+        "rn-l20"
+      ],
+      "part": "p2"
     },
     {
       "id": "rn-c08",
@@ -813,7 +1318,274 @@
       "related": [
         "rn-l15",
         "rn-l16"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "rn-c17",
+      "level": "intermediate",
+      "title": {
+        "ar": "دورة حياة التطبيق والـ Linking",
+        "en": "App lifecycle, AppState and Linking"
+      },
+      "intro": {
+        "ar": "التطبيق على الموبايل بيروح للـ background ويرجع، والنظام ممكن يقفله. لازم تتعامل مع ده بدل ما تفترض إنه شغال دايماً.",
+        "en": "A mobile app goes to the background and comes back, and the OS can kill it. You must handle this instead of assuming it is always running."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "AppState و BackHandler",
+            "en": "AppState and BackHandler"
+          },
+          "body": {
+            "ar": [
+              "`AppState` بيقولك الحالة: `active` أو `background` أو `inactive` (iOS). بتستخدمه علشان توقف polling أو تعمل refresh للداتا لما المستخدم يرجع للتطبيق.",
+              "`BackHandler` (Android بس) بيسمح تعترض زرار الرجوع، مثلاً تقفل modal أو تسأل المستخدم قبل الخروج. ما تنساش تعمل cleanup للـ listener."
+            ],
+            "en": [
+              "`AppState` reports `active`, `background` or `inactive` (iOS). Use it to pause polling or refetch data when the user returns to the app.",
+              "`BackHandler` (Android only) lets you intercept the back button, for example to close a modal or confirm exit. Always clean up the listener."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: AppState-like listener with cleanup\nconst listeners = new Set();\nconst AppState = {\n  addEventListener(fn) { listeners.add(fn); return { remove: () => listeners.delete(fn) }; },\n  emit(state) { listeners.forEach(fn => fn(state)); },\n};\n\nconst sub = AppState.addEventListener(state => {\n  if (state === 'active') console.log('refetch data');\n  else console.log('pause polling');\n});\n\nAppState.emit('background'); // pause polling\nAppState.emit('active');     // refetch data\nsub.remove();\nAppState.emit('active');     // (nothing, listener removed)\nconsole.log('listeners:', listeners.size); // listeners: 0",
+            "try": {
+              "ar": "شيل سطر sub.remove وشوف الفرق.",
+              "en": "Remove the sub.remove line and see the difference."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Linking والـ deep links الخارجية",
+            "en": "Linking and external URLs"
+          },
+          "body": {
+            "ar": [
+              "`Linking.openURL` بيفتح رابط في المتصفح أو تطبيق تاني (`tel:` و `mailto:` و `https:`). و `Linking.canOpenURL` بيتحقق الأول، وعلى iOS لازم تعلن الـ schemes في `LSApplicationQueriesSchemes`.",
+              "وبيستقبل كمان الـ deep link اللي فتح التطبيق عن طريق `Linking.getInitialURL` (بعد إغلاق كامل) و `addEventListener(\"url\")` (والتطبيق شغال). Expo Router بيعمل ده كله بدالك."
+            ],
+            "en": [
+              "`Linking.openURL` opens a link in the browser or another app (`tel:`, `mailto:`, `https:`). `Linking.canOpenURL` checks first, and on iOS you must declare schemes in `LSApplicationQueriesSchemes`.",
+              "It also receives the deep link that opened the app via `Linking.getInitialURL` (cold start) and `addEventListener(\"url\")` (while running). Expo Router does all of this for you."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real RN usage (not runnable here)\nimport { Linking, Alert } from 'react-native';\n\nasync function callSupport() {\n  const url = 'tel:+201000000000';\n  if (await Linking.canOpenURL(url)) {\n    await Linking.openURL(url);\n  } else {\n    Alert.alert('Cannot open the dialer');\n  }\n}\n\n// When the app is opened from a link\nLinking.getInitialURL().then(url => console.log('opened with', url));",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is what real code looks like."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`AppState` للـ background و foreground",
+          "`BackHandler` لزرار الرجوع في Android",
+          "`Linking` لفتح تطبيقات خارجية واستقبال روابط",
+          "دايماً اعمل cleanup للـ listeners"
+        ],
+        "en": [
+          "`AppState` for background and foreground",
+          "`BackHandler` for the Android back button",
+          "`Linking` opens external apps and receives links",
+          "Always clean up listeners"
+        ]
+      },
+      "related": [
+        "rn-l16",
+        "rn-l19",
+        "rn-l22"
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "rn-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "إدارة الـ State",
+        "en": "State management"
+      },
+      "intro": {
+        "ar": "كل تطبيق محتاج يحدد فين كل نوع state يعيش. الخلط بين server state و UI state هو أكتر سبب لتعقيد التطبيقات.",
+        "en": "Every app must decide where each kind of state lives. Mixing server state with UI state is the biggest cause of tangled apps."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أنواع الـ state",
+            "en": "Kinds of state"
+          },
+          "body": {
+            "ar": [
+              "- Local state: `useState` / `useReducer` جوه الـ component.",
+              "- Shared client state: بيتشارك بين شاشات (theme, auth, cart) باستخدام Context أو Zustand أو Redux Toolkit.",
+              "- Server state: داتا جاية من API، وبتتعامل بـ TanStack Query (caching, refetch, retry).",
+              "- URL/Navigation state: الـ params والـ route.",
+              "القاعدة: ابدأ بأبسط حاجة. معظم التطبيقات كفاية معاها `useState` + TanStack Query + Zustand صغير."
+            ],
+            "en": [
+              "- Local state: `useState` / `useReducer` inside a component.",
+              "- Shared client state: shared across screens (theme, auth, cart) using Context, Zustand or Redux Toolkit.",
+              "- Server state: data from an API, handled by TanStack Query (caching, refetch, retry).",
+              "- URL/Navigation state: params and the route.",
+              "Rule: start with the simplest option. Most apps are fine with `useState` + TanStack Query + a small Zustand store."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a tiny Zustand-like store with subscribe\nfunction createStore(init) {\n  let state = init;\n  const listeners = new Set();\n  return {\n    get: () => state,\n    set: patch => { state = { ...state, ...patch }; listeners.forEach(l => l(state)); },\n    subscribe: l => { listeners.add(l); return () => listeners.delete(l); },\n  };\n}\nconst cart = createStore({ items: 0 });\nconst unsubscribe = cart.subscribe(s => console.log('cart changed:', s.items));\ncart.set({ items: 1 }); // cart changed: 1\ncart.set({ items: 2 }); // cart changed: 2\nunsubscribe();\ncart.set({ items: 3 }); // (no output)\nconsole.log(cart.get().items); // 3",
+            "try": {
+              "ar": "الـ store ده هو جوهر Zustand: state + subscribe. الـ hook بيعمل subscribe ويعمل re-render.",
+              "en": "This store is the core of Zustand: state + subscribe. The hook subscribes and re-renders."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Context مقابل Store خارجي",
+            "en": "Context vs an external store"
+          },
+          "body": {
+            "ar": [
+              "الـ Context بيعمل re-render لكل المستهلكين لما القيمة تتغير، فمناسب لقيم بتتغير نادراً (theme, user). للـ state اللي بيتغير كتير استخدم store بـ selectors (Zustand) عشان كل component يشترك في الجزء اللي محتاجه بس.",
+              "استخدم `useReducer` لما الـ state فيها منطق انتقالات واضحة."
+            ],
+            "en": [
+              "Context re-renders all consumers when its value changes, so it fits rarely changing values (theme, user). For frequently changing state use a store with selectors (Zustand) so each component subscribes to only the slice it needs.",
+              "Use `useReducer` when state has clear transition logic."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useReducer } from 'react';\nimport { View, Text, Pressable } from 'react-native';\n\nfunction reducer(state, action) {\n  switch (action.type) {\n    case 'add': return { items: [...state.items, action.name] };\n    case 'clear': return { items: [] };\n    default: return state;\n  }\n}\n\nfunction App() {\n  const [state, dispatch] = useReducer(reducer, { items: [] });\n  return (\n    <View style={{ padding: 20, gap: 8 }}>\n      <Pressable onPress={() => dispatch({ type: 'add', name: 'Item ' + (state.items.length + 1) })}>\n        <Text style={{ color: '#2563eb' }}>Add item</Text>\n      </Pressable>\n      <Pressable onPress={() => dispatch({ type: 'clear' })}>\n        <Text style={{ color: '#dc2626' }}>Clear</Text>\n      </Pressable>\n      <Text>Cart: {state.items.join(', ') || 'empty'}</Text>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "ضيف action جديدة اسمها remove.",
+              "en": "Add a new action called remove."
+            }
+          },
+          "tip": {
+            "ar": "في الانترفيو: server state مش مكانه Redux، مكانه TanStack Query.",
+            "en": "In the interview: server state belongs in TanStack Query, not Redux."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "صنّف الـ state: local, shared, server, URL",
+          "TanStack Query للـ server state",
+          "Zustand/Redux للـ shared client state",
+          "Context للقيم النادرة التغيير",
+          "ابدأ بالأبسط"
+        ],
+        "en": [
+          "Classify state: local, shared, server, URL",
+          "TanStack Query for server state",
+          "Zustand/Redux for shared client state",
+          "Context for rarely changing values",
+          "Start with the simplest"
+        ]
+      },
+      "related": [
+        "rn-l17"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "rn-c20",
+      "level": "intermediate",
+      "title": {
+        "ar": "إدارة الـ client state: Zustand وRedux Toolkit",
+        "en": "Client state: Zustand and Redux Toolkit"
+      },
+      "intro": {
+        "ar": "لما الـ state بيتشارك بين شاشات كتير (سلة، إعدادات، user) محتاج store خارج الـ components. بنفهم الفكرة بالأول وبعدين المكتبات.",
+        "en": "When state is shared across many screens (cart, settings, user) you need a store outside components. We learn the idea first, then the libraries."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "فكرة الـ store",
+            "en": "How a store works"
+          },
+          "body": {
+            "ar": [
+              "الـ store هو object فيه state و `subscribe` و `setState`. الـ components بتشترك فيه وتتحدّث لما قيمة معينة تتغير. المهم تختار **جزء صغير** من الـ state (selector) علشان الـ component مايعملش re-render لأي تغيير.",
+              "كده بتتجنب مشكلة الـ Context الكبير اللي بيعمل re-render لكل اللي بيستخدمه."
+            ],
+            "en": [
+              "A store is an object holding state with `subscribe` and `setState`. Components subscribe and update when a value changes. Pick a **small slice** (a selector) so a component does not re-render on every change.",
+              "This avoids the problem of one big Context that re-renders every consumer."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a Zustand-like store with selectors\nfunction createStore(init) {\n  let state = init;\n  const subs = new Set();\n  return {\n    get: () => state,\n    set(patch) {\n      state = { ...state, ...patch };\n      subs.forEach(fn => fn(state));\n    },\n    subscribe(selector, cb) {\n      let prev = selector(state);\n      const fn = s => {\n        const next = selector(s);\n        if (next !== prev) { prev = next; cb(next); }\n      };\n      subs.add(fn);\n      return () => subs.delete(fn);\n    },\n  };\n}\n\nconst store = createStore({ count: 0, theme: 'light' });\nstore.subscribe(s => s.count, v => console.log('count changed:', v));\n\nstore.set({ count: 1 });      // count changed: 1\nstore.set({ theme: 'dark' }); // (no log: count did not change)\nstore.set({ count: 2 });      // count changed: 2",
+            "try": {
+              "ar": "اشترك في theme كمان.",
+              "en": "Subscribe to theme too."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Zustand و Redux Toolkit",
+            "en": "Zustand and Redux Toolkit"
+          },
+          "body": {
+            "ar": [
+              "`Zustand` صغير وبسيط: `create` بيرجّع hook وبتختار منه بـ selector. مناسب لمعظم التطبيقات. `Redux Toolkit` أنسب للفرق الكبيرة: slices و reducers واضحة، و DevTools و middleware، وبيجبرك على نمط موحد.",
+              "القاعدة: server state في TanStack Query، و UI state محلي في `useState`، وللمشترك بين الشاشات store. ولو عايز state يفضل بعد إغلاق التطبيق استخدم `persist` مع MMKV أو AsyncStorage."
+            ],
+            "en": [
+              "`Zustand` is small and simple: `create` returns a hook and you pick data with a selector. It fits most apps. `Redux Toolkit` suits larger teams: clear slices and reducers, DevTools, middleware and one enforced pattern.",
+              "Rule: server state in TanStack Query, local UI state in `useState`, and a store only for state shared across screens. To keep state after closing the app use `persist` with MMKV or AsyncStorage."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable)\nimport { create } from 'zustand';\nimport { persist, createJSONStorage } from 'zustand/middleware';\nimport AsyncStorage from '@react-native-async-storage/async-storage';\n\ntype CartState = { items: string[]; add: (id: string) => void };\n\nexport const useCart = create<CartState>()(\n  persist(\n    set => ({ items: [], add: id => set(s => ({ items: [...s.items, id] })) }),\n    { name: 'cart', storage: createJSONStorage(() => AsyncStorage) }\n  )\n);\n\n// In a component: only re-render when the count changes\nconst count = useCart(s => s.items.length);",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          },
+          "tip": {
+            "ar": "قول في الـ interview: ما تحطش كل حاجة في Redux، اختار الأداة حسب نوع الـ state.",
+            "en": "In an interview: do not put everything in Redux; choose the tool per kind of state."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ store فيه state + subscribe",
+          "استخدم selectors علشان تقلل الـ re-renders",
+          "Zustand للبساطة وRedux Toolkit للفرق الكبيرة",
+          "`persist` علشان تخزن الـ state"
+        ],
+        "en": [
+          "A store holds state plus subscribe",
+          "Use selectors to cut re-renders",
+          "Zustand for simplicity, Redux Toolkit for big teams",
+          "`persist` stores state on device"
+        ]
+      },
+      "related": [
+        "rn-l17",
+        "rn-l24",
+        "rn-l18"
+      ],
+      "part": "p4"
     },
     {
       "id": "rn-c09",
@@ -907,7 +1679,271 @@
       "related": [
         "rn-l27",
         "rn-l18"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "rn-c19",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ server state مع TanStack Query",
+        "en": "Server state with TanStack Query"
+      },
+      "intro": {
+        "ar": "الداتا الجاية من السيرفر ليها مشاكل خاصة: cache وتحديث وفشل. مكتبة زي TanStack Query بتحلها بدل ما تكتبها بـ `useEffect`.",
+        "en": "Server data has its own problems: caching, refreshing and failures. A library like TanStack Query solves them instead of hand-written `useEffect`."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه مش useEffect + useState؟",
+            "en": "Why not useEffect + useState?"
+          },
+          "body": {
+            "ar": [
+              "لو بتجيب الداتا بـ `useEffect` هتكتب بإيدك loading و error و cache و إلغاء الطلب و retry. وكل شاشة هتكرر نفس الكود، والداتا نفسها هتتجاب تاني كل مرة تفتح الشاشة.",
+              "الـ server state غير الـ client state: هو نسخة من حاجة مملوكة للسيرفر، ممكن تبقى قديمة (stale)، فبتحتاج تعرف إمتى تعيد جلبها."
+            ],
+            "en": [
+              "With `useEffect` you hand-write loading, error, cache, cancellation and retry. Every screen repeats it, and data is refetched each time you open the screen.",
+              "Server state differs from client state: it is a copy of something the server owns and can become stale, so you need to know when to refetch."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a minimal query cache with staleTime\nconst cache = new Map();\nlet calls = 0;\n\nasync function fakeApi(key) { calls++; return 'data for ' + key; }\n\nasync function useQuery(key, { staleTime = 1000 } = {}) {\n  const hit = cache.get(key);\n  if (hit && Date.now() - hit.at < staleTime) return hit.data; // fresh: no request\n  const data = await fakeApi(key);\n  cache.set(key, { data, at: Date.now() });\n  return data;\n}\n\nconsole.log(await useQuery('user')); // data for user\nconsole.log(await useQuery('user')); // data for user (from cache)\nconsole.log('api calls:', calls);     // api calls: 1",
+            "try": {
+              "ar": "خلي staleTime صفر وشوف عدد الـ calls.",
+              "en": "Set staleTime to 0 and watch the call count."
+            }
+          },
+          "tip": {
+            "ar": "السيرفر state = cache + stale + refetch، مش مجرد useState.",
+            "en": "Server state = cache + staleness + refetch, not just useState."
+          }
+        },
+        {
+          "heading": {
+            "ar": "useQuery و useMutation",
+            "en": "useQuery and useMutation"
+          },
+          "body": {
+            "ar": [
+              "`useQuery` بياخد `queryKey` و `queryFn` ويرجّع `data` و `isPending` و `error`. نفس الـ key في شاشتين = نفس الـ cache وطلب واحد. على الموبايل اربط `focusManager` بـ `AppState` و `onlineManager` بـ NetInfo علشان refetch لما التطبيق يرجع أو النت يرجع.",
+              "`useMutation` للكتابة (POST/PUT). بعد النجاح اعمل `invalidateQueries` علشان القوائم تتحدّث، أو optimistic update لو عايز UI فوري."
+            ],
+            "en": [
+              "`useQuery` takes a `queryKey` and a `queryFn` and returns `data`, `isPending` and `error`. The same key on two screens shares the cache and one request. On mobile connect `focusManager` to `AppState` and `onlineManager` to NetInfo so it refetches on resume and reconnect.",
+              "`useMutation` is for writes (POST/PUT). After success call `invalidateQueries` so lists refresh, or use an optimistic update for instant UI."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable)\nimport { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';\n\nfunction useTodos() {\n  return useQuery({\n    queryKey: ['todos'],\n    queryFn: () => fetch('https://api.example.com/todos').then(r => r.json()),\n    staleTime: 60_000,\n  });\n}\n\nfunction useAddTodo() {\n  const qc = useQueryClient();\n  return useMutation({\n    mutationFn: (title: string) =>\n      fetch('https://api.example.com/todos', { method: 'POST', body: JSON.stringify({ title }) }),\n    onSuccess: () => qc.invalidateQueries({ queryKey: ['todos'] }),\n  });\n}",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ server state غير الـ client state",
+          "`queryKey` بيحدد الـ cache",
+          "`invalidateQueries` بعد الكتابة",
+          "اربط focus و online بـ AppState وNetInfo"
+        ],
+        "en": [
+          "Server state differs from client state",
+          "`queryKey` identifies the cache entry",
+          "`invalidateQueries` after writes",
+          "Wire focus and online to AppState and NetInfo"
+        ]
+      },
+      "related": [
+        "rn-l27",
+        "rn-l17"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "rn-c29",
+      "level": "advanced",
+      "title": {
+        "ar": "الشبكة المتقدمة: offline وWebSocket",
+        "en": "Advanced networking: offline and WebSockets"
+      },
+      "intro": {
+        "ar": "الموبايل بيفقد النت كتير. التطبيق الجيد بيشتغل (أو على الأقل بيوضح الوضع) من غير اتصال، وبيتزامن لما النت يرجع.",
+        "en": "Phones lose connectivity often. A good app still works (or at least explains the state) offline and syncs when the network returns."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "NetInfo وطابور الطلبات",
+            "en": "NetInfo and a request queue"
+          },
+          "body": {
+            "ar": [
+              "`@react-native-community/netinfo` بيقولك الاتصال شغال ولا لأ. لما تكون offline احفظ التغييرات (طابور) وابعتها لما النت يرجع. وده معناه إن الـ mutation لازم يكون idempotent (ممكن يتكرر من غير ضرر)، فاستخدم id يولّده الكلاينت.",
+              "الـ optimistic UI بيخلّي المستخدم يشوف التغيير فوراً، وبترجعه لو السيرفر رفض."
+            ],
+            "en": [
+              "`@react-native-community/netinfo` tells you whether you are connected. When offline, queue changes and send them when the network returns. Mutations should be idempotent (safe to repeat), so use a client-generated id.",
+              "Optimistic UI shows the change instantly and rolls back if the server rejects it."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: offline queue flushed on reconnect\nlet online = false;\nconst queue = [];\nconst sent = [];\n\nfunction send(action) {\n  if (!online) { queue.push(action); return 'queued'; }\n  sent.push(action.id);\n  return 'sent';\n}\n\nfunction setOnline(value) {\n  online = value;\n  while (online && queue.length) sent.push(queue.shift().id);\n}\n\nconsole.log(send({ id: 'a1' })); // queued\nconsole.log(send({ id: 'a2' })); // queued\nsetOnline(true);\nconsole.log(sent);               // [ 'a1', 'a2' ]\nconsole.log(send({ id: 'a3' })); // sent",
+            "try": {
+              "ar": "ابعت action وانت offline.",
+              "en": "Send an action while offline."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "WebSocket وإعادة الاتصال",
+            "en": "WebSockets and reconnecting"
+          },
+          "body": {
+            "ar": [
+              "`WebSocket` موجود جاهز في React Native، للشات والإشعارات اللحظية. المشكلة إن الاتصال بيقع لما التطبيق يروح background أو النت يقطع، فلازم تعمل reconnect بـ **exponential backoff** (1s ثم 2s ثم 4s ...) مع حد أقصى.",
+              "وافتح الاتصال لما التطبيق `active` واقفله في الـ background. وللمهام اللي مش لحظية الأرخص إنك تستخدم push notification بدل اتصال مفتوح."
+            ],
+            "en": [
+              "`WebSocket` is built into React Native, for chat and live updates. The connection drops when the app goes to background or the network cuts, so reconnect with **exponential backoff** (1s, 2s, 4s ...) up to a cap.",
+              "Open the socket when the app is `active` and close it in the background. For non-live needs a push notification is cheaper than an open connection."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: exponential backoff delays\nfunction backoff(attempt, base = 1000, cap = 30000) {\n  return Math.min(cap, base * 2 ** attempt);\n}\n\nconst delays = [0, 1, 2, 3, 4, 5, 6].map(a => backoff(a));\nconsole.log(delays); // [ 1000, 2000, 4000, 8000, 16000, 30000, 30000 ]",
+            "try": {
+              "ar": "ضيف jitter عشوائي.",
+              "en": "Add random jitter."
+            }
+          },
+          "tip": {
+            "ar": "أضف jitter عشوائي علشان كل الأجهزة مترجعش في نفس اللحظة.",
+            "en": "Add random jitter so all devices do not reconnect at the same instant."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "NetInfo بيقول الاتصال شغال ولا لأ",
+          "طابور للتغييرات offline",
+          "mutations idempotent بـ id من الكلاينت",
+          "reconnect بـ exponential backoff"
+        ],
+        "en": [
+          "NetInfo reports connectivity",
+          "Queue changes while offline",
+          "Idempotent mutations with client ids",
+          "Reconnect with exponential backoff"
+        ]
+      },
+      "related": [
+        "rn-l27",
+        "rn-l18",
+        "rn-l22"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "rn-c21",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Authentication والتخزين الآمن",
+        "en": "Authentication and secure storage"
+      },
+      "intro": {
+        "ar": "تسجيل الدخول مش بس شاشة. لازم تعرف تخزّن الـ token فين، وتجدده، وتحمي الشاشات.",
+        "en": "Login is more than a screen. You must know where to store the token, how to refresh it and how to protect screens."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "وين تخزن الـ token؟",
+            "en": "Where to store tokens"
+          },
+          "body": {
+            "ar": [
+              "`AsyncStorage` مش مشفّر، فمش مكان للـ tokens الحساسة. استخدم `expo-secure-store` (بيستخدم Keychain على iOS و Keystore على Android) للـ refresh token والأسرار.",
+              "الـ access token القصير العمر ممكن يفضل في الذاكرة، والـ refresh token هو اللي يتخزن آمن. ولا تحط أبداً أسرار الـ API (secret keys) في كود التطبيق لأن أي حد يفك الـ bundle."
+            ],
+            "en": [
+              "`AsyncStorage` is unencrypted, so it is not for sensitive tokens. Use `expo-secure-store` (iOS Keychain, Android Keystore) for the refresh token and secrets.",
+              "Keep the short-lived access token in memory and store only the refresh token securely. Never put API secret keys in the app, since anyone can unpack the bundle."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable)\nimport * as SecureStore from 'expo-secure-store';\n\nexport async function saveRefreshToken(token: string) {\n  await SecureStore.setItemAsync('refresh_token', token);\n}\n\nexport async function getRefreshToken() {\n  return SecureStore.getItemAsync('refresh_token');\n}\n\nexport async function logout() {\n  await SecureStore.deleteItemAsync('refresh_token');\n}",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "تجديد الـ token وحماية الشاشات",
+            "en": "Refreshing tokens and protecting routes"
+          },
+          "body": {
+            "ar": [
+              "لما السيرفر يرجّع 401 بتحاول تجدد الـ access token بالـ refresh token وتعيد الطلب مرة واحدة. مهم تمنع كذا طلب يجددوا في نفس الوقت (بتشارك promise واحد).",
+              "لحماية الشاشات: لو مفيش session اعمل redirect لشاشة login. في Expo Router تعمل ده في `_layout` بـ `Redirect` أو route groups زي `(auth)` و `(app)`."
+            ],
+            "en": [
+              "When the server returns 401, try to refresh the access token with the refresh token and retry the request once. Prevent several requests from refreshing at once by sharing one promise.",
+              "To protect screens, redirect to login when there is no session. In Expo Router do it in `_layout` with `Redirect` or route groups such as `(auth)` and `(app)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: refresh token once, retry the request\nlet accessToken = 'expired';\nlet refreshing = null;\nlet refreshCalls = 0;\n\nasync function refresh() {\n  refreshCalls++;\n  accessToken = 'fresh';\n}\n\nasync function api(path) {\n  if (accessToken === 'expired') return { status: 401 };\n  return { status: 200, body: 'data from ' + path };\n}\n\nasync function request(path) {\n  let res = await api(path);\n  if (res.status === 401) {\n    refreshing ??= refresh().finally(() => (refreshing = null)); // share one refresh\n    await refreshing;\n    res = await api(path);\n  }\n  return res;\n}\n\nconst results = await Promise.all([request('/a'), request('/b')]);\nconsole.log(results.map(r => r.status)); // [ 200, 200 ]\nconsole.log('refresh calls:', refreshCalls); // refresh calls: 1",
+            "try": {
+              "ar": "شيل ??= وشوف عدد الـ refresh.",
+              "en": "Remove the shared promise and see the refresh count."
+            }
+          },
+          "tip": {
+            "ar": "تجديد واحد مشترك بيمنع الـ race condition.",
+            "en": "One shared refresh prevents a race condition."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "tokens حساسة في SecureStore مش AsyncStorage",
+          "access token في الذاكرة",
+          "جدّد عند 401 مرة واحدة",
+          "route groups وRedirect لحماية الشاشات"
+        ],
+        "en": [
+          "Sensitive tokens in SecureStore, not AsyncStorage",
+          "Access token in memory",
+          "Refresh once on 401",
+          "Route groups and Redirect protect screens"
+        ]
+      },
+      "related": [
+        "rn-l18",
+        "rn-l27",
+        "rn-l15"
+      ],
+      "part": "p4"
     },
     {
       "id": "rn-c10",
@@ -1022,7 +2058,268 @@
         "rn-l20",
         "rn-l21",
         "rn-l22"
-      ]
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "rn-c22",
+      "level": "intermediate",
+      "title": {
+        "ar": "الكاميرا والميديا والملفات",
+        "en": "Camera, media and files"
+      },
+      "intro": {
+        "ar": "من أشهر الميزات في أي تطبيق: تصوير أو اختيار صورة ورفعها. كل ده بيحتاج permission وتعامل صح مع الملفات.",
+        "en": "Taking or picking a photo and uploading it is one of the most common features. It needs permission and careful file handling."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الكاميرا واختيار الصور",
+            "en": "Camera and image picking"
+          },
+          "body": {
+            "ar": [
+              "`expo-image-picker` بيفتح المعرض أو الكاميرا بسهولة، وبيرجّع `uri` للصورة. ولو محتاج preview مباشر أو scan باركود استخدم `expo-camera` (`CameraView`).",
+              "دايماً اطلب الـ permission الأول وتعامل مع الرفض، واضبط `quality` علشان الصورة مش تبقى ضخمة."
+            ],
+            "en": [
+              "`expo-image-picker` opens the gallery or camera easily and returns the image `uri`. For a live preview or barcode scanning use `expo-camera` (`CameraView`).",
+              "Always request permission first and handle denial, and set `quality` so the image is not huge."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable)\nimport * as ImagePicker from 'expo-image-picker';\n\nexport async function pickImage() {\n  const perm = await ImagePicker.requestMediaLibraryPermissionsAsync();\n  if (!perm.granted) return null;\n\n  const result = await ImagePicker.launchImageLibraryAsync({\n    mediaTypes: ['images'],\n    allowsEditing: true,\n    quality: 0.7,\n  });\n  return result.canceled ? null : result.assets[0].uri;\n}",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "رفع الملفات والتخزين المحلي",
+            "en": "Uploading and local files"
+          },
+          "body": {
+            "ar": [
+              "للرفع بتبعت `FormData` فيه object بـ `uri` و `name` و `type`. الصور الكبيرة صغّرها قبل الرفع بـ `expo-image-manipulator`. و `expo-file-system` بيسمحلك تقرا وتكتب ملفات في مجلد التطبيق وتنزّل ملفات.",
+              "للحفظ في المعرض استخدم `expo-media-library`. ولو الرفع كبير فكّر في progress وretry، ويفضّل تستخدم signed URL مباشر لـ S3."
+            ],
+            "en": [
+              "To upload, send `FormData` containing an object with `uri`, `name` and `type`. Shrink large photos first with `expo-image-manipulator`. `expo-file-system` lets you read and write files in the app folder and download files.",
+              "Use `expo-media-library` to save to the gallery. For big uploads think about progress and retry, and prefer a signed URL straight to S3."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: building the multipart payload for an upload\nfunction buildUpload(uri) {\n  const name = uri.split('/').pop();\n  const ext = name.split('.').pop().toLowerCase();\n  const type = ext === 'png' ? 'image/png' : 'image/jpeg';\n  return { file: { uri, name, type }, field: 'avatar' };\n}\n\nconsole.log(buildUpload('file:///data/user/0/app/cache/photo-1.jpg'));\n// { file: { uri: 'file:///data/user/0/app/cache/photo-1.jpg', name: 'photo-1.jpg', type: 'image/jpeg' }, field: 'avatar' }",
+            "try": {
+              "ar": "جرب ملف png.",
+              "en": "Try a png file."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "اطلب permission قبل الكاميرا والمعرض",
+          "قلّل quality وحجم الصورة",
+          "FormData فيها uri و name و type",
+          "`expo-file-system` للملفات المحلية"
+        ],
+        "en": [
+          "Request permission before camera and gallery",
+          "Lower quality and image size",
+          "FormData holds uri, name and type",
+          "`expo-file-system` for local files"
+        ]
+      },
+      "related": [
+        "rn-l21",
+        "rn-l13",
+        "rn-l27"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "rn-c23",
+      "level": "advanced",
+      "title": {
+        "ar": "الموقع والخرائط والمهام في الخلفية",
+        "en": "Location, maps and background work"
+      },
+      "intro": {
+        "ar": "الموقع من أكتر الـ permissions حساسية وبيأثر على البطارية. لازم تعرف الفرق بين foreground و background وتطلب أقل ما يمكن.",
+        "en": "Location is one of the most sensitive permissions and drains battery. Know foreground versus background and ask for the minimum."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Foreground location",
+            "en": "Foreground location"
+          },
+          "body": {
+            "ar": [
+              "`expo-location` فيه `getCurrentPositionAsync` لموقع مرة واحدة، و `watchPositionAsync` لتتبع مستمر. اختار `accuracy` حسب الحاجة: كل ما زادت الدقة زاد استهلاك البطارية.",
+              "اطلب `requestForegroundPermissionsAsync` الأول. و iOS محتاج وصف في `Info.plist` (يتعمل من `app.json` عن طريق الـ plugin) يشرح ليه محتاج الموقع."
+            ],
+            "en": [
+              "`expo-location` has `getCurrentPositionAsync` for a one-off position and `watchPositionAsync` for continuous tracking. Pick `accuracy` by need: more accuracy means more battery.",
+              "Ask `requestForegroundPermissionsAsync` first. iOS needs a usage description in `Info.plist` (set via the plugin in `app.json`) explaining why you need location."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: distance between two coordinates (Haversine)\nfunction distanceKm(a, b) {\n  const R = 6371, rad = d => (d * Math.PI) / 180;\n  const dLat = rad(b.lat - a.lat), dLon = rad(b.lon - a.lon);\n  const h = Math.sin(dLat / 2) ** 2 +\n    Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;\n  return 2 * R * Math.asin(Math.sqrt(h));\n}\n\nconst cairo = { lat: 30.0444, lon: 31.2357 };\nconst giza = { lat: 30.0131, lon: 31.2089 };\nconsole.log(distanceKm(cairo, giza).toFixed(1) + ' km'); // 4.3 km",
+            "try": {
+              "ar": "بدّل الإحداثيات.",
+              "en": "Change the coordinates."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الخرائط والـ background",
+            "en": "Maps and background tasks"
+          },
+          "body": {
+            "ar": [
+              "للخرائط `react-native-maps` (أو `expo-maps`) بيعرض Apple Maps و Google Maps مع markers وregions. الـ markers الكتير اعمل لها clustering علشان الأداء.",
+              "للتتبع في الـ background محتاج `expo-task-manager` وpermission background، وStore بتراجعه بدقة (لازم مبرر واضح). iOS بيقيّد الـ background fetch، ومهما عملت مفيش ضمان توقيت التنفيذ، فمتبنيش منطق حرج عليه."
+            ],
+            "en": [
+              "For maps use `react-native-maps` (or `expo-maps`), which shows Apple Maps and Google Maps with markers and regions. Cluster many markers for performance.",
+              "Background tracking needs `expo-task-manager` plus a background permission, and the stores review it carefully (you need a clear reason). iOS limits background fetch and gives no timing guarantee, so do not build critical logic on it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable)\nimport * as TaskManager from 'expo-task-manager';\nimport * as Location from 'expo-location';\n\nconst TASK = 'bg-location';\n\nTaskManager.defineTask(TASK, ({ data, error }) => {\n  if (error) return;\n  const { locations } = data as { locations: Location.LocationObject[] };\n  console.log('new points', locations.length);\n});\n\nexport async function start() {\n  await Location.requestBackgroundPermissionsAsync();\n  await Location.startLocationUpdatesAsync(TASK, { accuracy: Location.Accuracy.Balanced });\n}",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          },
+          "tip": {
+            "ar": "الـ task لازم يتعرّف في top-level خارج أي component.",
+            "en": "Define the task at top level, outside any component."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "foreground الأول وbackground للضرورة",
+          "الدقة العالية = بطارية أكتر",
+          "`defineTask` في الـ top-level",
+          "الـ stores بتراجع permission الخلفية"
+        ],
+        "en": [
+          "Foreground first, background only if needed",
+          "High accuracy costs battery",
+          "`defineTask` at top level",
+          "Stores review background permission"
+        ]
+      },
+      "related": [
+        "rn-l21",
+        "rn-l22",
+        "rn-l23"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "rn-c26",
+      "level": "advanced",
+      "title": {
+        "ar": "الكود الـ native: prebuild وconfig plugins وdev builds",
+        "en": "Native code: prebuild, config plugins and dev builds"
+      },
+      "intro": {
+        "ar": "Expo Go بيكفي للتعلم، لكن أي مكتبة native مخصصة محتاجة dev build. نفهم إزاي Expo بيولّد مجلدات `ios` و `android`.",
+        "en": "Expo Go is fine for learning, but any custom native library needs a development build. Here we see how Expo generates the `ios` and `android` folders."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Continuous Native Generation",
+            "en": "Continuous Native Generation"
+          },
+          "body": {
+            "ar": [
+              "`npx expo prebuild` بيولّد مجلدات `ios` و `android` من `app.json` و الـ plugins. الفكرة (CNG): المجلدات دي ممكن تتمسح وتتعاد، فمش بتعدّل فيها بإيدك، وبتحط التعديلات في config.",
+              "الميزة إن ترقية Expo SDK بتبقى أسهل بكتير، لأن مفيش كود native قديم متراكم في الريبو."
+            ],
+            "en": [
+              "`npx expo prebuild` generates the `ios` and `android` folders from `app.json` and plugins. With CNG those folders are disposable and regenerated, so you do not edit them by hand and keep changes in config.",
+              "The benefit is much easier SDK upgrades, since no stale native code accumulates in the repo."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"expo\": {\n    \"name\": \"MyApp\",\n    \"slug\": \"my-app\",\n    \"ios\": { \"bundleIdentifier\": \"com.acme.myapp\" },\n    \"android\": { \"package\": \"com.acme.myapp\" },\n    \"plugins\": [\n      [\"expo-camera\", { \"cameraPermission\": \"We use the camera to scan codes\" }],\n      \"expo-secure-store\"\n    ]\n  }\n}",
+            "try": {
+              "ar": "ده app.json بيتحول لـ native config.",
+              "en": "This app.json becomes native config."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Config plugins وdev builds",
+            "en": "Config plugins and dev builds"
+          },
+          "body": {
+            "ar": [
+              "الـ config plugin دالة بتعدّل ملفات الـ native (`Info.plist` و `AndroidManifest.xml`) وقت الـ prebuild. أغلب مكتبات Expo ليها plugin جاهز، وتقدر تكتب plugin بنفسك للحالات الخاصة.",
+              "الـ **development build** هو نسخة من تطبيقك فيها `expo-dev-client`: زي Expo Go لكن بالـ native modules بتاعتك. بتبنيها بـ `eas build --profile development` أو محلياً بـ `npx expo run:android`."
+            ],
+            "en": [
+              "A config plugin is a function that edits native files (`Info.plist`, `AndroidManifest.xml`) during prebuild. Most Expo libraries ship one, and you can write your own for special cases.",
+              "A **development build** is your app with `expo-dev-client`: like Expo Go but with your own native modules. Build it with `eas build --profile development` or locally with `npx expo run:android`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a config plugin transforms a config object\nconst withCameraPermission = (config, text) => ({\n  ...config,\n  ios: {\n    ...config.ios,\n    infoPlist: { ...config.ios?.infoPlist, NSCameraUsageDescription: text },\n  },\n});\n\nconst base = { name: 'MyApp', ios: { bundleIdentifier: 'com.acme.myapp' } };\nconst result = withCameraPermission(base, 'We use the camera to scan codes');\nconsole.log(result.ios.infoPlist);\n// { NSCameraUsageDescription: 'We use the camera to scan codes' }",
+            "try": {
+              "ar": "أضف plugin تاني للـ microphone.",
+              "en": "Add a second plugin for the microphone."
+            }
+          },
+          "tip": {
+            "ar": "لما تضيف مكتبة native لازم تعمل dev build جديد، الـ OTA update مش هيكفي.",
+            "en": "After adding a native library you need a new dev build; an OTA update will not do."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`prebuild` بيولّد مجلدات native من config",
+          "CNG = المجلدات قابلة للمسح",
+          "config plugins بتعدّل Info.plist وManifest",
+          "dev build بدل Expo Go للمكتبات native"
+        ],
+        "en": [
+          "`prebuild` generates native folders from config",
+          "CNG: folders are disposable",
+          "Config plugins edit Info.plist and Manifest",
+          "Use a dev build instead of Expo Go for native libraries"
+        ]
+      },
+      "related": [
+        "rn-l03",
+        "rn-l20",
+        "rn-l19"
+      ],
+      "part": "p5"
     },
     {
       "id": "rn-c11",
@@ -1140,7 +2437,99 @@
         "rn-l04",
         "rn-l23",
         "rn-l24"
-      ]
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "rn-c25",
+      "level": "advanced",
+      "title": {
+        "ar": "الأداء: الإقلاع والـ bundle والذاكرة",
+        "en": "Performance: startup, bundle and memory"
+      },
+      "intro": {
+        "ar": "الأداء على الموبايل مش بس re-renders. وقت الإقلاع وحجم الـ bundle والذاكرة بيفرقوا في تجربة المستخدم وفي تقييم المتجر.",
+        "en": "Mobile performance is more than re-renders. Startup time, bundle size and memory shape user experience and store ratings."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "وقت الإقلاع وحجم الـ bundle",
+            "en": "Startup time and bundle size"
+          },
+          "body": {
+            "ar": [
+              "وقت الإقلاع بيتأثر بحجم الـ JS اللي لازم يتحمّل. Hermes بيحمّل bytecode جاهز فبيقلل ده كتير. قلّل الـ bundle بإنك تشيل المكتبات التقيلة (بدّل `moment` بـ `date-fns` أو `dayjs`)، وتتجنب import الكل (`import _ from \"lodash\"`).",
+              "استخدم `inline requires` (مفعّل في Metro) علشان الـ modules تتحمّل لما تتطلب، وحمّل الشاشات الثقيلة متأخر. وأجّل أي شغل غير ضروري بـ `InteractionManager.runAfterInteractions` أو بعد أول render.",
+              "وأبقِ الـ splash ظاهر لحد ما الخطوط والـ session يجهزوا (`expo-splash-screen`) علشان مفيش flicker."
+            ],
+            "en": [
+              "Startup depends on how much JS must load. Hermes loads precompiled bytecode, which cuts this a lot. Shrink the bundle by dropping heavy libraries (swap `moment` for `date-fns` or `dayjs`) and avoiding whole-library imports (`import _ from \"lodash\"`).",
+              "Use inline requires (on in Metro) so modules load when first required, and load heavy screens lazily. Defer non-essential work with `InteractionManager.runAfterInteractions` or until after the first render.",
+              "Keep the splash visible until fonts and the session are ready (`expo-splash-screen`) to avoid a flicker."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: lazy module loading (the idea behind inline requires)\nlet loaded = 0;\nconst registry = {\n  heavyChart: () => { loaded++; return { render: () => 'chart drawn' }; },\n};\nconst cache = {};\nfunction lazy(name) {\n  return (cache[name] ??= registry[name]());\n}\n\nconsole.log('app started, modules loaded:', loaded); // app started, modules loaded: 0\nconsole.log(lazy('heavyChart').render());            // chart drawn\nlazy('heavyChart');\nconsole.log('modules loaded:', loaded);              // modules loaded: 1",
+            "try": {
+              "ar": "استدعي lazy مرتين وشوف الـ loaded.",
+              "en": "Call lazy twice and watch loaded."
+            }
+          },
+          "tip": {
+            "ar": "اقيس بـ `npx expo export` و bundle visualizer، مش بالتخمين.",
+            "en": "Measure with `npx expo export` and a bundle visualizer instead of guessing."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الذاكرة وأدوات القياس",
+            "en": "Memory and measuring"
+          },
+          "body": {
+            "ar": [
+              "تسريب الذاكرة غالباً من listeners ما اتشالتش و timers و subscriptions. اعمل cleanup في `useEffect` دايماً. الصور الكبيرة أكبر سبب لـ crash بسبب الذاكرة، فاعرض نسخة صغيرة بالحجم المناسب واستخدم `expo-image` مع cache.",
+              "للقياس: React DevTools Profiler لعدد الـ renders، و Flipper-style tools أو Hermes profiler لـ CPU، و Xcode Instruments وAndroid Studio Profiler للذاكرة. وفعّل `React Compiler` لو مشروعك بيدعمه علشان يعمل memoization تلقائي."
+            ],
+            "en": [
+              "Memory leaks usually come from listeners, timers and subscriptions that were never removed. Always clean up in `useEffect`. Large images are the top cause of memory crashes, so show a properly sized version and use `expo-image` with caching.",
+              "To measure: the React DevTools Profiler for render counts, the Hermes profiler for CPU, and Xcode Instruments and the Android Studio Profiler for memory. Enable the `React Compiler` where supported to get automatic memoization."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a leak from a missing cleanup\nconst active = new Set();\n\nfunction mountScreen(withCleanup) {\n  const timer = { id: Math.random() };\n  active.add(timer);\n  return () => { if (withCleanup) active.delete(timer); }; // cleanup returned by effect\n}\n\nfor (let i = 0; i < 3; i++) mountScreen(false)(); // unmount without cleanup\nconsole.log('leaked timers:', active.size); // leaked timers: 3\n\nactive.clear();\nfor (let i = 0; i < 3; i++) mountScreen(true)();\nconsole.log('leaked timers:', active.size); // leaked timers: 0",
+            "try": {
+              "ar": "غيّر true/false.",
+              "en": "Flip true/false."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Hermes + inline requires يحسّنوا الإقلاع",
+          "قلّل المكتبات الكبيرة والـ imports الكاملة",
+          "دايماً cleanup للـ listeners والـ timers",
+          "قيس بالـ profiler قبل ما تحسّن"
+        ],
+        "en": [
+          "Hermes + inline requires improve startup",
+          "Drop big libraries and whole-library imports",
+          "Always clean up listeners and timers",
+          "Profile before you optimise"
+        ]
+      },
+      "related": [
+        "rn-l24",
+        "rn-l26",
+        "rn-l05",
+        "rn-l13"
+      ],
+      "part": "p6"
     },
     {
       "id": "rn-c12",
@@ -1227,7 +2616,95 @@
       },
       "related": [
         "rn-l25"
-      ]
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "rn-c24",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Gestures وأنماط الأنيميشن",
+        "en": "Gestures and animation patterns"
+      },
+      "intro": {
+        "ar": "بعد ما فهمت الأساس في الـ animations، هنا بنبني تفاعلات حقيقية: سحب وسوايب وbottom sheet، كلها على الـ UI thread.",
+        "en": "After the animation basics, here we build real interactions: drag, swipe and bottom sheets, all on the UI thread."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Shared values وworklets",
+            "en": "Shared values and worklets"
+          },
+          "body": {
+            "ar": [
+              "في Reanimated الـ `useSharedValue` قيمة بتتقرأ وتتكتب من الـ UI thread مباشرة. والـ `useAnimatedStyle` بيحسب الـ style منها، والـ **worklet** دالة صغيرة بتتنفذ على الـ UI thread مش على JS.",
+              "النتيجة: الأنيميشن بيفضل 60fps حتى لو الـ JS thread مشغول. استخدم `withSpring` و `withTiming` للانتقالات."
+            ],
+            "en": [
+              "In Reanimated `useSharedValue` is a value read and written directly on the UI thread. `useAnimatedStyle` derives the style from it, and a **worklet** is a small function that runs on the UI thread instead of JS.",
+              "The result is 60fps animation even when the JS thread is busy. Use `withSpring` and `withTiming` for transitions."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: how a spring converges to a target (conceptual)\nfunction spring(from, to, steps = 8) {\n  let value = from, velocity = 0;\n  const out = [];\n  for (let i = 0; i < steps; i++) {\n    const force = (to - value) * 0.2; // stiffness\n    velocity = (velocity + force) * 0.5; // damping\n    value += velocity;\n    out.push(Number(value.toFixed(1)));\n  }\n  return out;\n}\nconsole.log(spring(0, 100)); // [ 10, 24, 38.6, 52, 63.6, 73, 80.4, 86 ]",
+            "try": {
+              "ar": "غيّر الـ damping.",
+              "en": "Change the damping."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Gesture Handler والسحب",
+            "en": "Gesture Handler and dragging"
+          },
+          "body": {
+            "ar": [
+              "`react-native-gesture-handler` بيعرّف الـ gestures (`Pan` و `Tap` و `Pinch`) على الـ native side، وبيتجمع مع Reanimated علشان تحرك العنصر مع الإصبع من غير ما تعدي على JS. محتاج تلف التطبيق في `GestureHandlerRootView`.",
+              "أنماط شائعة: swipe to delete، bottom sheet (`@gorhom/bottom-sheet`)، و pull to dismiss. عند الإفلات استخدم `withSpring` للرجوع أو للإكمال حسب السرعة والمسافة."
+            ],
+            "en": [
+              "`react-native-gesture-handler` defines gestures (`Pan`, `Tap`, `Pinch`) on the native side and pairs with Reanimated to move an element with the finger without crossing to JS. Wrap the app in `GestureHandlerRootView`.",
+              "Common patterns: swipe to delete, bottom sheets (`@gorhom/bottom-sheet`) and pull to dismiss. On release use `withSpring` to snap back or finish, depending on velocity and distance."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable): draggable box\nimport { Gesture, GestureDetector } from 'react-native-gesture-handler';\nimport Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';\n\nexport function Draggable() {\n  const x = useSharedValue(0);\n  const pan = Gesture.Pan()\n    .onChange(e => { x.value += e.changeX; })\n    .onEnd(() => { x.value = withSpring(0); });\n\n  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));\n  return (\n    <GestureDetector gesture={pan}>\n      <Animated.View style={[{ width: 80, height: 80, backgroundColor: 'tomato' }, style]} />\n    </GestureDetector>\n  );\n}",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          },
+          "tip": {
+            "ar": "لو الـ gesture مش شغال تأكد من `GestureHandlerRootView` وإن الـ babel plugin بتاع Reanimated متفعل.",
+            "en": "If a gesture does nothing, check `GestureHandlerRootView` and the Reanimated babel plugin."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "shared values بتتحدّث على الـ UI thread",
+          "الـ worklet دالة بتتنفذ على UI thread",
+          "Gesture Handler يعرّف الـ gestures native",
+          "`withSpring` للانتقال الطبيعي"
+        ],
+        "en": [
+          "Shared values update on the UI thread",
+          "A worklet runs on the UI thread",
+          "Gesture Handler defines gestures natively",
+          "`withSpring` gives natural motion"
+        ]
+      },
+      "related": [
+        "rn-l25",
+        "rn-l23"
+      ],
+      "part": "p6"
     },
     {
       "id": "rn-c13",
@@ -1363,7 +2840,532 @@
         "rn-l28",
         "rn-l29",
         "rn-l30"
-      ]
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "rn-c32",
+      "level": "advanced",
+      "title": {
+        "ar": "الاختبارات المتقدمة: RNTL وE2E",
+        "en": "Advanced testing: RNTL and E2E"
+      },
+      "intro": {
+        "ar": "الاختبار الجيد بيختبر سلوك المستخدم مش تفاصيل التنفيذ. هنشوف الـ component tests والـ mocking والـ end-to-end.",
+        "en": "Good tests check user behaviour, not implementation details. We cover component tests, mocking and end-to-end."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "React Native Testing Library",
+            "en": "React Native Testing Library"
+          },
+          "body": {
+            "ar": [
+              "`@testing-library/react-native` بيرندر الـ component ويسمحلك تدور بالـ role أو النص (`getByText`, `getByRole`) وتضغط (`fireEvent.press` أو `userEvent`). **متختبرش** الـ state الداخلي، اختبر اللي المستخدم يشوفه.",
+              "الـ Jest بيشغّل الاختبارات مع preset `jest-expo`. للـ async استخدم `findBy` و `waitFor`."
+            ],
+            "en": [
+              "`@testing-library/react-native` renders the component and lets you query by role or text (`getByText`, `getByRole`) and press (`fireEvent.press` or `userEvent`). **Do not** test internal state, test what the user sees.",
+              "Jest runs the tests with the `jest-expo` preset. For async use `findBy` and `waitFor`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable)\nimport { render, screen, userEvent } from '@testing-library/react-native';\nimport { Counter } from './Counter';\n\ntest('increments on press', async () => {\n  const user = userEvent.setup();\n  render(<Counter />);\n\n  await user.press(screen.getByRole('button', { name: 'Add' }));\n\n  expect(screen.getByText('Count: 1')).toBeOnTheScreen();\n});",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Mocks والـ E2E",
+            "en": "Mocks and E2E"
+          },
+          "body": {
+            "ar": [
+              "المكتبات native (كاميرا، notifications) مش موجودة في Jest، فبتعمل لها mock بـ `jest.mock`. الـ API يتعمل له mock على مستوى الشبكة بـ `msw` علشان الكود الحقيقي يتختبر.",
+              "اختبارات الـ E2E (**Maestro** أو **Detox**) بتشغّل التطبيق الحقيقي على emulator وتضغط وتتحقق. Maestro أبسط (ملفات YAML)، و Detox أسرع وأدق لكن إعداده أصعب. اعملها للـ flows الحرجة بس (login، checkout) لأنها بطيئة."
+            ],
+            "en": [
+              "Native libraries (camera, notifications) do not exist in Jest, so mock them with `jest.mock`. Mock the API at the network level with `msw` so real code is exercised.",
+              "E2E tests (**Maestro** or **Detox**) run the real app on an emulator, tapping and asserting. Maestro is simpler (YAML files); Detox is faster and more precise but harder to set up. Use them only for critical flows (login, checkout) since they are slow."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a hand-rolled mock to test logic that calls a native module\nconst calls = [];\nconst Haptics = { impact: style => calls.push(style) }; // mock of a native module\n\nfunction onPurchase(h) {\n  h.impact('success');\n  return 'done';\n}\n\nconsole.log(onPurchase(Haptics)); // done\nconsole.log(calls);               // [ 'success' ]",
+            "try": {
+              "ar": "اختبر إن impact اتنادى مرة واحدة.",
+              "en": "Assert that impact was called once."
+            }
+          },
+          "tip": {
+            "ar": "هرم الاختبارات: كتير unit وcomponent، وقليل E2E.",
+            "en": "Testing pyramid: many unit and component tests, few E2E."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "اختبر اللي المستخدم يشوفه",
+          "`jest-expo` وRNTL للـ components",
+          "mock للـ native modules وmsw للـ API",
+          "E2E (Maestro) للـ flows الحرجة بس"
+        ],
+        "en": [
+          "Test what the user sees",
+          "`jest-expo` and RNTL for components",
+          "Mock native modules, msw for the API",
+          "E2E (Maestro) for critical flows only"
+        ]
+      },
+      "related": [
+        "rn-l28",
+        "rn-l26"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "rn-c30",
+      "level": "advanced",
+      "title": {
+        "ar": "معالجة الأخطاء ومراقبة الـ crashes",
+        "en": "Error handling and crash monitoring"
+      },
+      "intro": {
+        "ar": "التطبيق على أجهزة المستخدمين هتحصل فيه أخطاء. المهم تعرف بيها وتتعامل معاها بشكل لطيف، مش شاشة بيضاء.",
+        "en": "Your app will fail on user devices. What matters is knowing about it and failing gracefully, not a white screen."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Error Boundaries والأخطاء العامة",
+            "en": "Error boundaries and global errors"
+          },
+          "body": {
+            "ar": [
+              "الـ Error Boundary (class component فيه `componentDidCatch`) بيمسك أخطاء الـ render ويعرض fallback بدل ما التطبيق يقفل. لكنه **مش** بيمسك الأخطاء في event handlers أو الكود الـ async.",
+              "لدول استخدم try/catch و `ErrorUtils.setGlobalHandler` للأخطاء غير الممسوكة، و `unhandledrejection` للـ promises. وفي Expo Router في ملف `ErrorBoundary` export لكل route."
+            ],
+            "en": [
+              "An Error Boundary (a class with `componentDidCatch`) catches render errors and shows a fallback instead of crashing. It does **not** catch errors in event handlers or async code.",
+              "For those use try/catch, `ErrorUtils.setGlobalHandler` for uncaught errors, and handle unhandled promise rejections. In Expo Router export an `ErrorBoundary` per route."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { Component, useState } from 'react';\nimport { Pressable, Text, View } from 'react-native';\n\nclass Boundary extends Component {\n  state = { error: null };\n  static getDerivedStateFromError(error) { return { error }; }\n  render() {\n    if (this.state.error) return <Text>Something went wrong: {this.state.error.message}</Text>;\n    return this.props.children;\n  }\n}\n\nfunction Bomb() {\n  throw new Error('render failed');\n}\n\nfunction App() {\n  const [show, setShow] = useState(false);\n  return (\n    <View style={{ padding: 20 }}>\n      <Pressable onPress={() => setShow(true)}><Text>Show broken component</Text></Pressable>\n      <Boundary>{show ? <Bomb /> : <Text>All good</Text>}</Boundary>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "اضغط الزرار.",
+              "en": "Press the button."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Sentry والـ logging",
+            "en": "Sentry and logging"
+          },
+          "body": {
+            "ar": [
+              "أدوات زي `Sentry` (`@sentry/react-native`) بتجمع الـ crashes الـ JS والـ native مع stack trace. لازم ترفع **source maps** وقت البناء علشان الـ stack trace تبقى مقروءة بدل الكود المضغوط.",
+              "أضف breadcrumbs (آخر خطوات المستخدم)، و release/version، ونظّف بيانات حساسة (PII) قبل الإرسال. وقيس الـ crash-free sessions كمؤشر صحة بعد كل إصدار، ومع OTA updates اعمل rollback بسرعة لو زادت الأخطاء."
+            ],
+            "en": [
+              "Tools like `Sentry` (`@sentry/react-native`) collect JS and native crashes with stack traces. You must upload **source maps** at build time so stack traces are readable instead of minified.",
+              "Add breadcrumbs (the user's latest steps), release/version, and scrub sensitive data (PII) before sending. Track crash-free sessions as a health metric after each release, and with OTA updates roll back quickly if errors rise."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: global handler that reports and scrubs PII\nconst reports = [];\nfunction report(error, context) {\n  const safe = { ...context };\n  delete safe.email; // never send PII\n  reports.push({ message: error.message, ...safe });\n}\n\ntry {\n  JSON.parse('{bad json');\n} catch (e) {\n  report(e, { screen: 'Checkout', release: '1.4.0', email: 'a@b.com' });\n}\nconsole.log(reports.length);          // 1\nconsole.log(reports[0].screen, reports[0].email); // Checkout undefined",
+            "try": {
+              "ar": "ضيف حقل حساس تاني للحذف.",
+              "en": "Scrub one more sensitive field."
+            }
+          },
+          "tip": {
+            "ar": "ارفع الـ source maps وإلا Sentry هيوريك كود مضغوط.",
+            "en": "Upload source maps or Sentry will show you minified code."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Error Boundary بيمسك أخطاء الـ render بس",
+          "try/catch وglobal handler للباقي",
+          "ارفع source maps",
+          "نظّف الـ PII وراقب crash-free sessions"
+        ],
+        "en": [
+          "Error Boundaries catch render errors only",
+          "try/catch and global handlers for the rest",
+          "Upload source maps",
+          "Scrub PII and watch crash-free sessions"
+        ]
+      },
+      "related": [
+        "rn-l26",
+        "rn-l29",
+        "rn-l28"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "rn-c31",
+      "level": "advanced",
+      "title": {
+        "ar": "أمان تطبيقات الموبايل",
+        "en": "Mobile app security"
+      },
+      "intro": {
+        "ar": "التطبيق بيتحمّل على جهاز المستخدم، يعني أي حد يقدر يفكه ويقراه. لازم تفترض إن كل حاجة في الـ bundle معروفة للمهاجم.",
+        "en": "The app runs on the user's device, so anyone can unpack and read it. Assume everything in the bundle is known to an attacker."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "إيه اللي مينفعش يبقى في التطبيق",
+            "en": "What must not live in the app"
+          },
+          "body": {
+            "ar": [
+              "أي API key سري أو credential في الكود = مكشوف. حتى لو عملت obfuscation. الحل: الـ secrets على الـ backend، والتطبيق يكلّم backend بتاعك اللي يكلّم الخدمة الخارجية.",
+              "كل التحقق (صلاحيات وأسعار وخصومات) لازم يتعمل على السيرفر، لأن الكلاينت ممكن يتعدّل. وخزّن الـ tokens في SecureStore زي ما شفنا."
+            ],
+            "en": [
+              "Any secret API key or credential in code is exposed, even with obfuscation. The fix: keep secrets on your backend, and have the app call your backend, which calls the third-party service.",
+              "All checks (permissions, prices, discounts) must run on the server because the client can be modified. Store tokens in SecureStore as we saw."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: never trust the client price\nconst catalog = { 'sku-1': 100 };\n\nfunction checkoutInsecure(cart) {\n  return cart.total; // trusts what the app sent\n}\nfunction checkoutSecure(cart) {\n  return cart.items.reduce((sum, i) => sum + catalog[i.sku] * i.qty, 0);\n}\n\nconst tampered = { items: [{ sku: 'sku-1', qty: 2 }], total: 1 };\nconsole.log(checkoutInsecure(tampered)); // 1   (attacker wins)\nconsole.log(checkoutSecure(tampered));   // 200",
+            "try": {
+              "ar": "السعر الحقيقي بيتحسب على السيرفر.",
+              "en": "The real price is computed on the server."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: \"الكلاينت untrusted\".",
+            "en": "In an interview: \"the client is untrusted\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "حماية الاتصال والجهاز",
+            "en": "Protecting traffic and the device"
+          },
+          "body": {
+            "ar": [
+              "استخدم HTTPS دايماً (iOS و Android بيمنعوا HTTP عادي). **SSL pinning** بيربط التطبيق بشهادة معينة فيصعب man-in-the-middle، لكنه بيصعّب تدوير الشهادات فاستخدمه بحذر.",
+              "للتطبيقات الحساسة: التحقق بالـ biometrics (`expo-local-authentication`)، وكشف الـ root/jailbreak، وتعطيل الـ screenshots في الشاشات الحساسة. وحدّث المكتبات دايماً (`npm audit`) لأن أغلب الثغرات من dependencies."
+            ],
+            "en": [
+              "Always use HTTPS (iOS and Android block plain HTTP by default). **SSL pinning** ties the app to a specific certificate to make man-in-the-middle attacks harder, but it complicates certificate rotation, so use it carefully.",
+              "For sensitive apps: biometric authentication (`expo-local-authentication`), root/jailbreak detection, and blocking screenshots on sensitive screens. Keep dependencies updated (`npm audit`) since most vulnerabilities come from them."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Real code (not runnable): biometric gate\nimport * as LocalAuthentication from 'expo-local-authentication';\n\nexport async function confirmWithBiometrics() {\n  const hasHardware = await LocalAuthentication.hasHardwareAsync();\n  const enrolled = await LocalAuthentication.isEnrolledAsync();\n  if (!hasHardware || !enrolled) return false;\n\n  const result = await LocalAuthentication.authenticateAsync({\n    promptMessage: 'Confirm payment',\n  });\n  return result.success;\n}",
+            "try": {
+              "ar": "ده شكل الكود الحقيقي.",
+              "en": "This is the real shape."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "أي secret في الـ bundle مكشوف",
+          "التحقق على السيرفر مش الكلاينت",
+          "HTTPS دايماً وpinning بحذر",
+          "biometrics وتحديث الـ dependencies"
+        ],
+        "en": [
+          "Any secret in the bundle is exposed",
+          "Validate on the server, not the client",
+          "HTTPS always, pinning with care",
+          "Biometrics and updated dependencies"
+        ]
+      },
+      "related": [
+        "rn-l18",
+        "rn-l27",
+        "rn-l21"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "rn-c33",
+      "level": "advanced",
+      "title": {
+        "ar": "معمارية التطبيق وهيكل المشروع",
+        "en": "App architecture and project structure"
+      },
+      "intro": {
+        "ar": "كل ما التطبيق يكبر، التنظيم بيفرق بين كود تقدر تطوره وكود بيبقى كابوس. هنشوف أنماط عملية.",
+        "en": "As an app grows, organisation decides between code you can evolve and a nightmare. Here are practical patterns."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "هيكل بالـ features",
+            "en": "Feature-based structure"
+          },
+          "body": {
+            "ar": [
+              "بدل ما تقسم بالنوع (`components/` و `hooks/` و `screens/` لكل حاجة)، قسّم بالـ feature: `features/auth` و `features/cart` وكل واحد فيه شاشاته وhooks وapi والـ types. الشاشات في `app/` (Expo Router) خفيفة وبتستورد من الـ features.",
+              "القواعد: الـ feature يستورد من `shared` مش من feature تانية، ودور الـ API في طبقة منفصلة (`api/`) علشان لو غيرت السيرفر مايتأثرش الـ UI."
+            ],
+            "en": [
+              "Instead of splitting by type (`components/`, `hooks/`, `screens/` for everything), split by feature: `features/auth`, `features/cart`, each with its screens, hooks, api and types. Screens in `app/` (Expo Router) stay thin and import from features.",
+              "Rules: a feature imports from `shared`, not from another feature, and the API lives in a separate layer (`api/`) so server changes do not hit the UI."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "app/                 # Expo Router routes (thin)\n  (auth)/login.tsx\n  (tabs)/index.tsx\nsrc/\n  features/\n    auth/   { screens, hooks, api.ts, types.ts }\n    cart/   { screens, hooks, store.ts }\n  shared/\n    ui/     # design system: Button, Text, Card\n    lib/    # http client, storage, utils\n    theme/",
+            "try": {
+              "ar": "مثال لهيكل مشروع.",
+              "en": "An example project layout."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Design system والـ Monorepo",
+            "en": "Design system and monorepos"
+          },
+          "body": {
+            "ar": [
+              "اعمل مكونات UI أساسية (`Button`, `Text`, `Card`) بتاخد الألوان والمسافات من theme، وكل الشاشات تستخدمها. ده بيوحد الشكل ويخلي تغيير التصميم في مكان واحد. أدوات زي NativeWind (Tailwind) أو Tamagui أو Restyle بتساعد.",
+              "لو عندك تطبيقين أو موقع ويب معاه، الـ monorepo (pnpm workspaces أو Turborepo) بيسمح بمشاركة الـ types والـ API client والـ validation. Metro محتاج إعداد بسيط علشان يشوف الـ packages المشتركة."
+            ],
+            "en": [
+              "Build base UI components (`Button`, `Text`, `Card`) that read colours and spacing from the theme, and use them on every screen. This unifies the look and puts design changes in one place. NativeWind (Tailwind), Tamagui or Restyle can help.",
+              "With two apps or a companion website, a monorepo (pnpm workspaces or Turborepo) lets you share types, the API client and validation. Metro needs a small config to see the shared packages."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a design-token function used by a shared Button\nconst tokens = { space: [0, 4, 8, 16, 24], color: { primary: '#2563eb', danger: '#dc2626' } };\n\nfunction buttonStyle({ variant = 'primary', size = 2 } = {}) {\n  return { backgroundColor: tokens.color[variant], padding: tokens.space[size] };\n}\n\nconsole.log(buttonStyle());                         // { backgroundColor: '#2563eb', padding: 8 }\nconsole.log(buttonStyle({ variant: 'danger', size: 3 })); // { backgroundColor: '#dc2626', padding: 16 }",
+            "try": {
+              "ar": "أضف variant جديد.",
+              "en": "Add a new variant."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "قسّم بالـ feature مش بالنوع",
+          "الشاشات خفيفة والمنطق في features",
+          "design system يوحّد الـ UI",
+          "monorepo لمشاركة الكود بين التطبيقات"
+        ],
+        "en": [
+          "Split by feature, not by type",
+          "Thin screens, logic in features",
+          "A design system unifies the UI",
+          "A monorepo shares code across apps"
+        ]
+      },
+      "related": [
+        "rn-l17",
+        "rn-l15"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "rn-c27",
+      "level": "advanced",
+      "title": {
+        "ar": "EAS Build والبيئات والـ CI/CD",
+        "en": "EAS Build, environments and CI/CD"
+      },
+      "intro": {
+        "ar": "بناء التطبيق للمتجر بيتطلب signing وبيئات (dev/staging/prod) وأتمتة. EAS بيحل أغلب ده.",
+        "en": "Building for the store needs signing, environments (dev/staging/prod) and automation. EAS handles most of it."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "eas.json وبروفايلات البناء",
+            "en": "eas.json and build profiles"
+          },
+          "body": {
+            "ar": [
+              "`eas.json` فيه profiles زي `development` و `preview` و `production`. الـ `preview` بيطلّع APK أو ملف للتجربة الداخلية، والـ `production` بيطلّع AAB لـ Play و IPA لـ App Store.",
+              "EAS بيدير الـ credentials (keystore وشهادات iOS) بدالك، فمش هتفقدهم مع تغيير الجهاز. وتقدر تربط كل profile بـ `channel` للـ OTA وبـ environment variables مختلفة."
+            ],
+            "en": [
+              "`eas.json` holds profiles such as `development`, `preview` and `production`. `preview` produces an APK or ad-hoc build for internal testing; `production` produces an AAB for Play and an IPA for the App Store.",
+              "EAS manages credentials (keystore, iOS certificates) for you so you do not lose them when changing machines. Each profile can be tied to an OTA `channel` and different environment variables."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"build\": {\n    \"development\": { \"developmentClient\": true, \"distribution\": \"internal\" },\n    \"preview\": { \"distribution\": \"internal\", \"channel\": \"preview\", \"env\": { \"API_URL\": \"https://staging.api.acme.com\" } },\n    \"production\": { \"channel\": \"production\", \"autoIncrement\": true, \"env\": { \"API_URL\": \"https://api.acme.com\" } }\n  },\n  \"submit\": { \"production\": {} }\n}",
+            "try": {
+              "ar": "ده eas.json لتلات بيئات.",
+              "en": "An eas.json for three environments."
+            }
+          },
+          "tip": {
+            "ar": "`autoIncrement` بيزوّد build number تلقائي فمتتعطلش بسبب إصدار مكرر.",
+            "en": "`autoIncrement` bumps the build number so you never hit a duplicate version."
+          }
+        },
+        {
+          "heading": {
+            "ar": "المتغيرات السرية والـ CI",
+            "en": "Env vars, secrets and CI"
+          },
+          "body": {
+            "ar": [
+              "المتغيرات اللي بتبدأ بـ `EXPO_PUBLIC_` بتتحط في الـ bundle ويقدر أي حد يشوفها، فمش مكان للأسرار. الأسرار الحقيقية تتحط على السيرفر، أو في EAS secrets لو هي وقت البناء بس.",
+              "في الـ CI (GitHub Actions) الخطوات المعتادة: install، lint، type-check، test، وبعدين `eas build --non-interactive` عند الـ merge على main و `eas update` للـ OTA. وكل PR يعمل preview build أو update على channel خاص."
+            ],
+            "en": [
+              "Variables starting with `EXPO_PUBLIC_` are inlined in the bundle and visible to anyone, so they are not for secrets. Real secrets belong on the server, or in EAS secrets when only needed at build time.",
+              "A typical CI flow (GitHub Actions): install, lint, type-check, test, then `eas build --non-interactive` on merge to main and `eas update` for OTA. Each PR can create a preview build or update on its own channel."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: pick config per environment, only public vars are exposed\nconst env = { EXPO_PUBLIC_API_URL: 'https://api.acme.com', SECRET_KEY: 'abc' };\n\nfunction publicConfig(vars) {\n  return Object.fromEntries(Object.entries(vars).filter(([k]) => k.startsWith('EXPO_PUBLIC_')));\n}\n\nconsole.log(publicConfig(env)); // { EXPO_PUBLIC_API_URL: 'https://api.acme.com' }",
+            "try": {
+              "ar": "جرب تضيف متغير تاني.",
+              "en": "Add another variable."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "profiles: development وpreview وproduction",
+          "EAS بيدير الـ credentials",
+          "`EXPO_PUBLIC_` مش للأسرار",
+          "CI: test ثم build ثم update"
+        ],
+        "en": [
+          "Profiles: development, preview, production",
+          "EAS manages credentials",
+          "`EXPO_PUBLIC_` is not for secrets",
+          "CI: test, then build, then update"
+        ]
+      },
+      "related": [
+        "rn-l30",
+        "rn-l29",
+        "rn-l28"
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "rn-c35",
+      "level": "advanced",
+      "title": {
+        "ar": "صيانة المشروع: الترقية والـ dependencies",
+        "en": "Maintenance: upgrades and dependencies"
+      },
+      "intro": {
+        "ar": "تطبيق الموبايل بيعيش سنين، وكل سنة React Native وExpo بيتحدّثوا. القدرة على الترقية بأمان مهارة سينيور.",
+        "en": "A mobile app lives for years and React Native and Expo update constantly. Upgrading safely is a senior skill."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ترقية Expo SDK وReact Native",
+            "en": "Upgrading Expo SDK and React Native"
+          },
+          "body": {
+            "ar": [
+              "Expo بيصدر SDK جديد تقريباً كل 3-4 شهور، وكل SDK مربوط بنسخة React Native معينة. الأمر `npx expo install expo@latest` ثم `npx expo install --fix` بيظبط نسخ المكتبات المتوافقة، و `npx expo-doctor` بيكشف المشاكل.",
+              "اقرا الـ changelog واعمل الترقية في branch، ولو بتعدي كذا SDK اعملها واحد واحد. ولأن الـ CNG بيولّد native من config، فالترقية أسهل كتير من bare workflow.",
+              "اختبر على الجهازين وبـ dev build جديد، وبعدها ارفع للتجربة الداخلية قبل الـ production."
+            ],
+            "en": [
+              "Expo ships a new SDK roughly every 3 to 4 months, each tied to a specific React Native version. `npx expo install expo@latest` then `npx expo install --fix` aligns compatible library versions, and `npx expo-doctor` finds problems.",
+              "Read the changelog, upgrade in a branch, and when jumping several SDKs go one at a time. Because CNG generates native from config, upgrading is far easier than in a bare workflow.",
+              "Test on both platforms with a fresh dev build, then ship to internal testers before production."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: compare semver to decide if an upgrade is breaking\nfunction bump(from, to) {\n  const [a, b] = [from, to].map(v => v.split('.').map(Number));\n  if (b[0] > a[0]) return 'major (breaking changes likely)';\n  if (b[1] > a[1]) return 'minor (new features)';\n  return 'patch (fixes)';\n}\n\nconsole.log(bump('0.74.2', '0.76.1')); // minor (new features)\nconsole.log(bump('52.0.0', '53.0.0')); // major (breaking changes likely)",
+            "try": {
+              "ar": "جرب patch.",
+              "en": "Try a patch."
+            }
+          },
+          "tip": {
+            "ar": "React Native نفسه 0.x فكل minor ممكن يكسر، فاقرا الـ release notes.",
+            "en": "React Native is still 0.x so every minor can break; read the release notes."
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختيار المكتبات",
+            "en": "Choosing libraries"
+          },
+          "body": {
+            "ar": [
+              "قبل ما تضيف مكتبة اسأل: هل بتدعم New Architecture؟ هل متحدّثة؟ هل شغالة مع Expo (config plugin)؟ هل فيها native code (يعني محتاج dev build)؟ وعدد المستخدمين والـ issues المفتوحة. على reactnative.directory تشوف التوافق.",
+              "الأفضل نادراً تكتب native بنفسك، وتفضّل مكتبات Expo الرسمية لأنها بتتحدّث مع الـ SDK. وبلاش مكتبات مهجورة، لأنها ممكن توقف ترقيتك بالكامل."
+            ],
+            "en": [
+              "Before adding a library ask: does it support the New Architecture? Is it maintained? Does it work with Expo (config plugin)? Does it contain native code (so it needs a dev build)? Check downloads and open issues. reactnative.directory shows compatibility.",
+              "Rarely write native code yourself and prefer official Expo libraries since they update with the SDK. Avoid abandoned libraries because they can block your whole upgrade."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a quick library health check\nfunction healthy(lib) {\n  const monthsSinceRelease = lib.lastReleaseMonthsAgo;\n  const issues = [];\n  if (monthsSinceRelease > 12) issues.push('abandoned?');\n  if (!lib.newArch) issues.push('no New Architecture');\n  if (lib.native && !lib.expoPlugin) issues.push('manual native setup');\n  return issues.length ? issues : ['looks good'];\n}\n\nconsole.log(healthy({ lastReleaseMonthsAgo: 2, newArch: true, native: true, expoPlugin: true })); // [ 'looks good' ]\nconsole.log(healthy({ lastReleaseMonthsAgo: 20, newArch: false, native: true, expoPlugin: false }));\n// [ 'abandoned?', 'no New Architecture', 'manual native setup' ]",
+            "try": {
+              "ar": "جرب مكتبة JS بس.",
+              "en": "Try a JS-only library."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "SDK جديد كل 3-4 شهور",
+          "`expo install --fix` و `expo-doctor`",
+          "ترقّى تدريجياً وبتقرا الـ changelog",
+          "قيّم المكتبات قبل ما تضيفها"
+        ],
+        "en": [
+          "A new SDK every 3 to 4 months",
+          "`expo install --fix` and `expo-doctor`",
+          "Upgrade gradually and read changelogs",
+          "Evaluate libraries before adding them"
+        ]
+      },
+      "related": [
+        "rn-l03",
+        "rn-l04",
+        "rn-l29"
+      ],
+      "part": "p9"
     }
   ]
 }

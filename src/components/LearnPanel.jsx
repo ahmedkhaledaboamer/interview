@@ -6,7 +6,9 @@ import Playground from './Playground.jsx';
 import RichText, { Inline } from './RichText.jsx';
 import { btn } from './buttonStyles.js';
 
-const EXT = { js: 'js', ts: 'ts', react: 'jsx', rn: 'jsx', python: 'py', php: 'php', bash: 'sh', sql: 'sql', yaml: 'yml', json: 'json', ini: 'ini', dockerfile: 'Dockerfile' };
+const EXT = { js: 'js', ts: 'ts', react: 'jsx', rn: 'jsx', python: 'py', php: 'php', bash: 'sh', sql: 'sql', yaml: 'yml', json: 'json', ini: 'ini', dockerfile: 'Dockerfile', toml: 'toml' };
+
+const LEVEL_DOT = { basics: 'bg-ok', intermediate: 'bg-accent', advanced: 'bg-bad' };
 
 const LEVEL_STYLE = {
   basics: 'bg-ok/15 text-ok',
@@ -36,6 +38,30 @@ export default function LearnPanel({ track, chapterId, onChapterChange, onOpenLe
   const chapter = chapters[index];
   const lessonsById = useMemo(() => new Map(track.lessons.map((l) => [l.id, l])), [track]);
   const readCount = chapters.filter((c) => chaptersReadSet.has(c.id)).length;
+  const [query, setQuery] = useState('');
+  const [openParts, setOpenParts] = useState(() => new Set());
+  const searchId = useId();
+  const parts = useMemo(() => course?.parts ?? [], [course]);
+  const partOf = useMemo(() => new Map(parts.map((p) => [p.id, p])), [parts]);
+
+  // Sidebar groups: by course part when the course has parts, otherwise by level.
+  const groups = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const match = (c) =>
+      !q ||
+      [c.title.ar, c.title.en, ...(c.sections ?? []).flatMap((s) => [s.heading?.ar, s.heading?.en])]
+        .join(' ')
+        .toLowerCase()
+        .includes(q);
+    if (parts.length) {
+      return parts.map((p) => ({ key: p.id, label: pick(p.title), items: chapters.filter((c) => c.part === p.id && match(c)) }));
+    }
+    return LEVELS.map((level) => ({
+      key: level,
+      level,
+      items: chapters.filter((c) => (c.level ?? 'basics') === level && match(c)),
+    }));
+  }, [chapters, parts, query, pick]);
 
   useEffect(() => {
     if (firstRender.current) {
@@ -88,52 +114,110 @@ export default function LearnPanel({ track, chapterId, onChapterChange, onOpenLe
           className={`${listOpen ? 'mt-3 block' : 'hidden'} rounded-3xl border border-line bg-card p-4 lg:mt-0 lg:block`}
         >
           {course.intro && <p className="px-2 pb-3 text-sm leading-relaxed text-muted">{pick(course.intro)}</p>}
-          <h2 className="mb-2 flex items-center justify-between px-2 text-xs font-semibold uppercase tracking-wider text-muted">
+          <label htmlFor={searchId} className="sr-only">
+            {t('learn.search')}
+          </label>
+          <div className="relative">
+            <Icon
+              name="search"
+              className="pointer-events-none absolute start-3 top-1/2 size-4 -translate-y-1/2 text-muted"
+            />
+            <input
+              id={searchId}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={t('learn.searchPh')}
+              className="w-full rounded-full border border-line bg-bg/60 py-2.5 ps-9 pe-4 text-sm text-fg placeholder:text-muted focus:border-accent/60 focus:outline-none focus-visible:outline-2 focus-visible:outline-accent"
+            />
+          </div>
+          <h2 className="mt-4 mb-2 flex items-center justify-between px-2 text-xs font-semibold uppercase tracking-wider text-muted">
             <span>{t('learn.chapters')}</span>
             <span dir="ltr">
               {readCount}/{chapters.length}
             </span>
           </h2>
-          <ul className="grid max-h-[50vh] gap-1 overflow-y-auto lg:max-h-[calc(100dvh-18rem)]">
-            {LEVELS.flatMap((level) => {
-              const inLevel = chapters.filter((c) => (c.level ?? 'basics') === level);
-              if (!inLevel.length) return [];
-              return [
-                <li key={`h-${level}`} className="px-3 pt-3 pb-1">
-                  <LevelBadge level={level} />
-                </li>,
-                ...inLevel.map((c) => {
-                  const i = chapters.indexOf(c);
-                  const active = c.id === chapter.id;
-                  const done = chaptersReadSet.has(c.id);
-                  return (
-                    <li key={c.id}>
+          {groups.every((g) => g.items.length === 0) ? (
+            <p className="px-2 py-4 text-sm text-muted">{t('study.noResults', { q: query })}</p>
+          ) : (
+            <ul className="grid max-h-[50vh] gap-1 overflow-y-auto lg:max-h-[calc(100dvh-20rem)]">
+              {groups.flatMap((g) => {
+                if (!g.items.length) return [];
+                // Topics (parts) fold: the current topic is open, others open on click; search shows everything.
+                const foldable = !g.level;
+                const containsCurrent = g.items.some((c) => c.id === chapter.id);
+                const open = !foldable || query.trim() !== '' || containsCurrent || openParts.has(g.key);
+                const doneInPart = g.items.filter((c) => chaptersReadSet.has(c.id)).length;
+                return [
+                  <li key={`h-${g.key}`} className={foldable ? 'pt-1' : 'px-3 pt-3 pb-1'}>
+                    {g.level ? (
+                      <LevelBadge level={g.level} />
+                    ) : (
                       <button
                         type="button"
-                        onClick={() => {
-                          onChapterChange(c.id);
-                          setListOpen(false);
-                        }}
-                        aria-current={active ? 'true' : undefined}
-                        className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start text-sm transition-colors ${
-                          active ? 'bg-accent/12 text-fg ring-1 ring-accent/40' : 'text-muted hover:bg-card-2 hover:text-fg'
-                        }`}
+                        onClick={() =>
+                          setOpenParts((s) => {
+                            const next = new Set(s);
+                            if (next.has(g.key)) next.delete(g.key);
+                            else next.add(g.key);
+                            return next;
+                          })
+                        }
+                        aria-expanded={open}
+                        disabled={containsCurrent}
+                        className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-start text-sm font-bold text-fg hover:bg-card-2 disabled:cursor-default disabled:hover:bg-transparent"
                       >
-                        <span
-                          className={`grid size-7 shrink-0 place-items-center rounded-lg font-mono text-xs font-bold ${
-                            done ? 'bg-accent text-accent-fg' : active ? 'bg-accent/20 text-accent-text' : 'bg-card-2'
+                        <Icon
+                          name="chevronDown"
+                          className={`size-4 text-accent-text transition-transform ${open ? '' : '-rotate-90 rtl:rotate-90'}`}
+                        />
+                        <span className="min-w-0 flex-1 truncate">{g.label}</span>
+                        <span className="font-mono text-xs font-normal text-muted" dir="ltr">
+                          {doneInPart}/{g.items.length}
+                        </span>
+                      </button>
+                    )}
+                  </li>,
+                  ...(open ? g.items : []).map((c) => {
+                    const i = chapters.indexOf(c);
+                    const active = c.id === chapter.id;
+                    const done = chaptersReadSet.has(c.id);
+                    return (
+                      <li key={c.id}>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            onChapterChange(c.id);
+                            setListOpen(false);
+                          }}
+                          aria-current={active ? 'true' : undefined}
+                          className={`flex w-full items-center gap-3 rounded-2xl px-3 py-2.5 text-start text-sm transition-colors ${
+                            active ? 'bg-accent/12 text-fg ring-1 ring-accent/40' : 'text-muted hover:bg-card-2 hover:text-fg'
                           }`}
                         >
-                          {done ? <Icon name="check" className="size-3.5" strokeWidth={3} /> : i + 1}
-                        </span>
-                        <span className="min-w-0 flex-1 truncate font-medium">{pick(c.title)}</span>
-                      </button>
-                    </li>
-                  );
-                }),
-              ];
-            })}
-          </ul>
+                          <span
+                            className={`grid size-7 shrink-0 place-items-center rounded-lg font-mono text-xs font-bold ${
+                              done ? 'bg-accent text-accent-fg' : active ? 'bg-accent/20 text-accent-text' : 'bg-card-2'
+                            }`}
+                          >
+                            {done ? <Icon name="check" className="size-3.5" strokeWidth={3} /> : i + 1}
+                          </span>
+                          <span className="min-w-0 flex-1 truncate font-medium">{pick(c.title)}</span>
+                          {!g.level && (
+                            <span
+                              aria-hidden="true"
+                              title={t(`learn.level.${c.level ?? 'basics'}`)}
+                              className={`size-2 shrink-0 rounded-full ${LEVEL_DOT[c.level] ?? LEVEL_DOT.basics}`}
+                            />
+                          )}
+                        </button>
+                      </li>
+                    );
+                  }),
+                ];
+              })}
+            </ul>
+          )}
         </nav>
       </aside>
 
@@ -145,6 +229,7 @@ export default function LearnPanel({ track, chapterId, onChapterChange, onOpenLe
       >
         <div key={chapter.id} className="motion-safe:animate-fade-up">
           <p className="flex flex-wrap items-center gap-2 text-sm font-medium text-accent-text">
+            {partOf.get(chapter.part) && <span className="text-muted">{pick(partOf.get(chapter.part).title)} ·</span>}
             {t('learn.chapterOf', { n: index + 1, total: chapters.length })}
             <LevelBadge level={chapter.level ?? 'basics'} />
           </p>

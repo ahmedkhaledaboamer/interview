@@ -4,6 +4,71 @@
     "ar": "TypeScript هي JavaScript بإضافة نظام types ثابت بيمسك الأخطاء وقت التطوير ويحسّن الـ tooling. الكورس ده بيبدأ من الأنواع الأساسية، وبيعدّي على الـ interfaces والـ generics والـ narrowing والـ utility types، وبيوصل للـ type-level programming وإعدادات tsconfig.",
     "en": "TypeScript is JavaScript with a static type system that catches errors during development and improves tooling. This course starts from basic types, moves through interfaces, generics, narrowing and utility types, and reaches type-level programming and tsconfig setup."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "الأساسيات",
+        "en": "Foundations"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الأنواع في الاستخدام العملي",
+        "en": "Types in practice"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "الـ Generics والـ Utility types",
+        "en": "Generics and utility types"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "برمجة الـ types المتقدمة",
+        "en": "Advanced type-level programming"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "الـ Classes ونظام الأنواع",
+        "en": "Classes and the type system"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "Async والأخطاء والداتا الخارجية",
+        "en": "Async, errors and external data"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "الـ Modules والـ Declarations",
+        "en": "Modules and declarations"
+      }
+    },
+    {
+      "id": "p8",
+      "title": {
+        "ar": "الأدوات والـ frameworks والإعدادات",
+        "en": "Tooling, frameworks and configuration"
+      }
+    },
+    {
+      "id": "p9",
+      "title": {
+        "ar": "ميزات حديثة وجودة الكود",
+        "en": "Modern features and quality"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "ts-c01",
@@ -119,7 +184,8 @@
       },
       "related": [
         "ts-l09"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "ts-c02",
@@ -223,7 +289,269 @@
           "Type parameters and returns; `void` means no return value."
         ]
       },
-      "related": []
+      "related": [],
+      "part": "p1"
+    },
+    {
+      "id": "ts-c13",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Tuples و readonly",
+        "en": "Tuples and readonly"
+      },
+      "intro": {
+        "ar": "الـ tuple هو array بطول ثابت وكل خانة ليها type مختلف، والـ readonly بيمنع التعديل. الاتنين بيخلّوا الداتا أدق وأأمن.",
+        "en": "A tuple is an array with a fixed length where each position has its own type, and readonly blocks mutation. Both make your data more precise and safer."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Tuple: array بأنواع محددة لكل خانة",
+            "en": "Tuples: arrays with a type per position"
+          },
+          "body": {
+            "ar": [
+              "الـ array العادي `string[]` معناه أي عدد من الـ strings. لكن لو عندك زوج زي `[اسم, عمر]` الأحسن تقول للـ compiler إن الخانة الأولى string والتانية number.",
+              "الـ tuple بيتكتب `[string, number]`. الـ compiler بيعرف الطول، وبيمسك الغلط لو طلبت index مش موجود. وبيدعم عناصر optional `[string, number?]` وأسماء للخانات `[name: string, age: number]` عشان الـ autocomplete.",
+              "- `useState` في React بترجّع tuple: `[value, setter]`",
+              "- `Object.entries` بترجّع array من الـ tuples `[key, value]`"
+            ],
+            "en": [
+              "A normal array `string[]` means any number of strings. But for a pair like `[name, age]` it is better to tell the compiler that position 0 is a string and position 1 is a number.",
+              "A tuple is written `[string, number]`. The compiler knows the length and rejects indexes that do not exist. It supports optional elements `[string, number?]` and labels `[name: string, age: number]` for better autocomplete.",
+              "- React `useState` returns a tuple: `[value, setter]`",
+              "- `Object.entries` returns an array of `[key, value]` tuples"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Point = [x: number, y: number];\nconst p: Point = [10, 20];\nconst [x, y] = p; // destructuring keeps each type\nconsole.log(x + y); // 30\n\n// ❌ const bad: Point = [1, 2, 3];\n// Error: Type '[number, number, number]' is not assignable to type 'Point'\n// ❌ p[2]  -> Error: Tuple type 'Point' of length '2' has no element at index '2'\n\nfunction minMax(nums: number[]): [min: number, max: number] {\n  return [Math.min(...nums), Math.max(...nums)];\n}\nconst [lo, hi] = minMax([4, 9, 2]);\nconsole.log(lo, hi); // 2 9",
+            "try": {
+              "ar": "غيّر الـ return لـ [lo] بس وشوف الـ compiler هيعمل إيه.",
+              "en": "Change the return to just [lo] and think about what the compiler would say."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"لما الـ function ترجّع أكتر من قيمة بترتيب ثابت استخدم tuple، ولو القيم كتير وليها معنى استخدم object\".",
+            "en": "Interview line: \"return a tuple for a few ordered values; return an object when there are many or the names matter.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ readonly: منع التعديل في الـ types",
+            "en": "readonly: preventing mutation in the type system"
+          },
+          "body": {
+            "ar": [
+              "`readonly` على property بتمنع إعادة الإسناد. و`readonly string[]` (أو `ReadonlyArray<string>`) بتشيل methods التعديل زي `push` و`sort`. ده بيتفحص وقت الـ compile بس، مفيش حماية وقت التشغيل.",
+              "الـ function اللي مش بتعدّل array لازم تاخده `readonly T[]`. كده تقبل array عادي وreadonly. أما العكس (تديها readonly لـ function بتستنى mutable) فغلط.",
+              "للـ tuples استخدم `readonly [number, number]`، و`as const` بيحوّل literal لـ readonly tuple تلقائي."
+            ],
+            "en": [
+              "`readonly` on a property blocks reassignment. `readonly string[]` (or `ReadonlyArray<string>`) removes mutating methods such as `push` and `sort`. It is checked at compile time only; there is no runtime protection.",
+              "A function that does not modify an array should accept `readonly T[]`. That way it takes both normal and readonly arrays. The opposite (passing readonly to something expecting mutable) is an error.",
+              "For tuples use `readonly [number, number]`; `as const` turns a literal into a readonly tuple automatically."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function sum(nums: readonly number[]): number {\n  // nums.push(1); // ❌ Error: Property 'push' does not exist on type 'readonly number[]'\n  return nums.reduce((a, b) => a + b, 0);\n}\nconst mutable = [1, 2, 3];\nconst frozen: readonly number[] = [4, 5];\nconsole.log(sum(mutable), sum(frozen)); // 6 9\n\nconst origin = [0, 0] as const; // readonly [0, 0]\nconsole.log(origin.length); // 2\n// origin[0] = 5; // ❌ Error: Cannot assign to '0' because it is a read-only property\n\n// Non-mutating copy methods still work\nconsole.log([...frozen].reverse()); // [ 5, 4 ]\nconsole.log(frozen.map(n => n * 2)); // [ 8, 10 ]",
+            "try": {
+              "ar": "جرّب تكتب `frozen.sort()` وشوف الـ error، وبعدها استخدم `[...frozen].sort()`.",
+              "en": "Try `frozen.sort()` to see the error, then use `[...frozen].sort()`."
+            }
+          },
+          "tip": {
+            "ar": "الـ readonly سطحي (shallow): `readonly string[][]` لسه بيسمح بتعديل الـ arrays اللي جوّه.",
+            "en": "readonly is shallow: `readonly string[][]` still lets you mutate the inner arrays."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ rest والـ labeled elements في الـ tuples",
+            "en": "Rest elements in tuples"
+          },
+          "body": {
+            "ar": [
+              "الـ tuple ممكن يكون فيه عنصر rest: `[string, ...number[]]` يعني string وبعدها أي عدد من الـ numbers. ده بيتستخدم لوصف arguments الـ functions بدقة.",
+              "وبيتوصّل بـ `Parameters<typeof fn>` اللي بترجّع tuple بأنواع الـ parameters، فتقدر تعمل wrapper بنفس الـ signature."
+            ],
+            "en": [
+              "A tuple can contain a rest element: `[string, ...number[]]` means one string followed by any number of numbers. This describes function arguments precisely.",
+              "It connects with `Parameters<typeof fn>`, which returns a tuple of the parameter types, so you can build a wrapper with the same signature."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type LogArgs = [level: \"info\" | \"warn\", ...messages: string[]];\n\nfunction log(...args: LogArgs): string {\n  const [level, ...messages] = args;\n  return \"[\" + level.toUpperCase() + \"] \" + messages.join(\" \");\n}\nconsole.log(log(\"info\", \"server\", \"started\")); // [INFO] server started\n\nfunction timed<F extends (...a: any[]) => any>(fn: F) {\n  return (...args: Parameters<F>): ReturnType<F> => {\n    const r = fn(...args);\n    console.log(\"called with\", args); // called with [ 2, 3 ]\n    return r;\n  };\n}\nconst add = timed((a: number, b: number) => a + b);\nconsole.log(add(2, 3)); // 5",
+            "try": {
+              "ar": "زوّد parameter تالت للـ add وشوف إن الـ wrapper بيطلبه تلقائي.",
+              "en": "Add a third parameter to the callback and notice the wrapper requires it automatically."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- الـ tuple = array بطول ثابت وtype لكل خانة",
+          "- `readonly T[]` بتمنع push/sort وبتتفحص وقت الـ compile بس",
+          "- اقبل `readonly T[]` في الـ parameters لو مش بتعدّل",
+          "- `Parameters<F>` بترجّع tuple بأنواع الـ arguments"
+        ],
+        "en": [
+          "- A tuple is a fixed-length array with a type per position",
+          "- `readonly T[]` blocks push/sort, checked at compile time only",
+          "- Accept `readonly T[]` in parameters when you do not mutate",
+          "- `Parameters<F>` returns a tuple of the argument types"
+        ]
+      },
+      "related": [
+        "ts-l07"
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "ts-c14",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Functions بالتفصيل: overloads و optional و this",
+        "en": "Functions in depth: overloads, optional parameters and this"
+      },
+      "intro": {
+        "ar": "الـ functions هي قلب أي كود. هنا هتتعلم كل طرق وصفها بالـ types: parameters اختيارية، function types، overloads، وـ `this`.",
+        "en": "Functions are the heart of any code base. Here you learn every way to describe them with types: optional parameters, function types, overloads and `this`."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Optional و default و rest parameters",
+            "en": "Optional, default and rest parameters"
+          },
+          "body": {
+            "ar": [
+              "الـ parameter الاختياري بيتكتب `name?: string` وtype بتاعه بيبقى `string | undefined`. الـ default `name = \"guest\"` بيخلّي الـ parameter اختياري وبيستنتج الـ type لوحده. والـ rest `...nums: number[]` بيجمع الباقي في array.",
+              "الـ parameters الاختيارية لازم تيجي بعد المطلوبة. وعلى مستوى الـ return، لو الـ function مش بترجّع حاجة الـ type هو `void`."
+            ],
+            "en": [
+              "An optional parameter is written `name?: string` and its type is `string | undefined`. A default value `name = \"guest\"` makes it optional and infers the type. A rest parameter `...nums: number[]` collects the rest into an array.",
+              "Optional parameters must come after required ones. For the return, a function that returns nothing has type `void`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function greet(name: string, greeting = \"Hello\", punctuation?: string): string {\n  return greeting + \", \" + name + (punctuation ?? \"!\");\n}\nconsole.log(greet(\"Ali\"));            // Hello, Ali!\nconsole.log(greet(\"Sara\", \"Hi\", \"?\")); // Hi, Sara?\n\nfunction max(first: number, ...rest: number[]): number {\n  return rest.reduce((m, n) => (n > m ? n : m), first);\n}\nconsole.log(max(3, 9, 4)); // 9\n// max(); // ❌ Error: Expected at least 1 arguments, but got 0",
+            "try": {
+              "ar": "شيل الـ `?` من punctuation وشوف إن greet(\"Ali\") لسه شغّالة، وبعدين اجعل greeting مطلوب.",
+              "en": "Remove the `?` from punctuation and watch greet(\"Ali\") break."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Function types و callbacks",
+            "en": "Function types and callbacks"
+          },
+          "body": {
+            "ar": [
+              "نوع الـ function بيتكتب `(a: number, b: number) => number`. تقدر تدّيله اسم بـ `type` أو تكتبه inline في parameter. الـ callbacks بتاخد type من السياق (contextual typing) فمش لازم تكتب types للـ parameters جوّه الـ arrow.",
+              "ملاحظة مهمة: function بتاخد parameters أقل من المتوقع مقبولة. `[1,2].forEach(n => ...)` سليمة رغم إن forEach بتدّي 3 arguments.",
+              "و`void` في callback معناها \"مش هستخدم القيمة اللي بترجع\"، مش إنها لازم ترجّع undefined."
+            ],
+            "en": [
+              "A function type is written `(a: number, b: number) => number`. You can name it with `type` or inline it in a parameter. Callbacks get their types from context (contextual typing), so you do not annotate the arrow parameters.",
+              "Important: a function with fewer parameters than expected is accepted. `[1,2].forEach(n => ...)` is valid although forEach passes 3 arguments.",
+              "A `void` return in a callback type means \"I will ignore the returned value\", not that it must return undefined."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Compare<T> = (a: T, b: T) => number;\n\nfunction sortBy<T>(items: T[], cmp: Compare<T>): T[] {\n  return [...items].sort(cmp);\n}\nconst byLen: Compare<string> = (a, b) => a.length - b.length; // a, b inferred as string\nconsole.log(sortBy([\"ccc\", \"a\", \"bb\"], byLen)); // [ 'a', 'bb', 'ccc' ]\n\nconst handlers: Array<() => void> = [];\nhandlers.push(() => 42); // OK: return value is ignored\nconsole.log(handlers.length); // 1",
+            "try": {
+              "ar": "اكتب parameter لـ byLen بنوع غلط وشوف الخطأ.",
+              "en": "Annotate byLen parameters with a wrong type and read the error."
+            }
+          },
+          "tip": {
+            "ar": "الـ contextual typing: لما تدّي function لـ parameter له type، متكررش الـ types جوّه الـ arrow.",
+            "en": "Contextual typing: when passing a function to a typed parameter, do not repeat the types inside the arrow."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Function overloads",
+            "en": "Function overloads"
+          },
+          "body": {
+            "ar": [
+              "الـ overloads بتخليك تعرّف أكتر من signature لنفس الـ function، فالـ return type يتغير حسب الـ arguments. بتكتب الـ signatures الظاهرة للمستخدم، وبعدها implementation واحدة بـ signature أعم، والـ implementation نفسها مش ظاهرة من برّه.",
+              "بس الأول فكّر: غالبًا union أو generic أبسط. الـ overloads للحالات اللي فيها علاقة مباشرة بين نوع المدخل ونوع المخرج."
+            ],
+            "en": [
+              "Overloads let you declare several signatures for one function so the return type depends on the arguments. You write the public signatures, then one implementation with a broader signature that is not visible from outside.",
+              "First consider whether a union or a generic would be simpler. Use overloads when there is a direct relation between the input type and the output type."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function parse(value: string): number;\nfunction parse(value: string[]): number[];\nfunction parse(value: string | string[]): number | number[] {\n  return Array.isArray(value) ? value.map(Number) : Number(value);\n}\nconst a = parse(\"42\");        // number\nconst b = parse([\"1\", \"2\"]);  // number[]\nconsole.log(a, b);            // 42 [ 1, 2 ]\n// parse(5); // ❌ Error: No overload matches this call.",
+            "try": {
+              "ar": "زوّد overload تالت لـ number وشوف إزاي بيتكتب.",
+              "en": "Add a third overload for a number input."
+            }
+          },
+          "tip": {
+            "ar": "الـ implementation signature مش بتتحسب كـ overload: المستخدم مش هيقدر ينده عليها مباشرة.",
+            "en": "The implementation signature is not an overload: callers cannot use it directly."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ `this` parameter",
+            "en": "The `this` parameter"
+          },
+          "body": {
+            "ar": [
+              "في JavaScript قيمة `this` بتتغير حسب طريقة النداء. TypeScript بتسمحلك تكتب `this` كأول parameter وهمي (بيتمسح) عشان تحدد نوعه. مع `noImplicitThis` (جزء من strict) الـ compiler بيشتكي لو `this` نوعه any.",
+              "الـ arrow functions بتاخد `this` من الـ scope اللي حواليها فمش بتحتاج الحركة دي."
+            ],
+            "en": [
+              "In JavaScript the value of `this` depends on how the function is called. TypeScript lets you declare `this` as a fake first parameter (erased at runtime) to state its type. With `noImplicitThis` (part of strict) the compiler complains when `this` would be any.",
+              "Arrow functions capture `this` from the surrounding scope, so they do not need this trick."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Counter { count: number; }\n\nfunction increment(this: Counter, by = 1) {\n  this.count += by;\n  return this.count;\n}\nconst c: Counter = { count: 10 };\nconsole.log(increment.call(c, 5)); // 15\n// increment(); // ❌ Error: The 'this' context of type 'void' is not assignable to method's 'this' of type 'Counter'",
+            "try": {
+              "ar": "اندهها بـ `increment.call({count: 0})` وبعدين بـ call على object من غير count.",
+              "en": "Call it with `.call({count: 0})`, then with an object lacking count."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- الـ parameter الاختياري `x?: T` والـ default بيستنتج الـ type",
+          "- الـ callback بيتـtype من السياق، متكررش الـ types",
+          "- الـ overloads: signatures ظاهرة + implementation مخفية",
+          "- `this: T` parameter وهمي بيتمسح وقت التشغيل"
+        ],
+        "en": [
+          "- Optional `x?: T` and defaults infer types",
+          "- Callbacks are typed from context; do not repeat types",
+          "- Overloads: visible signatures + hidden implementation",
+          "- `this: T` is a fake parameter erased at runtime"
+        ]
+      },
+      "related": [],
+      "part": "p1"
     },
     {
       "id": "ts-c03",
@@ -318,7 +646,8 @@
       "related": [
         "ts-l05",
         "ts-l07"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "ts-c04",
@@ -397,7 +726,8 @@
       },
       "related": [
         "ts-l01"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "ts-c05",
@@ -503,7 +833,8 @@
         "ts-l02",
         "ts-l08",
         "ts-l11"
-      ]
+      ],
+      "part": "p2"
     },
     {
       "id": "ts-c06",
@@ -581,7 +912,120 @@
       "related": [
         "ts-l04",
         "ts-l02"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "ts-c16",
+      "level": "intermediate",
+      "title": {
+        "ar": "Custom type guards و assertion functions",
+        "en": "Custom type guards and assertion functions"
+      },
+      "intro": {
+        "ar": "الـ narrowing الجاهز (typeof, instanceof) مش دايمًا كفاية. هنا هتكتب guards بنفسك عشان تعلّم الـ compiler على شكل الداتا.",
+        "en": "Built-in narrowing (typeof, instanceof) is not always enough. Here you write your own guards to teach the compiler about the shape of your data."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Type predicates: `x is T`",
+            "en": "Type predicates: `x is T`"
+          },
+          "body": {
+            "ar": [
+              "لو الـ function ترجّع boolean، الـ compiler مش بيعرف إن ده narrowing. الحل إنك تكتب return type `value is User`. وقتها لو رجّعت true بيعتبر الـ value من النوع ده في الفرع ده.",
+              "انتبه: الـ compiler بيثق فيك. لو الـ guard بتكذب، هتحصل أخطاء وقت التشغيل من غير أي تحذير."
+            ],
+            "en": [
+              "If a function returns boolean, the compiler does not treat it as narrowing. The fix is a return type like `value is User`. When it returns true, the value is considered that type in the branch.",
+              "The compiler trusts you: if a guard lies, you get runtime errors with no warning."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface User { id: number; name: string }\n\nfunction isUser(v: unknown): v is User {\n  return typeof v === \"object\" && v !== null\n    && typeof (v as any).id === \"number\"\n    && typeof (v as any).name === \"string\";\n}\n\nconst data: unknown = JSON.parse('{\"id\": 7, \"name\": \"Omar\"}');\nif (isUser(data)) {\n  console.log(data.name.toUpperCase()); // OMAR\n}\n\n// Filter with a guard to remove null/undefined\nconst raw = [1, null, 3, undefined];\nconst clean = raw.filter((x): x is number => x != null);\nconsole.log(clean); // [ 1, 3 ]",
+            "try": {
+              "ar": "شيل `v is User` واكتب boolean وشوف إن `data.name` بقت error.",
+              "en": "Replace `v is User` with boolean and see data.name become an error."
+            }
+          },
+          "tip": {
+            "ar": "في TS 5.5 الـ compiler بيستنتج الـ predicate لوحده في حالات بسيطة زي `x => x !== null`.",
+            "en": "Since TS 5.5 the compiler infers the predicate in simple cases such as `x => x !== null`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Assertion functions: `asserts x is T`",
+            "en": "Assertion functions: `asserts x is T`"
+          },
+          "body": {
+            "ar": [
+              "بدل if/else بتكتب function ترمي error لو الشرط غلط، وبعد ندائها الـ compiler يعتبر الشرط محقق. التوقيع: `asserts value is T` أو `asserts condition`.",
+              "ملاحظة: لازم تنده عليها من function معرّفة بـ declaration عادي أو reference له explicit type annotation، عشان الـ narrowing يشتغل."
+            ],
+            "en": [
+              "Instead of if/else you write a function that throws when the condition is false; after calling it, the compiler treats the condition as true. The signature is `asserts value is T` or `asserts condition`.",
+              "Note: it must be called through a function declaration or an explicitly typed reference for the narrowing to work."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function assert(cond: unknown, msg: string): asserts cond {\n  if (!cond) throw new Error(msg);\n}\nfunction assertString(v: unknown): asserts v is string {\n  if (typeof v !== \"string\") throw new TypeError(\"not a string\");\n}\n\nfunction shout(input: unknown) {\n  assertString(input);\n  return input.toUpperCase(); // input is string from here on\n}\nconsole.log(shout(\"hi\")); // HI\ntry { shout(5); } catch (e) { console.log((e as Error).message); } // not a string\n\nconst el = null as { id: string } | null;\ntry { assert(el, \"element missing\"); } catch (e) { console.log((e as Error).message); } // element missing",
+            "try": {
+              "ar": "شيل `asserts` من التوقيع وشوف `input.toUpperCase()` بتفشل.",
+              "en": "Remove `asserts` from the signature and see input.toUpperCase() fail."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "أنماط narrowing تانية: in و instanceof و Array.isArray",
+            "en": "More narrowing: in, instanceof and Array.isArray"
+          },
+          "body": {
+            "ar": [
+              "`in` بتفحص وجود property وبتضيّق الـ union. `instanceof` للـ classes. والمقارنة `===` مع literal بتضيّق union of literals. وكمان `Array.isArray` guard جاهزة.",
+              "الأحسن في الـ objects اللي بتعملها بنفسك تضيف حقل `kind` (discriminated union) بدل ما تعتمد على `in`."
+            ],
+            "en": [
+              "`in` checks for a property and narrows a union. `instanceof` works for classes. `===` against a literal narrows a union of literals. `Array.isArray` is a built-in guard.",
+              "For objects you design yourself, prefer a `kind` field (discriminated union) over relying on `in`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Fish = { swim: () => string };\ntype Bird = { fly: () => string };\n\nfunction move(pet: Fish | Bird): string {\n  return \"swim\" in pet ? pet.swim() : pet.fly();\n}\nconsole.log(move({ swim: () => \"swimming\" })); // swimming\nconsole.log(move({ fly: () => \"flying\" }));    // flying\n\nfunction describe(v: string | string[] | Date): string {\n  if (Array.isArray(v)) return v.join(\"+\");\n  if (v instanceof Date) return String(v.getFullYear());\n  return v.trim();\n}\nconsole.log(describe([\"a\", \"b\"]), describe(\"  x \"), describe(new Date(2020, 1, 1))); // a+b x 2020",
+            "try": {
+              "ar": "زوّد type تالت في الـ union وشوف إزاي الـ function آخرها بتتـnarrow.",
+              "en": "Add a fourth member to the union and watch how the last branch narrows."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `v is T` بيعلّم الـ compiler، بس أنت المسؤول عن صحته",
+          "- `asserts` للـ functions اللي بترمي error",
+          "- استخدم `in` و`instanceof` و`Array.isArray` للـ narrowing الجاهز",
+          "- فضّل discriminated unions على `in`"
+        ],
+        "en": [
+          "- `v is T` teaches the compiler, but you are responsible for correctness",
+          "- `asserts` for functions that throw",
+          "- Use `in`, `instanceof` and `Array.isArray` for built-in narrowing",
+          "- Prefer discriminated unions over `in`"
+        ]
+      },
+      "related": [
+        "ts-l04",
+        "ts-l02"
+      ],
+      "part": "p2"
     },
     {
       "id": "ts-c07",
@@ -662,7 +1106,123 @@
         "ts-l10",
         "ts-l04",
         "ts-l08"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "ts-c17",
+      "level": "intermediate",
+      "title": {
+        "ar": "Index signatures و Record و الوصول الآمن",
+        "en": "Index signatures, Record and safe property access"
+      },
+      "intro": {
+        "ar": "الـ objects اللي مفاتيحها ديناميكية (dictionaries) محتاجة typing خاص، وفيها فخاخ معروفة زي `Object.keys` والوصول لـ key مش موجود.",
+        "en": "Objects with dynamic keys (dictionaries) need special typing, and they have well-known traps such as `Object.keys` and reading a missing key."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Index signatures و Record",
+            "en": "Index signatures and Record"
+          },
+          "body": {
+            "ar": [
+              "لو الـ keys مش معروفة مقدمًا: `{ [key: string]: number }` أو `Record<string, number>` (نفس المعنى تقريبًا). كل property معروفة لازم تتوافق مع نوع الـ index signature.",
+              "لو الـ keys معروفة، استخدم `Record<\"a\" | \"b\", number>` فيجبرك تكتب كل المفاتيح. وللـ lookup الدائم فكّر في `Map<K, V>`."
+            ],
+            "en": [
+              "When keys are unknown ahead of time: `{ [key: string]: number }` or `Record<string, number>` (nearly equivalent). Every known property must be compatible with the index signature type.",
+              "When keys are known, `Record<\"a\" | \"b\", number>` forces you to provide all of them. For frequently changing lookups consider `Map<K, V>`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const stock: Record<string, number> = { apples: 5 };\nstock.pears = 3;\nconsole.log(Object.keys(stock)); // [ 'apples', 'pears' ]\n\ntype Role = \"admin\" | \"user\" | \"guest\";\nconst perms: Record<Role, string[]> = {\n  admin: [\"read\", \"write\"],\n  user: [\"read\"],\n  guest: [],\n  // Remove one key -> ❌ Error: Property 'guest' is missing in type\n};\nconsole.log(perms.admin.length); // 2\n\nconst counts = new Map<string, number>();\nfor (const w of \"a b a c a\".split(\" \")) counts.set(w, (counts.get(w) ?? 0) + 1);\nconsole.log(counts.get(\"a\")); // 3",
+            "try": {
+              "ar": "زوّد \"owner\" للـ Role وشوف إن perms بتتكسر لحد ما تضيفه.",
+              "en": "Add \"owner\" to Role and see perms break until you add it."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "noUncheckedIndexedAccess والـ undefined",
+            "en": "noUncheckedIndexedAccess and undefined"
+          },
+          "body": {
+            "ar": [
+              "افتراضيًا `arr[5]` أو `dict[\"x\"]` نوعها بدون `undefined` رغم إنها ممكن متكونش موجودة. الـ flag `noUncheckedIndexedAccess` بيضيف `| undefined` فتضطر تتأكد.",
+              "الـ flag ده مش جزء من strict، لكن كتير من الفرق بتفعّله لأنه بيمنع bugs حقيقية."
+            ],
+            "en": [
+              "By default `arr[5]` or `dict[\"x\"]` has a type without `undefined`, although the entry may not exist. The `noUncheckedIndexedAccess` flag adds `| undefined`, forcing you to check.",
+              "It is not part of strict, but many teams enable it because it prevents real bugs."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const names: string[] = [\"Ali\", \"Mona\"];\n// With noUncheckedIndexedAccess: names[5] is string | undefined\nconst third = names[5];\nconsole.log(third?.toUpperCase() ?? \"no third name\"); // no third name\n\nconst prices: Record<string, number> = { tea: 10 };\nconst coffee = prices[\"coffee\"];            // typed number, really undefined\nconsole.log(coffee === undefined);          // true\nconsole.log(\"coffee\" in prices ? \"has coffee\" : \"no coffee\"); // no coffee",
+            "try": {
+              "ar": "اطبع `prices.coffee.toFixed()` وشوف الـ runtime error اللي الـ flag كان هيمنعه.",
+              "en": "Run prices.coffee.toFixed() to see the runtime error the flag would have prevented."
+            }
+          },
+          "tip": {
+            "ar": "الـ tuples و`for...of` مش متأثرين بالـ flag، بس الـ index access والـ destructuring من array متأثرين.",
+            "en": "Tuples and `for...of` are not affected, but index access and array destructuring are."
+          }
+        },
+        {
+          "heading": {
+            "ar": "فخ Object.keys والـ keyof",
+            "en": "The Object.keys trap and keyof"
+          },
+          "body": {
+            "ar": [
+              "`Object.keys(obj)` بترجّع `string[]` مش `(keyof T)[]` لأن الـ object ممكن يكون عنده properties زيادة وقت التشغيل (structural typing). عشان كده `obj[key]` بتدّي error.",
+              "الحلول: cast واعي `as (keyof T)[]` لو متأكد، أو دالة helper، أو `Object.entries`."
+            ],
+            "en": [
+              "`Object.keys(obj)` returns `string[]`, not `(keyof T)[]`, because at runtime the object may have extra properties (structural typing). That is why `obj[key]` gives an error.",
+              "Solutions: a deliberate cast `as (keyof T)[]` when you are sure, a helper function, or `Object.entries`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const user = { id: 1, name: \"Sara\" };\ntype U = typeof user;\n\n// for (const k of Object.keys(user)) console.log(user[k]);\n// ❌ Error: Element implicitly has an 'any' type because 'string' can't be used to index type\n\nconst keys = Object.keys(user) as (keyof U)[];\nfor (const k of keys) console.log(k, user[k]); // id 1 / name Sara\n\nfunction typedKeys<T extends object>(o: T): (keyof T)[] {\n  return Object.keys(o) as (keyof T)[];\n}\nconsole.log(typedKeys(user)); // [ 'id', 'name' ]\nfor (const [k, v] of Object.entries(user)) console.log(k + \"=\" + v); // id=1 / name=Sara",
+            "try": {
+              "ar": "ضيف property للـ user وشوف إن الـ keys بتتحدث.",
+              "en": "Add a property to user and see typedKeys update."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"Object.keys بترجّع string[] لأن الـ types structural والـ object ممكن يكون فيه keys زيادة\".",
+            "en": "Interview line: \"Object.keys returns string[] because types are structural and extra keys may exist.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `Record<K, V>` و index signature للـ dictionaries",
+          "- `Record<Union, V>` بيفرض كل المفاتيح",
+          "- `noUncheckedIndexedAccess` بيضيف undefined للـ index access",
+          "- `Object.keys` بترجّع `string[]` عن قصد"
+        ],
+        "en": [
+          "- `Record<K, V>` and index signatures for dictionaries",
+          "- `Record<Union, V>` enforces all keys",
+          "- `noUncheckedIndexedAccess` adds undefined to index access",
+          "- `Object.keys` returns `string[]` on purpose"
+        ]
+      },
+      "related": [
+        "ts-l06"
+      ],
+      "part": "p2"
     },
     {
       "id": "ts-c08",
@@ -758,7 +1318,119 @@
       },
       "related": [
         "ts-l03"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "ts-c19",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Generics بالتفصيل: constraints و defaults",
+        "en": "Generics in depth: constraints and defaults"
+      },
+      "intro": {
+        "ar": "بعد ما فهمت الفكرة الأساسية للـ generics، دلوقتي هنتعلم تقيّدها وتديها defaults وتستخدمها في interfaces وـ classes وفي الـ inference.",
+        "en": "After the basic idea of generics, you now learn to constrain them, give them defaults and use them in interfaces, classes and inference."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Constraints بـ extends",
+            "en": "Constraints with extends"
+          },
+          "body": {
+            "ar": [
+              "`T extends { length: number }` معناها: أي type بشرط يكون عنده `length`. من غير constraint الـ compiler مش بيسمحلك تلمس أي property على `T`.",
+              "تقدر تربط parameters ببعض: `K extends keyof T` يعني K لازم يكون اسم property حقيقي في T. دي أشهر generic في TS."
+            ],
+            "en": [
+              "`T extends { length: number }` means any type as long as it has a `length`. Without a constraint the compiler will not let you touch any property of `T`.",
+              "You can relate parameters: `K extends keyof T` means K must be a real property name of T. This is the most famous generic pattern in TS."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function longest<T extends { length: number }>(a: T, b: T): T {\n  return a.length >= b.length ? a : b;\n}\nconsole.log(longest(\"hello\", \"hi\"));       // hello\nconsole.log(longest([1, 2, 3], [4]));      // [ 1, 2, 3 ]\n// longest(10, 20); // ❌ Error: Argument of type 'number' is not assignable to parameter of type '{ length: number; }'\n\nfunction pluck<T, K extends keyof T>(items: T[], key: K): T[K][] {\n  return items.map(i => i[key]);\n}\nconst users = [{ id: 1, name: \"Ali\" }, { id: 2, name: \"Mona\" }];\nconsole.log(pluck(users, \"name\")); // [ 'Ali', 'Mona' ]\n// pluck(users, \"age\"); // ❌ Error: Argument of type '\"age\"' is not assignable to parameter of type '\"id\" | \"name\"'",
+            "try": {
+              "ar": "اكتب pluck(users, \"id\") وفكّر في الـ return type.",
+              "en": "Call pluck(users, \"id\") and think about its return type (number[])."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Default type parameters والـ generic interfaces",
+            "en": "Default type parameters and generic interfaces"
+          },
+          "body": {
+            "ar": [
+              "زي الـ default values، الـ type parameter ممكن يكون له default: `interface Box<T = string>`. بيخلي استخدام الـ generic اختياري.",
+              "الـ interfaces والـ type aliases كلها تقبل generics، وده اللي بيتبني عليه أي API response wrapper."
+            ],
+            "en": [
+              "Like default values, a type parameter can have a default: `interface Box<T = string>`. This makes using the generic optional.",
+              "Interfaces and type aliases all accept generics; this is how every API response wrapper is built."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface ApiResponse<T = unknown> {\n  ok: boolean;\n  data: T;\n  error?: string;\n}\ninterface User { id: number; name: string }\n\nconst res: ApiResponse<User> = { ok: true, data: { id: 1, name: \"Ali\" } };\nconst anyRes: ApiResponse = { ok: false, data: null, error: \"boom\" }; // T defaults to unknown\nconsole.log(res.data.name, anyRes.error); // Ali boom\n\ntype Paginated<T> = { items: T[]; page: number; total: number };\nconst page: Paginated<User> = { items: [res.data], page: 1, total: 1 };\nconsole.log(page.items.length); // 1",
+            "try": {
+              "ar": "اعمل `ApiResponse<number[]>` بقيمة data.",
+              "en": "Create an ApiResponse<number[]> value."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Inference وـ generic classes والـ functions",
+            "en": "Inference, generic classes and when to write type arguments"
+          },
+          "body": {
+            "ar": [
+              "في أغلب الأحوال الـ compiler بيستنتج الـ T من الـ arguments فمش لازم تكتبه. اكتبه صراحة لما مفيش argument يستنتج منه (زي array فاضي) أو لما عايز type أوسع.",
+              "قاعدة جيدة: الـ type parameter لازم يظهر مرتين على الأقل في الـ signature (مثلًا parameter + return) وإلا فهو غالبًا مش محتاجه."
+            ],
+            "en": [
+              "Most of the time the compiler infers T from the arguments, so you do not write it. Write it explicitly when there is nothing to infer from (such as an empty array) or when you want a wider type.",
+              "A good rule: a type parameter should appear at least twice in the signature (for example parameter and return); otherwise you probably do not need it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function first<T>(arr: T[]): T | undefined { return arr[0]; }\nconsole.log(first([10, 20])); // 10 (T inferred as number)\nconsole.log(first<string>([])); // undefined (explicit T)\n\nclass Cache<K, V> {\n  private map = new Map<K, V>();\n  set(k: K, v: V) { this.map.set(k, v); return this; }\n  get(k: K): V | undefined { return this.map.get(k); }\n}\nconst c = new Cache<string, number>().set(\"a\", 1).set(\"b\", 2);\nconsole.log(c.get(\"b\"), c.get(\"z\")); // 2 undefined\n\n// Bad generic: T used only once, adds nothing\nfunction logIt<T extends string>(x: T): void { console.log(x); }\nlogIt(\"simple\"); // same as (x: string) => void",
+            "try": {
+              "ar": "اكتب `new Cache()` من غير type args وشوف إن K و V بتبقى unknown.",
+              "en": "Write `new Cache()` without type arguments and see K and V become unknown."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"الـ generic مفيد لما بيربط بين input و output، مش لمجرد إنه شكله احترافي\".",
+            "en": "Interview line: \"a generic is useful when it relates input to output, not just to look fancy.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `T extends X` بيحدد الحد الأدنى للشكل",
+          "- `K extends keyof T` أهم pattern",
+          "- الـ defaults `<T = string>` بتخلي الـ generics اختيارية",
+          "- الـ type parameter لازم يربط حاجتين على الأقل"
+        ],
+        "en": [
+          "- `T extends X` sets a minimum shape",
+          "- `K extends keyof T` is the key pattern",
+          "- Defaults `<T = string>` make generics optional",
+          "- A type parameter should relate at least two things"
+        ]
+      },
+      "related": [
+        "ts-l03"
+      ],
+      "part": "p3"
     },
     {
       "id": "ts-c09",
@@ -850,104 +1522,8 @@
       },
       "related": [
         "ts-l06"
-      ]
-    },
-    {
-      "id": "ts-c10",
-      "level": "intermediate",
-      "title": {
-        "ar": "الـ Enums والـ Classes وـ as const",
-        "en": "Enums, classes and as const"
-      },
-      "intro": {
-        "ar": "بعد ما فهمنا الـ types الأساسية، نشوف إزاي نمثّل ثوابت وكائنات: enum مقابل literals، والـ classes مع access modifiers.",
-        "en": "Now we look at constants and objects: enum vs literals, and classes with access modifiers."
-      },
-      "sections": [
-        {
-          "heading": {
-            "ar": "enum مقابل union of literals",
-            "en": "enum vs union of literals"
-          },
-          "body": {
-            "ar": [
-              "الـ `enum` بيطلّع كود JavaScript حقيقي (object) وقت التشغيل، عكس الـ union of literals اللي بيتمسح تمامًا. الـ numeric enum كمان فيه reverse mapping وتصرفات غريبة.",
-              "الأغلب بيفضّل union of string literals لأنها أخف وأوضح وبتتطبع كويس في الـ debugging."
-            ],
-            "en": [
-              "An `enum` emits real JavaScript (an object) at runtime, unlike a union of literals which is fully erased. Numeric enums also have reverse mapping and odd behaviour.",
-              "Most teams prefer string literal unions: lighter, clearer and easy to debug."
-            ]
-          },
-          "example": {
-            "lang": "ts",
-            "runnable": true,
-            "code": "enum Color { Red, Green } // numeric enum\nconsole.log(Color.Green, Color[0]); // 1 Red  (reverse mapping)\n\ntype Level = \"low\" | \"high\";\nfunction warn(l: Level) { return l === \"high\" ? \"!!\" : \".\"; }\nconsole.log(warn(\"high\")); // !!"
-          }
-        },
-        {
-          "heading": {
-            "ar": "as const",
-            "en": "as const"
-          },
-          "body": {
-            "ar": [
-              "`as const` بيخلي الـ object أو الـ array readonly وكل قيمة literal. ده بيديك \"enum خفيف\": object ثابت وتطلع منه union بـ `keyof typeof` و`typeof X[keyof typeof X]`."
-            ],
-            "en": [
-              "`as const` makes an object or array readonly with literal values. It gives you a \"light enum\": a constant object from which you derive a union using `keyof typeof` and `typeof X[keyof typeof X]`."
-            ]
-          },
-          "example": {
-            "lang": "ts",
-            "runnable": true,
-            "code": "const Status = {\n  Active: \"active\",\n  Banned: \"banned\",\n} as const;\ntype Status = (typeof Status)[keyof typeof Status]; // \"active\" | \"banned\"\n\nfunction label(s: Status) { return s.toUpperCase(); }\nconsole.log(label(Status.Active)); // ACTIVE\nconsole.log(Object.values(Status)); // [ 'active', 'banned' ]\n// Status.Active = \"x\";\n// ❌ Error: Cannot assign to 'Active' because it is a read-only property"
-          }
-        },
-        {
-          "heading": {
-            "ar": "Classes وـ access modifiers",
-            "en": "Classes and access modifiers"
-          },
-          "body": {
-            "ar": [
-              "TS بتضيف `public` / `private` / `protected` / `readonly` للـ classes. فيه parameter properties: كتابة `private x: number` في الـ constructor بتعمل الحقل وتعيّنه.",
-              "خلي بالك إن `private` في TS فحص compile-time بس؛ لو عايز privacy حقيقي استخدم `#field` بتاع JS."
-            ],
-            "en": [
-              "TS adds `public` / `private` / `protected` / `readonly` to classes. Parameter properties: writing `private x: number` in the constructor declares and assigns the field.",
-              "Note that TS `private` is compile-time only; for true privacy use JS `#field`."
-            ]
-          },
-          "example": {
-            "lang": "ts",
-            "runnable": true,
-            "code": "class Account {\n  #pin = 1234;                       // truly private (JS)\n  private balance: number;\n  readonly owner: string;\n  constructor(owner: string, balance = 0) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(n: number) { this.balance += n; return this; }\n  get total() { return this.balance; }\n  check(pin: number) { return pin === this.#pin; }\n}\nconst a = new Account(\"Yara\");\na.deposit(100).deposit(50);\nconsole.log(a.owner, a.total, a.check(1234)); // Yara 150 true\n// a.balance;\n// ❌ Error: Property 'balance' is private and only accessible within class 'Account'"
-          },
-          "tip": {
-            "ar": "تجنّب `const enum` والـ enums لو بتستخدم Babel/isolatedModules؛ الـ union أضمن. وكمان الـ parameter properties مش متدعمة في بيئات type-stripping.",
-            "en": "Avoid `const enum` and enums with Babel/isolatedModules; unions are safer. Parameter properties are also unsupported in pure type-stripping setups."
-          }
-        }
       ],
-      "summary": {
-        "ar": [
-          "الـ enum بيطلّع كود runtime؛ الـ union لأ.",
-          "`as const` + `typeof` بيدّيك بديل خفيف للـ enum.",
-          "`private` في TS compile-time، و`#x` private حقيقي.",
-          "Parameter properties بتختصر الـ constructor."
-        ],
-        "en": [
-          "Enums emit runtime code; unions do not.",
-          "`as const` + `typeof` is a light enum alternative.",
-          "TS `private` is compile-time; `#x` is truly private.",
-          "Parameter properties shorten constructors."
-        ]
-      },
-      "related": [
-        "ts-l07",
-        "ts-l05"
-      ]
+      "part": "p3"
     },
     {
       "id": "ts-c11",
@@ -1044,7 +1620,1359 @@
       "related": [
         "ts-l06",
         "ts-l03"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "ts-c20",
+      "level": "advanced",
+      "title": {
+        "ar": "Conditional types و infer بالتفصيل",
+        "en": "Conditional types and infer in depth"
+      },
+      "intro": {
+        "ar": "الـ conditional types هي if/else على مستوى الـ types. ومعاها `infer` بتقدر تستخرج أجزاء من أي type وتبني utilities بنفسك.",
+        "en": "Conditional types are if/else at the type level. With `infer` you can extract parts of any type and build your own utilities."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "T extends U ? X : Y",
+            "en": "T extends U ? X : Y"
+          },
+          "body": {
+            "ar": [
+              "الصيغة: لو T ينفع يتسند لـ U ارجع X وإلا Y. بتتحسب وقت الـ compile.",
+              "لو T هو union وكان \"naked\" (من غير wrapper)، الشرط بيتوزع على كل عضو (distributive): `ToArray<string | number>` = `string[] | number[]`. عشان تمنع التوزيع لف الاتنين في tuple: `[T] extends [U]`."
+            ],
+            "en": [
+              "Syntax: if T is assignable to U give X, otherwise Y. It is evaluated at compile time.",
+              "If T is a union and \"naked\" (not wrapped), the condition distributes over each member: `ToArray<string | number>` = `string[] | number[]`. To prevent distribution wrap both sides in a tuple: `[T] extends [U]`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type IsString<T> = T extends string ? \"yes\" : \"no\";\ntype A = IsString<\"x\">;  // \"yes\"\ntype B = IsString<42>;   // \"no\"\n\ntype ToArray<T> = T extends any ? T[] : never;       // distributive\ntype ToArrayAll<T> = [T] extends [any] ? T[] : never; // not distributive\ntype D1 = ToArray<string | number>;     // string[] | number[]\ntype D2 = ToArrayAll<string | number>;  // (string | number)[]\n\n// Types vanish at runtime, so we prove the idea with values:\nconst a: A = \"yes\", b: B = \"no\";\nconst d1: D1 = [\"x\"], d2: D2 = [\"x\", 1];\nconsole.log(a, b, d1, d2); // yes no [ 'x' ] [ 'x', 1 ]",
+            "try": {
+              "ar": "جرّب `d1 = [\"x\", 1]` وشوف إنه غلط، لكن `d2` عادي.",
+              "en": "Try d1 = [\"x\", 1] to see it fail while d2 accepts it."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ infer: استخراج جزء من type",
+            "en": "infer: extracting part of a type"
+          },
+          "body": {
+            "ar": [
+              "جوّه الـ `extends` تقدر تكتب `infer R` ومعناه \"استنتج الجزء ده وسمّيه R\". كده بتبني `ReturnType` و`Awaited` و`Parameters` بنفسك.",
+              "- `T extends (...a: any[]) => infer R ? R : never` ← return type",
+              "- `T extends Promise<infer U> ? U : T` ← فك الـ Promise",
+              "- `T extends (infer E)[] ? E : never` ← نوع عنصر الـ array"
+            ],
+            "en": [
+              "Inside `extends` you can write `infer R`, meaning \"figure out this part and call it R\". That is how `ReturnType`, `Awaited` and `Parameters` are built.",
+              "- `T extends (...a: any[]) => infer R ? R : never` gives the return type",
+              "- `T extends Promise<infer U> ? U : T` unwraps a Promise",
+              "- `T extends (infer E)[] ? E : never` gives the element type of an array"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type MyReturn<F> = F extends (...a: any[]) => infer R ? R : never;\ntype Unwrap<T> = T extends Promise<infer U> ? U : T;\ntype Elem<T> = T extends (infer E)[] ? E : never;\n\nfunction getUser() { return { id: 1, name: \"Ali\" }; }\ntype U = MyReturn<typeof getUser>; // { id: number; name: string }\ntype P = Unwrap<Promise<number>>;  // number\ntype E = Elem<string[]>;           // string\n\nconst u: U = getUser();\nconst p: P = 5;\nconst e: E = \"x\";\nconsole.log(u.name, p, e); // Ali 5 x",
+            "try": {
+              "ar": "اعمل `MyParams<F>` بتستخرج parameters بـ `infer P` في الـ position بتاع الـ args.",
+              "en": "Write a MyParams<F> using `F extends (...a: infer P) => any ? P : never`."
+            }
+          },
+          "tip": {
+            "ar": "الـ infer بيشتغل جوّه الـ extends بتاع الـ conditional type بس.",
+            "en": "infer only works inside the extends clause of a conditional type."
+          }
+        },
+        {
+          "heading": {
+            "ar": "بناء utilities عملية",
+            "en": "Building practical utilities"
+          },
+          "body": {
+            "ar": [
+              "بالـ conditional types تقدر تعمل أدوات زي: استخراج الـ keys اللي قيمتها من نوع معين، أو تحويل Union لـ intersection، أو تشيل `null` من type.",
+              "فكرة مفيدة: الـ mapped type مع شرط فيه `never` بيفلتر الـ keys."
+            ],
+            "en": [
+              "With conditional types you can build tools like: pick the keys whose values have a given type, or remove `null` from a type.",
+              "A useful idea: a mapped type with a condition that yields `never` filters keys out."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type KeysOfType<T, V> = {\n  [K in keyof T]-?: T[K] extends V ? K : never;\n}[keyof T];\n\ninterface Product { id: number; title: string; price: number; tags: string[] }\ntype NumberKeys = KeysOfType<Product, number>; // \"id\" | \"price\"\n\nconst numericKeys: NumberKeys[] = [\"id\", \"price\"];\nconst p: Product = { id: 1, title: \"Book\", price: 99, tags: [] };\nconsole.log(numericKeys.map(k => p[k])); // [ 1, 99 ]\n\ntype NonNull<T> = T extends null | undefined ? never : T;\nconst v: NonNull<string | null> = \"safe\";\nconsole.log(v); // safe",
+            "try": {
+              "ar": "استخدم `KeysOfType<Product, string>` وشوف النتيجة.",
+              "en": "Use KeysOfType<Product, string> and check the result (\"title\")."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `T extends U ? X : Y` شرط وقت الـ compile",
+          "- الـ union الـ naked بيتوزع (distributive)",
+          "- `infer` بيستخرج جزء من type جوّه extends",
+          "- mapped type + never = فلترة keys"
+        ],
+        "en": [
+          "- `T extends U ? X : Y` is a compile-time condition",
+          "- A naked union distributes",
+          "- `infer` extracts a part of a type inside extends",
+          "- mapped type + never = key filtering"
+        ]
+      },
+      "related": [
+        "ts-l06",
+        "ts-l03"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "ts-c21",
+      "level": "advanced",
+      "title": {
+        "ar": "Mapped types: modifiers و key remapping",
+        "en": "Mapped types: modifiers and key remapping"
+      },
+      "intro": {
+        "ar": "الـ mapped types بتحوّل كل properties في type لـ type جديد. بالـ modifiers والـ `as` بتبني `Partial` و`Readonly` وأكتر بنفسك.",
+        "en": "Mapped types transform every property of a type into a new type. With modifiers and `as` you build `Partial`, `Readonly` and more yourself."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ modifiers: + و - على readonly و ?",
+            "en": "Modifiers: + and - on readonly and ?"
+          },
+          "body": {
+            "ar": [
+              "`{ [K in keyof T]: T[K] }` بينسخ type. تقدر تضيف `readonly` أو `?` أو تشيلهم بـ `-readonly` و`-?`. كده بنيت `Partial` و`Required` و`Readonly` الجاهزين.",
+              "وتقدر تغيّر نوع القيمة: `{ [K in keyof T]: T[K] | null }`."
+            ],
+            "en": [
+              "`{ [K in keyof T]: T[K] }` copies a type. You can add `readonly` or `?`, or remove them with `-readonly` and `-?`. That is how the built-in `Partial`, `Required` and `Readonly` work.",
+              "You can also change the value type: `{ [K in keyof T]: T[K] | null }`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type MyPartial<T> = { [K in keyof T]?: T[K] };\ntype MyRequired<T> = { [K in keyof T]-?: T[K] };\ntype Mutable<T> = { -readonly [K in keyof T]: T[K] };\ntype Nullable<T> = { [K in keyof T]: T[K] | null };\n\ninterface Settings { readonly theme: string; size?: number }\n\nconst patch: MyPartial<Settings> = { size: 12 };\nconst full: MyRequired<Settings> = { theme: \"dark\", size: 14 };\nconst editable: Mutable<Settings> = { theme: \"light\" };\neditable.theme = \"dark\"; // OK: readonly removed\nconst maybe: Nullable<Settings> = { theme: null, size: null };\nconsole.log(patch, full, editable.theme, maybe); // { size: 12 } { theme: 'dark', size: 14 } dark { theme: null, size: null }",
+            "try": {
+              "ar": "شيل `-?` من MyRequired وشوف إن `size` رجعت اختيارية.",
+              "en": "Remove `-?` from MyRequired and see size become optional again."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Key remapping بـ as",
+            "en": "Key remapping with as"
+          },
+          "body": {
+            "ar": [
+              "من TS 4.1 تقدر تغيّر اسم الـ key في الـ mapped type بـ `as`. مع template literal types بتولّد getters كاملة. ولو الـ `as` رجّعت `never` الـ key بتتشال (فلترة).",
+              "لازم تضيف `string &` على `K` لما تستخدم template literal لأن keys ممكن تكون number أو symbol."
+            ],
+            "en": [
+              "Since TS 4.1 you can rename keys in a mapped type with `as`. With template literal types it generates full getters. If `as` returns `never` the key is dropped (filtering).",
+              "Add `string &` on `K` when using a template literal because keys may be number or symbol."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Getters<T> = {\n  [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K];\n};\ninterface Person { name: string; age: number }\ntype PersonGetters = Getters<Person>; // { getName: () => string; getAge: () => number }\n\nconst person: Person = { name: \"Ali\", age: 30 };\nconst getters: PersonGetters = {\n  getName: () => person.name,\n  getAge: () => person.age,\n};\nconsole.log(getters.getName(), getters.getAge()); // Ali 30\n\n// Filter out keys: remove all function-valued properties\ntype DataOnly<T> = { [K in keyof T as T[K] extends Function ? never : K]: T[K] };\ntype Data = DataOnly<{ id: number; save(): void }>; // { id: number }\nconst d: Data = { id: 1 };\nconsole.log(d); // { id: 1 }",
+            "try": {
+              "ar": "زوّد property جديدة لـ Person وشوف إن getter بتتطلب.",
+              "en": "Add a property to Person and see a matching getter become required."
+            }
+          },
+          "tip": {
+            "ar": "الـ `as` في الـ mapped types هي الحل لما عايز تغيّر أسماء الـ keys أو تفلترها.",
+            "en": "`as` in mapped types is the tool for renaming or filtering keys."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Mapped types على الـ unions والـ tuples",
+            "en": "Mapped types over unions and tuples"
+          },
+          "body": {
+            "ar": [
+              "`[K in Union]` بتبني object من union of strings (زي `Record`). وللـ discriminated unions تقدر تعمل mapping بـ `[E in Event as E[\"type\"]]` عشان تعمل lookup حسب الـ discriminant.",
+              "والـ homomorphic mapped types (`keyof T`) بتحافظ على الـ modifiers الأصلية وبتشتغل صح على arrays/tuples."
+            ],
+            "en": [
+              "`[K in Union]` builds an object from a union of strings (like `Record`). For discriminated unions you can map with `[E in Event as E[\"type\"]]` to build a lookup by discriminant.",
+              "Homomorphic mapped types (`keyof T`) preserve the original modifiers and work correctly on arrays and tuples."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Event =\n  | { type: \"click\"; x: number; y: number }\n  | { type: \"key\"; key: string };\n\ntype Handlers = { [E in Event as E[\"type\"]]: (e: E) => string };\n\nconst handlers: Handlers = {\n  click: e => \"click at \" + e.x + \",\" + e.y,\n  key: e => \"key \" + e.key,\n};\nfunction dispatch(e: Event): string {\n  return (handlers[e.type] as (e: Event) => string)(e);\n}\nconsole.log(dispatch({ type: \"click\", x: 1, y: 2 })); // click at 1,2\nconsole.log(dispatch({ type: \"key\", key: \"A\" }));     // key A\n\ntype Stringify<T> = { [K in keyof T]: string };\nconst t: Stringify<[number, boolean]> = [\"1\", \"true\"];\nconsole.log(t); // [ '1', 'true' ]",
+            "try": {
+              "ar": "زوّد member تالت لـ Event وشوف إن Handlers بتطلب handler جديد.",
+              "en": "Add a third Event member and see Handlers require a new handler."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `-?` و`-readonly` بيشيلوا الـ modifiers",
+          "- `as` بتغيّر أو تفلتر الـ keys",
+          "- `string & K` مع template literals",
+          "- الـ homomorphic mapped types بتحافظ على الـ modifiers"
+        ],
+        "en": [
+          "- `-?` and `-readonly` remove modifiers",
+          "- `as` renames or filters keys",
+          "- Use `string & K` with template literals",
+          "- Homomorphic mapped types preserve modifiers"
+        ]
+      },
+      "related": [
+        "ts-l06"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "ts-c22",
+      "level": "advanced",
+      "title": {
+        "ar": "Recursive types و Template literal patterns",
+        "en": "Recursive types and template literal patterns"
+      },
+      "intro": {
+        "ar": "لما الـ types تبدأ تشبه برنامج: types بتنده نفسها، وـ template literals بتقطّع strings، وtuples بتتحول لـ unions. ده مستوى type-level programming.",
+        "en": "When types start to look like a program: types that call themselves, template literals that parse strings, and tuples that become unions. This is type-level programming."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Recursive types",
+            "en": "Recursive types"
+          },
+          "body": {
+            "ar": [
+              "type ممكن يشاور على نفسه. أشهر مثال JSON: `type Json = string | number | boolean | null | Json[] | { [k: string]: Json }`. وكمان الـ trees والـ nested menus والـ DeepPartial.",
+              "الـ compiler عنده حد للعمق (حوالي 50 للـ conditional)، فمتبنيش types أعمق من اللازم."
+            ],
+            "en": [
+              "A type can reference itself. The classic example is JSON: `type Json = string | number | boolean | null | Json[] | { [k: string]: Json }`. Also trees, nested menus and DeepPartial.",
+              "The compiler has a depth limit (around 50 for conditional types), so do not build deeper types than needed."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Json = string | number | boolean | null | Json[] | { [k: string]: Json };\nconst payload: Json = { id: 1, tags: [\"a\", \"b\"], meta: { ok: true, extra: null } };\nconsole.log(JSON.stringify(payload)); // {\"id\":1,\"tags\":[\"a\",\"b\"],\"meta\":{\"ok\":true,\"extra\":null}}\n\ntype DeepPartial<T> = T extends object ? { [K in keyof T]?: DeepPartial<T[K]> } : T;\ninterface Config { db: { host: string; port: number }; debug: boolean }\nconst override: DeepPartial<Config> = { db: { port: 5433 } };\nconsole.log(override); // { db: { port: 5433 } }\n\ninterface TreeNode { value: number; children: TreeNode[] }\nconst sumTree = (n: TreeNode): number => n.value + n.children.reduce((s, c) => s + sumTree(c), 0);\nconsole.log(sumTree({ value: 1, children: [{ value: 2, children: [] }, { value: 3, children: [] }] })); // 6",
+            "try": {
+              "ar": "حط في payload دالة وشوف إن Json مش بيقبلها.",
+              "en": "Put a function inside payload and see Json reject it."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Template literal types مع infer",
+            "en": "Template literal types with infer"
+          },
+          "body": {
+            "ar": [
+              "تقدر تستخدم `infer` داخل template literal لتقطيع string: `S extends `${infer A}-${infer B}``. كده بتبني parsers صغيرة للـ routes أو الـ events.",
+              "ومعاها `Uppercase` و`Lowercase` و`Capitalize` و`Uncapitalize` الجاهزين."
+            ],
+            "en": [
+              "You can use `infer` inside a template literal to split a string: `S extends `${infer A}-${infer B}``. This builds small parsers for routes or events.",
+              "Built-ins `Uppercase`, `Lowercase`, `Capitalize` and `Uncapitalize` come along."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Split<S extends string, D extends string> =\n  S extends `${infer H}${D}${infer T}` ? [H, ...Split<T, D>] : [S];\n\ntype Parts = Split<\"a.b.c\", \".\">; // [\"a\", \"b\", \"c\"]\nconst parts: Parts = [\"a\", \"b\", \"c\"];\nconsole.log(parts); // [ 'a', 'b', 'c' ]\n\ntype RouteParams<P extends string> =\n  P extends `${string}:${infer Name}/${infer Rest}` ? Name | RouteParams<`/${Rest}`>\n  : P extends `${string}:${infer Name}` ? Name\n  : never;\n\ntype Params = RouteParams<\"/users/:id/posts/:postId\">; // \"id\" | \"postId\"\nfunction build(path: string, params: Record<Params, string>) {\n  return path.replace(/:(\\w+)/g, (_, k) => params[k as Params]);\n}\nconsole.log(build(\"/users/:id/posts/:postId\", { id: \"7\", postId: \"42\" })); // /users/7/posts/42",
+            "try": {
+              "ar": "شيل `postId` من الـ object وشوف الخطأ.",
+              "en": "Remove postId from the params object and read the error."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Variadic tuples و const type parameters",
+            "en": "Variadic tuples and const type parameters"
+          },
+          "body": {
+            "ar": [
+              "الـ spread جوّه tuple types: `[...A, ...B]` بتدمج tuples. مفيد لـ `concat` و`curry` و`zip` بأنواع دقيقة.",
+              "ومن TS 5.0: `const T` في generic بتخلي الـ inference يعامل الـ argument كأنه `as const` فتحصل literal types من غير ما المستخدم يكتب `as const`."
+            ],
+            "en": [
+              "Spread inside tuple types: `[...A, ...B]` merges tuples. Useful for `concat`, `curry` and `zip` with precise types.",
+              "Since TS 5.0: `const T` on a generic makes inference treat the argument as `as const`, giving literal types without the caller writing `as const`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function concat<A extends unknown[], B extends unknown[]>(a: [...A], b: [...B]): [...A, ...B] {\n  return [...a, ...b];\n}\nconst r = concat([1, \"a\"], [true]); // [number, string, boolean]\nconsole.log(r); // [ 1, 'a', true ]\n\nfunction routes<const T extends readonly string[]>(list: T): T {\n  return list;\n}\nconst r2 = routes([\"home\", \"about\"]); // readonly [\"home\", \"about\"], not string[]\ntype Route = (typeof r2)[number];       // \"home\" | \"about\"\nconst current: Route = \"home\";\nconsole.log(r2.length, current); // 2 home",
+            "try": {
+              "ar": "شيل `const` من routes وشوف إن Route بقت string.",
+              "en": "Remove `const` from routes and see Route widen to string."
+            }
+          },
+          "tip": {
+            "ar": "الـ const type parameter بتوفر على المستخدم يكتب as const.",
+            "en": "A const type parameter saves callers from writing as const."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- الـ type ممكن يشاور نفسه (Json, DeepPartial, trees)",
+          "- `infer` جوّه template literal بيقطّع strings",
+          "- variadic tuples بتدمج tuples بدقة",
+          "- `const T` بيعمل inference زي as const"
+        ],
+        "en": [
+          "- A type can reference itself (Json, DeepPartial, trees)",
+          "- `infer` inside a template literal splits strings",
+          "- Variadic tuples merge tuples precisely",
+          "- `const T` infers like as const"
+        ]
+      },
+      "related": [
+        "ts-l06",
+        "ts-l03"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "ts-c10",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Enums والـ Classes وـ as const",
+        "en": "Enums, classes and as const"
+      },
+      "intro": {
+        "ar": "بعد ما فهمنا الـ types الأساسية، نشوف إزاي نمثّل ثوابت وكائنات: enum مقابل literals، والـ classes مع access modifiers.",
+        "en": "Now we look at constants and objects: enum vs literals, and classes with access modifiers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "enum مقابل union of literals",
+            "en": "enum vs union of literals"
+          },
+          "body": {
+            "ar": [
+              "الـ `enum` بيطلّع كود JavaScript حقيقي (object) وقت التشغيل، عكس الـ union of literals اللي بيتمسح تمامًا. الـ numeric enum كمان فيه reverse mapping وتصرفات غريبة.",
+              "الأغلب بيفضّل union of string literals لأنها أخف وأوضح وبتتطبع كويس في الـ debugging."
+            ],
+            "en": [
+              "An `enum` emits real JavaScript (an object) at runtime, unlike a union of literals which is fully erased. Numeric enums also have reverse mapping and odd behaviour.",
+              "Most teams prefer string literal unions: lighter, clearer and easy to debug."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "enum Color { Red, Green } // numeric enum\nconsole.log(Color.Green, Color[0]); // 1 Red  (reverse mapping)\n\ntype Level = \"low\" | \"high\";\nfunction warn(l: Level) { return l === \"high\" ? \"!!\" : \".\"; }\nconsole.log(warn(\"high\")); // !!"
+          }
+        },
+        {
+          "heading": {
+            "ar": "as const",
+            "en": "as const"
+          },
+          "body": {
+            "ar": [
+              "`as const` بيخلي الـ object أو الـ array readonly وكل قيمة literal. ده بيديك \"enum خفيف\": object ثابت وتطلع منه union بـ `keyof typeof` و`typeof X[keyof typeof X]`."
+            ],
+            "en": [
+              "`as const` makes an object or array readonly with literal values. It gives you a \"light enum\": a constant object from which you derive a union using `keyof typeof` and `typeof X[keyof typeof X]`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const Status = {\n  Active: \"active\",\n  Banned: \"banned\",\n} as const;\ntype Status = (typeof Status)[keyof typeof Status]; // \"active\" | \"banned\"\n\nfunction label(s: Status) { return s.toUpperCase(); }\nconsole.log(label(Status.Active)); // ACTIVE\nconsole.log(Object.values(Status)); // [ 'active', 'banned' ]\n// Status.Active = \"x\";\n// ❌ Error: Cannot assign to 'Active' because it is a read-only property"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Classes وـ access modifiers",
+            "en": "Classes and access modifiers"
+          },
+          "body": {
+            "ar": [
+              "TS بتضيف `public` / `private` / `protected` / `readonly` للـ classes. فيه parameter properties: كتابة `private x: number` في الـ constructor بتعمل الحقل وتعيّنه.",
+              "خلي بالك إن `private` في TS فحص compile-time بس؛ لو عايز privacy حقيقي استخدم `#field` بتاع JS."
+            ],
+            "en": [
+              "TS adds `public` / `private` / `protected` / `readonly` to classes. Parameter properties: writing `private x: number` in the constructor declares and assigns the field.",
+              "Note that TS `private` is compile-time only; for true privacy use JS `#field`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Account {\n  #pin = 1234;                       // truly private (JS)\n  private balance: number;\n  readonly owner: string;\n  constructor(owner: string, balance = 0) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(n: number) { this.balance += n; return this; }\n  get total() { return this.balance; }\n  check(pin: number) { return pin === this.#pin; }\n}\nconst a = new Account(\"Yara\");\na.deposit(100).deposit(50);\nconsole.log(a.owner, a.total, a.check(1234)); // Yara 150 true\n// a.balance;\n// ❌ Error: Property 'balance' is private and only accessible within class 'Account'"
+          },
+          "tip": {
+            "ar": "تجنّب `const enum` والـ enums لو بتستخدم Babel/isolatedModules؛ الـ union أضمن. وكمان الـ parameter properties مش متدعمة في بيئات type-stripping.",
+            "en": "Avoid `const enum` and enums with Babel/isolatedModules; unions are safer. Parameter properties are also unsupported in pure type-stripping setups."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ enum بيطلّع كود runtime؛ الـ union لأ.",
+          "`as const` + `typeof` بيدّيك بديل خفيف للـ enum.",
+          "`private` في TS compile-time، و`#x` private حقيقي.",
+          "Parameter properties بتختصر الـ constructor."
+        ],
+        "en": [
+          "Enums emit runtime code; unions do not.",
+          "`as const` + `typeof` is a light enum alternative.",
+          "TS `private` is compile-time; `#x` is truly private.",
+          "Parameter properties shorten constructors."
+        ]
+      },
+      "related": [
+        "ts-l07",
+        "ts-l05"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "ts-c15",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Classes بالتفصيل",
+        "en": "Classes in depth"
+      },
+      "intro": {
+        "ar": "الـ classes في TypeScript بتضيف access modifiers وـ abstract classes وـ parameter properties فوق JavaScript. مهمين لأي كود OOP أو NestJS أو Angular.",
+        "en": "TypeScript classes add access modifiers, abstract classes and parameter properties on top of JavaScript. They matter for OOP code, NestJS and Angular."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Access modifiers و parameter properties",
+            "en": "Access modifiers and parameter properties"
+          },
+          "body": {
+            "ar": [
+              "عندك `public` (الافتراضي)، `protected` (الـ class والـ subclasses)، و`private` (الـ class بس). دول فحص compile-time بس. لو عايز privacy حقيقية وقت التشغيل استخدم `#field` بتاع JavaScript.",
+              "الـ parameter property اختصار: لو كتبت modifier قدام parameter في الـ constructor، TypeScript بتعمل الـ property وبتسندلها القيمة تلقائي.",
+              "و`readonly` على property بتخليها تتسند في الـ constructor بس."
+            ],
+            "en": [
+              "You have `public` (default), `protected` (the class and subclasses) and `private` (the class only). These are compile-time checks only. For real runtime privacy use JavaScript `#field`.",
+              "A parameter property is a shortcut: a modifier in front of a constructor parameter makes TypeScript declare the property and assign it for you.",
+              "`readonly` on a property allows assignment only in the constructor."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Account {\n  #pin = 1234; // truly private at runtime\n  constructor(\n    public readonly owner: string,\n    private balance = 0,\n  ) {}\n  deposit(amount: number): this {\n    this.balance += amount;\n    return this;\n  }\n  show() { return this.owner + \": \" + this.balance; }\n  check(pin: number) { return pin === this.#pin; }\n}\nconst acc = new Account(\"Mona\");\nconsole.log(acc.deposit(100).deposit(50).show()); // Mona: 150\nconsole.log(acc.check(1234)); // true\nconsole.log((acc as any).balance); // 150 (private is erased at runtime)\n// acc.balance;      // ❌ Error: Property 'balance' is private\n// acc.owner = \"X\";  // ❌ Error: Cannot assign to 'owner' because it is a read-only property",
+            "try": {
+              "ar": "جرّب تقرأ `(acc as any).balance` وبعدين حاول `(acc as any).pin`.",
+              "en": "Read (acc as any).balance, then try (acc as any).pin: only the # field is really hidden."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"private في TS اتمسح وقت التشغيل، أما #field فخصوصية حقيقية\".",
+            "en": "Interview line: \"TS private is erased at runtime; #field is real runtime privacy.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "Abstract classes و implements و override",
+            "en": "Abstract classes, implements and override"
+          },
+          "body": {
+            "ar": [
+              "الـ `abstract class` مينفعش تعمل منها instance، وبتحدد methods لازم الـ subclass يكتبها. تستخدمها لما عايز كود مشترك + عقد.",
+              "الـ `implements` بتخلّي الـ class تلتزم بـ interface (من غير ما ترث حاجة). ممكن implements لأكتر من interface.",
+              "الـ `override` keyword بيمسك الغلط لو غيّرت اسم method في الـ parent، ومع `noImplicitOverride` بيبقى إجباري."
+            ],
+            "en": [
+              "An `abstract class` cannot be instantiated and declares methods subclasses must implement. Use it for shared code plus a contract.",
+              "`implements` makes a class conform to an interface (nothing is inherited). A class can implement several interfaces.",
+              "The `override` keyword catches mistakes if the parent method is renamed, and `noImplicitOverride` makes it mandatory."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Printable { print(): string; }\n\nabstract class Shape implements Printable {\n  abstract area(): number;\n  print() { return this.constructor.name + \" area=\" + this.area().toFixed(2); }\n}\nclass Circle extends Shape {\n  constructor(private r: number) { super(); }\n  area() { return Math.PI * this.r ** 2; }\n}\nclass Square extends Shape {\n  constructor(private s: number) { super(); }\n  area() { return this.s ** 2; }\n  override print() { return \"Square! \" + super.print(); }\n}\nconst shapes: Shape[] = [new Circle(1), new Square(2)];\nshapes.forEach(s => console.log(s.print()));\n// Circle area=3.14\n// Square! Square area=4.00\n// new Shape(); // ❌ Error: Cannot create an instance of an abstract class",
+            "try": {
+              "ar": "شيل `area()` من Square وشوف الـ error.",
+              "en": "Remove area() from Square and read the error."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Class كـ type والـ static و generics",
+            "en": "Classes as types, statics and generic classes"
+          },
+          "body": {
+            "ar": [
+              "أي class بتعرّف type بنفس الاسم بيمثّل شكل الـ instance، وبرضه value (الـ constructor). والـ typing هنا structural: أي object بنفس الشكل مقبول حتى لو مش instance من الـ class.",
+              "الـ `static` أعضاء على الـ class نفسها. والـ class ممكن تكون generic: `class Stack<T>`."
+            ],
+            "en": [
+              "A class defines both a type (the instance shape) and a value (the constructor). Typing is structural: any object with the same shape is accepted, even if it is not an instance of the class.",
+              "`static` members belong to the class itself. A class can also be generic: `class Stack<T>`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Stack<T> {\n  private items: T[] = [];\n  static from<U>(arr: U[]): Stack<U> {\n    const s = new Stack<U>();\n    arr.forEach(x => s.push(x));\n    return s;\n  }\n  push(x: T) { this.items.push(x); }\n  pop(): T | undefined { return this.items.pop(); }\n  get size() { return this.items.length; }\n}\nconst s = Stack.from([1, 2, 3]);\nconsole.log(s.pop(), s.size); // 3 2\n\nclass Point { constructor(public x: number, public y: number) {} }\nconst fake: Point = { x: 1, y: 2 }; // OK: structural typing\nconsole.log(fake instanceof Point); // false",
+            "try": {
+              "ar": "اعمل `new Stack<string>().push(1)` وشوف الـ error.",
+              "en": "Try `new Stack<string>().push(1)` and read the error."
+            }
+          },
+          "tip": {
+            "ar": "الـ type بيتفحص بالشكل، أما `instanceof` فبتفحص وقت التشغيل: الاتنين مش نفس الحاجة.",
+            "en": "The type check is by shape, `instanceof` is a runtime check: they are not the same thing."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `private` للـ compile-time و `#x` للـ runtime",
+          "- Parameter properties بتختصر الـ constructor",
+          "- `abstract` للعقد + كود مشترك و`implements` لمجرد الـ interface",
+          "- الـ class type بيتفحص structural مش nominal"
+        ],
+        "en": [
+          "- `private` is compile-time, `#x` is runtime",
+          "- Parameter properties shorten constructors",
+          "- `abstract` = contract + shared code; `implements` = interface only",
+          "- Class types are structural, not nominal"
+        ]
+      },
+      "related": [
+        "ts-l01",
+        "ts-l07"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "ts-c18",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Structural typing والـ assignability والـ variance",
+        "en": "Structural typing, assignability and variance"
+      },
+      "intro": {
+        "ar": "ده الأساس اللي بيفسّر ليه TypeScript بتقبل أكواد وترفض غيرها: مقارنة الأنواع بالشكل مش بالاسم، وإيه اللي ينفع يتحط مكان إيه.",
+        "en": "This is the foundation that explains why TypeScript accepts some code and rejects other code: types are compared by shape, not by name, and by what can be used in place of what."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Structural typing وفحص الـ excess properties",
+            "en": "Structural typing and excess property checks"
+          },
+          "body": {
+            "ar": [
+              "في TS نوعين متوافقين لو الشكل بتاعهم متوافق، بغض النظر عن الاسم (عكس Java/C#). لو `A` فيه كل أعضاء `B` يبقى `A` ينفع مكان `B`.",
+              "استثناء مهم: لما تكتب object literal مباشرة في مكان له type، الـ compiler بيفحص **الـ properties الزيادة** ويعتبرها غلط (غالبًا typo). لو الـ object جاي من متغير الفحص ده مبيحصلش."
+            ],
+            "en": [
+              "In TS two types are compatible if their shapes are compatible, regardless of names (unlike Java/C#). If `A` has all members of `B`, then `A` can be used where `B` is expected.",
+              "An important exception: when you write an object literal directly where a type is expected, the compiler runs an **excess property check** and flags extra properties (usually typos). If the object comes from a variable, the check does not happen."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Named { name: string }\n\nconst person = { name: \"Ali\", age: 30 };\nconst n: Named = person; // OK: extra \"age\" allowed (not a fresh literal)\nconsole.log(n.name); // Ali\n\n// const m: Named = { name: \"Ali\", age: 30 };\n// ❌ Error: Object literal may only specify known properties, and 'age' does not exist in type 'Named'\n\nfunction hello(x: Named) { return \"hi \" + x.name; }\nconsole.log(hello(person)); // hi Ali\n\nclass Dog { name = \"Rex\"; }\nconsole.log(hello(new Dog())); // hi Rex (no relation, same shape)",
+            "try": {
+              "ar": "مرّر `{ name: \"A\", age: 1 }` مباشرة لـ hello وشوف الخطأ.",
+              "en": "Pass `{ name: \"A\", age: 1 }` directly to hello and read the error."
+            }
+          },
+          "tip": {
+            "ar": "ده سبب إن Object.keys بترجّع string[]: الـ object ممكن يكون فيه أكتر من اللي الـ type بيقوله.",
+            "en": "This is why Object.keys returns string[]: an object may have more than its type says."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Covariance و Contravariance",
+            "en": "Covariance and contravariance"
+          },
+          "body": {
+            "ar": [
+              "الـ covariance: لو `Dog` ينفع مكان `Animal` يبقى `Dog[]` ينفع مكان `Animal[]` (بنقرأ منها بس). والـ contravariance: بتحصل في parameters الـ functions. function بتقبل `Animal` ينفع مكان function بتقبل `Dog` (لأنها بتتعامل مع الأكتر)، والعكس لأ.",
+              "مع `strictFunctionTypes` (جزء من strict) الـ compiler بيفرض ده على function types. أما الـ methods المكتوبة بصيغة method (`foo(x: T): void`) فبتفضل bivariant لأسباب توافق."
+            ],
+            "en": [
+              "Covariance: if `Dog` can be used where `Animal` is expected, then `Dog[]` can be used where `Animal[]` is expected (when only reading). Contravariance applies to function parameters: a function accepting `Animal` can be used where a function accepting `Dog` is expected (it handles more), but not the reverse.",
+              "With `strictFunctionTypes` (part of strict) the compiler enforces this for function types. Methods written in method syntax (`foo(x: T): void`) stay bivariant for compatibility."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Animal { name = \"animal\"; }\nclass Dog extends Animal { bark() { return \"woof\"; } }\n\nconst handleAnimal = (a: Animal) => console.log(\"handling\", a.name);\nconst handleDog: (d: Dog) => void = handleAnimal; // OK: contravariant parameter\nhandleDog(new Dog()); // handling animal\n\n// const handleAnimal2: (a: Animal) => void = (d: Dog) => d.bark();\n// ❌ Error (strictFunctionTypes): Type 'Animal' is not assignable to type 'Dog'\n\nconst dogs: Dog[] = [new Dog()];\nconst animals: readonly Animal[] = dogs; // OK: readonly arrays are safely covariant\nconsole.log(animals.length); // 1",
+            "try": {
+              "ar": "حاول تعمل `Animal[]` من `Dog[]` وبعدين `push(new Animal())` وفكّر ليه ده خطر.",
+              "en": "Think about why assigning Dog[] to Animal[] and pushing an Animal is dangerous (TS allows it for arrays)."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"الـ parameters contravariant والـ return types covariant\".",
+            "en": "Interview line: \"parameters are contravariant, return types are covariant.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Type hierarchy: never و unknown و any",
+            "en": "The type hierarchy: never, unknown and any"
+          },
+          "body": {
+            "ar": [
+              "فكّر في الأنواع كمجموعات. `unknown` هو أعلى نوع (كل حاجة ينفع تتسند له). `never` أدنى نوع (مجموعة فاضية، ينفع تتسند لأي نوع). `any` بيطفّي الفحص في الاتجاهين.",
+              "عشان كده `never` بتختفي في الـ union (`string | never` = `string`) وبتبقى مفيدة في الـ exhaustive checks. و`unknown` في الـ intersection بتختفي (`T & unknown` = `T`)."
+            ],
+            "en": [
+              "Think of types as sets. `unknown` is the top type (anything can be assigned to it). `never` is the bottom type (the empty set, assignable to everything). `any` switches checking off in both directions.",
+              "That is why `never` disappears in a union (`string | never` = `string`) and is useful in exhaustive checks. And `unknown` disappears in an intersection (`T & unknown` = `T`)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function fail(msg: string): never {\n  throw new Error(msg);\n}\nconst value: unknown = 42;     // anything fits in unknown\n// const n: number = value;    // ❌ Error: Type 'unknown' is not assignable to type 'number'\nconst n: number = typeof value === \"number\" ? value : fail(\"not a number\");\nconsole.log(n); // 42\n\ntype A = string | never;       // string\nconst a: A = \"ok\";\nconsole.log(a); // ok\n\nfunction assertNever(x: never): never { throw new Error(\"unexpected \" + JSON.stringify(x)); }\ntype Dir = \"up\" | \"down\";\nfunction flip(d: Dir): Dir {\n  switch (d) {\n    case \"up\": return \"down\";\n    case \"down\": return \"up\";\n    default: return assertNever(d); // if a case is missing, d is not never -> compile error\n  }\n}\nconsole.log(flip(\"up\")); // down",
+            "try": {
+              "ar": "زوّد \"left\" للـ Dir من غير case وشوف الخطأ في assertNever.",
+              "en": "Add \"left\" to Dir without a case and see the error on assertNever."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- الأنواع بتتقارن بالشكل مش الاسم",
+          "- الـ object literal الطازج بيتفحص للـ excess properties",
+          "- الـ parameters contravariant والـ returns covariant",
+          "- `unknown` أعلى نوع و`never` أدنى نوع"
+        ],
+        "en": [
+          "- Types are compared by shape, not by name",
+          "- Fresh object literals get excess property checks",
+          "- Parameters are contravariant, returns are covariant",
+          "- `unknown` is the top type, `never` is the bottom type"
+        ]
+      },
+      "related": [
+        "ts-l01",
+        "ts-l05",
+        "ts-l08"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "ts-c27",
+      "level": "advanced",
+      "title": {
+        "ar": "أنماط type-safe: Branded types و Builder و exhaustiveness",
+        "en": "Type-safe patterns: branded types, builders and exhaustiveness"
+      },
+      "intro": {
+        "ar": "أنماط جاهزة بتخلي TypeScript تمنع أخطاء الـ domain نفسها (زي خلط userId بـ orderId)، مش بس أخطاء الـ types الأساسية.",
+        "en": "Ready-made patterns that make TypeScript prevent domain mistakes (such as mixing a userId with an orderId), not only basic type errors."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Branded (opaque) types",
+            "en": "Branded (opaque) types"
+          },
+          "body": {
+            "ar": [
+              "لأن TS structural، `type UserId = number` و`type OrderId = number` نفس الحاجة بالنسبة لها. الحل: \"brand\" وهمي: `number & { __brand: \"UserId\" }`. الـ brand موجود في الـ type بس، مفيش أي أثر وقت التشغيل.",
+              "بتعمل function واحدة (constructor/validator) تعمل الـ cast، وباقي الكود مضمون."
+            ],
+            "en": [
+              "Because TS is structural, `type UserId = number` and `type OrderId = number` are identical to it. The fix is a fake \"brand\": `number & { __brand: \"UserId\" }`. The brand exists only in the type; there is no runtime trace.",
+              "You create one function (constructor/validator) that does the cast and the rest of the code is protected."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Brand<T, B extends string> = T & { readonly __brand: B };\ntype UserId = Brand<number, \"UserId\">;\ntype OrderId = Brand<number, \"OrderId\">;\n\nconst UserId = (n: number): UserId => {\n  if (!Number.isInteger(n) || n <= 0) throw new Error(\"invalid id\");\n  return n as UserId;\n};\nconst OrderId = (n: number) => n as OrderId;\n\nfunction loadOrder(user: UserId, order: OrderId) { return \"user \" + user + \" order \" + order; }\n\nconst u = UserId(5), o = OrderId(99);\nconsole.log(loadOrder(u, o)); // user 5 order 99\n// loadOrder(o, u);  // ❌ Error: Argument of type 'OrderId' is not assignable to parameter of type 'UserId'\n// loadOrder(5, 99); // ❌ Error: Argument of type 'number' is not assignable to parameter of type 'UserId'\nconsole.log(u + 1); // 6 (still a number at runtime)",
+            "try": {
+              "ar": "اعمل Email brand من string مع validation بسيط.",
+              "en": "Create an Email brand over string with a simple validation."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Exhaustive checks والـ satisfies والـ assertNever",
+            "en": "Exhaustive checks with never and satisfies"
+          },
+          "body": {
+            "ar": [
+              "لما بتـswitch على discriminated union، خلي آخر `default` يستلم `never`. لو حد زوّد case جديد للـ union، الكود هيتكسر وقت الـ compile في كل مكان محتاج يتعدّل.",
+              "ولما عايز تتأكد إن object بيطابق type من غير ما تفقد الـ literal types استخدم `satisfies`."
+            ],
+            "en": [
+              "When you `switch` on a discriminated union, let the last `default` receive `never`. If someone adds a new case to the union, the code breaks at compile time everywhere it needs an update.",
+              "To validate that an object matches a type without losing literal types, use `satisfies`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Shape =\n  | { kind: \"circle\"; r: number }\n  | { kind: \"rect\"; w: number; h: number };\n\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case \"circle\": return Math.PI * s.r ** 2;\n    case \"rect\": return s.w * s.h;\n    default: {\n      const _exhaustive: never = s; // adding a new kind makes this a compile error\n      throw new Error(\"unhandled \" + JSON.stringify(_exhaustive));\n    }\n  }\n}\nconsole.log(area({ kind: \"rect\", w: 3, h: 4 })); // 12\n\nconst routes = {\n  home: \"/\",\n  profile: \"/profile\",\n} satisfies Record<string, string>;\nconsole.log(routes.home.length); // 1 (keys and literal values are kept)",
+            "try": {
+              "ar": "زوّد kind \"tri\" في Shape وشوف الخطأ في default.",
+              "en": "Add kind \"tri\" to Shape and see the error in default."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Type-safe builder وـ fluent API",
+            "en": "A type-safe builder"
+          },
+          "body": {
+            "ar": [
+              "ممكن تخلي الـ compiler يتأكد إن المستخدم نده كل الخطوات المطلوبة قبل `build()`، عن طريق إن كل method بترجّع type مختلف (نوع بيتغير مع كل خطوة).",
+              "ده نمط متقدم، استخدمه لما الغلط في ترتيب الخطوات بيكلّف كتير (زي بناء query أو request)."
+            ],
+            "en": [
+              "You can make the compiler ensure all required steps were called before `build()`, by having each method return a different type (a type that changes with each step).",
+              "This is an advanced pattern; use it when a wrong order of steps is costly (such as building a query or a request)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class RequestBuilder<Ready extends { url: boolean } = { url: false }> {\n  private cfg: { url?: string; method: string } = { method: \"GET\" };\n  url(u: string): RequestBuilder<{ url: true }> {\n    this.cfg.url = u;\n    return this as unknown as RequestBuilder<{ url: true }>;\n  }\n  method(m: string) { this.cfg.method = m; return this; }\n  build(this: RequestBuilder<{ url: true }>) { return this.cfg.method + \" \" + this.cfg.url; }\n}\n\nconsole.log(new RequestBuilder().url(\"/users\").method(\"POST\").build()); // POST /users\n// new RequestBuilder().method(\"POST\").build();\n// ❌ Error: The 'this' context of type 'RequestBuilder<{ url: false; }>' is not assignable to method's 'this' of type 'RequestBuilder<{ url: true; }>'",
+            "try": {
+              "ar": "شيل `.url()` من الـ chain وشوف الخطأ.",
+              "en": "Remove .url() from the chain and read the error."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- الـ brand `T & { __brand }` بيفرّق بين أنواع متطابقة الشكل",
+          "- `never` في default بيضمن exhaustive switch",
+          "- `satisfies` بيفحص من غير ما يوسّع الـ literals",
+          "- الـ builder بـ `this` type بيفرض ترتيب الخطوات"
+        ],
+        "en": [
+          "- A brand `T & { __brand }` separates same-shaped types",
+          "- `never` in default guarantees exhaustive switches",
+          "- `satisfies` validates without widening literals",
+          "- A builder with a `this` type enforces step order"
+        ]
+      },
+      "related": [
+        "ts-l10",
+        "ts-l08",
+        "ts-l05"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "ts-c23",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Async والـ Promises في TypeScript",
+        "en": "Async code and Promises in TypeScript"
+      },
+      "intro": {
+        "ar": "الكود الـ async في كل مشروع حقيقي. هنا إزاي تكتب types للـ Promises والـ async functions والـ concurrency من غير ما تخسر الأنواع.",
+        "en": "Async code is in every real project. Here is how to type Promises, async functions and concurrency without losing your types."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Promise<T> والـ async/await",
+            "en": "Promise<T> and async/await"
+          },
+          "body": {
+            "ar": [
+              "أي `async function` بترجّع `Promise<T>` حتى لو كتبت return لقيمة عادية. بتكتب الـ return type صراحة كـ `Promise<User>`، ولو كتبت `User` بس الـ compiler هيشتكي.",
+              "جوّه الـ async function الـ `await` بيفك الـ Promise ويديك T. والـ utility `Awaited<T>` بتعمل نفس الفك على مستوى الـ types (بتفك nested promises كمان)."
+            ],
+            "en": [
+              "Every `async function` returns `Promise<T>` even if you return a plain value. Write the return type as `Promise<User>`; writing just `User` makes the compiler complain.",
+              "Inside an async function `await` unwraps the Promise and gives you T. The `Awaited<T>` utility does the same unwrapping at the type level (including nested promises)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface User { id: number; name: string }\n\nconst wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));\n\nasync function fetchUser(id: number): Promise<User> {\n  await wait(10); // simulate network\n  return { id, name: \"User\" + id };\n}\n\ntype Result = Awaited<ReturnType<typeof fetchUser>>; // User\n\nasync function main() {\n  const u: Result = await fetchUser(3);\n  console.log(u.name); // User3\n}\nmain();",
+            "try": {
+              "ar": "شيل `Promise<>` من الـ return type وشوف الخطأ.",
+              "en": "Change the return type to plain User and read the error."
+            }
+          },
+          "tip": {
+            "ar": "الـ `Promise<void>` مع `new Promise<void>(r => ...)` بيمنع إنك تبعت قيمة لـ resolve بالغلط.",
+            "en": "`new Promise<void>(...)` prevents resolving with a value by mistake."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Concurrency: Promise.all و allSettled و race",
+            "en": "Concurrency: Promise.all, allSettled and race"
+          },
+          "body": {
+            "ar": [
+              "`Promise.all` على tuple بترجّع tuple بنفس الترتيب والأنواع: `[User, Post[]]`. دي بتحافظ على كل type لوحده.",
+              "`Promise.allSettled` بترجّع array من `{ status: \"fulfilled\", value } | { status: \"rejected\", reason }` وده discriminated union فبتـnarrow بـ `status`. و`reason` نوعه `any`."
+            ],
+            "en": [
+              "`Promise.all` on a tuple returns a tuple with the same order and types: `[User, Post[]]`. Each type stays separate.",
+              "`Promise.allSettled` returns an array of `{ status: \"fulfilled\", value } | { status: \"rejected\", reason }`, a discriminated union you narrow by `status`. `reason` is typed `any`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const getName = async (): Promise<string> => \"Ali\";\nconst getAge = async (): Promise<number> => 30;\nconst fail = async (): Promise<boolean> => { throw new Error(\"db down\"); };\n\nasync function main() {\n  const [name, age] = await Promise.all([getName(), getAge()]); // string, number\n  console.log(name, age + 1); // Ali 31\n\n  const results = await Promise.allSettled([getName(), fail()]);\n  for (const r of results) {\n    if (r.status === \"fulfilled\") console.log(\"ok:\", r.value);\n    else console.log(\"failed:\", (r.reason as Error).message);\n  }\n  // ok: Ali\n  // failed: db down\n}\nmain();",
+            "try": {
+              "ar": "اعمل Promise.race وشوف نوع النتيجة union.",
+              "en": "Try Promise.race and see the result type is a union."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Async في الـ callbacks والـ loops",
+            "en": "Async pitfalls: callbacks and loops"
+          },
+          "body": {
+            "ar": [
+              "`forEach` مش بتستنى الـ async callbacks. استخدم `for...of` مع await للتسلسل، أو `Promise.all(arr.map(...))` للتوازي.",
+              "والـ ESLint rule `no-floating-promises` بتمسك Promise اتنده من غير await أو catch."
+            ],
+            "en": [
+              "`forEach` does not wait for async callbacks. Use `for...of` with await for sequential work, or `Promise.all(arr.map(...))` for parallel work.",
+              "The ESLint rule `no-floating-promises` catches a Promise that is called without await or catch."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const wait = (ms: number) => new Promise<void>(r => setTimeout(r, ms));\nasync function work(n: number): Promise<number> { await wait(5); return n * 2; }\n\nasync function main() {\n  const out: number[] = [];\n  [1, 2].forEach(async n => { out.push(await work(n)); }); // not awaited!\n  console.log(\"after forEach:\", out.length); // after forEach: 0\n\n  const seq: number[] = [];\n  for (const n of [1, 2, 3]) seq.push(await work(n)); // sequential\n  console.log(seq); // [ 2, 4, 6 ]\n\n  const par = await Promise.all([1, 2, 3].map(work)); // parallel\n  console.log(par); // [ 2, 4, 6 ]\n}\nmain();",
+            "try": {
+              "ar": "قيس الوقت بين sequential و parallel بـ Date.now().",
+              "en": "Measure the time of sequential vs parallel with Date.now()."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"forEach مش بتستنى async، استخدم for...of أو Promise.all\".",
+            "en": "Interview line: \"forEach does not await async callbacks; use for...of or Promise.all.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- الـ async function بترجّع `Promise<T>` دايمًا",
+          "- `Awaited<T>` بتفك الـ Promise على مستوى الـ types",
+          "- `Promise.all` بتحافظ على tuple types",
+          "- `forEach` مع async غلط، استخدم for...of أو Promise.all"
+        ],
+        "en": [
+          "- An async function always returns `Promise<T>`",
+          "- `Awaited<T>` unwraps Promises at type level",
+          "- `Promise.all` preserves tuple types",
+          "- `forEach` with async is wrong; use for...of or Promise.all"
+        ]
+      },
+      "related": [
+        "ts-l02"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "ts-c24",
+      "level": "intermediate",
+      "title": {
+        "ar": "معالجة الأخطاء بـ types: catch و Result",
+        "en": "Typed error handling: catch and Result types"
+      },
+      "intro": {
+        "ar": "الـ errors هي أضعف نقطة في الـ typing: الـ catch بياخد unknown والـ function مش بتقول إنها ممكن ترمي. هنا أنماط عملية.",
+        "en": "Errors are the weakest spot in typing: catch gives you unknown and a function signature never says it may throw. Here are practical patterns."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "نوع المتغير في catch",
+            "en": "The type of the catch variable"
+          },
+          "body": {
+            "ar": [
+              "مع `useUnknownInCatchVariables` (جزء من strict) المتغير في `catch (e)` نوعه `unknown` مش `any`، لأن أي حاجة ممكن تتعمل لها throw (حتى string). لازم تتأكد بـ `instanceof Error` قبل ما تقرأ `.message`."
+            ],
+            "en": [
+              "With `useUnknownInCatchVariables` (part of strict) the variable in `catch (e)` is `unknown`, not `any`, because anything can be thrown (even a string). Check with `instanceof Error` before reading `.message`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function toMessage(e: unknown): string {\n  if (e instanceof Error) return e.message;\n  if (typeof e === \"string\") return e;\n  return \"Unknown error\";\n}\ntry {\n  JSON.parse(\"{bad json\");\n} catch (e) {\n  console.log(\"caught:\", toMessage(e).startsWith(\"Expected\") || toMessage(e).length > 0); // caught: true\n}\ntry {\n  throw \"plain string\";\n} catch (e) {\n  console.log(toMessage(e)); // plain string\n}",
+            "try": {
+              "ar": "اعمل throw لـ object عادي وشوف إن toMessage بترجّع \"Unknown error\".",
+              "en": "Throw a plain object and see toMessage return \"Unknown error\"."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Custom errors",
+            "en": "Custom error classes"
+          },
+          "body": {
+            "ar": [
+              "اعمل class بترث من `Error` وتضيف حقول (زي `status` أو `code`). وبعدها `instanceof` بتـnarrow في الـ catch. تأكد تعمل `super(message)` وتضبط `name`.",
+              "لو الـ target قديم (ES5) الـ `instanceof` ممكن تفشل مع الـ subclasses من Error. في ES2015+ مفيش مشكلة."
+            ],
+            "en": [
+              "Create a class that extends `Error` and add fields (such as `status` or `code`). Then `instanceof` narrows in the catch. Call `super(message)` and set `name`.",
+              "With an old target (ES5) `instanceof` may fail for Error subclasses. With ES2015+ there is no problem."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class HttpError extends Error {\n  constructor(public readonly status: number, message: string) {\n    super(message);\n    this.name = \"HttpError\";\n  }\n}\nclass NotFound extends HttpError {\n  constructor(what: string) { super(404, what + \" not found\"); this.name = \"NotFound\"; }\n}\n\nfunction handle(e: unknown): string {\n  if (e instanceof NotFound) return \"404 -> \" + e.message;\n  if (e instanceof HttpError) return e.status + \" -> \" + e.message;\n  return \"500 -> unexpected\";\n}\nconsole.log(handle(new NotFound(\"user\"))); // 404 -> user not found\nconsole.log(handle(new HttpError(403, \"forbidden\"))); // 403 -> forbidden\nconsole.log(handle(new Error(\"x\"))); // 500 -> unexpected",
+            "try": {
+              "ar": "زوّد error جديد ورث من HttpError واعمله branch.",
+              "en": "Add another subclass of HttpError and give it a branch."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "نمط Result بدل throw",
+            "en": "The Result pattern instead of throw"
+          },
+          "body": {
+            "ar": [
+              "الـ throw مش ظاهر في signature الـ function. نمط الـ Result بيرجّع discriminated union `{ ok: true, value } | { ok: false, error }` فالـ compiler يجبر المستخدم يتعامل مع الفشل.",
+              "استخدمه للأخطاء المتوقعة (validation, parsing). وسيب الـ throw للأخطاء الاستثنائية (bugs)."
+            ],
+            "en": [
+              "A throw is invisible in a function signature. The Result pattern returns a discriminated union `{ ok: true, value } | { ok: false, error }`, so the compiler forces callers to handle failure.",
+              "Use it for expected failures (validation, parsing). Keep throw for exceptional errors (bugs)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Result<T, E = string> = { ok: true; value: T } | { ok: false; error: E };\n\nfunction parseAge(input: string): Result<number> {\n  const n = Number(input);\n  if (!Number.isInteger(n)) return { ok: false, error: \"not an integer\" };\n  if (n < 0 || n > 150) return { ok: false, error: \"out of range\" };\n  return { ok: true, value: n };\n}\n\nfor (const raw of [\"30\", \"abc\", \"200\"]) {\n  const r = parseAge(raw);\n  if (r.ok) console.log(\"age\", r.value);   // value only exists here\n  else console.log(\"error:\", r.error);     // error only exists here\n}\n// age 30\n// error: not an integer\n// error: out of range",
+            "try": {
+              "ar": "اعمل `map(result, fn)` بتطبق fn على value لو ok.",
+              "en": "Write map(result, fn) that applies fn to the value when ok."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"Result type بيخلي الفشل جزء من الـ type، والـ exceptions لأ\".",
+            "en": "Interview line: \"a Result type makes failure part of the type; exceptions are not.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- الـ catch variable نوعه `unknown`، اعمل narrowing",
+          "- Custom errors بترث من Error وبتتفحص بـ instanceof",
+          "- Result union بيجبر المستخدم يتعامل مع الفشل",
+          "- throw للـ bugs، Result للأخطاء المتوقعة"
+        ],
+        "en": [
+          "- The catch variable is `unknown`; narrow it",
+          "- Custom errors extend Error and use instanceof",
+          "- A Result union forces callers to handle failure",
+          "- throw for bugs, Result for expected failures"
+        ]
+      },
+      "related": [
+        "ts-l02",
+        "ts-l10"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "ts-c28",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Runtime validation: الـ types مش كفاية",
+        "en": "Runtime validation: types are not enough"
+      },
+      "intro": {
+        "ar": "الـ types بتتمسح، فأي داتا جاية من API أو form أو JSON مش مضمونة. هنا إزاي تتحقق منها وتحصل على type آمن في نفس الوقت.",
+        "en": "Types are erased, so any data from an API, a form or JSON is not guaranteed. Here is how to validate it and get a safe type at the same time."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه `as User` على JSON خطر",
+            "en": "Why `as User` on JSON is dangerous"
+          },
+          "body": {
+            "ar": [
+              "`JSON.parse` و`response.json()` بترجّعوا `any`. لو كتبت `as User` أنت بتكذب على الـ compiler: لو السيرفر غيّر الشكل هتحصل أخطاء مفاجئة في أي مكان.",
+              "الصح: استقبل كـ `unknown` وتحقق من الشكل (guard أو library) قبل ما تستخدمه."
+            ],
+            "en": [
+              "`JSON.parse` and `response.json()` return `any`. Writing `as User` lies to the compiler: if the server changes the shape you get surprising errors anywhere.",
+              "The right way: receive it as `unknown` and verify the shape (a guard or a library) before using it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface User { id: number; name: string }\n\nconst body = '{\"id\": \"7\", \"name\": \"Ali\"}'; // the server sent id as a string\nconst bad = JSON.parse(body) as User;      // compiles fine, but a lie\nconsole.log(typeof bad.id, bad.id + 1);    // string 71  <- silent bug\n\nfunction isUser(v: unknown): v is User {\n  return typeof v === \"object\" && v !== null\n    && typeof (v as User).id === \"number\" && typeof (v as User).name === \"string\";\n}\nconst parsed: unknown = JSON.parse(body);\nconsole.log(isUser(parsed) ? \"valid\" : \"invalid payload\"); // invalid payload",
+            "try": {
+              "ar": "صلّح الـ body لـ id رقم وشوف إن isUser بترجّع valid.",
+              "en": "Fix the body so id is a number and see isUser return valid."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"الـ types compile-time بس، الداتا الخارجية لازم validation وقت التشغيل\".",
+            "en": "Interview line: \"types are compile-time only; external data needs runtime validation.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "بناء schema validator صغير",
+            "en": "Building a tiny schema validator"
+          },
+          "body": {
+            "ar": [
+              "مكتبات زي Zod و Valibot و ArkType بتخليك تكتب الـ schema مرة واحدة، وتطلّع منها الـ validator **والـ TypeScript type** (`z.infer`). مفيش تكرار ولا فرصة إن الاتنين يختلفوا.",
+              "الفكرة اللي وراها بسيطة: كل schema هي function بتتحقق، ونوعها بيحمل الـ type الناتج. هنبني نسخة مصغرة تشرح الفكرة."
+            ],
+            "en": [
+              "Libraries such as Zod, Valibot and ArkType let you write the schema once and derive both the validator **and the TypeScript type** (`z.infer`). No duplication and no chance for the two to drift apart.",
+              "The idea is simple: each schema is a function that validates, and its type carries the resulting type. We build a tiny version to show the idea."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation of the idea behind Zod\ntype Schema<T> = { parse(v: unknown): T };\ntype Infer<S> = S extends Schema<infer T> ? T : never;\n\nconst string = (): Schema<string> => ({\n  parse(v) { if (typeof v !== \"string\") throw new Error(\"expected string\"); return v; },\n});\nconst number = (): Schema<number> => ({\n  parse(v) { if (typeof v !== \"number\") throw new Error(\"expected number\"); return v; },\n});\nfunction object<S extends Record<string, Schema<any>>>(shape: S): Schema<{ [K in keyof S]: Infer<S[K]> }> {\n  return {\n    parse(v) {\n      if (typeof v !== \"object\" || v === null) throw new Error(\"expected object\");\n      const out: any = {};\n      for (const k in shape) out[k] = shape[k].parse((v as any)[k]);\n      return out;\n    },\n  };\n}\n\nconst UserSchema = object({ id: number(), name: string() });\ntype User = Infer<typeof UserSchema>; // { id: number; name: string }\n\nconst ok: User = UserSchema.parse({ id: 1, name: \"Ali\" });\nconsole.log(ok.name); // Ali\ntry { UserSchema.parse({ id: \"1\", name: \"Ali\" }); } catch (e) { console.log((e as Error).message); } // expected number",
+            "try": {
+              "ar": "زوّد optional() schema بسيط للـ fields.",
+              "en": "Add a simple optional() schema helper."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "أين تتحقق؟ الحدود (boundaries)",
+            "en": "Where to validate: the boundaries"
+          },
+          "body": {
+            "ar": [
+              "اتحقق مرة واحدة عند **الحدود**: request body في الـ server، `localStorage`، `JSON.parse`، query params، environment variables، responses من API خارجي. بعد كده الداخل بيستخدم types مضمونة من غير ما تعيد التحقق.",
+              "ولو مستخدم Zod: `safeParse` بترجّع `{ success, data | error }` بدل ما ترمي، وده نفس نمط الـ Result."
+            ],
+            "en": [
+              "Validate once at the **boundaries**: the request body on a server, `localStorage`, `JSON.parse`, query params, environment variables, responses from an external API. After that the inside of your app uses trusted types without re-checking.",
+              "With Zod, `safeParse` returns `{ success, data | error }` instead of throwing, the same idea as the Result pattern."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import { z } from \"zod\";\n\nconst EnvSchema = z.object({\n  PORT: z.coerce.number().default(3000),\n  DATABASE_URL: z.string().url(),\n  NODE_ENV: z.enum([\"development\", \"production\", \"test\"]),\n});\nexport type Env = z.infer<typeof EnvSchema>;\n\n// validate once, at startup\nexport const env: Env = EnvSchema.parse(process.env);\n\n// at an API boundary\nconst result = EnvSchema.partial().safeParse({ PORT: \"abc\" });\nif (!result.success) console.log(result.error.issues[0].message);",
+            "try": {
+              "ar": "اكتب schema لـ response API عندك واستخدم safeParse.",
+              "en": "Write a schema for an API response you use and call safeParse."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `JSON.parse` بترجّع any و`as User` كذبة",
+          "- استقبل `unknown` وتحقق قبل الاستخدام",
+          "- Zod/Valibot: schema واحد = validator + type",
+          "- اتحقق عند الحدود مرة واحدة"
+        ],
+        "en": [
+          "- `JSON.parse` returns any, and `as User` is a lie",
+          "- Receive `unknown` and validate before use",
+          "- Zod/Valibot: one schema = validator + type",
+          "- Validate once at the boundaries"
+        ]
+      },
+      "related": [
+        "ts-l02",
+        "ts-l11"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "ts-c25",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Modules و import type وـ moduleResolution",
+        "en": "Modules, import type and module resolution"
+      },
+      "intro": {
+        "ar": "الـ modules هي طريقة تقسيم أي مشروع. ولازم تفهم إيه اللي بيتمسح، وإزاي TypeScript بتلاقي الملفات، وإعدادات الـ module المهمة في tsconfig.",
+        "en": "Modules are how every project is split up. You must understand what gets erased, how TypeScript finds files, and the key module settings in tsconfig."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "import / export و import type",
+            "en": "import / export and import type"
+          },
+          "body": {
+            "ar": [
+              "أي ملف فيه `import` أو `export` على مستوى أعلى هو module، وغير كده هو script بـ global scope. الـ types بتتصدّر وتتستورد زي الـ values.",
+              "`import type { User } from \"./user\"` بتقول للـ compiler والـ bundler إن ده type بس فيتمسح بالكامل. والـ `import { type User, getUser }` بتخلط الاتنين. ومع `verbatimModuleSyntax` الـ compiler بيجبرك تكتب `type` لأي import مش value.",
+              "ده بيفيد في الـ circular imports وفي الـ bundlers اللي بتترجم ملف ملف (esbuild/swc/Babel) لأنهم مش بيعرفوا إن import معين type."
+            ],
+            "en": [
+              "A file with a top-level `import` or `export` is a module; otherwise it is a script with global scope. Types are exported and imported like values.",
+              "`import type { User } from \"./user\"` tells the compiler and bundler it is type-only, so it is fully erased. `import { type User, getUser }` mixes both. With `verbatimModuleSyntax` the compiler forces `type` on any non-value import.",
+              "This helps with circular imports and with per-file transpilers (esbuild/swc/Babel) that cannot know whether an import is only a type."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// user.ts\nexport interface User { id: number; name: string }\nexport const defaultUser: User = { id: 0, name: \"guest\" };\nexport default function getUser(): User { return defaultUser; }\n\n// app.ts\nimport getUser, { defaultUser } from \"./user\";   // value imports (kept)\nimport type { User } from \"./user\";               // erased completely\nimport { type User as U2 } from \"./user\";         // inline type modifier\n\nconst u: User = getUser();\nconsole.log(u.name, defaultUser.id);\n\n// Re-exports\nexport { type User } from \"./user\";\nexport * from \"./user\";",
+            "try": {
+              "ar": "اكتب import عادي لـ User مع verbatimModuleSyntax وشوف الخطأ.",
+              "en": "Import User without `type` under verbatimModuleSyntax and read the error."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"import type بتتمسح 100% وقت الـ build\".",
+            "en": "Interview line: \"import type is fully erased at build time.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ moduleResolution والـ paths والـ extensions",
+            "en": "Module resolution, paths and extensions"
+          },
+          "body": {
+            "ar": [
+              "إزاي الـ compiler يحوّل `\"./user\"` أو `\"lodash\"` لملف؟ ده `moduleResolution`. الإعدادات الحديثة: `\"bundler\"` للمشاريع اللي بتستخدم Vite/webpack/Next، و`\"nodenext\"` لـ Node نفسها (ESM/CJS حقيقيين، ولازم تكتب الامتداد `./user.js` في الـ imports).",
+              "`paths` و`baseUrl` بيعملوا aliases زي `@/components/*` بس بتفحص الـ types؛ الـ bundler لازم يعرف نفس الـ alias وقت التشغيل.",
+              "والـ `esModuleInterop` بيخلّي `import fs from \"fs\"` يشتغل مع CommonJS modules."
+            ],
+            "en": [
+              "How does the compiler turn `\"./user\"` or `\"lodash\"` into a file? That is `moduleResolution`. Modern settings: `\"bundler\"` for projects using Vite/webpack/Next, and `\"nodenext\"` for Node itself (real ESM/CJS, and you must write the extension `./user.js` in imports).",
+              "`paths` and `baseUrl` create aliases such as `@/components/*`, but they only affect type checking; the bundler must know the same alias at runtime.",
+              "`esModuleInterop` makes `import fs from \"fs\"` work with CommonJS modules."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"bundler\",\n    \"verbatimModuleSyntax\": true,\n    \"esModuleInterop\": true,\n    \"resolveJsonModule\": true,\n    \"isolatedModules\": true,\n    \"baseUrl\": \".\",\n    \"paths\": { \"@/*\": [\"src/*\"] }\n  }\n}",
+            "try": {
+              "ar": "غيّر moduleResolution لـ nodenext وشوف إن الـ imports لازم تتكتب بامتداد .js.",
+              "en": "Switch moduleResolution to nodenext and note imports need .js extensions."
+            }
+          },
+          "tip": {
+            "ar": "الـ alias بـ paths لازم يتعمل كمان في Vite/webpack/jest، TS لوحدها مش بتغيّر الكود.",
+            "en": "A paths alias must also be configured in Vite/webpack/jest; TS alone does not rewrite the code."
+          }
+        },
+        {
+          "heading": {
+            "ar": "محاكاة: إيه اللي بيتمسح؟",
+            "en": "Simulation: what gets erased?"
+          },
+          "body": {
+            "ar": [
+              "عشان تشوف الفكرة: الـ types والـ interfaces بتختفي، والـ values (functions, consts, classes, enums العادية) بتفضل."
+            ],
+            "en": [
+              "To see the idea: types and interfaces disappear while values (functions, consts, classes, regular enums) remain."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: what the emitted JS keeps from a module.\ninterface Config { url: string }            // erased\ntype Mode = \"dev\" | \"prod\";                 // erased\nconst defaults: Config = { url: \"/api\" };   // kept\nfunction connect(c: Config, m: Mode) { return m + \":\" + c.url; } // kept (types removed)\n\nconsole.log(connect(defaults, \"dev\"));       // dev:/api\nconsole.log(typeof defaults, typeof connect); // object function\n// At runtime there is no \"Config\" or \"Mode\" identifier at all:\nconsole.log(typeof (globalThis as any).Config); // undefined",
+            "try": {
+              "ar": "حاول تستخدم Config كـ value (`Config.url`) وشوف إن TS بتمنعك.",
+              "en": "Try using Config as a value (`Config.url`); TS rejects it."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `import type` بتتمسح بالكامل",
+          "- `verbatimModuleSyntax` بتجبرك تفصل types عن values",
+          "- `bundler` لمشاريع الـ bundler و`nodenext` لـ Node",
+          "- `paths` للـ types بس: الـ bundler محتاج alias كمان"
+        ],
+        "en": [
+          "- `import type` is erased completely",
+          "- `verbatimModuleSyntax` forces separating types from values",
+          "- `bundler` for bundler projects, `nodenext` for Node",
+          "- `paths` is types only: the bundler needs the alias too"
+        ]
+      },
+      "related": [
+        "ts-l09"
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "ts-c26",
+      "level": "advanced",
+      "title": {
+        "ar": "ملفات الـ Declaration و @types وـ Module augmentation",
+        "en": "Declaration files, @types and module augmentation"
+      },
+      "intro": {
+        "ar": "إزاي TypeScript بتفهم مكتبات JavaScript العادية؟ بملفات `.d.ts`. وإزاي توسّع types موجودة (زي Express Request) من غير ما تعدّل المكتبة.",
+        "en": "How does TypeScript understand plain JavaScript libraries? Through `.d.ts` files. And how do you extend existing types (such as Express Request) without editing the library?"
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ملفات .d.ts و @types",
+            "en": ".d.ts files and @types"
+          },
+          "body": {
+            "ar": [
+              "ملف `.d.ts` فيه الـ types بس من غير أي كود. المكتبة اللي مكتوبة بـ TS بتطلّعه تلقائي (`declaration: true`). المكتبات القديمة بتاخد types من الـ community في package اسمه `@types/<name>` زي `@types/node` و`@types/react`.",
+              "لو مكتبة مالهاش types: اعمل ملف `declarations.d.ts` فيه `declare module \"lib-name\";` (كل حاجة any) أو اكتب الـ types اللي محتاجها.",
+              "والـ keyword `declare` بيقول \"ده موجود وقت التشغيل من مكان تاني، بس وصفه ده\"."
+            ],
+            "en": [
+              "A `.d.ts` file contains types only, no code. A library written in TS emits it automatically (`declaration: true`). Older libraries get community types in a package named `@types/<name>`, such as `@types/node` and `@types/react`.",
+              "If a library has no types: create a `declarations.d.ts` with `declare module \"lib-name\";` (everything is any) or write the types you need.",
+              "The `declare` keyword means \"this exists at runtime from somewhere else; here is its description\"."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// types/legacy-lib.d.ts\ndeclare module \"legacy-lib\" {\n  export function slugify(text: string, opts?: { lower?: boolean }): string;\n  export const version: string;\n}\n\n// types/globals.d.ts\ndeclare const __APP_VERSION__: string;          // injected by the bundler\ndeclare function track(event: string): void;     // provided by a script tag\n\n// types/assets.d.ts  (so importing images is typed)\ndeclare module \"*.svg\" {\n  const url: string;\n  export default url;\n}\n\n// app.ts\nimport { slugify } from \"legacy-lib\";\nconsole.log(slugify(\"Hello World\"), __APP_VERSION__);",
+            "try": {
+              "ar": "اعمل declare module لمكتبة وهمية واستوردها.",
+              "en": "Declare a fake module and import it."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Module augmentation و declaration merging",
+            "en": "Module augmentation and declaration merging"
+          },
+          "body": {
+            "ar": [
+              "الـ interfaces بتتدمج: لو عرّفت نفس الـ `interface` مرتين في نفس الـ scope، الأعضاء بتتجمع. ده اللي بيخليك توسّع types موجودة.",
+              "لتوسيع مكتبة: `declare module \"express-serve-static-core\" { interface Request { user?: User } }`. ولإضافة global: `declare global { interface Window { analytics: ... } }` جوّه ملف module.",
+              "الـ `type` alias مش بيتدمج، وده من فروق interface و type."
+            ],
+            "en": [
+              "Interfaces merge: declaring the same `interface` twice in a scope combines the members. This is how you extend existing types.",
+              "To extend a library: `declare module \"express-serve-static-core\" { interface Request { user?: User } }`. To add a global: `declare global { interface Window { analytics: ... } }` inside a module file.",
+              "A `type` alias does not merge; this is one of the differences between interface and type."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation of declaration merging: two declarations, one merged shape.\ninterface Settings { theme: string }\ninterface Settings { fontSize: number }   // merged with the one above\n\nconst s: Settings = { theme: \"dark\", fontSize: 14 };\nconsole.log(s); // { theme: 'dark', fontSize: 14 }\n\n// Augmenting a built-in type\ndeclare global {\n  interface Array<T> {\n    last(): T | undefined;\n  }\n}\nArray.prototype.last = function () { return this[this.length - 1]; };\nconsole.log([1, 2, 3].last()); // 3",
+            "try": {
+              "ar": "حاول تعمل نفس الـ merge بـ `type Settings` مرتين وشوف الخطأ.",
+              "en": "Try the same with two `type Settings` aliases and read the \"Duplicate identifier\" error."
+            }
+          },
+          "tip": {
+            "ar": "تعديل prototypes الـ built-in بيشتغل بس مش best practice؛ المثال بس للتوضيح.",
+            "en": "Patching built-in prototypes works but is not a best practice; this is only for illustration."
+          }
+        },
+        {
+          "heading": {
+            "ar": "كتابة types لـ JavaScript بـ JSDoc و allowJs",
+            "en": "Typing JavaScript with JSDoc and allowJs"
+          },
+          "body": {
+            "ar": [
+              "مش لازم تحوّل كل ملف لـ `.ts`. مع `allowJs` و`checkJs` الـ compiler بيفحص ملفات `.js` ويقرأ الـ types من تعليقات JSDoc (`@param {string} name`، `@type`، `@typedef`). ده مفيد في الـ migration التدريجي."
+            ],
+            "en": [
+              "You do not have to convert every file to `.ts`. With `allowJs` and `checkJs` the compiler checks `.js` files and reads types from JSDoc comments (`@param {string} name`, `@type`, `@typedef`). This helps incremental migration."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// A plain JS file type-checked by TypeScript through JSDoc (with checkJs: true)\n/**\n * @typedef {{ id: number, name: string }} User\n */\n\n/**\n * @param {User[]} users\n * @param {string} prefix\n * @returns {string[]}\n */\nfunction names(users, prefix) {\n  return users.map(u => prefix + u.name);\n}\nconsole.log(names([{ id: 1, name: \"Ali\" }], \"Mr. \")); // [ 'Mr. Ali' ]",
+            "try": {
+              "ar": "غيّر الـ prefix لـ number في الـ call وتخيّل الخطأ اللي checkJs هيطلعه.",
+              "en": "Pass a number as prefix and imagine the error checkJs would report."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `.d.ts` = types من غير كود، و`@types/*` للمكتبات القديمة",
+          "- `declare module \"x\";` لمكتبة من غير types",
+          "- الـ interfaces بتتدمج، والـ type aliases لأ",
+          "- `declare global` لتوسيع الـ globals من module"
+        ],
+        "en": [
+          "- `.d.ts` = types without code; `@types/*` for older libraries",
+          "- `declare module \"x\";` for an untyped library",
+          "- Interfaces merge, type aliases do not",
+          "- `declare global` extends globals from a module"
+        ]
+      },
+      "related": [
+        "ts-l01",
+        "ts-l09"
+      ],
+      "part": "p7"
     },
     {
       "id": "ts-c12",
@@ -1143,7 +3071,486 @@
       "related": [
         "ts-l09",
         "ts-l11"
-      ]
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "ts-c30",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Tooling: الـ compiler وـ bundlers وـ ESLint وـ الـ migration",
+        "en": "Tooling: the compiler, bundlers, ESLint and migration"
+      },
+      "intro": {
+        "ar": "TypeScript مش بس `tsc`. لازم تعرف إزاي بتشتغل مع Vite وـ esbuild وـ ESLint، وإزاي تنقل مشروع JavaScript بدون ما تكسره.",
+        "en": "TypeScript is more than `tsc`. You need to know how it works with Vite, esbuild and ESLint, and how to migrate a JavaScript project without breaking it."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ type-checking منفصل عن الـ transpiling",
+            "en": "Type-checking is separate from transpiling"
+          },
+          "body": {
+            "ar": [
+              "أدوات زي Vite وesbuild وswc وBabel وNext بتشيل الـ types بس **من غير ما تفحصها**. الفحص بيتعمل بـ `tsc --noEmit` (في الـ CI والـ editor). عشان كده الـ build ممكن ينجح والـ types فيها أخطاء.",
+              "الأدوات دي بتترجم كل ملف لوحده، فمفيش ميزات محتاجة معلومات من ملفات تانية. فعّل `isolatedModules` عشان الـ compiler يحذّرك من الحاجات دي (مثل re-export لـ type من غير `type`).",
+              "لتشغيل ملف TS مباشرة: `tsx file.ts` أو `node file.ts` (Node 22.18+/24 بتشيل الـ types تلقائي للـ syntax المحذوف بس، ومفيهاش enums أو parameter properties من غير `--experimental-transform-types`)، وflag `erasableSyntaxOnly` في TS 5.8 بتمنع الـ syntax اللي مش بيتمسح."
+            ],
+            "en": [
+              "Tools such as Vite, esbuild, swc, Babel and Next strip types but **do not check them**. Checking is done with `tsc --noEmit` (in CI and in the editor). That is why a build can succeed while the types have errors.",
+              "These tools transpile each file alone, so features that need information from other files are unsupported. Enable `isolatedModules` so the compiler warns you about such cases (for example re-exporting a type without `type`).",
+              "To run a TS file directly: `tsx file.ts` or `node file.ts` (Node 22.18+/24 strips erasable types automatically; enums and parameter properties need `--experimental-transform-types`). The `erasableSyntaxOnly` flag in TS 5.8 forbids syntax that is not simply erased."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "// package.json scripts for a typical Vite + TypeScript app\n{\n  \"scripts\": {\n    \"dev\": \"vite\",\n    \"build\": \"tsc --noEmit && vite build\",\n    \"typecheck\": \"tsc --noEmit\",\n    \"lint\": \"eslint .\"\n  }\n}",
+            "try": {
+              "ar": "شغّل `tsc --noEmit` قبل الـ build في الـ CI عندك.",
+              "en": "Add `tsc --noEmit` before the build in your CI."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"Vite بتشيل الـ types بس، الفحص بـ tsc --noEmit\".",
+            "en": "Interview line: \"Vite only strips types; checking is tsc --noEmit.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "أهم إعدادات tsconfig للمشاريع الكبيرة",
+            "en": "tsconfig for larger projects: extends, references, incremental"
+          },
+          "body": {
+            "ar": [
+              "`extends` بيخلّيك تشارك config أساسي (`@tsconfig/node22`). `include` و`exclude` بيحددوا الملفات. و`incremental` بيحفظ cache لتسريع الـ builds.",
+              "في الـ monorepos، الـ **project references** (`composite: true` + `references`) بتخلي `tsc --build` يبني كل package بترتيب الاعتماد ويعيد بناء اللي اتغير بس. وكل package بيطلّع `.d.ts` للباقي.",
+              "الـ `skipLibCheck: true` بيسرّع كتير بإنه مبيفحصش ملفات `.d.ts` بتاعة المكتبات."
+            ],
+            "en": [
+              "`extends` lets you share a base config (`@tsconfig/node22`). `include` and `exclude` choose files. `incremental` caches results for faster builds.",
+              "In monorepos, **project references** (`composite: true` + `references`) make `tsc --build` compile each package in dependency order and rebuild only what changed. Each package emits `.d.ts` files for the others.",
+              "`skipLibCheck: true` speeds things up a lot by not checking the `.d.ts` files of libraries."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "// packages/app/tsconfig.json\n{\n  \"extends\": \"../../tsconfig.base.json\",\n  \"compilerOptions\": {\n    \"composite\": true,\n    \"outDir\": \"dist\",\n    \"rootDir\": \"src\",\n    \"incremental\": true,\n    \"skipLibCheck\": true\n  },\n  \"include\": [\"src\"],\n  \"references\": [{ \"path\": \"../shared\" }]\n}",
+            "try": {
+              "ar": "اعمل tsconfig.base.json وخلّي مشروعين يعملوا extends منه.",
+              "en": "Create a tsconfig.base.json and have two projects extend it."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "typescript-eslint والـ migration من JavaScript",
+            "en": "typescript-eslint and migrating from JavaScript"
+          },
+          "body": {
+            "ar": [
+              "`typescript-eslint` بتضيف rules بتستفيد من الـ types مش بتقدر ESLint العادية تعملها: `no-floating-promises`, `no-unsafe-assignment`, `consistent-type-imports`, `no-explicit-any`.",
+              "خطوات migration آمنة:",
+              "- فعّل `allowJs` وابدأ بتغيير الامتدادات ملف ملف (من الأطراف للـ core)",
+              "- ابدأ بـ strict مطفي، وبعدين فعّل flags واحد واحد (`noImplicitAny` الأول)",
+              "- استخدم `// @ts-expect-error` على المشاكل المؤقتة، ومتستخدمش `any` لتخفي",
+              "- أضف `@types/*` للمكتبات"
+            ],
+            "en": [
+              "`typescript-eslint` adds rules that use type information, which plain ESLint cannot: `no-floating-promises`, `no-unsafe-assignment`, `consistent-type-imports`, `no-explicit-any`.",
+              "A safe migration path:",
+              "- Enable `allowJs` and rename files one at a time (from the leaves toward the core)",
+              "- Start with strict off, then enable flags one by one (`noImplicitAny` first)",
+              "- Use `// @ts-expect-error` for temporary problems instead of hiding with `any`",
+              "- Add `@types/*` for libraries"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Why @ts-expect-error is better than @ts-ignore: it fails when the problem is fixed.\nfunction legacy(x: number) { return x * 2; }\n\n// @ts-expect-error  legacy callers pass strings, fix later\nconsole.log(legacy(\"4\")); // 8 (JS coerces the string at runtime)\n\n// Gradual typing: start loose, tighten later\ntype LegacyData = Record<string, unknown>; // better than any\nconst data: LegacyData = JSON.parse('{\"a\": 1}');\nconsole.log(typeof data.a); // number",
+            "try": {
+              "ar": "شيل المشكلة وشوف إن @ts-expect-error نفسها بتديك error.",
+              "en": "Fix the call and see @ts-expect-error itself become an error."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"@ts-expect-error أحسن من @ts-ignore لأنها بتبلّغني لما المشكلة تتحل\".",
+            "en": "Interview line: \"@ts-expect-error beats @ts-ignore because it tells me when the problem is fixed.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- Vite/esbuild بيشيلوا الـ types بس، الفحص بـ `tsc --noEmit`",
+          "- `isolatedModules` و`verbatimModuleSyntax` لتوافق الـ transpilers",
+          "- `references` و`composite` للـ monorepos",
+          "- migration تدريجي و`@ts-expect-error`"
+        ],
+        "en": [
+          "- Vite/esbuild strip types only; checking is `tsc --noEmit`",
+          "- `isolatedModules` and `verbatimModuleSyntax` for transpiler compatibility",
+          "- `references` and `composite` for monorepos",
+          "- Migrate gradually and use `@ts-expect-error`"
+        ]
+      },
+      "related": [
+        "ts-l09",
+        "ts-l11"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "ts-c29",
+      "level": "intermediate",
+      "title": {
+        "ar": "TypeScript مع React و DOM و Node",
+        "en": "TypeScript with React, the DOM and Node"
+      },
+      "intro": {
+        "ar": "أغلب شغلك بـ TypeScript هيبقى جوّه framework. هنا الـ types اللي بتتكرر: props وـ hooks وـ events في React، وعناصر الـ DOM، وـ Node.",
+        "en": "Most of your TypeScript work lives inside a framework. Here are the types you meet again and again: props, hooks and events in React, DOM elements, and Node."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Props و hooks في React",
+            "en": "Props and hooks in React"
+          },
+          "body": {
+            "ar": [
+              "بتكتب الـ props كـ `interface` أو `type` وتستخدمها كـ parameter. مفيش داعي لـ `React.FC` في الكود الحديث. للـ children استخدم `React.ReactNode`، وللـ events استخدم الـ types الجاهزة زي `React.ChangeEvent<HTMLInputElement>`.",
+              "الـ `useState` بتستنتج الـ type من القيمة الابتدائية. لو القيمة ممكن تكون `null` أو array فاضي اكتب الـ generic صراحة: `useState<User | null>(null)`."
+            ],
+            "en": [
+              "You write props as an `interface` or `type` and use it as the parameter. `React.FC` is not needed in modern code. For children use `React.ReactNode`, and for events use the built-in types such as `React.ChangeEvent<HTMLInputElement>`.",
+              "`useState` infers the type from the initial value. When the value may be `null` or an empty array, write the generic explicitly: `useState<User | null>(null)`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import { useState, type ReactNode } from \"react\";\n\ninterface ButtonProps {\n  label: string;\n  variant?: \"primary\" | \"danger\";\n  onClick: (id: number) => void;\n  children?: ReactNode;\n}\n\nexport function Button({ label, variant = \"primary\", onClick }: ButtonProps) {\n  return <button className={variant} onClick={() => onClick(1)}>{label}</button>;\n}\n\ninterface User { id: number; name: string }\n\nexport function Profile() {\n  const [user, setUser] = useState<User | null>(null);   // explicit generic\n  const [items, setItems] = useState<string[]>([]);      // empty array needs a type\n  const onChange = (e: React.ChangeEvent<HTMLInputElement>) => setItems([e.target.value]);\n  return user ? <p>{user.name}</p> : <input onChange={onChange} value={items[0] ?? \"\"} />;\n}",
+            "try": {
+              "ar": "شيل `<User | null>` وشوف إن setUser مش بتقبل user.",
+              "en": "Remove `<User | null>` and see setUser reject a user."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Generic components وـ ComponentProps",
+            "en": "Generic components and ComponentProps"
+          },
+          "body": {
+            "ar": [
+              "الـ component ممكن يكون generic: `function List<T>({ items, render }: { items: T[]; render: (item: T) => ReactNode })`. فيبقى الـ item في الـ render بنفس نوع الـ items.",
+              "و`React.ComponentProps<\"button\">` بتديك كل props الـ `<button>`، فتعمل wrapper من غير ما تكتب الـ props يدوي. تعمل `extends` أو intersection."
+            ],
+            "en": [
+              "A component can be generic: `function List<T>({ items, render }: { items: T[]; render: (item: T) => ReactNode })`. The `item` in `render` then has the same type as `items`.",
+              "`React.ComponentProps<\"button\">` gives you all props of `<button>`, so a wrapper does not need to redeclare them. Use `extends` or an intersection."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: the same typing idea without JSX.\ntype ListProps<T> = { items: T[]; render: (item: T) => string };\n\nfunction List<T>({ items, render }: ListProps<T>): string {\n  return items.map(render).join(\", \");\n}\nconsole.log(List({ items: [1, 2, 3], render: n => \"#\" + n.toFixed(0) })); // #1, #2, #3\nconsole.log(List({ items: [{ id: 7 }], render: u => \"user \" + u.id }));    // user 7\n\n// Wrapper props: reuse props of another element type\ntype ButtonProps = { type?: \"button\" | \"submit\"; disabled?: boolean };\ntype MyButtonProps = ButtonProps & { loading?: boolean };\nconst b: MyButtonProps = { type: \"submit\", loading: true };\nconsole.log(b); // { type: 'submit', loading: true }",
+            "try": {
+              "ar": "غيّر `render` يستخدم property مش موجودة وشوف إن T اتستنتج صح.",
+              "en": "Use a missing property inside render and see T was inferred correctly."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"مش بستخدم React.FC، بكتب props type وبرجّع JSX عادي\".",
+            "en": "Interview line: \"I do not use React.FC; I type the props and return JSX.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ DOM و Node types",
+            "en": "DOM and Node types"
+          },
+          "body": {
+            "ar": [
+              "`document.querySelector(\"input\")` بترجّع `HTMLInputElement | null`. لازم تتأكد من الـ null وتـnarrow بـ `instanceof` لو الـ selector عام. والـ `getElementById` بترجّع `HTMLElement | null` فهتحتاج narrowing لـ input.",
+              "في Node، ثبّت `@types/node` عشان تاخد types لـ `process` و`fs` و`Buffer`. وفي المشاريع الحديثة استخدم `import fs from \"node:fs\"` وفعّل `\"types\": [\"node\"]` في tsconfig."
+            ],
+            "en": [
+              "`document.querySelector(\"input\")` returns `HTMLInputElement | null`. You must check for null and narrow with `instanceof` when the selector is generic. `getElementById` returns `HTMLElement | null`, so you need narrowing for input.",
+              "In Node, install `@types/node` to get types for `process`, `fs` and `Buffer`. In modern projects use `import fs from \"node:fs\"` and enable `\"types\": [\"node\"]` in tsconfig."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation of narrowing a DOM-like lookup\nclass FakeInput { value = \"typed text\"; }\nclass FakeDiv { textContent = \"hello\"; }\ntype FakeEl = FakeInput | FakeDiv | null;\n\nfunction find(sel: string): FakeEl {\n  return sel === \"input\" ? new FakeInput() : sel === \"div\" ? new FakeDiv() : null;\n}\n\nconst el = find(\"input\");\nif (el instanceof FakeInput) console.log(el.value); // typed text\nif (!find(\"missing\")) console.log(\"not found\");     // not found\n\n// Real DOM version (needs \"lib\": [\"dom\"]):\n//   const input = document.querySelector(\"input\");\n//   if (input) input.value = \"x\";           // narrowed from HTMLInputElement | null\n//   const el2 = document.getElementById(\"a\") as HTMLInputElement | null; // assertion",
+            "try": {
+              "ar": "زوّد حالة لو el null وشوف الـ compiler بيطلب الفحص.",
+              "en": "Remove the instanceof check and see the compiler ask for it."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- props كـ interface، مفيش داعي لـ React.FC",
+          "- `useState<T | null>(null)` لما الـ type مش بيتستنتج",
+          "- الـ generic components بتحافظ على النوع بين props",
+          "- `querySelector` بترجّع `Element | null` فاعمل narrowing"
+        ],
+        "en": [
+          "- Props as an interface; no need for React.FC",
+          "- `useState<T | null>(null)` when the type cannot be inferred",
+          "- Generic components keep types linked across props",
+          "- `querySelector` returns `Element | null`; narrow it"
+        ]
+      },
+      "related": [
+        "ts-l03"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "ts-c31",
+      "level": "advanced",
+      "title": {
+        "ar": "ميزات TypeScript 5.x الحديثة والـ Decorators",
+        "en": "Modern TypeScript 5.x features and decorators"
+      },
+      "intro": {
+        "ar": "اللغة بتتطور كل كام شهر. هنا أهم الميزات من 5.0 لـ 5.8 اللي ممكن تتسأل عنها أو تلاقيها في كود حديث.",
+        "en": "The language evolves every few months. Here are the most important features from 5.0 to 5.8 that you may be asked about or meet in modern code."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "const type parameters و satisfies و NoInfer",
+            "en": "const type parameters, satisfies and NoInfer"
+          },
+          "body": {
+            "ar": [
+              "- **TS 4.9: `satisfies`** تفحص إن القيمة تطابق type من غير ما توسّع الـ literals",
+              "- **TS 5.0: `const T`** بتخلي الـ inference يعامل الـ argument كـ `as const`",
+              "- **TS 5.4: `NoInfer<T>`** بتمنع parameter معين من إنه يشارك في الـ inference",
+              "- **TS 5.5: inferred type predicates** الـ compiler بيستنتج `x is T` من `filter(x => x !== null)`",
+              "الأربعة بتحل نفس المشكلة: خلي الـ compiler يفهم نيتك من غير annotations كتير."
+            ],
+            "en": [
+              "- **TS 4.9: `satisfies`** checks that a value matches a type without widening literals",
+              "- **TS 5.0: `const T`** makes inference treat the argument like `as const`",
+              "- **TS 5.4: `NoInfer<T>`** prevents a specific parameter from taking part in inference",
+              "- **TS 5.5: inferred type predicates** the compiler infers `x is T` from `filter(x => x !== null)`",
+              "All four solve the same problem: let the compiler understand your intent without heavy annotations."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// NoInfer: the default must not widen T\nfunction pick<T extends string>(options: T[], fallback: NoInfer<T>): T {\n  return options.includes(fallback) ? fallback : options[0];\n}\nconsole.log(pick([\"a\", \"b\"], \"b\")); // b\n// pick([\"a\", \"b\"], \"z\"); // ❌ Error: Argument of type '\"z\"' is not assignable to parameter of type '\"a\" | \"b\"'\n\n// Inferred type predicate (TS 5.5): no manual \"x is string\" needed\nconst mixed = [\"x\", null, \"y\", undefined];\nconst strings = mixed.filter(v => v !== null && v !== undefined); // string[]\nconsole.log(strings.map(s => s.toUpperCase())); // [ 'X', 'Y' ]\n\n// satisfies keeps literals\nconst palette = { red: [255, 0, 0], green: \"#0f0\" } satisfies Record<string, string | number[]>;\nconsole.log(palette.red.map(n => n / 255)); // [ 1, 0, 0 ]",
+            "try": {
+              "ar": "شيل NoInfer وشوف إن \"z\" بقت مقبولة.",
+              "en": "Remove NoInfer and see \"z\" become accepted."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "using و Disposable (TS 5.2)",
+            "en": "using declarations and Disposable (TS 5.2)"
+          },
+          "body": {
+            "ar": [
+              "`using` بتحرر المورد تلقائيًا لما الـ scope يخلص (زي `with` في Python أو `using` في C#). الـ object لازم يكون عنده `[Symbol.dispose]()`. و`await using` للـ async مع `[Symbol.asyncDispose]`.",
+              "مفيد لـ file handles وـ DB connections وـ locks. محتاج runtime يدعمه أو polyfill، فتأكد من الـ target."
+            ],
+            "en": [
+              "`using` releases a resource automatically when the scope ends (like `with` in Python or `using` in C#). The object needs a `[Symbol.dispose]()` method; `await using` works with `[Symbol.asyncDispose]`.",
+              "Useful for file handles, DB connections and locks. It needs a runtime that supports it or a polyfill, so check your target."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Simulation of what the compiler does for: { using c = openConnection(); ... }\nfunction openConnection() {\n  console.log(\"open\");\n  return { query: (q: string) => \"result of \" + q, [Symbol.dispose]() { console.log(\"closed\"); } };\n}\n\n{\n  using conn = openConnection();      // TS 5.2 syntax\n  console.log(conn.query(\"SELECT 1\"));\n}                                      // conn[Symbol.dispose]() runs here automatically\n// open\n// result of SELECT 1\n// closed",
+            "try": {
+              "ar": "اعمل class بـ [Symbol.dispose] وجرّب `using` عليها في مشروع TS 5.2+.",
+              "en": "Create a class with [Symbol.dispose] and use `using` in a TS 5.2+ project."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Decorators",
+            "en": "Decorators"
+          },
+          "body": {
+            "ar": [
+              "TS 5.0 دعمت decorators على معيار ECMAScript (Stage 3) من غير flag. بتستخدمهم على class وmethod وaccessor وfield. شكلهم function بتاخد القيمة الأصلية و`context` وترجّع بديل.",
+              "ده مختلف عن `experimentalDecorators` القديم اللي NestJS وAngular كانوا بيعتمدوا عليه (ومعاه `emitDecoratorMetadata`). فلو مشروعك Nest فغالبًا الـ flag القديم لسه مفعّل."
+            ],
+            "en": [
+              "TS 5.0 supports ECMAScript standard decorators (Stage 3) without a flag. They apply to classes, methods, accessors and fields. A decorator is a function that receives the original value plus a `context` and returns a replacement.",
+              "This differs from the legacy `experimentalDecorators` that NestJS and Angular relied on (together with `emitDecoratorMetadata`). If your project is Nest, the old flag is probably still on."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Standard (TS 5.x) method decorator\nfunction logged<This, Args extends unknown[], R>(\n  target: (this: This, ...args: Args) => R,\n  context: ClassMethodDecoratorContext<This, (this: This, ...args: Args) => R>,\n) {\n  const name = String(context.name);\n  return function (this: This, ...args: Args): R {\n    console.log(\"call \" + name, args);\n    return target.call(this, ...args);\n  };\n}\n\nclass Calc {\n  @logged\n  add(a: number, b: number) { return a + b; }\n}\nconsole.log(new Calc().add(2, 3));\n// call add [ 2, 3 ]\n// 5",
+            "try": {
+              "ar": "لو في NestJS لاحظ إن decorators فيها بتشتغل بالـ experimental flag.",
+              "en": "In a NestJS project note that its decorators use the experimental flag."
+            }
+          },
+          "tip": {
+            "ar": "الـ decorators على الـ parameters لسه مش في المعيار الجديد.",
+            "en": "Parameter decorators are not in the new standard yet."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- `satisfies` و`const T` و`NoInfer` بتخلي الـ inference ذكي",
+          "- 5.5 بتستنتج الـ type predicates لوحدها",
+          "- `using` بتحرر الموارد تلقائيًا (5.2)",
+          "- decorators المعيارية مختلفة عن experimentalDecorators بتاعة Nest"
+        ],
+        "en": [
+          "- `satisfies`, `const T` and `NoInfer` make inference smarter",
+          "- 5.5 infers type predicates by itself",
+          "- `using` releases resources automatically (5.2)",
+          "- Standard decorators differ from the experimentalDecorators used by Nest"
+        ]
+      },
+      "related": [
+        "ts-l09",
+        "ts-l11"
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "ts-c32",
+      "level": "advanced",
+      "title": {
+        "ar": "اختبار الـ types وقراءة الأخطاء والفخاخ الشائعة",
+        "en": "Testing types, reading errors and common gotchas"
+      },
+      "intro": {
+        "ar": "مهارة المحترف: يقرأ رسالة الخطأ الطويلة، ويختبر إن الـ types شغالة صح، ويعرف الفخاخ اللي بتتكرر في الإنترفيو.",
+        "en": "A professional skill: reading a long error message, testing that types work correctly, and knowing the gotchas that keep coming up in interviews."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قراءة رسائل الخطأ",
+            "en": "Reading error messages"
+          },
+          "body": {
+            "ar": [
+              "رسالة TypeScript الطويلة بتتقرا من **تحت لفوق**: آخر سطر هو السبب الحقيقي. غالبًا بتقول \"Type X is not assignable to type Y\" وبعدها بتفسّر أي property بالظبط مش متوافقة.",
+              "لو الرسالة ضخمة: بسّط. اعمل متغير بنوع معين واحد واحد، أو استخدم `type X = typeof value` وحط الماوس عليه، أو استخدم `satisfies`/assignment صغيرة لتحديد المكان."
+            ],
+            "en": [
+              "A long TypeScript message is read from **bottom to top**: the last line is the real cause. It usually says \"Type X is not assignable to type Y\" and then explains exactly which property is incompatible.",
+              "If the message is huge, simplify: assign one piece at a time, hover over `type X = typeof value`, or use small assignments or `satisfies` to find the location."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Order { id: number; items: { sku: string; qty: number }[] }\n\nconst draft = { id: 1, items: [{ sku: \"A1\", qty: \"2\" }] }; // qty is a string by mistake\n\n// const o: Order = draft;\n// ❌ Error: Type '{ sku: string; qty: string; }' is not assignable to type '{ sku: string; qty: number; }'\n//    Types of property 'qty' are incompatible. -> the LAST line tells you the culprit\n\nconst fixed: Order = { ...draft, items: draft.items.map(i => ({ ...i, qty: Number(i.qty) })) };\nconsole.log(fixed.items[0].qty + 1); // 3",
+            "try": {
+              "ar": "اكتب الـ error بنفسك وحدد السطر الأخير.",
+              "en": "Trigger the error yourself and find the last line of the message."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختبار الـ types",
+            "en": "Testing types"
+          },
+          "body": {
+            "ar": [
+              "لو بتكتب library أو utility types معقدة، اختبر إنها بترجّع النوع المتوقع. الأدوات: `expectTypeOf` في Vitest، أو مكتبة `tsd`/`expect-type`، أو `// @ts-expect-error` (لو السطر ما فيهوش error الـ tsc بيفشل).",
+              "ممكن تعمل helper بسيط بـ `Equal<A, B>` يتأكد من تطابق نوعين تماما."
+            ],
+            "en": [
+              "If you write a library or complex utility types, test that they return the expected type. Tools: `expectTypeOf` in Vitest, the `tsd`/`expect-type` libraries, or `// @ts-expect-error` (if the line has no error, tsc fails).",
+              "You can write a simple `Equal<A, B>` helper that verifies two types are exactly the same."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Equal<A, B> =\n  (<T>() => T extends A ? 1 : 2) extends (<T>() => T extends B ? 1 : 2) ? true : false;\ntype Expect<T extends true> = T;\n\ntype Pick2<T, K extends keyof T> = { [P in K]: T[P] };\n\n// Compile-time tests: if any is wrong, tsc reports an error here.\ntype _t1 = Expect<Equal<Pick2<{ a: 1; b: 2 }, \"a\">, { a: 1 }>>;\ntype _t2 = Expect<Equal<string | number, number | string>>;\n// type _t3 = Expect<Equal<string, number>>; // ❌ Error: Type 'false' does not satisfy the constraint 'true'\n\nconsole.log(\"type tests are checked by tsc, not at runtime\"); // type tests are checked by tsc, not at runtime\nconst x: _t1 = true;\nconsole.log(x); // true",
+            "try": {
+              "ar": "فعّل _t3 وشوف الـ error.",
+              "en": "Uncomment _t3 and see the error."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "فخاخ مشهورة",
+            "en": "Famous gotchas"
+          },
+          "body": {
+            "ar": [
+              "- **`any` بتنتشر**: لو function رجّعت any كل حاجة بتتلمس بيها بقت any، فاستخدم `unknown`",
+              "- **الـ enums العادية** بتطلّع كود وقت التشغيل، والـ `const enum` ليها مشاكل مع الـ transpilers، فكتير بيفضّلوا union of literals",
+              "- **الـ type assertion مش conversion**: `x as T` مش بتحوّل القيمة، بتقول للـ compiler اعتبرها كده",
+              "- **الـ optional chaining و `!`**: `value!` بتشيل null/undefined من الـ type من غير فحص، استخدمها في أضيق نطاق",
+              "- **mutating shared objects**: الـ readonly سطحي وبيتفحص compile-time بس",
+              "- **الـ `==` و NaN**: TS مش بتحمي من منطق JavaScript الغريب"
+            ],
+            "en": [
+              "- **`any` spreads**: if a function returns any, everything touching it becomes any; prefer `unknown`",
+              "- **Regular enums** emit runtime code, and `const enum` has problems with transpilers, so many prefer a union of literals",
+              "- **A type assertion is not a conversion**: `x as T` does not convert the value, it tells the compiler to treat it as T",
+              "- **The non-null assertion `!`**: `value!` removes null/undefined from the type without checking, so use it in the narrowest scope",
+              "- **Shared mutation**: readonly is shallow and compile-time only",
+              "- **JavaScript quirks**: TS does not protect you from odd JS logic such as `==` coercion or NaN"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// 1. any spreads\nconst parsed = JSON.parse('{\"n\": 1}'); // any\nconst doubled = parsed.n * 2;           // also any, no checking at all\nconsole.log(doubled); // 2\n\n// 2. assertion is not conversion\nconst input = \"42\" as unknown as number;\nconsole.log(typeof input, input + 1); // string 421\n\n// 3. non-null assertion hides real bugs\nconst map = new Map<string, number>();\n// map.get(\"x\")!.toFixed(); // compiles, throws TypeError at runtime\nconsole.log(map.get(\"x\")?.toFixed() ?? \"missing\"); // missing\n\n// 4. TS does not stop JS quirks\nconsole.log(0.1 + 0.2 === 0.3, NaN === NaN); // false false",
+            "try": {
+              "ar": "شغّل السطر المعلّق وشوف الـ TypeError اللي `!` مخبّيه.",
+              "en": "Run the commented line and see the TypeError that `!` hid."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"as مش بتحوّل، دي وعد للـ compiler، ولو كذبت فالمسؤولية عليك\".",
+            "en": "Interview line: \"as does not convert; it is a promise to the compiler, and if you lie it is on you.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "- اقرأ رسالة الخطأ من آخر سطر",
+          "- اختبر الـ types بـ `Equal` أو `expectTypeOf`",
+          "- `any` بتنتشر و`as` مش conversion و`!` بتخبّي bugs",
+          "- الـ strict ما بيصلحش منطق JS الغريب"
+        ],
+        "en": [
+          "- Read the error from its last line",
+          "- Test types with `Equal` or `expectTypeOf`",
+          "- `any` spreads, `as` is not a conversion and `!` hides bugs",
+          "- Strict mode does not fix odd JS logic"
+        ]
+      },
+      "related": [
+        "ts-l02",
+        "ts-l11",
+        "ts-l07"
+      ],
+      "part": "p9"
     }
   ]
 }

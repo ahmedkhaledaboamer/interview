@@ -4,6 +4,78 @@
     "ar": "Laravel هو أشهر PHP framework، وبيدّيك routing و Eloquent و queues و auth وكل حاجة جاهزة. الكورس ده بيمشي معاك من هيكل المشروع والـ routing، لحد الـ service container والـ queues والـ testing، مع أكواد Laravel حقيقية ومحاكاة PHP تشغّلها بنفسك.",
     "en": "Laravel is the most popular PHP framework, with routing, Eloquent, queues, auth and more built in. This course walks from project structure and routing up to the service container, queues and testing, with real Laravel code plus runnable PHP simulations."
   },
+  "parts": [
+    {
+      "id": "p1",
+      "title": {
+        "ar": "البداية والإعدادات",
+        "en": "Getting started and configuration"
+      }
+    },
+    {
+      "id": "p2",
+      "title": {
+        "ar": "الـ Routing والـ HTTP",
+        "en": "Routing and HTTP"
+      }
+    },
+    {
+      "id": "p3",
+      "title": {
+        "ar": "الـ Views والـ Frontend",
+        "en": "Views and frontend"
+      }
+    },
+    {
+      "id": "p4",
+      "title": {
+        "ar": "الداتابيز و Eloquent",
+        "en": "Database and Eloquent"
+      }
+    },
+    {
+      "id": "p5",
+      "title": {
+        "ar": "الـ Auth والأمان",
+        "en": "Authentication and security"
+      }
+    },
+    {
+      "id": "p6",
+      "title": {
+        "ar": "بناء الـ APIs ومعالجة الأخطاء",
+        "en": "APIs and error handling"
+      }
+    },
+    {
+      "id": "p7",
+      "title": {
+        "ar": "معمارية Laravel والتوسّع",
+        "en": "Architecture and extending Laravel"
+      }
+    },
+    {
+      "id": "p8",
+      "title": {
+        "ar": "الشغل الخلفي والتكاملات",
+        "en": "Background work and integrations"
+      }
+    },
+    {
+      "id": "p9",
+      "title": {
+        "ar": "الجودة والأداء",
+        "en": "Quality and performance"
+      }
+    },
+    {
+      "id": "p10",
+      "title": {
+        "ar": "النشر والـ Ecosystem",
+        "en": "Deployment and ecosystem"
+      }
+    }
+  ],
   "chapters": [
     {
       "id": "laravel-c01",
@@ -133,7 +205,8 @@
         "laravel-l01",
         "laravel-l04",
         "laravel-l05"
-      ]
+      ],
+      "part": "p1"
     },
     {
       "id": "laravel-c02",
@@ -246,7 +319,124 @@
       "related": [
         "laravel-l02",
         "laravel-l03"
-      ]
+      ],
+      "part": "p1"
+    },
+    {
+      "id": "laravel-c13",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Configuration والـ .env والبيئات",
+        "en": "Configuration, .env and environments"
+      },
+      "intro": {
+        "ar": "كل تطبيق بيشتغل في أكتر من بيئة (local, testing, production)، والـ config هو اللي بيخليك تغيّر السلوك من غير ما تلمس الكود.",
+        "en": "Every app runs in several environments (local, testing, production); configuration lets you change behaviour without touching code."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ملفات config و helper الـ config()",
+            "en": "Config files and the config() helper"
+          },
+          "body": {
+            "ar": [
+              "فولدر `config/` فيه ملف لكل موضوع: `app.php`, `database.php`, `cache.php`, `queue.php`, `mail.php`... كل ملف بيرجّع array.",
+              "بتقرا القيمة بـ `config('database.default')` بالـ dot notation: اسم الملف ثم المفاتيح. وبتغيّرها وقت التشغيل بـ `config(['app.locale' => 'ar'])` (للـ request الحالي بس).",
+              "ومن Laravel 11 ممكن تنشر ملفات الـ config اللي محتاجها بس بـ `php artisan config:publish`."
+            ],
+            "en": [
+              "The `config/` folder has one file per concern: `app.php`, `database.php`, `cache.php`, `queue.php`, `mail.php`... Each file returns an array.",
+              "You read a value with `config('database.default')` using dot notation: file name, then keys. Change it at runtime with `config(['app.locale' => 'ar'])` (current request only).",
+              "Since Laravel 11 you publish only the config files you need with `php artisan config:publish`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: how config('mail.from.address') walks a nested array\n$config = [\n    'mail' => ['default' => 'smtp', 'from' => ['address' => 'hi@shop.test', 'name' => 'Shop']],\n    'app'  => ['locale' => 'en'],\n];\nfunction cfg(array $all, string $key, $default = null) {\n    $value = $all;\n    foreach (explode('.', $key) as $part) {\n        if (!is_array($value) || !array_key_exists($part, $value)) return $default;\n        $value = $value[$part];\n    }\n    return $value;\n}\necho cfg($config, 'mail.from.address') . \"\\n\"; // hi@shop.test\necho cfg($config, 'app.locale') . \"\\n\";        // en\necho cfg($config, 'app.missing', 'n/a') . \"\\n\"; // n/a\n",
+            "try": {
+              "ar": "ضيف مفتاح جديد في الـ array وجرّب تقراه.",
+              "en": "Add a new key to the array and try reading it."
+            }
+          },
+          "tip": {
+            "ar": "استخدم `config()` في الكود، مش `env()`.",
+            "en": "Use `config()` in code, never `env()`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "ملف .env و env()",
+            "en": "The .env file and env()"
+          },
+          "body": {
+            "ar": [
+              "الـ `.env` بيحتوي على القيم الخاصة بكل بيئة (DB password, API keys). مبيتعملوش commit، وفيه `.env.example` كقالب.",
+              "القاعدة الذهبية: `env()` يتنادى **جوه ملفات config بس**. باقي الكود يقرا بـ `config()`. السبب إن بعد `php artisan config:cache` الـ `.env` بيبطّل يتقرا، و `env()` برا الـ config هيرجّع `null`."
+            ],
+            "en": [
+              "The `.env` file holds per-environment values (DB password, API keys). It is never committed; `.env.example` is the template.",
+              "Golden rule: call `env()` **only inside config files**. Everywhere else use `config()`. After `php artisan config:cache` the `.env` file is no longer read, so `env()` outside config returns `null`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// config/services.php\nreturn [\n    'stripe' => [\n        'key'    => env('STRIPE_KEY'),\n        'secret' => env('STRIPE_SECRET'),\n        'mode'   => env('STRIPE_MODE', 'test'), // default value\n    ],\n];\n\n// anywhere in the app\n$secret = config('services.stripe.secret');\n"
+          },
+          "tip": {
+            "ar": "في الإنترفيو: ليه `env()` برا الـ config غلط؟ عشان الـ config cache.",
+            "en": "Interview: why is `env()` outside config wrong? Because of the config cache."
+          }
+        },
+        {
+          "heading": {
+            "ar": "البيئات والـ cache والأسرار",
+            "en": "Environments, caching and secrets"
+          },
+          "body": {
+            "ar": [
+              "`APP_ENV` بيحدد البيئة و `APP_DEBUG` بيظهر صفحة الأخطاء التفصيلية (لازم `false` في production، وإلا بتكشف الأسرار). تقدر تتشيك بـ `app()->environment('production')`.",
+              "في production شغّل `php artisan config:cache` و `route:cache` و `view:cache` أو الأمر الشامل `php artisan optimize`. ولو عايز تشفّر الـ .env نفسه استخدم `php artisan env:encrypt`.",
+              "`APP_KEY` بيتولّد بـ `key:generate` وبيتستخدم في التشفير والـ cookies والـ sessions، لو اتغيّر كل الـ sessions بتبوظ."
+            ],
+            "en": [
+              "`APP_ENV` sets the environment and `APP_DEBUG` shows the detailed error page (must be `false` in production or it leaks secrets). Check with `app()->environment('production')`.",
+              "In production run `php artisan config:cache`, `route:cache`, `view:cache` or the all-in-one `php artisan optimize`. To encrypt the .env file itself use `php artisan env:encrypt`.",
+              "`APP_KEY` is created with `key:generate` and used for encryption, cookies and sessions; if it changes, existing sessions break."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "php artisan key:generate\nphp artisan config:cache     # merge all config into one file\nphp artisan config:clear     # undo it (needed in local dev after .env edits)\nphp artisan optimize         # config + route + view + event cache\nphp artisan env:encrypt\n"
+          },
+          "tip": {
+            "ar": "لو غيّرت .env ومفيش حاجة اتغيرت: `php artisan config:clear`.",
+            "en": "If you edit .env and nothing changes: run `php artisan config:clear`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`config/` ملفات arrays وبتقراها بـ `config('file.key')`.",
+          "`.env` للأسرار وقيم كل بيئة ومبيتعملوش commit.",
+          "`env()` جوه ملفات config بس.",
+          "في production: `APP_DEBUG=false` و `php artisan optimize`."
+        ],
+        "en": [
+          "`config/` files are arrays you read with `config('file.key')`.",
+          "`.env` holds secrets and per-environment values and is never committed.",
+          "Call `env()` only inside config files.",
+          "In production: `APP_DEBUG=false` and `php artisan optimize`."
+        ]
+      },
+      "related": [
+        "laravel-l05",
+        "laravel-l04"
+      ],
+      "part": "p1"
     },
     {
       "id": "laravel-c03",
@@ -361,7 +551,246 @@
       "related": [
         "laravel-l06",
         "laravel-l08"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "laravel-c15",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Routing المتقدم والـ Rate Limiting",
+        "en": "Advanced routing and rate limiting"
+      },
+      "intro": {
+        "ar": "المشاريع الحقيقية محتاجة groups و resource routes و API versioning وحماية من الـ abuse فوق الأساسيات.",
+        "en": "Real projects need route groups, resource routes, API versioning and abuse protection beyond the basics."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Groups والـ Resource routes",
+            "en": "Groups and resource routes"
+          },
+          "body": {
+            "ar": [
+              "`Route::prefix()->name()->middleware()->group()` بيجمّع routes بتشترك في prefix أو middleware. `Route::resource('posts', PostController::class)` بيعمل 7 routes (index, create, store, show, edit, update, destroy) و `apiResource` بيشيل create/edit.",
+              "تقدر تحدد `->only([...])` أو `->except([...])` و `->shallow()` للـ nested resources زي `comments` جوه `posts`.",
+              "`Route::fallback()` للـ 404 المخصص، و `Route::redirect()` و `Route::view()` للحالات البسيطة، و `->whereNumber('id')` لتقييد الـ parameter."
+            ],
+            "en": [
+              "`Route::prefix()->name()->middleware()->group()` groups routes sharing a prefix or middleware. `Route::resource('posts', PostController::class)` creates 7 routes (index, create, store, show, edit, update, destroy); `apiResource` drops create/edit.",
+              "Use `->only([...])`, `->except([...])` and `->shallow()` for nested resources such as `comments` inside `posts`.",
+              "`Route::fallback()` gives a custom 404, `Route::redirect()` and `Route::view()` cover simple cases, and `->whereNumber('id')` constrains a parameter."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// routes/api.php\nRoute::prefix('v1')->name('v1.')->group(function () {\n    Route::apiResource('posts', PostController::class);\n    Route::apiResource('posts.comments', CommentController::class)->shallow();\n\n    Route::middleware('auth:sanctum')->group(function () {\n        Route::post('posts/{post}/publish', [PostController::class, 'publish'])\n            ->name('posts.publish')\n            ->whereNumber('post');\n    });\n});\n\nRoute::fallback(fn () => response()->json(['message' => 'Not found'], 404));\n"
+          },
+          "tip": {
+            "ar": "`php artisan route:list` بيوريك كل الـ routes والـ middleware.",
+            "en": "`php artisan route:list` shows every route and its middleware."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Named routes و URL generation",
+            "en": "Named routes and URL generation"
+          },
+          "body": {
+            "ar": [
+              "سمّي الـ routes وبعدين اعمل generate بـ `route('posts.show', $post)`. لو غيّرت الـ URL مفيش لينك هيتكسر. أي parameters زيادة بتتحوّل لـ query string.",
+              "`URL::signedRoute()` للينكات الموقّعة اللي محدش يقدر يعدّل فيها (زي email verification)، و `temporarySignedRoute` للينكات بتنتهي، وبتحميها بـ middleware `signed`."
+            ],
+            "en": [
+              "Name routes and generate URLs with `route('posts.show', $post)`. If the URL changes no link breaks, and extra parameters turn into a query string.",
+              "`URL::signedRoute()` makes tamper-proof links (like email verification) and `temporarySignedRoute` makes expiring ones; protect the route with the `signed` middleware."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nRoute::get('/posts/{post:slug}', [PostController::class, 'show'])->name('posts.show');\n\nroute('posts.show', $post);                      // /posts/my-first-post\nroute('posts.index', ['page' => 2, 'q' => 'a']); // /posts?page=2&q=a\n\n$link = URL::temporarySignedRoute(\n    'unsubscribe', now()->addHours(2), ['user' => $user->id]\n);\nRoute::get('/unsubscribe/{user}', UnsubscribeController::class)\n    ->name('unsubscribe')->middleware('signed');\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Rate limiting",
+            "en": "Rate limiting"
+          },
+          "body": {
+            "ar": [
+              "الـ rate limiter بيحمي الـ API من الـ abuse. بتعرّف limiters باسم في `AppServiceProvider::boot` بـ `RateLimiter::for('api', ...)` وبتطبّقها بـ `->middleware('throttle:api')` أو `throttle:60,1`.",
+              "الـ limit بيتحسب per user أو per IP بـ `->by(...)`. لو اتعدّى بيرجّع `429 Too Many Requests` مع `Retry-After`. بيستخدم الـ cache store فاستخدم Redis في production.",
+              "الفكرة: عدّاد لكل مفتاح جوه نافذة زمنية، ولو عدّى الحد الطلب بيترفض."
+            ],
+            "en": [
+              "The rate limiter protects your API from abuse. Define named limiters in `AppServiceProvider::boot` with `RateLimiter::for('api', ...)` and apply them with `->middleware('throttle:api')` or `throttle:60,1`.",
+              "The limit is counted per user or per IP using `->by(...)`. When exceeded it returns `429 Too Many Requests` with `Retry-After`. It uses the cache store, so use Redis in production.",
+              "The idea: a counter per key inside a time window; past the limit the request is rejected."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: fixed-window rate limiter like throttle:3,1\nfunction makeLimiter(max, windowMs) {\n  const hits = new Map(); // key -> { count, resetAt }\n  return (key, now) => {\n    let h = hits.get(key);\n    if (!h || now >= h.resetAt) { h = { count: 0, resetAt: now + windowMs }; hits.set(key, h); }\n    h.count++;\n    return h.count <= max ? 'allowed' : '429 retry after ' + (h.resetAt - now) + 'ms';\n  };\n}\nconst throttle = makeLimiter(3, 60000);\nfor (let i = 0; i < 5; i++) console.log(throttle('user:1', 1000 * i));\n// allowed, allowed, allowed, 429 retry after 57000ms, 429 retry after 56000ms\nconsole.log(throttle('user:2', 5000));  // allowed (separate key)\nconsole.log(throttle('user:1', 70000)); // allowed (new window)\n",
+            "try": {
+              "ar": "غيّر الـ max لـ 1 وشوف النتيجة.",
+              "en": "Change max to 1 and watch the result."
+            }
+          },
+          "tip": {
+            "ar": "اعمل limit أشد لـ login و reset password (مثلاً 5 في الدقيقة) لمنع الـ brute force.",
+            "en": "Use a stricter limit on login and password reset (e.g. 5 per minute) to stop brute force."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`group` للـ prefix/name/middleware المشتركة.",
+          "`resource` و `apiResource` بيولّدوا الـ CRUD routes.",
+          "سمّي الـ routes واستخدم `route()` والـ signed URLs.",
+          "`throttle` + `RateLimiter::for` للحماية من الـ abuse."
+        ],
+        "en": [
+          "`group` shares prefix/name/middleware.",
+          "`resource` and `apiResource` generate CRUD routes.",
+          "Name routes and use `route()` and signed URLs.",
+          "`throttle` plus `RateLimiter::for` protects against abuse."
+        ]
+      },
+      "related": [
+        "laravel-l06",
+        "laravel-l07",
+        "laravel-l09"
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "laravel-c14",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Request والـ Response وملفات الـ Upload",
+        "en": "Requests, responses and file uploads"
+      },
+      "intro": {
+        "ar": "كل صفحة بتبدأ بـ request وبتنتهي بـ response. لازم تعرف تقرا الـ input وترجّع الشكل الصح (view, JSON, redirect, download).",
+        "en": "Every page starts with a request and ends with a response. You need to read input and return the right shape (view, JSON, redirect, download)."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قراءة الـ Request",
+            "en": "Reading the Request"
+          },
+          "body": {
+            "ar": [
+              "الـ `Illuminate\\Http\\Request` بيتعمله inject في أي method في الـ controller. منه بتقرا الـ input والـ headers والـ cookies والـ files.",
+              "- `$request->input('name')` أو `$request->name` من query أو body.",
+              "- `only([...])` و `except([...])` و `all()`.",
+              "- `has()` و `filled()` و `boolean()` و `integer()` بتحوّل النوع.",
+              "- `$request->query('page')` للـ query string بس، ومعاها `header()` و `ip()` و `user()`.",
+              "- `expectsJson()` بتعرف العميل عايز JSON ولا لأ."
+            ],
+            "en": [
+              "`Illuminate\\Http\\Request` is injected into any controller method. It gives you input, headers, cookies and files.",
+              "- `$request->input('name')` or `$request->name` reads query or body.",
+              "- `only([...])`, `except([...])` and `all()`.",
+              "- `has()`, `filled()`, `boolean()` and `integer()` also cast the type.",
+              "- `$request->query('page')` reads only the query string; also `header()`, `ip()`, `user()`.",
+              "- `expectsJson()` tells you whether the client wants JSON."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nuse Illuminate\\Http\\Request;\n\npublic function index(Request $request)\n{\n    $perPage    = $request->integer('per_page', 15);\n    $onlyActive = $request->boolean('active');\n    $term       = $request->string('q')->trim();\n\n    return Product::query()\n        ->when($term->isNotEmpty(), fn ($q) => $q->where('name', 'like', \"%{$term}%\"))\n        ->when($onlyActive, fn ($q) => $q->where('active', true))\n        ->paginate($perPage);\n}\n"
+          },
+          "tip": {
+            "ar": "اعتمد على Form Request للـ validation بدل ما تقرا input خام.",
+            "en": "Prefer a Form Request for validation instead of reading raw input."
+          }
+        },
+        {
+          "heading": {
+            "ar": "أنواع الـ Response",
+            "en": "Response types"
+          },
+          "body": {
+            "ar": [
+              "أي حاجة بترجّعها من الـ route بتتحوّل لـ response: string بيبقى HTML، و array/Model/Collection بتبقى JSON تلقائي.",
+              "للتحكم الكامل: `response()->json($data, 201)` و `redirect()->route('posts.index')->with('status', 'Saved')` و `back()->withInput()` و `response()->download($path)` و `response()->noContent()`.",
+              "`abort(404)` أو `abort(403)` بيرمي HTTP exception. وللـ headers: `->header('X-Total', 10)`."
+            ],
+            "en": [
+              "Anything a route returns becomes a response: a string becomes HTML, an array/Model/Collection becomes JSON automatically.",
+              "For full control: `response()->json($data, 201)`, `redirect()->route('posts.index')->with('status', 'Saved')`, `back()->withInput()`, `response()->download($path)`, `response()->noContent()`.",
+              "`abort(404)` or `abort(403)` throws an HTTP exception. Add headers with `->header('X-Total', 10)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: how a returned value becomes an HTTP response\nfunction toResponse(value) {\n  if (typeof value === 'string') return { status: 200, type: 'text/html', body: value };\n  if (value && value.redirect) return { status: 302, location: value.redirect };\n  if (value === null) return { status: 204, body: '' };\n  return { status: 200, type: 'application/json', body: JSON.stringify(value) };\n}\nconsole.log(toResponse('<h1>Hi</h1>'));\n// { status: 200, type: 'text/html', body: '<h1>Hi</h1>' }\nconsole.log(toResponse({ id: 1, name: 'A' }));\n// { status: 200, type: 'application/json', body: '{\"id\":1,\"name\":\"A\"}' }\nconsole.log(toResponse({ redirect: '/posts' })); // { status: 302, location: '/posts' }\nconsole.log(toResponse(null));                   // { status: 204, body: '' }\n",
+            "try": {
+              "ar": "ضيف حالة للـ arrays وشوف الـ type.",
+              "en": "Add a case for arrays and check the type."
+            }
+          },
+          "tip": {
+            "ar": "بعد نجاح الـ POST اعمل redirect (Post/Redirect/Get) عشان الـ refresh ميكرّرش العملية.",
+            "en": "After a successful POST redirect (Post/Redirect/Get) so a refresh does not repeat the action."
+          }
+        },
+        {
+          "heading": {
+            "ar": "رفع الملفات",
+            "en": "File uploads"
+          },
+          "body": {
+            "ar": [
+              "الـ file بيجي كـ `UploadedFile`: `$request->file('avatar')`. اتحقق منه بقواعد `image` و `mimes:jpg,png` و `max:2048` (KB).",
+              "`->store('avatars', 'public')` بيحفظه باسم عشوائي ويرجّع الـ path. بعدها `php artisan storage:link` عشان يبقى متاح من `public/storage`.",
+              "متثقش في اسم الملف الأصلي ولا في الـ mime اللي العميل بعته."
+            ],
+            "en": [
+              "An uploaded file arrives as an `UploadedFile`: `$request->file('avatar')`. Validate with `image`, `mimes:jpg,png`, `max:2048` (KB).",
+              "`->store('avatars', 'public')` saves it with a random name and returns the path. Then `php artisan storage:link` exposes it under `public/storage`.",
+              "Never trust the original file name or the client-sent mime type."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\npublic function update(Request $request)\n{\n    $request->validate([\n        'avatar' => ['required', 'image', 'mimes:jpg,png,webp', 'max:2048'],\n    ]);\n\n    $path = $request->file('avatar')->store('avatars', 'public');\n    // e.g. avatars/9Xk2abc.jpg\n\n    $request->user()->update(['avatar_path' => $path]);\n\n    return back()->with('status', 'Avatar updated');\n}\n// in Blade: <img src=\"{{ Storage::url($user->avatar_path) }}\">\n"
+          },
+          "tip": {
+            "ar": "خزّن الـ path في الداتابيز، مش الملف نفسه.",
+            "en": "Store the path in the database, not the file itself."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`Request` بيتعمله inject وبيديك input/files/headers.",
+          "القيمة اللي بترجعها بتتحوّل لـ response (arrays بتبقى JSON).",
+          "بعد POST ناجح اعمل redirect.",
+          "الملفات: validate ثم `store()` ثم `storage:link`."
+        ],
+        "en": [
+          "`Request` is injected and gives you input, files and headers.",
+          "Returned values become responses (arrays become JSON).",
+          "Redirect after a successful POST.",
+          "Files: validate, `store()`, then `storage:link`."
+        ]
+      },
+      "related": [
+        "laravel-l08",
+        "laravel-l10",
+        "laravel-l06"
+      ],
+      "part": "p2"
     },
     {
       "id": "laravel-c04",
@@ -472,7 +901,110 @@
       "related": [
         "laravel-l09",
         "laravel-l10"
-      ]
+      ],
+      "part": "p2"
+    },
+    {
+      "id": "laravel-c16",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Sessions والـ Cookies والـ Flash و Localization",
+        "en": "Sessions, cookies, flash data and localization"
+      },
+      "intro": {
+        "ar": "الـ HTTP stateless، فالـ session هي اللي بتخلّي Laravel يفتكر المستخدم بين الطلبات. والـ localization بيخلّي التطبيق يتكلم أكتر من لغة.",
+        "en": "HTTP is stateless, so the session is what lets Laravel remember a user between requests. Localization lets your app speak several languages."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Session",
+            "en": "The session"
+          },
+          "body": {
+            "ar": [
+              "الـ session بتتخزن في driver تختاره في `SESSION_DRIVER`: `file` أو `database` (الافتراضي في 11) أو `redis` أو `cookie`. الـ browser بياخد cookie مشفّرة فيها الـ session id بس.",
+              "بتقرا وتكتب بـ `session('cart')` و `$request->session()->put('k', 'v')` و `forget` و `pull` (قراءة + حذف) و `regenerate()` بعد الـ login (يمنع session fixation) و `invalidate()` في الـ logout.",
+              "لو عندك أكتر من server لازم driver مشترك (database/redis) مش `file`."
+            ],
+            "en": [
+              "The session is stored in the driver set by `SESSION_DRIVER`: `file`, `database` (default in 11), `redis` or `cookie`. The browser only gets an encrypted cookie holding the session id.",
+              "Read and write with `session('cart')`, `$request->session()->put('k', 'v')`, `forget`, `pull` (read and delete), `regenerate()` after login (prevents session fixation) and `invalidate()` on logout.",
+              "With more than one server you need a shared driver (database/redis), not `file`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$request->session()->put('cart', ['sku-1' => 2]);\n$cart = session('cart', []);                    // default []\n$request->session()->push('viewed', 42);        // append to an array\n$last = $request->session()->pull('flash_msg'); // read then delete\n\n// after login\n$request->session()->regenerate();\n// on logout\nAuth::logout();\n$request->session()->invalidate();\n$request->session()->regenerateToken();\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Flash data والـ Cookies",
+            "en": "Flash data and cookies"
+          },
+          "body": {
+            "ar": [
+              "الـ flash data بتعيش request واحد بس: `redirect()->with('status', 'Saved')` وبعدها `session('status')` في الـ view. ومعاها `withInput()` و `old('email')` عشان الفورم ميفضاش بعد error، و `$errors` للـ validation.",
+              "الـ cookies: `Cookie::queue('theme', 'dark', 60*24)` أو `response()->cookie(...)`. Laravel بيشفّرها ويوقّعها تلقائياً، و `$request->cookie('theme')` بيقراها."
+            ],
+            "en": [
+              "Flash data lives for one request only: `redirect()->with('status', 'Saved')` then `session('status')` in the view. With `withInput()` and `old('email')` the form keeps values after an error, and `$errors` carries validation messages.",
+              "Cookies: `Cookie::queue('theme', 'dark', 60*24)` or `response()->cookie(...)`. Laravel encrypts and signs them automatically; `$request->cookie('theme')` reads them."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: flash data survives exactly one more request\nconst session = { flash: {}, nextFlash: {} };\nfunction startRequest() { session.flash = session.nextFlash; session.nextFlash = {}; }\nfunction flash(k, v) { session.nextFlash[k] = v; }\n\nstartRequest();                    // request 1: POST /save\nflash('status', 'Saved');\nconsole.log(session.flash.status); // undefined (not visible yet)\n\nstartRequest();                    // request 2: GET /posts after redirect\nconsole.log(session.flash.status); // Saved\n\nstartRequest();                    // request 3: refresh\nconsole.log(session.flash.status); // undefined (gone)\n",
+            "try": {
+              "ar": "اعمل flash لمفتاح تاني وجرّبه.",
+              "en": "Flash another key and test it."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Localization",
+            "en": "Localization"
+          },
+          "body": {
+            "ar": [
+              "الترجمات في `lang/` (انشرها بـ `php artisan lang:publish`): `lang/ar/messages.php` أو ملفات JSON زي `lang/ar.json`. بتستخدمها بـ `__('messages.welcome')` أو `trans_choice` للجمع.",
+              "اللغة الحالية بتتحدد بـ `app()->setLocale('ar')`، عادة في middleware بتقرا من الـ session أو الـ header. للعربي ضيف `dir=\"rtl\"` في الـ layout. التواريخ مع Carbon: `->locale('ar')->translatedFormat('l j F')`."
+            ],
+            "en": [
+              "Translations live in `lang/` (publish with `php artisan lang:publish`): `lang/ar/messages.php` or JSON files such as `lang/ar.json`. Use them with `__('messages.welcome')` or `trans_choice` for plurals.",
+              "Set the current language with `app()->setLocale('ar')`, usually in a middleware that reads the session or a header. For Arabic add `dir=\"rtl\"` to the layout. Dates with Carbon: `->locale('ar')->translatedFormat('l j F')`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// lang/ar/messages.php\nreturn [\n    'welcome' => 'أهلاً :name',\n    'items'   => '{0} مفيش عناصر|{1} عنصر واحد|[2,10] :count عناصر|[11,*] :count عنصر',\n];\n\n// middleware\npublic function handle($request, Closure $next)\n{\n    app()->setLocale($request->session()->get('locale', 'en'));\n    return $next($request);\n}\n\n__('messages.welcome', ['name' => 'Ahmed']);\ntrans_choice('messages.items', 5);\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ session بتفتكر المستخدم و `regenerate()` بعد login.",
+          "flash data بتعيش request واحد.",
+          "الـ cookies مشفّرة وموقّعة تلقائياً.",
+          "`lang/` و `__()` و `setLocale` للترجمة."
+        ],
+        "en": [
+          "The session remembers the user; `regenerate()` after login.",
+          "Flash data lives for one request.",
+          "Cookies are encrypted and signed automatically.",
+          "`lang/`, `__()` and `setLocale` handle translation."
+        ]
+      },
+      "related": [
+        "laravel-l25",
+        "laravel-l27"
+      ],
+      "part": "p2"
     },
     {
       "id": "laravel-c05",
@@ -580,7 +1112,117 @@
       },
       "related": [
         "laravel-l11"
-      ]
+      ],
+      "part": "p3"
+    },
+    {
+      "id": "laravel-c17",
+      "level": "basics",
+      "title": {
+        "ar": "Blade components والـ layouts والـ Vite",
+        "en": "Blade components, layouts and Vite"
+      },
+      "intro": {
+        "ar": "بعد أساسيات Blade، المشاريع الحقيقية بتبني الـ UI من components قابلة لإعادة الاستخدام وبتبني الـ assets بـ Vite.",
+        "en": "Beyond Blade basics, real projects build the UI from reusable components and bundle assets with Vite."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Anonymous و class components",
+            "en": "Anonymous and class components"
+          },
+          "body": {
+            "ar": [
+              "الـ component هو ملف Blade قابل لإعادة الاستخدام. أبسط نوع anonymous: ملف `resources/views/components/button.blade.php` وبتناديه `<x-button type=\"submit\">Save</x-button>`.",
+              "جوه الملف `@props(['type' => 'button'])` بتعرّف الـ props، و `{{ $slot }}` هو المحتوى اللي بين التاجين، و `{{ $attributes->merge(['class' => 'btn']) }}` بيدمج أي attributes زيادة.",
+              "الـ class component (`php artisan make:component Alert`) بيحط logic في PHP class. وفيه named slots زي `<x-slot:title>`."
+            ],
+            "en": [
+              "A component is a reusable Blade file. The simplest kind is anonymous: `resources/views/components/button.blade.php`, used as `<x-button type=\"submit\">Save</x-button>`.",
+              "Inside, `@props(['type' => 'button'])` declares props, `{{ $slot }}` is the content between the tags and `{{ $attributes->merge(['class' => 'btn']) }}` merges extra attributes.",
+              "A class component (`php artisan make:component Alert`) puts logic in a PHP class. Named slots look like `<x-slot:title>`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "{{-- resources/views/components/alert.blade.php --}}\n@props(['type' => 'info'])\n\n<div {{ $attributes->merge(['class' => \"alert alert-$type\"]) }}>\n    @isset($title)<strong>{{ $title }}</strong>@endisset\n    {{ $slot }}\n</div>\n\n{{-- usage --}}\n<x-alert type=\"danger\" class=\"mt-4\" id=\"err\">\n    <x-slot:title>Payment failed</x-slot:title>\n    Your card was declined.\n</x-alert>\n"
+          },
+          "tip": {
+            "ar": "`:price=\"$p\"` (بنقطتين) بيمرّر expression، من غيرها بيمرّر string.",
+            "en": "`:price=\"$p\"` (with a colon) passes an expression; without it, a string."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Layouts و Stacks",
+            "en": "Layouts and stacks"
+          },
+          "body": {
+            "ar": [
+              "الـ layout بقى بيتعمل غالباً بـ component: `<x-layout title=\"Home\">...</x-layout>` بدل `@extends/@section` (لسه شغالين وبتشوفهم في المشاريع القديمة).",
+              "`@push('scripts')` و `@stack('scripts')` بيخلّوا أي صفحة تضيف JS/CSS لمكان معيّن في الـ layout. و `@include` و `@each` و `@forelse` للتكرار.",
+              "`@auth`/`@guest` و `@can('update', $post)` و `@csrf` و `@method('PUT')` من أكتر directives استخداماً."
+            ],
+            "en": [
+              "Layouts are now usually components: `<x-layout title=\"Home\">...</x-layout>` instead of `@extends/@section` (still supported and common in older projects).",
+              "`@push('scripts')` and `@stack('scripts')` let any page add JS/CSS at a spot in the layout. Use `@include`, `@each` and `@forelse` for repetition.",
+              "`@auth`/`@guest`, `@can('update', $post)`, `@csrf` and `@method('PUT')` are among the most used directives."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "{{-- resources/views/components/layout.blade.php --}}\n<!doctype html>\n<html lang=\"{{ app()->getLocale() }}\">\n<head>\n    <title>{{ $title ?? config('app.name') }}</title>\n    @vite(['resources/css/app.css', 'resources/js/app.js'])\n</head>\n<body>\n    <x-nav />\n    <main>{{ $slot }}</main>\n    @stack('scripts')\n</body>\n</html>\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Vite والـ assets",
+            "en": "Vite and assets"
+          },
+          "body": {
+            "ar": [
+              "Laravel 11 بيستخدم Vite (مش Mix). `npm run dev` بيشغّل dev server بـ HMR، و `npm run build` بيطلّع ملفات مصغّرة وفيها hash في `public/build`.",
+              "الـ directive `@vite([...])` بيحط الـ tags الصح في dev وفي production. الإعدادات في `vite.config.js` بـ `laravel-vite-plugin`.",
+              "ممكن تستخدم Tailwind (الافتراضي في الـ starter kits) أو Vue/React مع Inertia."
+            ],
+            "en": [
+              "Laravel 11 uses Vite (not Mix). `npm run dev` starts a dev server with HMR and `npm run build` creates minified, hashed files in `public/build`.",
+              "The `@vite([...])` directive outputs the right tags in dev and production. Config lives in `vite.config.js` via `laravel-vite-plugin`.",
+              "You can use Tailwind (the default in starter kits) or Vue/React with Inertia."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// vite.config.js\nimport { defineConfig } from 'vite';\nimport laravel from 'laravel-vite-plugin';\n\nexport default defineConfig({\n  plugins: [\n    laravel({\n      input: ['resources/css/app.css', 'resources/js/app.js'],\n      refresh: true, // reload the browser when Blade files change\n    }),\n  ],\n});\n"
+          },
+          "tip": {
+            "ar": "لو الصفحة بتطلع \"Vite manifest not found\" شغّل `npm run build` أو `npm run dev`.",
+            "en": "If you see \"Vite manifest not found\", run `npm run build` or `npm run dev`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ component = ملف Blade بـ props و slot و attributes.",
+          "الـ layout الحديث بيتعمل بـ `<x-layout>`.",
+          "`@push`/`@stack` لإضافة scripts.",
+          "Vite هو الـ bundler: `@vite` + `npm run dev/build`."
+        ],
+        "en": [
+          "A component is a Blade file with props, slot and attributes.",
+          "Modern layouts are `<x-layout>` components.",
+          "`@push`/`@stack` add scripts.",
+          "Vite is the bundler: `@vite` plus `npm run dev/build`."
+        ]
+      },
+      "related": [
+        "laravel-l11"
+      ],
+      "part": "p3"
     },
     {
       "id": "laravel-c06",
@@ -714,7 +1356,223 @@
       "related": [
         "laravel-l16",
         "laravel-l19"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "laravel-c21",
+      "level": "intermediate",
+      "title": {
+        "ar": "Migrations و Factories و Seeders بالتفصيل",
+        "en": "Migrations, factories and seeders in depth"
+      },
+      "intro": {
+        "ar": "الـ schema والداتا التجريبية جزء من الكود: لازم تكتبهم صح عشان الفريق كله والـ CI يبنوا نفس الداتابيز.",
+        "en": "The schema and test data are part of the code: write them well so the team and CI build the same database."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "كتابة Migration سليمة",
+            "en": "Writing a solid migration"
+          },
+          "body": {
+            "ar": [
+              "كل migration فيها `up()` و `down()`. استخدم `foreignId('user_id')->constrained()->cascadeOnDelete()` للـ foreign keys، و `->index()` / `->unique()` للـ indexes، و `->nullable()` و `->default()` و `->after('col')`.",
+              "للتعديل على جدول موجود اعمل migration جديدة (`Schema::table`)، ومن Laravel 11 مش محتاج doctrine/dbal لـ `->change()`. متعدّلش migration اتشغّلت على production.",
+              "الأوامر: `migrate`, `migrate:rollback --step=1`, `migrate:fresh --seed`, `migrate:status`, `make:migration add_status_to_orders_table`."
+            ],
+            "en": [
+              "Each migration has `up()` and `down()`. Use `foreignId('user_id')->constrained()->cascadeOnDelete()` for foreign keys, `->index()` / `->unique()` for indexes, plus `->nullable()`, `->default()` and `->after('col')`.",
+              "To change an existing table write a new migration (`Schema::table`); since Laravel 11 you no longer need doctrine/dbal for `->change()`. Never edit a migration that already ran in production.",
+              "Commands: `migrate`, `migrate:rollback --step=1`, `migrate:fresh --seed`, `migrate:status`, `make:migration add_status_to_orders_table`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('orders', function (Blueprint $table) {\n            $table->id();\n            $table->foreignId('user_id')->constrained()->cascadeOnDelete();\n            $table->string('status')->default('pending')->index();\n            $table->decimal('total', 10, 2);\n            $table->json('meta')->nullable();\n            $table->timestamps();\n            $table->softDeletes();\n            $table->unique(['user_id', 'created_at']);\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::dropIfExists('orders');\n    }\n};\n"
+          },
+          "tip": {
+            "ar": "الـ indexes على الـ foreign keys وأعمدة الـ where/order by بتفرق جداً في الأداء.",
+            "en": "Indexes on foreign keys and where/order-by columns matter a lot for performance."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Factories",
+            "en": "Factories"
+          },
+          "body": {
+            "ar": [
+              "الـ factory بتولّد داتا وهمية بـ Faker: `User::factory()->count(10)->create()`. `make()` بيعمل object من غير ما يحفظ. بتعرّف states زي `->unverified()` أو `->admin()`.",
+              "العلاقات: `Post::factory()->for($user)->has(Comment::factory()->count(3))->create()` أو `->hasComments(3)`. وفي الـ factory نفسها `'user_id' => User::factory()` عشان ينشئ الـ parent تلقائياً."
+            ],
+            "en": [
+              "A factory generates fake data with Faker: `User::factory()->count(10)->create()`. `make()` builds an object without saving. Define states like `->unverified()` or `->admin()`.",
+              "Relations: `Post::factory()->for($user)->has(Comment::factory()->count(3))->create()` or `->hasComments(3)`. Inside the factory `'user_id' => User::factory()` creates the parent automatically."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass PostFactory extends Factory\n{\n    public function definition(): array\n    {\n        return [\n            'user_id'      => User::factory(),\n            'title'        => fake()->sentence(),\n            'body'         => fake()->paragraphs(3, true),\n            'published_at' => null,\n        ];\n    }\n\n    public function published(): static\n    {\n        return $this->state(fn () => ['published_at' => now()]);\n    }\n}\n\nPost::factory()->published()->hasComments(3)->count(5)->create();\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Seeders",
+            "en": "Seeders"
+          },
+          "body": {
+            "ar": [
+              "الـ seeder بيملا الداتابيز: `DatabaseSeeder::run()` بينادي `$this->call([RoleSeeder::class, UserSeeder::class])`. بتشغّله بـ `php artisan db:seed` أو `migrate:fresh --seed`.",
+              "فرّق بين بيانات مرجعية (roles, countries) لازم تتكرر بأمان باستخدام `updateOrCreate` أو `upsert`، وبين داتا تجريبية بـ factories للـ local بس (اشرطها بـ `app()->environment('local')`)."
+            ],
+            "en": [
+              "A seeder fills the database: `DatabaseSeeder::run()` calls `$this->call([RoleSeeder::class, UserSeeder::class])`. Run it with `php artisan db:seed` or `migrate:fresh --seed`.",
+              "Separate reference data (roles, countries), which must be safely repeatable using `updateOrCreate` or `upsert`, from demo data made with factories for local only (guard with `app()->environment('local')`)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass DatabaseSeeder extends Seeder\n{\n    public function run(): void\n    {\n        $this->call(RoleSeeder::class);   // reference data, idempotent\n\n        if (app()->environment('local')) {\n            User::factory()->count(50)->has(Post::factory()->count(5))->create();\n        }\n    }\n}\n\nclass RoleSeeder extends Seeder\n{\n    public function run(): void\n    {\n        foreach (['admin', 'editor', 'user'] as $name) {\n            Role::updateOrCreate(['name' => $name]);\n        }\n    }\n}\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "migration جديدة لكل تعديل، و `down()` للرجوع.",
+          "`constrained()` + indexes للـ foreign keys.",
+          "factories بـ states و relations.",
+          "seeders للـ reference data (idempotent) والـ demo data."
+        ],
+        "en": [
+          "Write a new migration per change, with `down()` to revert.",
+          "`constrained()` plus indexes for foreign keys.",
+          "Factories with states and relations.",
+          "Seeders for idempotent reference data and demo data."
+        ]
+      },
+      "related": [
+        "laravel-l16",
+        "laravel-l19"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "laravel-c18",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Query Builder والـ Pagination",
+        "en": "The query builder and pagination"
+      },
+      "intro": {
+        "ar": "الـ Eloquent مبني فوق الـ query builder. لما تفهمه تعرف تكتب queries معقدة وسريعة من غير ما تحمّل models مش محتاجها.",
+        "en": "Eloquent is built on top of the query builder. Knowing it lets you write complex, fast queries without hydrating models you do not need."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Fluent queries",
+            "en": "Fluent queries"
+          },
+          "body": {
+            "ar": [
+              "`DB::table('orders')->where('status', 'paid')->orderByDesc('created_at')->get()` بيرجّع Collection من objects (مش models). كل الـ bindings بتتعمل parameterized تلقائياً فمفيش SQL injection.",
+              "الأدوات: `select`, `where`/`orWhere`, `whereIn`, `whereBetween`, `whereNull`, `whereDate`, `join`/`leftJoin`, `groupBy`/`having`, `limit`, `value`, `pluck`, `first`, `exists`, `count`/`sum`/`avg`.",
+              "`when($cond, fn)` بيضيف شرط اختياري، و `whereRaw`/`selectRaw` للحالات الخاصة (مع bindings دايماً)."
+            ],
+            "en": [
+              "`DB::table('orders')->where('status', 'paid')->orderByDesc('created_at')->get()` returns a Collection of objects (not models). All bindings are parameterized automatically, so there is no SQL injection.",
+              "Tools: `select`, `where`/`orWhere`, `whereIn`, `whereBetween`, `whereNull`, `whereDate`, `join`/`leftJoin`, `groupBy`/`having`, `limit`, `value`, `pluck`, `first`, `exists`, `count`/`sum`/`avg`.",
+              "`when($cond, fn)` adds an optional condition, and `whereRaw`/`selectRaw` cover special cases (always with bindings)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$report = DB::table('orders')\n    ->join('users', 'users.id', '=', 'orders.user_id')\n    ->where('orders.status', 'paid')\n    ->whereBetween('orders.created_at', [now()->startOfMonth(), now()])\n    ->when($request->filled('country'), fn ($q) => $q->where('users.country', $request->country))\n    ->groupBy('users.id', 'users.name')\n    ->selectRaw('users.name, COUNT(*) as orders, SUM(orders.total) as revenue')\n    ->having('revenue', '>', 1000)\n    ->orderByDesc('revenue')\n    ->limit(10)\n    ->get();\n"
+          },
+          "tip": {
+            "ar": "لا تدمج input المستخدم في `whereRaw` مباشرة: استخدم `whereRaw('a = ?', [$x])`.",
+            "en": "Never concatenate user input into `whereRaw`; use `whereRaw('a = ?', [$x])`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Pagination",
+            "en": "Pagination"
+          },
+          "body": {
+            "ar": [
+              "`paginate(15)` بيعمل query للـ count وبيرجّع links ورقم الصفحات. `simplePaginate` أخف (Next/Previous بس) و `cursorPaginate` الأسرع مع الجداول الكبيرة لأنه بيستخدم where على آخر قيمة بدل OFFSET.",
+              "في الـ API الـ paginator بيتحوّل JSON فيه `data` و `links` و `meta`. في Blade: `{{ $posts->links() }}` و `->withQueryString()` عشان يحافظ على الفلاتر."
+            ],
+            "en": [
+              "`paginate(15)` runs a count query and returns links and page numbers. `simplePaginate` is lighter (Next/Previous only) and `cursorPaginate` is fastest on big tables because it uses a WHERE on the last value instead of OFFSET.",
+              "In an API the paginator serializes to JSON with `data`, `links` and `meta`. In Blade: `{{ $posts->links() }}` and `->withQueryString()` to keep filters."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: OFFSET pagination vs cursor pagination\nconst rows = Array.from({ length: 10 }, (_, i) => ({ id: i + 1 }));\n\nfunction offsetPage(page, perPage) {          // paginate(): skips rows\n  return rows.slice((page - 1) * perPage, page * perPage).map(r => r.id);\n}\nfunction cursorPage(afterId, perPage) {       // cursorPaginate(): WHERE id > ?\n  return rows.filter(r => r.id > afterId).slice(0, perPage).map(r => r.id);\n}\nconsole.log(offsetPage(2, 3));  // [ 4, 5, 6 ]\nconsole.log(cursorPage(3, 3));  // [ 4, 5, 6 ]\nconsole.log(cursorPage(6, 3));  // [ 7, 8, 9 ]\n",
+            "try": {
+              "ar": "جرّب cursorPage(9, 3).",
+              "en": "Try cursorPage(9, 3)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Chunking والـ Transactions واللـ raw",
+            "en": "Chunking, lazy collections and raw queries"
+          },
+          "body": {
+            "ar": [
+              "لو عايز تعالج ملايين الصفوف: `chunk(1000, fn)` أو `chunkById(1000, fn)` (الأسلم لو بتعدّل) أو `lazy()`/`cursor()` اللي بتعمل stream من غير ما تحمّل كل حاجة في الميموري.",
+              "`DB::select('select ...', [$bind])` و `DB::statement` و `DB::unprepared` للـ raw. و `DB::listen` أو `->toSql()` و `->dd()` للـ debugging.",
+              "`upsert`, `insert` (bulk), `updateOrInsert`, `increment`, `decrement` عمليات سريعة من غير models."
+            ],
+            "en": [
+              "To process millions of rows use `chunk(1000, fn)`, `chunkById(1000, fn)` (safest when updating) or `lazy()`/`cursor()` which stream without loading everything into memory.",
+              "`DB::select('select ...', [$bind])`, `DB::statement` and `DB::unprepared` run raw SQL. For debugging use `DB::listen`, `->toSql()` and `->dd()`.",
+              "`upsert`, bulk `insert`, `updateOrInsert`, `increment` and `decrement` are fast operations without models."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// Memory-safe update of a huge table\nUser::where('active', false)->chunkById(1000, function ($users) {\n    foreach ($users as $user) {\n        $user->update(['archived_at' => now()]);\n    }\n});\n\n// One query instead of N inserts / updates\nProduct::upsert(\n    [['sku' => 'A1', 'price' => 10], ['sku' => 'B2', 'price' => 20]],\n    ['sku'],           // unique key\n    ['price']          // columns to update on conflict\n);\n"
+          },
+          "tip": {
+            "ar": "استخدم `chunkById` مش `chunk` لو بتعدّل الـ column اللي في الـ where.",
+            "en": "Use `chunkById`, not `chunk`, when you modify the column in your where clause."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`DB::table()` بيرجّع objects وكل الـ bindings آمنة.",
+          "`paginate` / `simplePaginate` / `cursorPaginate` حسب الحجم.",
+          "`chunkById` و `lazy` للبيانات الكبيرة.",
+          "`upsert` و bulk insert بدل loops."
+        ],
+        "en": [
+          "`DB::table()` returns objects and bindings are safe.",
+          "`paginate` / `simplePaginate` / `cursorPaginate` by size.",
+          "`chunkById` and `lazy` for big data.",
+          "`upsert` and bulk insert instead of loops."
+        ]
+      },
+      "related": [
+        "laravel-l12",
+        "laravel-l14",
+        "laravel-l19"
+      ],
+      "part": "p4"
     },
     {
       "id": "laravel-c07",
@@ -848,7 +1706,115 @@
         "laravel-l15",
         "laravel-l17",
         "laravel-l20"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "laravel-c19",
+      "level": "intermediate",
+      "title": {
+        "ar": "Accessors و Casts والـ Enums في الموديل",
+        "en": "Accessors, casts and enums on models"
+      },
+      "intro": {
+        "ar": "الموديل مش مجرد صف في الجدول: تقدر تحوّل القيم وتعمل attributes محسوبة وتربط الـ enums.",
+        "en": "A model is more than a table row: you can transform values, add computed attributes and bind enums."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Accessors و Mutators",
+            "en": "Accessors and mutators"
+          },
+          "body": {
+            "ar": [
+              "من Laravel 9 بتعرّف الـ accessor والـ mutator بـ method واحدة بترجّع `Attribute`: `protected function firstName(): Attribute`. الـ `get` بيحوّل القيمة عند القراءة والـ `set` عند الكتابة.",
+              "الـ accessor ممكن يبقى محسوب من أكتر من column ومش موجود في الجدول. لو عايزه يظهر في JSON ضيفه في `$appends`."
+            ],
+            "en": [
+              "Since Laravel 9 an accessor and mutator are defined in one method returning `Attribute`: `protected function firstName(): Attribute`. `get` transforms on read and `set` on write.",
+              "An accessor can be computed from several columns and not exist in the table. To include it in JSON add it to `$appends`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nuse Illuminate\\Database\\Eloquent\\Casts\\Attribute;\n\nclass User extends Model\n{\n    protected $appends = ['full_name'];\n\n    protected function fullName(): Attribute\n    {\n        return Attribute::get(fn () => \"{$this->first_name} {$this->last_name}\");\n    }\n\n    protected function email(): Attribute\n    {\n        return Attribute::make(\n            get: fn (string $v) => $v,\n            set: fn (string $v) => strtolower(trim($v)),\n        );\n    }\n}\n// $user->full_name   // \"Ahmed Ali\"\n// $user->email = \"  A@X.COM \";  // stored as a@x.com\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Casts و Enum casts",
+            "en": "Casts and enum casts"
+          },
+          "body": {
+            "ar": [
+              "الـ casts بتحوّل نوع القيمة تلقائياً: `'is_admin' => 'boolean'`, `'options' => 'array'` (JSON ↔ array), `'published_at' => 'datetime'`, `'price' => 'decimal:2'`, `'secret' => 'encrypted'`, `'meta' => AsCollection::class`.",
+              "من Laravel 11 بتعرّفها في method اسمها `casts()` بدل الـ property. وبتقدر تعمل cast لـ PHP backed enum: `'status' => OrderStatus::class` فبترجع enum object بدل string.",
+              "وفيه custom casts بـ `CastsAttributes` لتحويلات معقدة (مثلاً Money)."
+            ],
+            "en": [
+              "Casts convert value types automatically: `'is_admin' => 'boolean'`, `'options' => 'array'` (JSON to array), `'published_at' => 'datetime'`, `'price' => 'decimal:2'`, `'secret' => 'encrypted'`, `'meta' => AsCollection::class`.",
+              "From Laravel 11 you define them in a `casts()` method instead of the property. You can cast to a PHP backed enum: `'status' => OrderStatus::class` returns an enum object instead of a string.",
+              "Custom casts via `CastsAttributes` handle complex conversions (such as Money)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nenum OrderStatus: string\n{\n    case Pending = 'pending';\n    case Paid    = 'paid';\n\n    public function label(): string\n    {\n        return ucfirst($this->value);\n    }\n}\n\nclass Order extends Model\n{\n    protected function casts(): array\n    {\n        return [\n            'status'  => OrderStatus::class,\n            'items'   => 'array',\n            'paid_at' => 'datetime',\n        ];\n    }\n}\n// $order->status === OrderStatus::Pending\n// $order->status->label()   // \"Pending\"\n"
+          },
+          "tip": {
+            "ar": "القيمة بتتخزن في الـ DB بالـ backing value (string/int)، مش اسم الـ case.",
+            "en": "The DB stores the backing value (string/int), not the case name."
+          }
+        },
+        {
+          "heading": {
+            "ar": "API الموديل: serialization والـ hidden",
+            "en": "Model serialization: hidden, visible and appends"
+          },
+          "body": {
+            "ar": [
+              "`toArray()` و `toJson()` بيحوّلوا الموديل (والـ relations المحمّلة). `$hidden = ['password']` بيخفي أعمدة، و `$visible` قايمة بيضاء، و `makeVisible()`/`makeHidden()` بتغيّر وقت التشغيل.",
+              "`$dates` اتشالت؛ استخدم casts. و `$timestamps = false` لو الجدول مفيهوش created_at. `$table` و `$primaryKey` و `$keyType` و `$incrementing` لو مخالف للـ convention، و `HasUuids` trait للـ UUID keys."
+            ],
+            "en": [
+              "`toArray()` and `toJson()` serialize a model (and loaded relations). `$hidden = ['password']` hides columns, `$visible` is an allow-list and `makeVisible()`/`makeHidden()` change it at runtime.",
+              "`$dates` is gone; use casts. Set `$timestamps = false` if the table has no created_at. `$table`, `$primaryKey`, `$keyType` and `$incrementing` cover non-conventional tables, and the `HasUuids` trait provides UUID keys."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: $hidden and accessor-style transformation on toArray()\nconst hidden = ['password', 'remember_token'];\nconst appends = { full_name: u => u.first + ' ' + u.last };\nfunction toArray(user) {\n  const out = { ...user };\n  hidden.forEach(k => delete out[k]);\n  for (const [k, fn] of Object.entries(appends)) out[k] = fn(user);\n  return out;\n}\nconsole.log(toArray({ id: 1, first: 'Ahmed', last: 'Ali', password: 'x1', remember_token: 't' }));\n// { id: 1, first: 'Ahmed', last: 'Ali', full_name: 'Ahmed Ali' }\n",
+            "try": {
+              "ar": "ضيف 'email' للـ hidden.",
+              "en": "Add 'email' to hidden."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ accessor/mutator بـ `Attribute::make`.",
+          "`casts()` بيحوّل الأنواع (array, datetime, enum, encrypted).",
+          "`$hidden` و `$appends` بيتحكموا في الـ JSON.",
+          "غيّر `$table`/`$primaryKey` أو استخدم `HasUuids` لو مختلف."
+        ],
+        "en": [
+          "Accessors/mutators use `Attribute::make`.",
+          "`casts()` converts types (array, datetime, enum, encrypted).",
+          "`$hidden` and `$appends` control JSON.",
+          "Override `$table`/`$primaryKey` or use `HasUuids` when different."
+        ]
+      },
+      "related": [
+        "laravel-l18",
+        "laravel-l15",
+        "laravel-l12"
+      ],
+      "part": "p4"
     },
     {
       "id": "laravel-c08",
@@ -966,7 +1932,224 @@
         "laravel-l07",
         "laravel-l13",
         "laravel-l14"
-      ]
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "laravel-c20",
+      "level": "intermediate",
+      "title": {
+        "ar": "علاقات Eloquent المتقدمة",
+        "en": "Advanced Eloquent relationships"
+      },
+      "intro": {
+        "ar": "بعد hasMany و belongsTo، الداتا الحقيقية فيها many-to-many و polymorphic وعلاقات عبر جدول وسيط.",
+        "en": "After hasMany and belongsTo, real data has many-to-many, polymorphic and through-table relations."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Many-to-many والـ pivot",
+            "en": "Many-to-many and the pivot table"
+          },
+          "body": {
+            "ar": [
+              "علاقة زي users و roles محتاجة جدول وسيط `role_user` (أسماء الجداول بالترتيب الأبجدي مفرد). بتعرّفها بـ `belongsToMany(Role::class)` في الطرفين.",
+              "التعامل مع الـ pivot: `attach($id, ['assigned_by' => 1])` و `detach($id)` و `sync([1,2,3])` (يخلّي القايمة دي بالظبط) و `syncWithoutDetaching` و `toggle`. وبتقرا أعمدة الـ pivot بـ `->withPivot('assigned_by')` و `$role->pivot->assigned_by`.",
+              "`withTimestamps()` بيملا created_at/updated_at في الـ pivot."
+            ],
+            "en": [
+              "A relation like users and roles needs a pivot table `role_user` (singular names in alphabetical order). Define `belongsToMany(Role::class)` on both sides.",
+              "Manage the pivot with `attach($id, ['assigned_by' => 1])`, `detach($id)`, `sync([1,2,3])` (leaves exactly this list), `syncWithoutDetaching` and `toggle`. Read pivot columns with `->withPivot('assigned_by')` and `$role->pivot->assigned_by`.",
+              "`withTimestamps()` fills created_at/updated_at on the pivot."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: what sync() does on a pivot table\nlet pivot = [{ user: 1, role: 1 }, { user: 1, role: 2 }];\nfunction sync(userId, roleIds) {\n  const current = pivot.filter(p => p.user === userId).map(p => p.role);\n  const detached = current.filter(r => !roleIds.includes(r));\n  const attached = roleIds.filter(r => !current.includes(r));\n  pivot = pivot.filter(p => !(p.user === userId && detached.includes(p.role)));\n  attached.forEach(r => pivot.push({ user: userId, role: r }));\n  return { attached, detached };\n}\nconsole.log(sync(1, [2, 3])); // { attached: [ 3 ], detached: [ 1 ] }\nconsole.log(pivot);           // [ { user: 1, role: 2 }, { user: 1, role: 3 } ]\n",
+            "try": {
+              "ar": "جرّب sync(1, []) وشوف الـ pivot.",
+              "en": "Try sync(1, []) and look at the pivot."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Polymorphic و Through",
+            "en": "Polymorphic and has-many-through"
+          },
+          "body": {
+            "ar": [
+              "الـ polymorphic بيخلّي موديل واحد (Comment) يتبع أكتر من نوع: `morphTo` في الـ Comment و `morphMany` في Post و Video. الجدول فيه `commentable_id` و `commentable_type`. استخدم `Relation::enforceMorphMap` عشان تخزّن alias بدل اسم الـ class.",
+              "`hasManyThrough` بيوصلك لموديل بعيد عبر وسيط: Country → Users → Posts (`$country->posts`). و `hasOneThrough` للواحد. و `hasOneOfMany`/`latestOfMany` لآخر order مثلاً."
+            ],
+            "en": [
+              "A polymorphic relation lets one model (Comment) belong to several types: `morphTo` on Comment and `morphMany` on Post and Video. The table has `commentable_id` and `commentable_type`. Use `Relation::enforceMorphMap` to store an alias instead of the class name.",
+              "`hasManyThrough` reaches a far model via an intermediate one: Country → Users → Posts (`$country->posts`). `hasOneThrough` is the single version, and `hasOneOfMany`/`latestOfMany` fetch e.g. the latest order."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass Comment extends Model\n{\n    public function commentable(): MorphTo { return $this->morphTo(); }\n}\nclass Post extends Model\n{\n    public function comments(): MorphMany { return $this->morphMany(Comment::class, 'commentable'); }\n}\nclass Country extends Model\n{\n    public function posts(): HasManyThrough\n    {\n        return $this->hasManyThrough(Post::class, User::class);\n    }\n}\nclass User extends Model\n{\n    public function latestOrder(): HasOne { return $this->hasOne(Order::class)->latestOfMany(); }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Querying relations",
+            "en": "Querying relations"
+          },
+          "body": {
+            "ar": [
+              "`has('comments')` و `whereHas('comments', fn ($q) => $q->where('approved', true))` و `doesntHave` بيفلتروا بالعلاقة. و `withCount('comments')` و `withSum('orders', 'total')` و `withExists` بيضيفوا aggregates من غير تحميل العلاقة.",
+              "`with('comments:id,post_id,body')` بيحمّل أعمدة معينة. `load()` و `loadMissing()` للتحميل بعد الـ query. وحط `Model::preventLazyLoading(! app()->isProduction())` في `AppServiceProvider` عشان الـ N+1 يطلع error وإنت بتطوّر."
+            ],
+            "en": [
+              "`has('comments')`, `whereHas('comments', fn ($q) => $q->where('approved', true))` and `doesntHave` filter by relation. `withCount('comments')`, `withSum('orders', 'total')` and `withExists` add aggregates without loading the relation.",
+              "`with('comments:id,post_id,body')` loads specific columns. `load()` and `loadMissing()` load after the query. Put `Model::preventLazyLoading(! app()->isProduction())` in `AppServiceProvider` so N+1 throws while you develop."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$posts = Post::query()\n    ->whereHas('comments', fn ($q) => $q->where('approved', true))\n    ->withCount(['comments as approved_comments' => fn ($q) => $q->where('approved', true)])\n    ->with('author:id,name')\n    ->latest()\n    ->paginate(10);\n\n// AppServiceProvider::boot\nModel::preventLazyLoading(! app()->isProduction());\n"
+          },
+          "tip": {
+            "ar": "ده أحسن سلاح ضد N+1 في الإنترفيو.",
+            "en": "This is the best weapon against N+1 to mention in interviews."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "many-to-many بـ `belongsToMany` و `sync` و `attach`.",
+          "polymorphic: `morphTo` / `morphMany` + morph map.",
+          "`hasManyThrough` للوصول عبر وسيط.",
+          "`whereHas` و `withCount` و `preventLazyLoading`."
+        ],
+        "en": [
+          "Many-to-many with `belongsToMany`, `sync`, `attach`.",
+          "Polymorphic: `morphTo` / `morphMany` plus a morph map.",
+          "`hasManyThrough` reaches through an intermediate model.",
+          "`whereHas`, `withCount` and `preventLazyLoading`."
+        ]
+      },
+      "related": [
+        "laravel-l13",
+        "laravel-l14"
+      ],
+      "part": "p4"
+    },
+    {
+      "id": "laravel-c22",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Collections والـ Helpers والـ Carbon",
+        "en": "Collections, helpers and Carbon"
+      },
+      "intro": {
+        "ar": "الـ Collection هي أداة Laravel الأساسية لمعالجة البيانات بأسلوب fluent، والـ helpers بتوفر وقت كبير.",
+        "en": "The Collection is Laravel's main tool for fluent data processing, and helpers save a lot of time."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Collections",
+            "en": "Collections"
+          },
+          "body": {
+            "ar": [
+              "`collect([...])` بيلفّ array في object بيدّيك methods متسلسلة: `map`, `filter`, `reject`, `pluck`, `groupBy`, `keyBy`, `sortBy`, `sum`, `avg`, `unique`, `chunk`, `flatMap`, `reduce`, `first`, `contains`, `partition`.",
+              "كل method بترجّع Collection جديدة (immutable تقريباً) فتقدر تعمل chain. نتايج Eloquent هي `Eloquent\\Collection` وفيها methods زيادة زي `load` و `modelKeys`.",
+              "`lazy collections` (`LazyCollection::make`) بتعالج ملفات كبيرة بالـ generators."
+            ],
+            "en": [
+              "`collect([...])` wraps an array in an object with chainable methods: `map`, `filter`, `reject`, `pluck`, `groupBy`, `keyBy`, `sortBy`, `sum`, `avg`, `unique`, `chunk`, `flatMap`, `reduce`, `first`, `contains`, `partition`.",
+              "Each method returns a new Collection (practically immutable) so you can chain. Eloquent results are `Eloquent\\Collection` with extras like `load` and `modelKeys`.",
+              "Lazy collections (`LazyCollection::make`) process large files with generators."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation of a small collection pipeline in plain PHP\n$orders = [\n    ['user' => 'Ali',  'total' => 120, 'status' => 'paid'],\n    ['user' => 'Sara', 'total' => 80,  'status' => 'pending'],\n    ['user' => 'Ali',  'total' => 40,  'status' => 'paid'],\n    ['user' => 'Omar', 'total' => 200, 'status' => 'paid'],\n];\n$paid = array_filter($orders, fn ($o) => $o['status'] === 'paid');\n$byUser = [];\nforeach ($paid as $o) { $byUser[$o['user']] = ($byUser[$o['user']] ?? 0) + $o['total']; }\narsort($byUser);\nforeach ($byUser as $user => $sum) { echo \"$user: $sum\\n\"; }\n// Omar: 200\n// Ali: 160\n// Laravel: collect($orders)->where('status','paid')->groupBy('user')->map->sum('total')->sortDesc()\n",
+            "try": {
+              "ar": "زوّد order جديد لـ Sara بحالة paid.",
+              "en": "Add a paid order for Sara."
+            }
+          },
+          "tip": {
+            "ar": "`collect()->map->name` (higher-order) اختصار لـ `map(fn ($x) => $x->name)`.",
+            "en": "`collect()->map->name` (higher-order messages) is shorthand for `map(fn ($x) => $x->name)`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Helpers والـ Str / Arr",
+            "en": "Helpers, Str and Arr"
+          },
+          "body": {
+            "ar": [
+              "`Str::slug`, `Str::limit`, `Str::of('abc')->upper()->append('!')` (fluent strings)، `Arr::get($a, 'x.y')`, `Arr::only`, `Arr::pluck`, `data_get`, `data_set`, `tap`, `value`, `optional`, `throw_if`, `rescue`, `now()`, `today()`, `collect()`, `cache()`, `logger()`, `abort_if`.",
+              "`Number::currency(1500, 'EGP')` و `Number::format` و `Number::fileSize` من Laravel 10+. و `Str::uuid()` و `Str::random(32)` و `Str::markdown()`."
+            ],
+            "en": [
+              "`Str::slug`, `Str::limit`, `Str::of('abc')->upper()->append('!')` (fluent strings), `Arr::get($a, 'x.y')`, `Arr::only`, `Arr::pluck`, `data_get`, `data_set`, `tap`, `value`, `optional`, `throw_if`, `rescue`, `now()`, `today()`, `collect()`, `cache()`, `logger()`, `abort_if`.",
+              "`Number::currency(1500, 'EGP')`, `Number::format` and `Number::fileSize` exist since Laravel 10+. Also `Str::uuid()`, `Str::random(32)` and `Str::markdown()`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nuse Illuminate\\Support\\{Str, Arr, Number};\n\nStr::slug('Hello Laravel World');        // hello-laravel-world\nStr::of('  hello ')->trim()->title();    // \"Hello\"\nArr::get(['a' => ['b' => 5]], 'a.b');    // 5\ndata_get($user, 'profile.address.city', 'Cairo');\nNumber::fileSize(1024 * 1024);           // \"1 MB\"\n\n$user = tap(User::find(1), fn ($u) => $u->touch());\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Carbon للتواريخ",
+            "en": "Carbon for dates"
+          },
+          "body": {
+            "ar": [
+              "`now()` و `today()` بيرجّعوا `Carbon`. `->addDays(3)`, `->subHours(2)`, `->startOfMonth()`, `->diffForHumans()`, `->isPast()`, `->between()`, `->format('Y-m-d')`, `->timezone('Africa/Cairo')`.",
+              "خزّن التواريخ UTC في الداتابيز وحوّلها لتوقيت المستخدم في العرض. و `CarbonImmutable` بيمنع التعديل بالغلط (`Date::use(CarbonImmutable::class)`)."
+            ],
+            "en": [
+              "`now()` and `today()` return `Carbon`. `->addDays(3)`, `->subHours(2)`, `->startOfMonth()`, `->diffForHumans()`, `->isPast()`, `->between()`, `->format('Y-m-d')`, `->timezone('Africa/Cairo')`.",
+              "Store dates in UTC and convert to the user's timezone when displaying. `CarbonImmutable` prevents accidental mutation (`Date::use(CarbonImmutable::class)`)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$trialEnds = now()->addDays(14);\n$trialEnds->diffForHumans();             // \"1 week from now\" style\n$order->created_at->timezone('Africa/Cairo')->format('d M Y H:i');\nOrder::whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])->count();\n"
+          },
+          "tip": {
+            "ar": "الـ `copy()` مهم: `$d->addDay()` بيعدّل الـ object نفسه في Carbon العادي.",
+            "en": "`copy()` matters: `$d->addDay()` mutates the object in plain Carbon."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ Collection: chain من `map/filter/groupBy/sum`.",
+          "`Str` و `Arr` و `data_get` بتوفّر كود.",
+          "`Number` للتنسيق.",
+          "Carbon للتواريخ، UTC في الـ DB، و Immutable أأمن."
+        ],
+        "en": [
+          "Collections chain `map/filter/groupBy/sum`.",
+          "`Str`, `Arr` and `data_get` save code.",
+          "`Number` formats values.",
+          "Carbon for dates, UTC in the DB, Immutable is safer."
+        ]
+      },
+      "related": [
+        "laravel-l14",
+        "laravel-l12"
+      ],
+      "part": "p4"
     },
     {
       "id": "laravel-c09",
@@ -1088,7 +2271,334 @@
         "laravel-l25",
         "laravel-l26",
         "laravel-l27"
-      ]
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "laravel-c24",
+      "level": "intermediate",
+      "title": {
+        "ar": "Starter kits و Sanctum وتوكنز الـ API",
+        "en": "Starter kits, Sanctum and API tokens"
+      },
+      "intro": {
+        "ar": "الـ auth الجاهز بيوفّر عليك أسابيع. لازم تعرف تختار بين session و token وإمتى تستخدم كل package.",
+        "en": "Ready-made auth saves weeks. You must know when to use sessions versus tokens and which package fits."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Breeze و Jetstream و Fortify",
+            "en": "Breeze, Jetstream and Fortify"
+          },
+          "body": {
+            "ar": [
+              "**Breeze** هو starter kit بسيط: login, register, reset password, verify email, profile (Blade أو Livewire أو React/Vue مع Inertia). **Jetstream** أكبر: 2FA, teams, API tokens. **Fortify** هو الـ backend بس من غير UI. من Laravel 12 فيه كمان starter kits جديدة (React/Vue/Livewire).",
+              "الميزة إنك بتاخد الكود في مشروعك وتعدّله بنفسك، مش package مخفي. وللـ social login استخدم **Socialite** (Google, GitHub...)."
+            ],
+            "en": [
+              "**Breeze** is a simple starter kit: login, register, reset password, verify email, profile (Blade, Livewire, or React/Vue with Inertia). **Jetstream** is bigger: 2FA, teams, API tokens. **Fortify** is the backend only, with no UI. Laravel 12 also ships new starter kits (React/Vue/Livewire).",
+              "The advantage is that the code lands in your project and you own it, not a hidden package. For social login use **Socialite** (Google, GitHub...)."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "composer require laravel/breeze --dev\nphp artisan breeze:install blade\nphp artisan migrate\nnpm install && npm run dev\n\ncomposer require laravel/socialite   # social login\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Sanctum: SPA و Tokens",
+            "en": "Sanctum: SPA and tokens"
+          },
+          "body": {
+            "ar": [
+              "**Sanctum** بيحل حالتين: (1) SPA على نفس الـ domain بيستخدم cookie session + CSRF (`/sanctum/csrf-cookie` ثم login). (2) Mobile أو طرف تالت بيستخدم **personal access tokens** بيتبعتوا في `Authorization: Bearer`.",
+              "`$user->createToken('mobile', ['orders:read'])->plainTextToken` بيرجّع التوكن مرة واحدة بس (بيتخزن hashed). و `tokenCan('orders:read')` بيتحقق من الـ abilities. و `->delete()` على التوكن بيلغيه. بتحمي الـ routes بـ `auth:sanctum`.",
+              "**Passport** هو OAuth2 كامل، بتحتاجه بس لو بتبني OAuth provider."
+            ],
+            "en": [
+              "**Sanctum** solves two cases: (1) an SPA on the same domain uses cookie session plus CSRF (`/sanctum/csrf-cookie` then login). (2) Mobile or third parties use **personal access tokens** sent as `Authorization: Bearer`.",
+              "`$user->createToken('mobile', ['orders:read'])->plainTextToken` returns the token once (it is stored hashed). `tokenCan('orders:read')` checks abilities and `->delete()` revokes a token. Protect routes with `auth:sanctum`.",
+              "**Passport** is full OAuth2; you only need it to build an OAuth provider."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// routes/api.php\nRoute::post('/login', function (Request $request) {\n    $request->validate(['email' => 'required|email', 'password' => 'required']);\n\n    $user = User::where('email', $request->email)->first();\n    if (! $user || ! Hash::check($request->password, $user->password)) {\n        throw ValidationException::withMessages(['email' => ['Invalid credentials.']]);\n    }\n    return ['token' => $user->createToken('mobile', ['orders:read'])->plainTextToken];\n});\n\nRoute::middleware('auth:sanctum')->group(function () {\n    Route::get('/me', fn (Request $r) => $r->user());\n    Route::post('/logout', fn (Request $r) => $r->user()->currentAccessToken()->delete());\n});\n"
+          },
+          "tip": {
+            "ar": "Sanctum tokens مش JWT: بتتخزن في الداتابيز فتقدر تلغيها فوراً.",
+            "en": "Sanctum tokens are not JWTs: they live in the database so you can revoke them instantly."
+          }
+        },
+        {
+          "heading": {
+            "ar": "المصادقة بالتفصيل: Hash و Guards و Verification",
+            "en": "Auth details: hashing, guards and verification"
+          },
+          "body": {
+            "ar": [
+              "الباسورد بيتخزن بـ `Hash::make()` (bcrypt افتراضياً أو argon2) ومبيتخزنش plain أبداً. و `Hash::check` للتحقق. وبيعمل `rehash` لو غيّرت الـ cost.",
+              "الـ guard بيحدد *إزاي* نعرّف المستخدم (session, token) والـ provider *منين* (Eloquent, database). تقدر تعمل أكتر من guard (مثلاً `admin`). و `Auth::attempt()` و `Auth::login($user)` و `Auth::id()` و `Auth::check()`.",
+              "email verification بـ `MustVerifyEmail` + middleware `verified`. و password reset بيتم بتوكن مؤقت. و `Password::defaults()` بتفرض قواعد قوة الباسورد."
+            ],
+            "en": [
+              "Passwords are stored with `Hash::make()` (bcrypt by default, or argon2) and never in plain text; `Hash::check` verifies. Laravel can also rehash when you raise the cost.",
+              "A guard decides *how* to identify the user (session, token) and the provider decides *where* from (Eloquent, database). You can define several guards (e.g. `admin`). Use `Auth::attempt()`, `Auth::login($user)`, `Auth::id()`, `Auth::check()`.",
+              "Email verification uses `MustVerifyEmail` plus the `verified` middleware. Password reset uses a temporary token and `Password::defaults()` enforces strength rules."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Real PHP password hashing (no framework needed)\n$hash = password_hash('secret123', PASSWORD_BCRYPT);\necho (strlen($hash) === 60 ? 'bcrypt hash length 60' : 'other') . \"\\n\"; // bcrypt hash length 60\necho password_verify('secret123', $hash) ? \"match\\n\" : \"no match\\n\";    // match\necho password_verify('wrong', $hash) ? \"match\\n\" : \"no match\\n\";        // no match\necho substr($hash, 0, 4) . \"\\n\";                                         // $2y$\n",
+            "try": {
+              "ar": "غيّر الباسورد الثاني وجرّب.",
+              "en": "Change the second password and test."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Breeze للـ UI، Fortify backend، Jetstream للـ teams/2FA.",
+          "Sanctum: cookie للـ SPA وtokens للـ mobile.",
+          "التوكنز بتتخزن hashed وبتتلغي.",
+          "`Hash::make/check` والـ guards والـ verification."
+        ],
+        "en": [
+          "Breeze for UI, Fortify for backend, Jetstream for teams/2FA.",
+          "Sanctum: cookies for SPAs, tokens for mobile.",
+          "Tokens are stored hashed and revocable.",
+          "`Hash::make/check`, guards and verification."
+        ]
+      },
+      "related": [
+        "laravel-l25",
+        "laravel-l26",
+        "laravel-l27"
+      ],
+      "part": "p5"
+    },
+    {
+      "id": "laravel-c25",
+      "level": "intermediate",
+      "title": {
+        "ar": "بناء REST API: Resources والـ Versioning والأخطاء",
+        "en": "Building a REST API: resources, versioning and errors"
+      },
+      "intro": {
+        "ar": "الـ API هو أكتر استخدام لـ Laravel. الـ JSON لازم يبقى متسق وثابت وميكشفش تفاصيل الداتابيز.",
+        "en": "APIs are the most common use of Laravel. The JSON must be consistent, stable and not leak database details."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "API Resources",
+            "en": "API Resources"
+          },
+          "body": {
+            "ar": [
+              "الـ `JsonResource` بيحوّل الموديل لـ JSON بشكل تتحكم فيه: `php artisan make:resource PostResource`. جوه `toArray()` بترجّع الـ array اللي العميل هيشوفه. `PostResource::collection($posts)` للـ lists وبيحافظ على الـ pagination meta.",
+              "`whenLoaded('author')` بيضيف العلاقة لو اتحمّلت بس (يمنع N+1 بالغلط). و `when($cond, value)` للـ conditional fields. و `ResourceCollection` لو عايز meta مخصصة. الـ `wrap` الافتراضي هو `data`."
+            ],
+            "en": [
+              "A `JsonResource` turns a model into JSON in a shape you control: `php artisan make:resource PostResource`. Inside `toArray()` return what the client sees. `PostResource::collection($posts)` handles lists and keeps pagination meta.",
+              "`whenLoaded('author')` includes the relation only if it was loaded (avoids accidental N+1). `when($cond, value)` adds conditional fields and `ResourceCollection` gives custom meta. The default wrapper is `data`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass PostResource extends JsonResource\n{\n    public function toArray(Request $request): array\n    {\n        return [\n            'id'         => $this->id,\n            'title'      => $this->title,\n            'excerpt'    => Str::limit($this->body, 100),\n            'author'     => new UserResource($this->whenLoaded('author')),\n            'comments'   => CommentResource::collection($this->whenLoaded('comments')),\n            'is_owner'   => $this->when($request->user()?->id === $this->user_id, true),\n            'created_at' => $this->created_at->toIso8601String(),\n        ];\n    }\n}\n\n// controller\nreturn PostResource::collection(Post::with('author')->paginate(15));\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Versioning و الـ pagination والـ filtering",
+            "en": "Versioning, pagination and filtering"
+          },
+          "body": {
+            "ar": [
+              "الـ versioning أبسط شكل: prefix في الـ URL `/api/v1/...` و controllers في namespace `V1`. غيّر الـ v2 بس لما تكسر الـ contract. وبتقدر تعلن deprecation بـ header زي `Deprecation`/`Sunset`.",
+              "الـ filtering و sorting من query string: `?filter[status]=paid&sort=-created_at&per_page=20`. اقبل whitelist بس من الأعمدة المسموحة (أو استخدم package `spatie/laravel-query-builder`). و `apiResource` + `paginate`."
+            ],
+            "en": [
+              "The simplest versioning is a URL prefix `/api/v1/...` with controllers in a `V1` namespace. Introduce v2 only when you break the contract, and announce deprecation with headers such as `Deprecation`/`Sunset`.",
+              "Filtering and sorting come from the query string: `?filter[status]=paid&sort=-created_at&per_page=20`. Accept only a whitelist of allowed columns (or use `spatie/laravel-query-builder`), then `paginate`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: whitelisted sort parameter, ?sort=-created_at\nconst allowed = ['id', 'created_at', 'total'];\nfunction parseSort(param) {\n  const desc = param.startsWith('-');\n  const column = desc ? param.slice(1) : param;\n  if (!allowed.includes(column)) return { error: 'Invalid sort column: ' + column };\n  return { column, direction: desc ? 'desc' : 'asc' };\n}\nconsole.log(parseSort('-created_at')); // { column: 'created_at', direction: 'desc' }\nconsole.log(parseSort('total'));       // { column: 'total', direction: 'asc' }\nconsole.log(parseSort('password'));    // { error: 'Invalid sort column: password' }\n",
+            "try": {
+              "ar": "ضيف 'name' للـ allowed.",
+              "en": "Add 'name' to allowed."
+            }
+          },
+          "tip": {
+            "ar": "متعملش `orderBy($request->sort)` مباشرة: ده SQL injection / تسريب أعمدة.",
+            "en": "Never do `orderBy($request->sort)` directly: that leaks columns and risks injection."
+          }
+        },
+        {
+          "heading": {
+            "ar": "معالجة الأخطاء وشكل الرد",
+            "en": "Error format and status codes"
+          },
+          "body": {
+            "ar": [
+              "استخدم status codes صح: 200 OK، 201 Created، 204 No Content، 400 Bad Request، 401 Unauthenticated، 403 Forbidden، 404 Not Found، 409 Conflict، 422 Validation، 429 Too Many Requests، 500 Server error.",
+              "الـ validation في الـ API بيرجّع 422 بـ `{ message, errors: { field: [..] } }` تلقائي لو الـ request بيطلب JSON (`Accept: application/json`). وفي `bootstrap/app.php` وحّد شكل باقي الأخطاء. فكّر في idempotency keys للعمليات الحساسة (دفع) وإن الـ `PUT`/`DELETE` يكونوا idempotent."
+            ],
+            "en": [
+              "Use correct status codes: 200 OK, 201 Created, 204 No Content, 400 Bad Request, 401 Unauthenticated, 403 Forbidden, 404 Not Found, 409 Conflict, 422 Validation, 429 Too Many Requests, 500 Server error.",
+              "API validation returns 422 with `{ message, errors: { field: [..] } }` automatically when the request wants JSON (`Accept: application/json`). Unify other error shapes in `bootstrap/app.php`. Consider idempotency keys for sensitive actions (payments) and keep `PUT`/`DELETE` idempotent."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// bootstrap/app.php: one JSON shape for model-not-found\n$exceptions->render(function (NotFoundHttpException $e, Request $request) {\n    if ($request->is('api/*')) {\n        return response()->json(['message' => 'Resource not found'], 404);\n    }\n});\n\n// controller\npublic function store(StorePostRequest $request)\n{\n    $post = $request->user()->posts()->create($request->validated());\n\n    return (new PostResource($post))\n        ->response()\n        ->setStatusCode(201)\n        ->header('Location', route('v1.posts.show', $post));\n}\n"
+          },
+          "tip": {
+            "ar": "لو الـ client مبعتش `Accept: application/json` الـ validation هيعمل redirect مش 422.",
+            "en": "If the client omits `Accept: application/json`, validation redirects instead of returning 422."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`JsonResource` بيتحكم في شكل الـ JSON.",
+          "`whenLoaded` يمنع N+1.",
+          "الـ versioning بـ prefix وwhitelist للـ filters/sort.",
+          "status codes صح و 422 للـ validation."
+        ],
+        "en": [
+          "`JsonResource` controls the JSON shape.",
+          "`whenLoaded` avoids N+1.",
+          "Version with a prefix and whitelist filters/sort.",
+          "Correct status codes, 422 for validation."
+        ]
+      },
+      "related": [
+        "laravel-l10",
+        "laravel-l14",
+        "laravel-l06"
+      ],
+      "part": "p6"
+    },
+    {
+      "id": "laravel-c23",
+      "level": "intermediate",
+      "title": {
+        "ar": "معالجة الأخطاء والـ Logging والـ Debugging",
+        "en": "Error handling, logging and debugging"
+      },
+      "intro": {
+        "ar": "الأخطاء هتحصل في production. لازم تعرف تتعامل معاها وتسجّلها وتلاقي سببها بسرعة.",
+        "en": "Errors will happen in production. You must handle them, log them and find the cause fast."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Exception handling",
+            "en": "Exception handling"
+          },
+          "body": {
+            "ar": [
+              "في Laravel 11 بتظبط الـ exceptions في `bootstrap/app.php` جوه `->withExceptions(function (Exceptions $exceptions) { ... })`. `$exceptions->render(fn (Throwable $e, Request $r) => ...)` بيغيّر الرد، و `->report(...)` بيغيّر التسجيل، و `->dontReport([...])` بيتجاهل أنواع.",
+              "تقدر تعمل exception class خاصة بـ method `render()` أو `report()`. ولو الـ request بيطلب JSON، Laravel بيرجّع JSON تلقائياً. و `abort(404)` / `abort_if` / `findOrFail` بترمي HTTP exceptions."
+            ],
+            "en": [
+              "In Laravel 11 you configure exceptions in `bootstrap/app.php` inside `->withExceptions(function (Exceptions $exceptions) { ... })`. `$exceptions->render(fn (Throwable $e, Request $r) => ...)` changes the response, `->report(...)` changes logging and `->dontReport([...])` ignores types.",
+              "You can make a custom exception class with its own `render()` or `report()` method. If the request wants JSON, Laravel returns JSON automatically. `abort(404)`, `abort_if` and `findOrFail` throw HTTP exceptions."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// bootstrap/app.php\n->withExceptions(function (Exceptions $exceptions) {\n    $exceptions->render(function (PaymentFailedException $e, Request $request) {\n        if ($request->expectsJson()) {\n            return response()->json(['message' => $e->getMessage()], 422);\n        }\n        return back()->withErrors(['payment' => $e->getMessage()]);\n    });\n\n    $exceptions->dontReport([InvalidCouponException::class]);\n})\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Logging",
+            "en": "Logging"
+          },
+          "body": {
+            "ar": [
+              "الـ logging مبني على Monolog. بتظبطه في `config/logging.php` بالـ channels: `single`, `daily` (ملف كل يوم)، `stack` (يجمع channels)، `slack`, `stderr` (مفيد في Docker)، `syslog`.",
+              "`Log::info('Order paid', ['order_id' => $id])` والمستويات: debug, info, notice, warning, error, critical, alert, emergency. حط context دايماً بدل ما تدمج الداتا في الرسالة. و `Log::channel('slack')->critical(...)` لقناة محددة. و `Log::withContext([...])` بيضيف context لكل الـ logs في الـ request."
+            ],
+            "en": [
+              "Logging is built on Monolog. Configure it in `config/logging.php` with channels: `single`, `daily` (a file per day), `stack` (combines channels), `slack`, `stderr` (useful in Docker), `syslog`.",
+              "`Log::info('Order paid', ['order_id' => $id])`; levels are debug, info, notice, warning, error, critical, alert, emergency. Always pass context instead of concatenating data into the message. `Log::channel('slack')->critical(...)` targets one channel and `Log::withContext([...])` adds context to every log in the request."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: log levels and a stack channel\nconst levels = ['debug', 'info', 'warning', 'error', 'critical'];\nconst channels = [\n  { name: 'daily', min: 'debug', write: m => console.log('[daily]', m) },\n  { name: 'slack', min: 'error', write: m => console.log('[slack]', m) },\n];\nfunction log(level, message, context = {}) {\n  const line = level.toUpperCase() + ': ' + message + ' ' + JSON.stringify(context);\n  for (const ch of channels) {\n    if (levels.indexOf(level) >= levels.indexOf(ch.min)) ch.write(line);\n  }\n}\nlog('info', 'Order paid', { order_id: 7 });   // [daily] INFO: Order paid {\"order_id\":7}\nlog('error', 'Gateway timeout', { order_id: 8 });\n// [daily] ERROR: Gateway timeout {\"order_id\":8}\n// [slack] ERROR: Gateway timeout {\"order_id\":8}\n",
+            "try": {
+              "ar": "ضيف level بين info و error.",
+              "en": "Add a level between info and error."
+            }
+          },
+          "tip": {
+            "ar": "متسجّلش passwords أو tokens أو بيانات كروت.",
+            "en": "Never log passwords, tokens or card data."
+          }
+        },
+        {
+          "heading": {
+            "ar": "أدوات الـ Debugging",
+            "en": "Debugging tools"
+          },
+          "body": {
+            "ar": [
+              "`dd()` و `dump()` و `ray()` للـ debugging السريع. **Laravel Telescope** بيسجّل requests, queries, jobs, mail, exceptions في الـ local. **Debugbar** بيعرض الـ queries في شريط تحت الصفحة. **Pail** (`php artisan pail`) بيعرض الـ logs live في الـ terminal.",
+              "**Laravel Pulse** بيراقب الـ production (slow queries, slow jobs, usage)، و Sentry/Flare/Bugsnag لتجميع الأخطاء. و `php artisan tinker` للتجارب السريعة على الموديلز."
+            ],
+            "en": [
+              "`dd()`, `dump()` and `ray()` give quick debugging. **Laravel Telescope** records requests, queries, jobs, mail and exceptions locally. **Debugbar** shows queries in a bar under the page. **Pail** (`php artisan pail`) tails logs live in the terminal.",
+              "**Laravel Pulse** monitors production (slow queries, slow jobs, usage), and Sentry/Flare/Bugsnag aggregate errors. `php artisan tinker` is for quick experiments with models."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "php artisan pail --filter=\"PaymentFailed\"\nphp artisan tinker\n>>> User::where('email', 'a@b.com')->first()->orders()->count()\n>>> DB::listen(fn ($q) => dump($q->sql, $q->time));\n"
+          },
+          "tip": {
+            "ar": "لا تسيب Telescope أو `APP_DEBUG=true` شغّالين في production.",
+            "en": "Never leave Telescope or `APP_DEBUG=true` on in production."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ exceptions بتتظبط في `bootstrap/app.php`.",
+          "`render` للرد و `report` للتسجيل.",
+          "الـ logging بـ channels و context.",
+          "Telescope/Pail/Pulse/Sentry للمراقبة."
+        ],
+        "en": [
+          "Exceptions are configured in `bootstrap/app.php`.",
+          "`render` shapes the response, `report` the logging.",
+          "Logging uses channels and context.",
+          "Telescope/Pail/Pulse/Sentry for monitoring."
+        ]
+      },
+      "related": [
+        "laravel-l29",
+        "laravel-l03"
+      ],
+      "part": "p6"
     },
     {
       "id": "laravel-c10",
@@ -1198,7 +2708,105 @@
         "laravel-l21",
         "laravel-l22",
         "laravel-l23"
-      ]
+      ],
+      "part": "p7"
+    },
+    {
+      "id": "laravel-c34",
+      "level": "advanced",
+      "title": {
+        "ar": "أوامر Artisan المخصصة وتطوير الـ Packages",
+        "en": "Custom Artisan commands and building packages"
+      },
+      "intro": {
+        "ar": "لما تحتاج أداة داخلية أو كود قابل لإعادة الاستخدام، بتكتب command أو package، وبتوسّع Laravel بـ macros و custom casts.",
+        "en": "When you need an internal tool or reusable code, you write a command or a package and extend Laravel with macros and custom casts."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Custom Artisan commands",
+            "en": "Custom Artisan commands"
+          },
+          "body": {
+            "ar": [
+              "`php artisan make:command SendDailyReport` بيعمل class فيها `$signature` (الاسم والـ arguments والـ options) و `$description` و `handle()`. من Laravel 11 الـ commands في `app/Console/Commands` بتتسجل تلقائياً.",
+              "جوه `handle()` تستخدم `$this->argument()`, `$this->option()`, `$this->info()`, `$this->error()`, `$this->table()`, `$this->ask()`, `$this->confirm()`, و progress bar بـ `$this->withProgressBar($items, fn ...)`. والـ return `self::SUCCESS` أو `self::FAILURE` (exit code)."
+            ],
+            "en": [
+              "`php artisan make:command SendDailyReport` creates a class with `$signature` (name, arguments, options), `$description` and `handle()`. From Laravel 11 commands in `app/Console/Commands` are registered automatically.",
+              "Inside `handle()` use `$this->argument()`, `$this->option()`, `$this->info()`, `$this->error()`, `$this->table()`, `$this->ask()`, `$this->confirm()` and a progress bar via `$this->withProgressBar($items, fn ...)`. Return `self::SUCCESS` or `self::FAILURE` (exit code)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass PruneInactiveUsers extends Command\n{\n    protected $signature = 'users:prune {days=90 : Inactivity threshold} {--dry-run}';\n    protected $description = 'Delete users inactive for N days';\n\n    public function handle(): int\n    {\n        $query = User::where('last_login_at', '<', now()->subDays((int) $this->argument('days')));\n\n        $count = $query->count();\n        if ($this->option('dry-run')) {\n            $this->info(\"Would delete {$count} users\");\n            return self::SUCCESS;\n        }\n        if (! $this->confirm(\"Delete {$count} users?\")) {\n            return self::FAILURE;\n        }\n        $query->delete();\n        $this->info('Done');\n        return self::SUCCESS;\n    }\n}\n// php artisan users:prune 120 --dry-run\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Macros و Custom casts والـ Traits",
+            "en": "Macros, custom casts and traits"
+          },
+          "body": {
+            "ar": [
+              "الـ **Macro** بيضيف method لـ class مبنية في Laravel (Collection, Str, Request, Builder) من غير ما تورّث: `Collection::macro('toUpper', fn () => $this->map(fn ($v) => strtoupper($v)));` وبتسجّله في service provider.",
+              "الـ **custom cast** بـ `CastsAttributes` (get/set) لتحويل عمود لـ value object (Money). و الـ **trait** زي `HasSlug` بيحط logic مشترك في موديلز كتير، و `boot{TraitName}` method بتتنادى تلقائياً."
+            ],
+            "en": [
+              "A **macro** adds a method to a Laravel built-in class (Collection, Str, Request, Builder) without inheritance: `Collection::macro('toUpper', fn () => $this->map(fn ($v) => strtoupper($v)));`, registered in a service provider.",
+              "A **custom cast** with `CastsAttributes` (get/set) converts a column to a value object (Money). A **trait** like `HasSlug` shares logic across models, and a `boot{TraitName}` method is called automatically."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// AppServiceProvider::boot\nCollection::macro('toUpper', fn () => $this->map(fn ($v) => strtoupper($v)));\ncollect(['a', 'b'])->toUpper();   // ['A', 'B']\n\nclass Money implements CastsAttributes\n{\n    public function get($model, string $key, $value, array $attributes)\n    {\n        return new MoneyValue((int) $value);          // cents -> object\n    }\n\n    public function set($model, string $key, $value, array $attributes)\n    {\n        return $value instanceof MoneyValue ? $value->cents : (int) round($value * 100);\n    }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "إنشاء Package",
+            "en": "Creating a package"
+          },
+          "body": {
+            "ar": [
+              "الـ package هو مجلد composer فيه `composer.json` و `src/` و service provider بيسجّل routes/views/config/migrations: `loadRoutesFrom`, `loadViewsFrom`, `loadMigrationsFrom`, `mergeConfigFrom`, و `publishes([...])` عشان المستخدم ينشر الـ config.",
+              "بيتسجّل تلقائياً عبر `extra.laravel.providers` (package auto-discovery) في الـ composer.json. للتطوير استخدم `Orchestra Testbench` لتشغيل الـ tests بـ Laravel حقيقي، وحمّل الـ package محلياً بـ path repository."
+            ],
+            "en": [
+              "A package is a composer folder with `composer.json`, `src/` and a service provider that registers routes/views/config/migrations: `loadRoutesFrom`, `loadViewsFrom`, `loadMigrationsFrom`, `mergeConfigFrom`, plus `publishes([...])` so users can publish config.",
+              "It is registered automatically through `extra.laravel.providers` (package auto-discovery) in composer.json. For development use `Orchestra Testbench` to run tests inside a real Laravel and load the package locally with a path repository."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// packages/acme/greeter/src/GreeterServiceProvider.php\nclass GreeterServiceProvider extends ServiceProvider\n{\n    public function register(): void\n    {\n        $this->mergeConfigFrom(__DIR__.'/../config/greeter.php', 'greeter');\n        $this->app->singleton(Greeter::class, fn () => new Greeter(config('greeter.name')));\n    }\n\n    public function boot(): void\n    {\n        $this->loadRoutesFrom(__DIR__.'/../routes/web.php');\n        $this->publishes([__DIR__.'/../config/greeter.php' => config_path('greeter.php')], 'greeter-config');\n    }\n}\n// composer.json: \"extra\": { \"laravel\": { \"providers\": [\"Acme\\\\Greeter\\\\GreeterServiceProvider\"] } }\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`$signature` + `handle()` = command جديد.",
+          "macros بتوسّع الـ built-in classes.",
+          "custom cast لـ value objects.",
+          "package = composer + service provider + auto-discovery."
+        ],
+        "en": [
+          "`$signature` plus `handle()` makes a new command.",
+          "Macros extend built-in classes.",
+          "Custom casts for value objects.",
+          "A package is composer plus a service provider plus auto-discovery."
+        ]
+      },
+      "related": [
+        "laravel-l03",
+        "laravel-l22",
+        "laravel-l21"
+      ],
+      "part": "p7"
     },
     {
       "id": "laravel-c11",
@@ -1307,7 +2915,411 @@
       "related": [
         "laravel-l24",
         "laravel-l28"
-      ]
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "laravel-c28",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Queues المتقدمة: Retry و Batch و Horizon",
+        "en": "Advanced queues: retries, batches and Horizon"
+      },
+      "intro": {
+        "ar": "الشغل التقيل بيتعمل في الـ background. في production المهم تعرف إزاي تتعامل مع الفشل والـ retries والـ ordering.",
+        "en": "Heavy work runs in the background. In production what matters is handling failure, retries and ordering."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Job جيد: retries و backoff و timeout",
+            "en": "A solid job: retries, backoff and timeout"
+          },
+          "body": {
+            "ar": [
+              "الـ job لازم يكون **idempotent** لأنه ممكن يتنفّذ أكتر من مرة. الخصائص: `public $tries = 5`, `public $backoff = [10, 60, 300]`, `public $timeout = 120`, `retryUntil()`, و `maxExceptions`.",
+              "`ShouldBeUnique` بيمنع نفس الـ job يتكرر في الطابور. و `WithoutOverlapping` و `RateLimited` middleware بتتحكم في التزامن. و `failed(Throwable $e)` method بتتنفذ لما الـ job يفشل نهائياً، والفاشلين بيتخزنوا في `failed_jobs` وبتعيدهم بـ `queue:retry all`."
+            ],
+            "en": [
+              "A job must be **idempotent** because it may run more than once. Properties: `public $tries = 5`, `public $backoff = [10, 60, 300]`, `public $timeout = 120`, `retryUntil()` and `maxExceptions`.",
+              "`ShouldBeUnique` stops duplicates in the queue, while `WithoutOverlapping` and `RateLimited` middleware control concurrency. A `failed(Throwable $e)` method runs when the job finally fails; failed jobs are stored in `failed_jobs` and replayed with `queue:retry all`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass SyncInvoiceToErp implements ShouldQueue, ShouldBeUnique\n{\n    use Queueable;\n\n    public int $tries = 5;\n    public array $backoff = [10, 60, 300];\n    public int $timeout = 60;\n\n    public function __construct(public Invoice $invoice) {}\n\n    public function uniqueId(): string { return (string) $this->invoice->id; }\n\n    public function middleware(): array\n    {\n        return [new WithoutOverlapping($this->invoice->id)];\n    }\n\n    public function handle(ErpClient $erp): void\n    {\n        $erp->push($this->invoice); // must be safe to run twice\n    }\n\n    public function failed(Throwable $e): void\n    {\n        Log::error('ERP sync failed', ['invoice' => $this->invoice->id]);\n    }\n}\n\nSyncInvoiceToErp::dispatch($invoice)->onQueue('erp')->afterCommit();\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Chains و Batches و Horizon",
+            "en": "Chains, batches and Horizon"
+          },
+          "body": {
+            "ar": [
+              "`Bus::chain([new A, new B, new C])->dispatch()` بينفّذهم بالترتيب ولو واحد فشل الباقي مبيتنفّذش. `Bus::batch([...])->then()->catch()->finally()->dispatch()` بينفّذ مجموعة بالتوازي ومعاه progress (`$batch->progress()`).",
+              "**Horizon** هو dashboard وإدارة للـ Redis queues: workers بـ auto-scaling، metrics، failed jobs. والـ production بيشغّل الـ worker بـ Supervisor أو systemd: `php artisan queue:work --tries=3 --max-time=3600`، وبعد كل deploy `php artisan queue:restart` لأن الـ worker بيحمّل الكود مرة واحدة."
+            ],
+            "en": [
+              "`Bus::chain([new A, new B, new C])->dispatch()` runs them in order and stops if one fails. `Bus::batch([...])->then()->catch()->finally()->dispatch()` runs a group in parallel with progress (`$batch->progress()`).",
+              "**Horizon** is a dashboard and manager for Redis queues: auto-scaling workers, metrics, failed jobs. In production run workers under Supervisor or systemd: `php artisan queue:work --tries=3 --max-time=3600`, and run `php artisan queue:restart` after every deploy because the worker loads code once."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: retry with backoff, then the failed() hook\nconst backoff = [10, 60, 300];\nlet attempts = 0;\nfunction handle() { attempts++; if (attempts < 3) throw new Error('ERP down'); return 'synced'; }\nfunction runJob(tries) {\n  for (let n = 1; n <= tries; n++) {\n    try { return n + ': ' + handle(); }\n    catch (e) { console.log('attempt ' + n + ' failed, retry in ' + backoff[n - 1] + 's'); }\n  }\n  return 'moved to failed_jobs';\n}\nconsole.log(runJob(5));\n// attempt 1 failed, retry in 10s\n// attempt 2 failed, retry in 60s\n// 3: synced\n",
+            "try": {
+              "ar": "خلّي tries = 2 وشوف النتيجة.",
+              "en": "Set tries = 2 and see the result."
+            }
+          },
+          "tip": {
+            "ar": "لما تعدّل الكود فاكر `queue:restart`، وإلا الـ worker بيشتغل بالكود القديم.",
+            "en": "After changing code, remember `queue:restart`, or workers keep running old code."
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختيار الـ driver والـ patterns",
+            "en": "Picking a driver and patterns"
+          },
+          "body": {
+            "ar": [
+              "`QUEUE_CONNECTION`: `sync` (للتجربة، بينفّذ فوراً)، `database` (بسيط وافتراضي في 11)، `redis` (أسرع، الأنسب مع Horizon)، `sqs`. استخدم queues متعددة (`high`, `default`, `low`) و `--queue=high,default`.",
+              "استخدم `afterCommit()` عشان الـ job ميتبعتش قبل ما الـ transaction تتعمل commit، ومرّر الـ id بدل object ضخم (الـ `SerializesModels` بيعمل re-fetch). و Outbox pattern للأحداث الحرجة."
+            ],
+            "en": [
+              "`QUEUE_CONNECTION`: `sync` (for testing, runs immediately), `database` (simple, default in 11), `redis` (faster, best with Horizon), `sqs`. Use several queues (`high`, `default`, `low`) and `--queue=high,default`.",
+              "Use `afterCommit()` so a job is not dispatched before the transaction commits, and pass ids instead of huge objects (`SerializesModels` re-fetches). Use the outbox pattern for critical events."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "php artisan queue:work redis --queue=high,default --tries=3 --max-time=3600\nphp artisan queue:failed\nphp artisan queue:retry all\nphp artisan queue:restart       # after each deploy\nphp artisan horizon             # dashboard-managed workers\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ job لازم يكون idempotent.",
+          "`tries` + `backoff` + `timeout` + `failed()`.",
+          "chains بالترتيب و batches بالتوازي.",
+          "Horizon + Supervisor + `queue:restart` في الـ deploy."
+        ],
+        "en": [
+          "Jobs must be idempotent.",
+          "`tries` + `backoff` + `timeout` + `failed()`.",
+          "Chains run in order, batches in parallel.",
+          "Horizon + Supervisor + `queue:restart` on deploy."
+        ]
+      },
+      "related": [
+        "laravel-l28",
+        "laravel-l24"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "laravel-c26",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Mail والـ Notifications",
+        "en": "Mail and notifications"
+      },
+      "intro": {
+        "ar": "إرسال الإيميلات والإشعارات من أكتر الـ features اللي بتتطلب في أي مشروع. Laravel بيخليها declarative.",
+        "en": "Sending emails and notifications is a feature almost every project needs, and Laravel makes it declarative."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Mailables",
+            "en": "Mailables"
+          },
+          "body": {
+            "ar": [
+              "الـ mailable هو class بتعمله بـ `php artisan make:mail OrderShipped`. جواه `envelope()` للـ subject و `content()` للـ view (Blade أو markdown) و `attachments()`. بتبعته بـ `Mail::to($user)->send(new OrderShipped($order))`.",
+              "الـ drivers في `MAIL_MAILER`: `smtp`, `ses`, `postmark`, `resend`, `log` (يكتب في اللوج للتجربة), `array` للـ tests. الأفضل `->queue()` بدل `send()` عشان الـ request ميستناش الـ SMTP."
+            ],
+            "en": [
+              "A mailable is a class made with `php artisan make:mail OrderShipped`. It has `envelope()` for the subject, `content()` for the view (Blade or markdown) and `attachments()`. Send it with `Mail::to($user)->send(new OrderShipped($order))`.",
+              "Drivers are set in `MAIL_MAILER`: `smtp`, `ses`, `postmark`, `resend`, `log` (writes to the log for testing), `array` for tests. Prefer `->queue()` over `send()` so the request does not wait for SMTP."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass OrderShipped extends Mailable implements ShouldQueue\n{\n    use Queueable, SerializesModels;\n\n    public function __construct(public Order $order) {}\n\n    public function envelope(): Envelope\n    {\n        return new Envelope(subject: \"Order #{$this->order->id} shipped\");\n    }\n\n    public function content(): Content\n    {\n        return new Content(markdown: 'mail.orders.shipped');\n    }\n}\n\nMail::to($order->user)->send(new OrderShipped($order)); // queued automatically\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Notifications",
+            "en": "Notifications"
+          },
+          "body": {
+            "ar": [
+              "الـ notification بتبعت نفس الرسالة على أكتر من channel: `mail`, `database`, `broadcast`, `slack`, `vonage` (SMS). `php artisan make:notification InvoicePaid` و `via()` بتحدد الـ channels و `toMail()` / `toArray()` بتبني الرسالة.",
+              "بتبعتها بـ `$user->notify(new InvoicePaid($invoice))` (الموديل لازم `Notifiable`) أو `Notification::send($users, ...)`. notifications الـ `database` بتتخزن وبتقراها `$user->unreadNotifications` و `markAsRead()`."
+            ],
+            "en": [
+              "A notification sends one message over several channels: `mail`, `database`, `broadcast`, `slack`, `vonage` (SMS). `php artisan make:notification InvoicePaid`; `via()` picks channels and `toMail()` / `toArray()` build the message.",
+              "Send with `$user->notify(new InvoicePaid($invoice))` (the model needs `Notifiable`) or `Notification::send($users, ...)`. `database` notifications are stored and read with `$user->unreadNotifications` and `markAsRead()`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass InvoicePaid extends Notification implements ShouldQueue\n{\n    use Queueable;\n\n    public function __construct(public Invoice $invoice) {}\n\n    public function via(object $notifiable): array\n    {\n        return $notifiable->prefers_sms ? ['vonage', 'database'] : ['mail', 'database'];\n    }\n\n    public function toMail(object $notifiable): MailMessage\n    {\n        return (new MailMessage)\n            ->subject('Invoice paid')\n            ->line(\"Invoice #{$this->invoice->id} was paid.\")\n            ->action('View invoice', url(\"/invoices/{$this->invoice->id}\"));\n    }\n\n    public function toArray(object $notifiable): array\n    {\n        return ['invoice_id' => $this->invoice->id];\n    }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختبار الإرسال والـ Localization",
+            "en": "Previewing and faking"
+          },
+          "body": {
+            "ar": [
+              "للتجربة اللوكال استخدم `MAIL_MAILER=log` أو Mailpit/Mailtrap. تقدر ترجّع الـ mailable من route وتشوف شكله في المتصفح: `return new OrderShipped($order);`.",
+              "في الـ tests: `Mail::fake()` و `Mail::assertSent(OrderShipped::class)` و `Notification::fake()` و `Notification::assertSentTo($user, InvoicePaid::class)` من غير ما يتبعت حاجة فعلاً. وحط `afterCommit` عشان الإيميل ميتبعتش قبل ما الـ transaction تخلص."
+            ],
+            "en": [
+              "Locally use `MAIL_MAILER=log` or Mailpit/Mailtrap. You can return a mailable from a route to preview it in the browser: `return new OrderShipped($order);`.",
+              "In tests: `Mail::fake()`, `Mail::assertSent(OrderShipped::class)`, `Notification::fake()` and `Notification::assertSentTo($user, InvoicePaid::class)` send nothing for real. Use `afterCommit` so mail is not sent before the transaction finishes."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nit('emails the customer when an order ships', function () {\n    Mail::fake();\n    $order = Order::factory()->create();\n\n    $order->markShipped();\n\n    Mail::assertQueued(OrderShipped::class, fn ($m) => $m->hasTo($order->user->email));\n});\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "mailable class لكل إيميل، و `queue()` أحسن.",
+          "notifications = channels متعددة (mail, database, SMS).",
+          "`Notifiable` و `notify()`.",
+          "`Mail::fake()` و `Notification::fake()` في الـ tests."
+        ],
+        "en": [
+          "One mailable class per email; prefer `queue()`.",
+          "Notifications fan out to channels (mail, database, SMS).",
+          "`Notifiable` and `notify()`.",
+          "`Mail::fake()` and `Notification::fake()` in tests."
+        ]
+      },
+      "related": [
+        "laravel-l24",
+        "laravel-l28",
+        "laravel-l30"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "laravel-c27",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Storage والـ HTTP Client",
+        "en": "Storage and the HTTP client"
+      },
+      "intro": {
+        "ar": "التطبيق بيتعامل مع ملفات وخدمات خارجية. Laravel بيوحّد التعامل مع الاتنين.",
+        "en": "Apps deal with files and external services. Laravel gives a unified API for both."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Filesystem والـ disks",
+            "en": "The filesystem and disks"
+          },
+          "body": {
+            "ar": [
+              "الـ `Storage` facade بتتعامل مع disks معرّفة في `config/filesystems.php`: `local` (private في `storage/app/private`)، `public` (متاح بـ `storage:link`)، `s3`. نفس الكود يشتغل على أي disk.",
+              "`Storage::put('a.txt', 'x')`, `get`, `exists`, `delete`, `copy`, `move`, `files`, `url`, `download`, `Storage::disk('s3')->put(...)`. و `temporaryUrl($path, now()->addMinutes(10))` للملفات الخاصة على S3. و `Storage::fake('public')` في الـ tests."
+            ],
+            "en": [
+              "The `Storage` facade works with disks defined in `config/filesystems.php`: `local` (private, in `storage/app/private`), `public` (exposed via `storage:link`) and `s3`. The same code works on any disk.",
+              "`Storage::put('a.txt', 'x')`, `get`, `exists`, `delete`, `copy`, `move`, `files`, `url`, `download`, `Storage::disk('s3')->put(...)`. `temporaryUrl($path, now()->addMinutes(10))` serves private S3 files and `Storage::fake('public')` is for tests."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nStorage::disk('s3')->put(\"invoices/{$order->id}.pdf\", $pdfBinary);\n\n$url = Storage::disk('s3')->temporaryUrl(\n    \"invoices/{$order->id}.pdf\", now()->addMinutes(15)\n);\n\nreturn Storage::disk('local')->download('reports/monthly.csv', 'report.csv');\n"
+          },
+          "tip": {
+            "ar": "الملفات الحساسة على disk خاص ورابط مؤقت، مش `public`.",
+            "en": "Keep sensitive files on a private disk with temporary URLs, not on `public`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ HTTP Client",
+            "en": "The HTTP client"
+          },
+          "body": {
+            "ar": [
+              "الـ `Http` facade فوق Guzzle: `Http::withToken($t)->acceptJson()->timeout(5)->retry(3, 200)->get($url, ['q' => 'x'])`. الـ response فيه `->json()`, `->status()`, `->successful()`, `->failed()`, `->throw()` (يرمي exception لو 4xx/5xx).",
+              "`Http::pool(fn ($pool) => [...])` بيبعت requests بالتوازي. و `Http::baseUrl()` و `withHeaders()` و `asForm()` و `attach()` للملفات. دايماً حط `timeout` و `retry` لأن الخدمات الخارجية بتقع."
+            ],
+            "en": [
+              "The `Http` facade wraps Guzzle: `Http::withToken($t)->acceptJson()->timeout(5)->retry(3, 200)->get($url, ['q' => 'x'])`. The response has `->json()`, `->status()`, `->successful()`, `->failed()` and `->throw()` (throws on 4xx/5xx).",
+              "`Http::pool(fn ($pool) => [...])` sends requests in parallel. Also `Http::baseUrl()`, `withHeaders()`, `asForm()` and `attach()` for files. Always set `timeout` and `retry`, because external services fail."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$response = Http::baseUrl('https://api.example.com')\n    ->withToken(config('services.example.key'))\n    ->timeout(5)\n    ->retry(3, 200, throw: false)\n    ->get('/v1/rates', ['base' => 'USD']);\n\nif ($response->failed()) {\n    Log::warning('Rates API failed', ['status' => $response->status()]);\n    return Cache::get('rates:last');\n}\nreturn $response->json('rates.EGP');\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Http::fake في الـ tests",
+            "en": "Faking HTTP in tests"
+          },
+          "body": {
+            "ar": [
+              "مفيش test بيكلّم API حقيقي. `Http::fake(['api.example.com/*' => Http::response(['rates' => ['EGP' => 50]], 200)])` بيرد بداتا ثابتة. و `Http::assertSent(fn ($req) => $req->url() === ...)` بيتأكد إن الطلب اتبعت. و `Http::preventStrayRequests()` بيفشّل أي طلب مش متفكّر."
+            ],
+            "en": [
+              "Tests must never hit a real API. `Http::fake(['api.example.com/*' => Http::response(['rates' => ['EGP' => 50]], 200)])` returns fixed data. `Http::assertSent(fn ($req) => $req->url() === ...)` verifies the request and `Http::preventStrayRequests()` fails any unexpected call."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a fake HTTP layer with retry\nconst calls = [];\nlet attempt = 0;\nasync function fakeFetch(url) {\n  calls.push(url);\n  attempt++;\n  if (attempt < 3) return { ok: false, status: 503 };\n  return { ok: true, status: 200, json: { rates: { EGP: 50 } } };\n}\nasync function getWithRetry(url, times) {\n  for (let i = 1; i <= times; i++) {\n    const res = await fakeFetch(url);\n    if (res.ok) return res.json;\n    console.log('attempt ' + i + ' failed with ' + res.status);\n  }\n  throw new Error('gave up');\n}\nconsole.log(await getWithRetry('/v1/rates', 3));\n// attempt 1 failed with 503\n// attempt 2 failed with 503\n// { rates: { EGP: 50 } }\nconsole.log(calls.length); // 3\n",
+            "try": {
+              "ar": "قلّل times لـ 2 وشوف الـ error.",
+              "en": "Lower times to 2 and watch the error."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`Storage` بيوحّد local/public/s3.",
+          "ملفات خاصة + temporaryUrl.",
+          "`Http` فوق Guzzle: timeout + retry + throw.",
+          "`Http::fake` و `Storage::fake` في الـ tests."
+        ],
+        "en": [
+          "`Storage` unifies local/public/s3.",
+          "Private files plus temporaryUrl.",
+          "`Http` on Guzzle: timeout, retry, throw.",
+          "`Http::fake` and `Storage::fake` in tests."
+        ]
+      },
+      "related": [
+        "laravel-l30",
+        "laravel-l08"
+      ],
+      "part": "p8"
+    },
+    {
+      "id": "laravel-c29",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Broadcasting والـ Real-time",
+        "en": "Broadcasting and real-time"
+      },
+      "intro": {
+        "ar": "لما تحتاج الـ UI يتحدّث لحظياً (chat, notifications, live dashboards) بتستخدم WebSockets عن طريق broadcasting.",
+        "en": "When the UI must update instantly (chat, notifications, live dashboards) you use WebSockets via broadcasting."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الفكرة والمكونات",
+            "en": "The idea and the pieces"
+          },
+          "body": {
+            "ar": [
+              "الـ server بيعمل event ويعمله **broadcast** عبر queue لـ WebSocket server، والـ browser متصل بيه بـ **Laravel Echo** (JS) وبيسمع على channel.",
+              "الـ WebSocket server ممكن يكون **Reverb** (الرسمي، first-party من Laravel 11)، أو Pusher/Ably (خدمات)، أو Soketi. الـ event بيطبّق `ShouldBroadcast` وبيحدد `broadcastOn()` و `broadcastAs()` و `broadcastWith()`."
+            ],
+            "en": [
+              "The server fires an event and **broadcasts** it through a queue to a WebSocket server; the browser is connected with **Laravel Echo** (JS) and listens on a channel.",
+              "The WebSocket server can be **Reverb** (official, first-party since Laravel 11), Pusher/Ably (hosted) or Soketi. The event implements `ShouldBroadcast` and defines `broadcastOn()`, `broadcastAs()` and `broadcastWith()`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass MessageSent implements ShouldBroadcast\n{\n    use Dispatchable, InteractsWithSockets, SerializesModels;\n\n    public function __construct(public Message $message) {}\n\n    public function broadcastOn(): array\n    {\n        return [new PrivateChannel(\"chat.{$this->message->room_id}\")];\n    }\n\n    public function broadcastWith(): array\n    {\n        return ['id' => $this->message->id, 'body' => $this->message->body];\n    }\n}\n\nMessageSent::dispatch($message);   // or broadcast(new MessageSent($m))->toOthers();\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Channels والـ Authorization",
+            "en": "Channels and authorization"
+          },
+          "body": {
+            "ar": [
+              "`Channel` عام للكل، `PrivateChannel` للمستخدمين المصرّح لهم، `PresenceChannel` بيعرّفك مين متصل. التصريح في `routes/channels.php`: `Broadcast::channel('chat.{roomId}', fn ($user, $roomId) => $user->rooms()->whereKey($roomId)->exists());`.",
+              "في الـ JS: `Echo.private('chat.5').listen('MessageSent', e => ...)`. وللـ presence `Echo.join('room.1').here().joining().leaving()`. و `Broadcast::routes()` (أو `withBroadcasting` في bootstrap/app.php في 11) بيفتح endpoint الـ auth."
+            ],
+            "en": [
+              "A public `Channel` is open to everyone, `PrivateChannel` needs authorization and `PresenceChannel` also tells who is connected. Authorize in `routes/channels.php`: `Broadcast::channel('chat.{roomId}', fn ($user, $roomId) => $user->rooms()->whereKey($roomId)->exists());`.",
+              "In JS: `Echo.private('chat.5').listen('MessageSent', e => ...)`. For presence `Echo.join('room.1').here().joining().leaving()`. `Broadcast::routes()` (or `withBroadcasting` in bootstrap/app.php in 11) exposes the auth endpoint."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// resources/js/echo.js\nimport Echo from 'laravel-echo';\nimport Pusher from 'pusher-js';\nwindow.Pusher = Pusher;\n\nwindow.Echo = new Echo({\n  broadcaster: 'reverb',\n  key: import.meta.env.VITE_REVERB_APP_KEY,\n  wsHost: import.meta.env.VITE_REVERB_HOST,\n  wsPort: import.meta.env.VITE_REVERB_PORT,\n  forceTLS: false,\n});\n\nEcho.private('chat.5').listen('MessageSent', (e) => {\n  console.log('new message:', e.body);\n});\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "نموذج ذهني وبدائل",
+            "en": "A mental model and alternatives"
+          },
+          "body": {
+            "ar": [
+              "الـ broadcasting فعلياً pub/sub: كل channel هو topic، والـ server بيعمل publish، والـ clients subscribers. شغّل `php artisan reverb:start` وخلّي الـ queue worker شغّال لأن الـ broadcast بيتم في الـ queue.",
+              "لو محتاج بس إشعارات في اتجاه واحد (server → client) فـ SSE أبسط. وللـ UI التفاعلي بدون JS كتير Livewire بيدعم الـ events المباشرة بـ Echo."
+            ],
+            "en": [
+              "Broadcasting is really pub/sub: each channel is a topic, the server publishes and clients subscribe. Run `php artisan reverb:start` and keep a queue worker running, because the broadcast is sent through the queue.",
+              "If you only need one-way updates (server to client) SSE is simpler. For interactive UI with little JS, Livewire can listen to Echo events directly."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: pub/sub with private-channel authorization\nconst channels = new Map();\nconst rooms = { 5: ['ali', 'sara'] };\nfunction subscribe(user, channel, cb) {\n  const roomId = channel.split('.')[1];\n  if (!rooms[roomId].includes(user)) { console.log(user + ' denied on ' + channel); return; }\n  if (!channels.has(channel)) channels.set(channel, []);\n  channels.get(channel).push({ user, cb });\n}\nfunction broadcast(channel, payload) {\n  (channels.get(channel) || []).forEach(s => s.cb(payload));\n}\nsubscribe('ali', 'chat.5', m => console.log('ali got: ' + m.body));\nsubscribe('omar', 'chat.5', m => console.log('omar got: ' + m.body)); // denied\nbroadcast('chat.5', { body: 'Hello' });\n// omar denied on chat.5\n// ali got: Hello\n",
+            "try": {
+              "ar": "ضيف omar للـ room 5.",
+              "en": "Add omar to room 5."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "broadcasting = event → queue → WebSocket server → Echo.",
+          "Reverb هو الـ server الرسمي.",
+          "Private/Presence channels محتاجة authorization.",
+          "شغّل الـ queue worker والـ reverb."
+        ],
+        "en": [
+          "Broadcasting = event, queue, WebSocket server, Echo.",
+          "Reverb is the official server.",
+          "Private/Presence channels need authorization.",
+          "Run the queue worker and Reverb."
+        ]
+      },
+      "related": [
+        "laravel-l24",
+        "laravel-l28"
+      ],
+      "part": "p8"
     },
     {
       "id": "laravel-c12",
@@ -1444,7 +3456,425 @@
         "laravel-l29",
         "laravel-l30",
         "laravel-l14"
-      ]
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "laravel-c30",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Testing بـ Pest: Feature و Unit و الـ Fakes",
+        "en": "Testing with Pest: feature, unit and fakes"
+      },
+      "intro": {
+        "ar": "الـ tests هي اللي بتخليك تعدّل الكود بثقة. Laravel 11/12 جاي بـ Pest كخيار افتراضي فوق PHPUnit.",
+        "en": "Tests let you change code with confidence. Laravel 11/12 offers Pest by default on top of PHPUnit."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Feature tests و HTTP tests",
+            "en": "Feature and HTTP tests"
+          },
+          "body": {
+            "ar": [
+              "الـ Feature test بيعمل request حقيقي على التطبيق من غير browser: `$this->get('/posts')`, `postJson('/api/posts', [...])`, `actingAs($user)`. وبتفحص بـ `assertStatus(201)`, `assertJson`, `assertJsonPath`, `assertRedirect`, `assertSee`, `assertDatabaseHas('posts', [...])`, `assertValidationErrors`.",
+              "`RefreshDatabase` trait بيعمل migrate ويلف كل test في transaction (أو sqlite in-memory) فكل test يبدأ من داتابيز نضيفة. استخدم factories للداتا مش seeders كبيرة."
+            ],
+            "en": [
+              "A feature test sends a real request to the app without a browser: `$this->get('/posts')`, `postJson('/api/posts', [...])`, `actingAs($user)`. Assert with `assertStatus(201)`, `assertJson`, `assertJsonPath`, `assertRedirect`, `assertSee`, `assertDatabaseHas('posts', [...])` and `assertValidationErrors`.",
+              "The `RefreshDatabase` trait migrates and wraps each test in a transaction (or uses in-memory sqlite) so every test starts clean. Use factories for data, not big seeders."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nuse App\\Models\\{User, Post};\n\nuses(Illuminate\\Foundation\\Testing\\RefreshDatabase::class);\n\nit('lets a user create a post', function () {\n    $user = User::factory()->create();\n\n    $this->actingAs($user)\n        ->postJson('/api/posts', ['title' => 'Hello', 'body' => 'World'])\n        ->assertCreated()\n        ->assertJsonPath('data.title', 'Hello');\n\n    $this->assertDatabaseHas('posts', ['title' => 'Hello', 'user_id' => $user->id]);\n});\n\nit('rejects an empty title', function () {\n    $this->actingAs(User::factory()->create())\n        ->postJson('/api/posts', ['body' => 'x'])\n        ->assertUnprocessable()\n        ->assertJsonValidationErrors('title');\n});\n\nit('forbids editing other users posts', function () {\n    $post = Post::factory()->create();\n    $this->actingAs(User::factory()->create())\n        ->putJson(\"/api/posts/{$post->id}\", ['title' => 'x'])\n        ->assertForbidden();\n});\n"
+          },
+          "tip": {
+            "ar": "اختبر الـ happy path + validation + authorization على الأقل.",
+            "en": "Test at least the happy path, validation and authorization."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Fakes والـ Mocking",
+            "en": "Fakes and mocking"
+          },
+          "body": {
+            "ar": [
+              "الـ facades بتدعم fakes: `Queue::fake()`, `Mail::fake()`, `Event::fake()`, `Notification::fake()`, `Storage::fake()`, `Http::fake()`, `Bus::fake()`. بتتأكد إن حاجة حصلت من غير ما تتنفّذ فعلاً: `Queue::assertPushed(ProcessOrder::class)`.",
+              "للـ dependencies الخاصة بيك استخدم الـ container: `$this->mock(PaymentGateway::class, fn ($m) => $m->shouldReceive('charge')->once()->andReturn(true))`. وده سبب إن الـ dependency injection بيسهّل الـ testing. `travel()`/`freezeTime()` للتحكم في الوقت."
+            ],
+            "en": [
+              "Facades support fakes: `Queue::fake()`, `Mail::fake()`, `Event::fake()`, `Notification::fake()`, `Storage::fake()`, `Http::fake()`, `Bus::fake()`. They let you assert something happened without really doing it: `Queue::assertPushed(ProcessOrder::class)`.",
+              "For your own dependencies use the container: `$this->mock(PaymentGateway::class, fn ($m) => $m->shouldReceive('charge')->once()->andReturn(true))`. This is why dependency injection makes testing easy. `travel()`/`freezeTime()` control time."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: swap a real dependency for a fake, then assert on it\nclass FakeGateway {\n  charges = [];\n  charge(amount) { this.charges.push(amount); return true; }\n}\nfunction checkout(gateway, cart) {\n  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);\n  return gateway.charge(total) ? 'paid ' + total : 'failed';\n}\nconst gateway = new FakeGateway();\nconsole.log(checkout(gateway, [{ price: 50, qty: 2 }, { price: 25, qty: 1 }])); // paid 125\nconsole.log(gateway.charges);            // [ 125 ]\nconsole.log(gateway.charges.length === 1); // true (assertCalledOnce)\n",
+            "try": {
+              "ar": "زوّد item وشوف المبلغ.",
+              "en": "Add an item and check the amount."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Unit tests و Pest features و CI",
+            "en": "Unit tests, Pest features and CI"
+          },
+          "body": {
+            "ar": [
+              "الـ Unit test بيختبر class واحدة من غير boot للـ framework (سريع). Pest بيدّيك syntax مختصر: `it()`, `test()`, `expect($x)->toBe(5)->toBeInt()`, `beforeEach`, `dataset` لتجربة قيم كتير، و `describe` للتجميع.",
+              "شغّل `php artisan test --parallel` للسرعة و `--coverage` للـ coverage. و `php artisan test --filter=name`. حط الـ tests في CI (GitHub Actions) على كل PR، مع Pint للـ code style وLarastan/PHPStan للـ static analysis."
+            ],
+            "en": [
+              "A unit test checks one class without booting the framework (fast). Pest gives short syntax: `it()`, `test()`, `expect($x)->toBe(5)->toBeInt()`, `beforeEach`, `dataset` for many values and `describe` for grouping.",
+              "Run `php artisan test --parallel` for speed and `--coverage` for coverage; `php artisan test --filter=name` runs one test. Run tests in CI (GitHub Actions) on every PR, together with Pint for style and Larastan/PHPStan for static analysis."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\ndataset('totals', [\n    'no discount'   => [100, 0, 100],\n    'ten percent'   => [100, 10, 90],\n    'full discount' => [100, 100, 0],\n]);\n\nit('applies discount', function (int $price, int $percent, int $expected) {\n    expect((new PriceCalculator)->apply($price, $percent))->toBe($expected);\n})->with('totals');\n\n// CLI\n// php artisan test --parallel --coverage --min=80\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Feature tests بـ `actingAs` و `postJson` و `assertDatabaseHas`.",
+          "`RefreshDatabase` + factories.",
+          "Fakes للـ Queue/Mail/Http/Storage.",
+          "Pest + parallel + CI."
+        ],
+        "en": [
+          "Feature tests with `actingAs`, `postJson`, `assertDatabaseHas`.",
+          "`RefreshDatabase` plus factories.",
+          "Fakes for Queue/Mail/Http/Storage.",
+          "Pest, parallel runs and CI."
+        ]
+      },
+      "related": [
+        "laravel-l30",
+        "laravel-l21"
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "laravel-c31",
+      "level": "advanced",
+      "title": {
+        "ar": "الأداء المتقدم: Octane والـ Cache والـ Indexing",
+        "en": "Advanced performance: Octane, caching and indexing"
+      },
+      "intro": {
+        "ar": "أغلب بطء Laravel سببه الداتابيز، مش الـ framework. لازم تقيس الأول وتحسّن بترتيب الأثر.",
+        "en": "Most Laravel slowness comes from the database, not the framework. Measure first, then optimise in order of impact."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Query و الـ indexes",
+            "en": "Queries and indexes"
+          },
+          "body": {
+            "ar": [
+              "ابدأ بالأكبر أثراً: (1) N+1 → `with()`. (2) indexes على أعمدة `where` و `order by` و الـ foreign keys. (3) اختار الأعمدة اللي محتاجها بس `select('id','name')`. (4) paginate بدل `all()`. (5) `chunk`/`lazy` للكميات الكبيرة.",
+              "استخدم `EXPLAIN` عشان تشوف هل الـ query بتستخدم index. الـ composite index الترتيب فيه مهم (الأعمدة اللي بتتفلتر بـ `=` الأول). و `Model::preventLazyLoading()` و Telescope/Debugbar لاكتشاف المشاكل."
+            ],
+            "en": [
+              "Start with the biggest wins: (1) N+1 solved with `with()`. (2) Indexes on `where`, `order by` and foreign-key columns. (3) Select only needed columns `select('id','name')`. (4) paginate instead of `all()`. (5) `chunk`/`lazy` for large volumes.",
+              "Use `EXPLAIN` to see whether a query uses an index. Column order matters in a composite index (equality columns first). `Model::preventLazyLoading()` and Telescope/Debugbar reveal problems."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// Migration: index what you filter and sort by\n$table->index(['status', 'created_at']);   // WHERE status = ? ORDER BY created_at\n\n// Bad: loads everything, N+1 on author\n$posts = Post::all();\nforeach ($posts as $p) { echo $p->author->name; }\n\n// Good\n$posts = Post::select('id', 'title', 'user_id')\n    ->with('author:id,name')\n    ->latest()\n    ->paginate(20);\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Caching بعمق",
+            "en": "Caching in depth"
+          },
+          "body": {
+            "ar": [
+              "`Cache::remember('stats', 600, fn () => expensiveQuery())` هو الأكتر استخداماً. و `rememberForever`, `Cache::forget`, `Cache::tags(['posts'])->flush()` (مع Redis/Memcached), `Cache::lock('name', 10)->get(fn () => ...)` لمنع تنفيذ متزامن.",
+              "استراتيجية الـ invalidation: امسح الـ key لما الداتا تتغير (في Observer أو Event). حذّر من cache stampede (مفاتيح كتير تنتهي مرة واحدة): استخدم `Cache::flexible` (stale-while-revalidate في 11.x) أو locks. والـ response cache و `Cache-Control`/ETag للـ HTTP."
+            ],
+            "en": [
+              "`Cache::remember('stats', 600, fn () => expensiveQuery())` is the most used. Also `rememberForever`, `Cache::forget`, `Cache::tags(['posts'])->flush()` (Redis/Memcached) and `Cache::lock('name', 10)->get(fn () => ...)` to prevent concurrent runs.",
+              "Invalidation strategy: delete the key when data changes (in an Observer or Event). Beware of cache stampede (many keys expiring together): use `Cache::flexible` (stale-while-revalidate in 11.x) or locks. Also HTTP caching with `Cache-Control`/ETag."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: Cache::remember with TTL\nconst store = new Map();\nfunction remember(key, ttl, now, compute) {\n  const hit = store.get(key);\n  if (hit && hit.expires > now) { console.log('HIT  ' + key); return hit.value; }\n  console.log('MISS ' + key);\n  const value = compute();\n  store.set(key, { value, expires: now + ttl });\n  return value;\n}\nconst stats = () => ({ users: 1200 });\nremember('stats', 600, 0, stats);     // MISS stats\nremember('stats', 600, 100, stats);   // HIT  stats\nremember('stats', 600, 700, stats);   // MISS stats (expired)\n",
+            "try": {
+              "ar": "غيّر الـ ttl لـ 50 وشوف.",
+              "en": "Change ttl to 50 and see."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Octane والـ production tuning",
+            "en": "Octane and production tuning"
+          },
+          "body": {
+            "ar": [
+              "**Octane** بيشغّل التطبيق في الميموري على Swoole أو RoadRunner أو FrankenPHP: الـ framework بيعمل boot مرة واحدة والـ requests بتتخدم من غير re-boot، فبتزيد السرعة جداً. الثمن: لازم تتجنب الـ state اللي بيتسرّب بين requests (singletons, static properties) وتحذّر من memory leaks.",
+              "كمان: OPcache (+ preload) مفعّل، `composer install --optimize-autoloader --no-dev`، `php artisan optimize`، Redis للـ cache/session/queue، CDN للـ assets، و queue للشغل التقيل."
+            ],
+            "en": [
+              "**Octane** runs the app in memory on Swoole, RoadRunner or FrankenPHP: the framework boots once and requests are served without re-booting, which is much faster. The cost: you must avoid state leaking between requests (singletons, static properties) and watch for memory leaks.",
+              "Also: OPcache enabled (plus preload), `composer install --optimize-autoloader --no-dev`, `php artisan optimize`, Redis for cache/session/queue, a CDN for assets and queues for heavy work."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "composer require laravel/octane\nphp artisan octane:install --server=frankenphp\nphp artisan octane:start --workers=4 --max-requests=500\n\n# production build\ncomposer install --no-dev --optimize-autoloader\nphp artisan optimize\n"
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"Octane بيعمل boot مرة واحدة، فمفيش state في static/singleton\".",
+            "en": "Interview line: \"Octane boots once, so keep no per-request state in statics/singletons\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "N+1 + indexes + select محدد هم أكبر مكسب.",
+          "`Cache::remember` و tags و locks.",
+          "احذر cache stampede.",
+          "Octane بيسرّع لكن محتاج حذر من الـ state."
+        ],
+        "en": [
+          "N+1, indexes and specific selects are the biggest wins.",
+          "`Cache::remember`, tags and locks.",
+          "Beware of cache stampede.",
+          "Octane is fast but needs care with state."
+        ]
+      },
+      "related": [
+        "laravel-l29",
+        "laravel-l14"
+      ],
+      "part": "p9"
+    },
+    {
+      "id": "laravel-c32",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Deployment والـ Production",
+        "en": "Deployment and production"
+      },
+      "intro": {
+        "ar": "كتابة الكود نص الشغل؛ نشره بأمان وبدون downtime هو النص التاني.",
+        "en": "Writing code is half the job; deploying it safely with no downtime is the other half."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قائمة الـ production",
+            "en": "The production checklist"
+          },
+          "body": {
+            "ar": [
+              "- `APP_ENV=production` و `APP_DEBUG=false` و `APP_KEY` ثابت.",
+              "- الـ web server (Nginx/Apache) بيشاور على `public/` بس، ومحدش يوصل لـ `.env`.",
+              "- `composer install --no-dev --optimize-autoloader` ثم `php artisan optimize`.",
+              "- `php artisan migrate --force` (الـ `--force` ضروري في production).",
+              "- `php artisan storage:link` و صلاحيات `storage/` و `bootstrap/cache/` للـ web user.",
+              "- HTTPS إجباري، و queue worker (Supervisor)، و cron entry للـ scheduler: `* * * * * php /path/artisan schedule:run`."
+            ],
+            "en": [
+              "- `APP_ENV=production`, `APP_DEBUG=false` and a stable `APP_KEY`.",
+              "- Nginx/Apache points to `public/` only, and nobody can reach `.env`.",
+              "- `composer install --no-dev --optimize-autoloader` then `php artisan optimize`.",
+              "- `php artisan migrate --force` (`--force` is required in production).",
+              "- `php artisan storage:link` and write permissions on `storage/` and `bootstrap/cache/` for the web user.",
+              "- Force HTTPS, run the queue worker (Supervisor) and add a cron entry for the scheduler: `* * * * * php /path/artisan schedule:run`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# typical deploy script\ngit pull origin main\ncomposer install --no-dev --optimize-autoloader\nnpm ci && npm run build\nphp artisan migrate --force\nphp artisan optimize\nphp artisan queue:restart\nphp artisan up\n"
+          },
+          "tip": {
+            "ar": "شغّل `php artisan down` قبل الـ migration لو فيها تغيير خطير، و`up` بعدها.",
+            "en": "Run `php artisan down` before risky migrations and `up` afterwards."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Zero-downtime والـ Docker والـ CI/CD",
+            "en": "Zero-downtime, Docker and CI/CD"
+          },
+          "body": {
+            "ar": [
+              "الـ zero-downtime بيتم بـ releases folders: بتبني نسخة جديدة في فولدر جانبي وبعدين بتبدّل symlink `current` (Envoyer/Deployer/Forge). الـ migrations لازم تكون backward-compatible (expand/contract): ضيف column قبل ما الكود يستخدمه، وامسح القديم في release لاحق.",
+              "الخيارات: **Forge** (سيرفرات VPS), **Vapor** (serverless AWS), **Laravel Cloud**, أو Docker + Kubernetes/ECS. **Sail** هو Docker للتطوير المحلي. الـ CI: GitHub Actions بيشغّل tests + Pint + build image، وبعدها deploy."
+            ],
+            "en": [
+              "Zero-downtime uses release folders: build the new version in a side folder, then switch the `current` symlink (Envoyer/Deployer/Forge). Migrations must be backward-compatible (expand/contract): add a column before code uses it and remove the old one in a later release.",
+              "Options: **Forge** (VPS servers), **Vapor** (serverless AWS), **Laravel Cloud**, or Docker with Kubernetes/ECS. **Sail** is Docker for local development. CI: GitHub Actions runs tests, Pint and builds the image, then deploys."
+            ]
+          },
+          "example": {
+            "lang": "yaml",
+            "runnable": false,
+            "code": "# .github/workflows/ci.yml\nname: CI\non: [pull_request]\njobs:\n  test:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: actions/checkout@v4\n      - uses: shivammathur/setup-php@v2\n        with: { php-version: '8.3' }\n      - run: composer install --no-interaction --prefer-dist\n      - run: cp .env.example .env && php artisan key:generate\n      - run: php artisan test --parallel\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Scheduler والـ Maintenance",
+            "en": "Scheduler and maintenance"
+          },
+          "body": {
+            "ar": [
+              "الـ scheduler بيخليك تعرّف كل الـ cron jobs في الكود: في Laravel 11 في `routes/console.php`: `Schedule::command('reports:daily')->dailyAt('02:00')->onOneServer()->withoutOverlapping();`. محتاج سطر cron واحد بس يشغّل `schedule:run` كل دقيقة.",
+              "`onOneServer()` (مع cache مشترك) عشان لو فيه أكتر من server، و `runInBackground()` و `emailOutputOnFailure()` و `pingOnSuccess()` للمراقبة. وراقب الـ logs والـ backups (spatie/laravel-backup) وحدّث الـ dependencies بانتظام (`composer audit`)."
+            ],
+            "en": [
+              "The scheduler lets you define cron jobs in code; in Laravel 11 in `routes/console.php`: `Schedule::command('reports:daily')->dailyAt('02:00')->onOneServer()->withoutOverlapping();`. You only need one cron line that runs `schedule:run` every minute.",
+              "`onOneServer()` (with a shared cache) is for multi-server setups; `runInBackground()`, `emailOutputOnFailure()` and `pingOnSuccess()` help monitoring. Also watch logs and backups (spatie/laravel-backup) and update dependencies regularly (`composer audit`)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// routes/console.php\nuse Illuminate\\Support\\Facades\\Schedule;\n\nSchedule::command('reports:daily')->dailyAt('02:00')->onOneServer()->withoutOverlapping();\nSchedule::job(new PruneExpiredTokens)->hourly();\nSchedule::call(fn () => DB::table('sessions')->where('last_activity', '<', now()->subDays(7)->timestamp)->delete())\n    ->daily();\nSchedule::command('model:prune')->daily();\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`optimize` + `migrate --force` + `queue:restart` في كل deploy.",
+          "web root = `public/` و`APP_DEBUG=false`.",
+          "zero-downtime بـ symlink releases و migrations متوافقة.",
+          "scheduler بـ cron واحد و `onOneServer`."
+        ],
+        "en": [
+          "`optimize`, `migrate --force`, `queue:restart` on every deploy.",
+          "Web root = `public/` and `APP_DEBUG=false`.",
+          "Zero-downtime with symlinked releases and compatible migrations.",
+          "One cron line for the scheduler plus `onOneServer`."
+        ]
+      },
+      "related": [
+        "laravel-l05",
+        "laravel-l28",
+        "laravel-l29"
+      ],
+      "part": "p10"
+    },
+    {
+      "id": "laravel-c33",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Livewire والـ Inertia والـ Ecosystem",
+        "en": "Livewire, Inertia and the ecosystem"
+      },
+      "intro": {
+        "ar": "Laravel مش بس framework؛ حواليه ecosystem كبير. لازم تعرف إمتى تختار Blade أو Livewire أو Inertia، وإيه الأدوات الجاهزة.",
+        "en": "Laravel is more than a framework; it has a large ecosystem. Know when to pick Blade, Livewire or Inertia and which tools exist."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Livewire",
+            "en": "Livewire"
+          },
+          "body": {
+            "ar": [
+              "**Livewire** بيخليك تبني UI تفاعلي بـ PHP و Blade من غير ما تكتب JS: الـ component هو PHP class + Blade view. الـ properties العامة بتتربط بالـ inputs بـ `wire:model`، والـ actions بـ `wire:click`. كل تفاعل بيبعت request للسيرفر وبيرجّع HTML متغيّر بس (diff).",
+              "ممتاز للـ dashboards و الفورمز و الـ CRUD لفريق بيعرف PHP. الـ `wire:model.live` للتحديث لحظي، و `#[Validate]` للـ validation، و Alpine.js للتفاعل الخفيف على العميل."
+            ],
+            "en": [
+              "**Livewire** lets you build interactive UI with PHP and Blade without writing JS: a component is a PHP class plus a Blade view. Public properties bind to inputs with `wire:model` and actions with `wire:click`. Each interaction sends a request to the server and the changed HTML (a diff) comes back.",
+              "Great for dashboards, forms and CRUD in a PHP-oriented team. `wire:model.live` updates instantly, `#[Validate]` validates, and Alpine.js handles light client-side behaviour."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// app/Livewire/Counter.php\nclass Counter extends Component\n{\n    public int $count = 0;\n\n    public function increment(): void { $this->count++; }\n\n    public function render() { return view('livewire.counter'); }\n}\n// resources/views/livewire/counter.blade.php\n// <div>\n//   <button wire:click=\"increment\">+</button>\n//   <span>{{ $count }}</span>\n// </div>\n// usage: <livewire:counter />\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Inertia",
+            "en": "Inertia"
+          },
+          "body": {
+            "ar": [
+              "**Inertia** بيربط Laravel بـ React/Vue/Svelte من غير API منفصل: الـ controller بيرجّع `Inertia::render('Posts/Index', ['posts' => $posts])` والـ frontend page component بيستقبلها كـ props. الـ routing والـ auth والـ validation كلهم في Laravel، والـ navigation بدون reload كامل.",
+              "بتاخد SPA experience بدون ما تعمل REST API وتدير الـ tokens. لو عندك mobile app أو عملاء تانيين لازم API حقيقي (Sanctum + Resources)."
+            ],
+            "en": [
+              "**Inertia** connects Laravel to React/Vue/Svelte without a separate API: the controller returns `Inertia::render('Posts/Index', ['posts' => $posts])` and the frontend page component receives them as props. Routing, auth and validation stay in Laravel, and navigation happens without full page reloads.",
+              "You get SPA feel without building a REST API and managing tokens. If you have a mobile app or other clients you still need a real API (Sanctum plus Resources)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// controller\npublic function index()\n{\n    return Inertia::render('Posts/Index', [\n        'posts' => PostResource::collection(Post::latest()->paginate(10)),\n        'filters' => request()->only('search'),\n    ]);\n}\n// resources/js/Pages/Posts/Index.jsx\n// export default function Index({ posts }) {\n//   return <ul>{posts.data.map(p => <li key={p.id}>{p.title}</li>)}</ul>;\n// }\n"
+          },
+          "tip": {
+            "ar": "الاختيار: Blade للمحتوى، Livewire لو فريقك PHP، Inertia لو فريقك React/Vue، API لو فيه clients كتير.",
+            "en": "Choose: Blade for content sites, Livewire for PHP teams, Inertia for React/Vue teams, a real API when there are many clients."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Ecosystem",
+            "en": "The ecosystem"
+          },
+          "body": {
+            "ar": [
+              "أدوات رسمية: **Sail** (Docker), **Forge/Vapor/Cloud** (hosting), **Horizon** (queues), **Telescope** (debug), **Pulse** (monitoring), **Pennant** (feature flags), **Scout** (search مع Meilisearch/Algolia), **Cashier** (Stripe/Paddle billing), **Socialite**, **Reverb**, **Pint** (code style), **Pail**, **Folio**/**Volt**.",
+              "من المجتمع: **spatie** packages (permission, media-library, activitylog, query-builder, backup)، **Filament** (admin panels سريعة)، **Nova** (admin رسمي مدفوع)، **Livewire Flux**، **Lighthouse** (GraphQL)."
+            ],
+            "en": [
+              "Official tools: **Sail** (Docker), **Forge/Vapor/Cloud** (hosting), **Horizon** (queues), **Telescope** (debug), **Pulse** (monitoring), **Pennant** (feature flags), **Scout** (search with Meilisearch/Algolia), **Cashier** (Stripe/Paddle billing), **Socialite**, **Reverb**, **Pint** (code style), **Pail**, **Folio**/**Volt**.",
+              "From the community: **spatie** packages (permission, media-library, activitylog, query-builder, backup), **Filament** (fast admin panels), **Nova** (paid official admin), **Livewire Flux**, **Lighthouse** (GraphQL)."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "composer require laravel/scout          # full-text search\ncomposer require laravel/cashier        # subscriptions\ncomposer require spatie/laravel-permission\ncomposer require filament/filament      # admin panel\ncomposer require --dev laravel/pint     # ./vendor/bin/pint\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Livewire = UI تفاعلي بـ PHP.",
+          "Inertia = React/Vue من غير API منفصل.",
+          "اختار حسب الفريق والـ clients.",
+          "اعرف الـ official packages (Horizon, Scout, Cashier, Pennant...)."
+        ],
+        "en": [
+          "Livewire = interactive UI in PHP.",
+          "Inertia = React/Vue without a separate API.",
+          "Choose by team and clients.",
+          "Know the official packages (Horizon, Scout, Cashier, Pennant...)."
+        ]
+      },
+      "related": [
+        "laravel-l01",
+        "laravel-l11"
+      ],
+      "part": "p10"
     }
   ]
 }
