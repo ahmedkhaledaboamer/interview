@@ -1,0 +1,788 @@
+[
+  {
+    "id": "laravel-ch01",
+    "track": "laravel",
+    "kind": "code",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Collections",
+      "en": "Collections"
+    },
+    "title": {
+      "ar": "Collection صغيرة بـ chaining",
+      "en": "A tiny chainable Collection"
+    },
+    "prompt": {
+      "ar": [
+        "اعمل نسخة صغيرة من `Illuminate\\Support\\Collection`. الـ class اسمها `Collection implements Countable` والـ constructor و `make()` و `all()` موجودين.",
+        "كل method بترجع Collection **جديدة** (immutable) — عمرها ما تعدّل الـ object الأصلي:",
+        "- `map(callable $fn)` — الـ callback بياخد `($value, $key)` والـ keys بتفضل زي ما هي.",
+        "- `filter(?callable $fn = null)` — بتحافظ على الـ keys زي Laravel؛ من غير callback بتشيل القيم الـ falsy.",
+        "- `values()` — تعيد الترقيم من 0. و `pluck(string $key)` — list بقيمة الـ key ده من كل item.",
+        "- `sum(?string $key = null): int|float` و `count(): int`.",
+        "- `groupBy(string $key)` — Collection الـ values بتاعتها Collections. و `toArray()` بتحوّل أي Collection متداخلة لـ array.",
+        "- `Collection::make([1, 2, 3, 4])->filter(fn($x) => $x % 2 === 0)->values()->all()` ← `[2, 4]`",
+        "- `Collection::make($orders)->filter(fn($o) => $o['status'] === 'paid')->sum('total')` ← `150`"
+      ],
+      "en": [
+        "Build a mini `Illuminate\\Support\\Collection`. The class is `Collection implements Countable`; the constructor, `make()` and `all()` are given.",
+        "Every method returns a **new** Collection (immutable) — never modify the original:",
+        "- `map(callable $fn)` — the callback receives `($value, $key)`; keys are preserved.",
+        "- `filter(?callable $fn = null)` — preserves keys like Laravel; with no callback it drops falsy values.",
+        "- `values()` re-indexes from 0; `pluck(string $key)` returns a list of that key from each item.",
+        "- `sum(?string $key = null): int|float` and `count(): int`.",
+        "- `groupBy(string $key)` returns a Collection whose values are Collections; `toArray()` converts nested Collections back to arrays.",
+        "- `Collection::make([1, 2, 3, 4])->filter(fn($x) => $x % 2 === 0)->values()->all()` → `[2, 4]`",
+        "- `Collection::make($orders)->filter(fn($o) => $o['status'] === 'paid')->sum('total')` → `150`"
+      ]
+    },
+    "starter": "<?php\n\nclass Collection implements Countable\n{\n    private array $items;\n\n    public function __construct(array $items = [])\n    {\n        $this->items = $items;\n    }\n\n    public static function make(array $items = []): static\n    {\n        return new static($items);\n    }\n\n    public function all(): array\n    {\n        return $this->items;\n    }\n\n    public function map(callable $fn): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function filter(?callable $fn = null): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function values(): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function pluck(string $key): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function sum(?string $key = null): int|float\n    {\n        // TODO\n        return 0;\n    }\n\n    public function groupBy(string $key): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function count(): int\n    {\n        // TODO\n        return 0;\n    }\n\n    public function toArray(): array\n    {\n        // TODO\n        return $this->items;\n    }\n}\n",
+    "solution": "<?php\n\nclass Collection implements Countable\n{\n    private array $items;\n\n    public function __construct(array $items = [])\n    {\n        $this->items = $items;\n    }\n\n    public static function make(array $items = []): static\n    {\n        return new static($items);\n    }\n\n    public function all(): array\n    {\n        return $this->items;\n    }\n\n    public function map(callable $fn): static\n    {\n        $out = [];\n        foreach ($this->items as $key => $value) {\n            $out[$key] = $fn($value, $key);\n        }\n\n        return new static($out);\n    }\n\n    public function filter(?callable $fn = null): static\n    {\n        $kept = $fn === null\n            ? array_filter($this->items)\n            : array_filter($this->items, $fn, ARRAY_FILTER_USE_BOTH);\n\n        return new static($kept);\n    }\n\n    public function values(): static\n    {\n        return new static(array_values($this->items));\n    }\n\n    public function pluck(string $key): static\n    {\n        return new static(array_column($this->items, $key));\n    }\n\n    public function sum(?string $key = null): int|float\n    {\n        return array_sum($key === null ? $this->items : array_column($this->items, $key));\n    }\n\n    public function groupBy(string $key): static\n    {\n        $groups = [];\n        foreach ($this->items as $item) {\n            $groups[$item[$key]][] = $item;\n        }\n\n        return new static(array_map(fn(array $group) => new static($group), $groups));\n    }\n\n    public function count(): int\n    {\n        return count($this->items);\n    }\n\n    public function toArray(): array\n    {\n        return array_map(fn($value) => $value instanceof self ? $value->toArray() : $value, $this->items);\n    }\n}\n",
+    "tests": [
+      {
+        "name": "map returns a new Collection",
+        "code": "$c = Collection::make([1, 2, 3]);\n$d = $c->map(fn($x) => $x * 10);\nassert_eq($d->all(), [10, 20, 30]);\nassert_eq($c->all(), [1, 2, 3]);\nassert_true($d !== $c, 'map must return a new instance');"
+      },
+      {
+        "name": "map passes the key and keeps keys",
+        "code": "$c = Collection::make(['a' => 1, 'b' => 2])->map(fn($v, $k) => $k . $v);\nassert_eq($c->all(), ['a' => 'a1', 'b' => 'b2']);"
+      },
+      {
+        "name": "filter keeps keys, values() reindexes",
+        "code": "$c = Collection::make([1, 2, 3, 4]);\n$even = $c->filter(fn($x) => $x % 2 === 0);\nassert_eq($even->all(), [1 => 2, 3 => 4]);\nassert_eq($even->values()->all(), [2, 4]);\nassert_eq($c->all(), [1, 2, 3, 4]);"
+      },
+      {
+        "name": "filter() without callback drops falsy",
+        "code": "assert_eq(Collection::make([0, 1, '', null, 'a', false])->filter()->values()->all(), [1, 'a']);"
+      },
+      {
+        "name": "pluck and sum",
+        "code": "$users = [['name' => 'Ali', 'age' => 30], ['name' => 'Mona', 'age' => 25]];\nassert_eq(Collection::make($users)->pluck('name')->all(), ['Ali', 'Mona']);\nassert_eq(Collection::make($users)->sum('age'), 55);\nassert_eq(Collection::make([1.5, 2.5])->sum(), 4.0);\nassert_eq(Collection::make([])->sum(), 0);"
+      },
+      {
+        "name": "groupBy returns nested Collections",
+        "code": "$orders = [\n    ['id' => 1, 'status' => 'paid'],\n    ['id' => 2, 'status' => 'pending'],\n    ['id' => 3, 'status' => 'paid'],\n];\n$g = Collection::make($orders)->groupBy('status');\nassert_true($g->all()['paid'] instanceof Collection, 'groups must be Collections');\nassert_eq($g->toArray(), [\n    'paid' => [['id' => 1, 'status' => 'paid'], ['id' => 3, 'status' => 'paid']],\n    'pending' => [['id' => 2, 'status' => 'pending']],\n]);"
+      },
+      {
+        "name": "full chain + Countable",
+        "code": "$orders = [\n    ['status' => 'paid', 'total' => 100],\n    ['status' => 'refunded', 'total' => 40],\n    ['status' => 'paid', 'total' => 50],\n];\n$paid = Collection::make($orders)->filter(fn($o) => $o['status'] === 'paid');\nassert_eq($paid->sum('total'), 150);\nassert_eq(count($paid), 2);\nassert_eq(Collection::make($orders)->count(), 3);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "كل method بتعمل شغلها على `$this->items` وترجع `new static(...)` — متعدلش `$this->items` أبداً.",
+        "الـ PHP functions بتعمل أغلب الشغل: `array_filter` (مع `ARRAY_FILTER_USE_BOTH` عشان الـ key)، `array_values`، `array_column`، `array_sum`.",
+        "في `map` لف بـ `foreach ($this->items as $k => $v) $out[$k] = $fn($v, $k);`. في `groupBy` اعمل `$groups[$item[$key]][] = $item` وبعدين حوّل كل group لـ `new static($group)`."
+      ],
+      "en": [
+        "Each method works on `$this->items` and returns `new static(...)` — never assign to `$this->items`.",
+        "Native functions do most of the work: `array_filter` (with `ARRAY_FILTER_USE_BOTH` for the key), `array_values`, `array_column`, `array_sum`.",
+        "For `map`, loop `foreach ($this->items as $k => $v) $out[$k] = $fn($v, $k);`. For `groupBy`, do `$groups[$item[$key]][] = $item`, then wrap each group in `new static($group)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ immutability هي اللي بتخلي الـ chaining آمن: `$paid = $orders->filter(...)` مبيبوظش `$orders` اللي ممكن حد تاني بيستخدمه.",
+        "`new static` (مش `new self`) بيخلي أي subclass زي Eloquent `Collection` ترجع من نفس نوعها — late static binding.",
+        "`filter` في Laravel بيحافظ على الـ keys (عشان كده محتاج `values()` كتير)، و`array_sum([])` بترجع `0` int — دقة الأنواع دي مهمة لأن `===`.",
+        "`implements Countable` بيخلي `count($collection)` تشتغل. Laravel كمان بيعمل `IteratorAggregate` و `ArrayAccess` و `JsonSerializable`.",
+        "الغلط الشائع: `$this->items = array_map(...); return $this;` — شغال في أول test بس بيكسر أي حد ماسك الـ collection الأصلية.",
+        "**سؤال متابعة:** إيه الفرق بين `Collection` و `LazyCollection`؟ وإمتى `each` أحسن من `map`؟"
+      ],
+      "en": [
+        "Immutability is what makes chaining safe: `$paid = $orders->filter(...)` doesn't corrupt `$orders`, which someone else may still hold.",
+        "`new static` (not `new self`) lets subclasses such as Eloquent's `Collection` return their own type — late static binding.",
+        "Laravel's `filter` preserves keys (hence frequent `values()` calls), and `array_sum([])` returns int `0` — type precision matters under `===`.",
+        "`implements Countable` makes `count($collection)` work; Laravel also implements `IteratorAggregate`, `ArrayAccess` and `JsonSerializable`.",
+        "Common mistake: `$this->items = array_map(...); return $this;` — passes a naive test but breaks anyone holding the original collection.",
+        "**Follow-up:** `Collection` vs `LazyCollection`? When is `each` preferable to `map`?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل method O(n)",
+      "en": "Each method O(n)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "laravel-ch02",
+    "track": "laravel",
+    "kind": "code",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Validation",
+      "en": "Validation"
+    },
+    "title": {
+      "ar": "Validator للـ rules زي Laravel",
+      "en": "Laravel-style rules validator"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `validate(array $data, array $rules): array` اللي بتاخد rules زي `['email' => 'required|email', 'password' => 'required|min:8']` وترجع الـ errors.",
+        "الناتج: `field => [messages]` للـ fields اللي فيها errors بس، بترتيب الـ `$rules`، والرسايل بترتيب الـ rules. لو كله تمام رجّع `[]`.",
+        "الـ field بيعتبر **فاضي** لو مش موجود أو `null` أو string فاضي بعد `trim`.",
+        "- `required` — لو فاضي: `\"The {field} field is required.\"` ووقف باقي الـ rules للـ field ده.",
+        "- لو الـ field فاضي ومش required، اتجاهل باقي الـ rules بتاعته.",
+        "- `email` — شكل `x@y.z`: `\"The {field} must be a valid email address.\"`",
+        "- `min:N` / `max:N` — للـ strings الطول، للـ int/float القيمة. الرسايل: `\"The {field} must be at least N characters.\"` و `\"The {field} may not be greater than N characters.\"` (للأرقام من غير ` characters`).",
+        "- `in:a,b,c` — `\"The selected {field} is invalid.\"`",
+        "- أي rule تانية: ارمي `InvalidArgumentException`.",
+        "- `validate(['email' => 'nope'], ['email' => 'required|email'])` ← `['email' => ['The email must be a valid email address.']]`"
+      ],
+      "en": [
+        "Write `validate(array $data, array $rules): array` taking rules like `['email' => 'required|email', 'password' => 'required|min:8']` and returning the errors.",
+        "The result maps `field => [messages]` only for failing fields, in `$rules` order, with messages in rule order. If everything passes return `[]`.",
+        "A field is **empty** if it is missing, `null`, or a string that is empty after `trim`.",
+        "- `required` — when empty: `\"The {field} field is required.\"` and stop checking that field.",
+        "- if a field is empty and not required, skip its other rules.",
+        "- `email` — shape `x@y.z`: `\"The {field} must be a valid email address.\"`",
+        "- `min:N` / `max:N` — string length for strings, the value for int/float. Messages: `\"The {field} must be at least N characters.\"` and `\"The {field} may not be greater than N characters.\"` (numbers: without ` characters`).",
+        "- `in:a,b,c` — `\"The selected {field} is invalid.\"`",
+        "- any other rule: throw `InvalidArgumentException`.",
+        "- `validate(['email' => 'nope'], ['email' => 'required|email'])` → `['email' => ['The email must be a valid email address.']]`"
+      ]
+    },
+    "starter": "<?php\n\nfunction validate(array $data, array $rules): array\n{\n    // TODO: explode('|', ...) the rules, explode(':', ...) each rule's parameter\n    return [];\n}\n",
+    "solution": "<?php\n\nfunction ruleSize(mixed $value): int|float\n{\n    return is_int($value) || is_float($value) ? $value : strlen((string) $value);\n}\n\nfunction ruleMessage(string $field, string $name, ?string $param, mixed $value): string\n{\n    $unit = is_int($value) || is_float($value) ? '' : ' characters';\n\n    return match ($name) {\n        'required' => \"The {$field} field is required.\",\n        'email' => \"The {$field} must be a valid email address.\",\n        'min' => \"The {$field} must be at least {$param}{$unit}.\",\n        'max' => \"The {$field} may not be greater than {$param}{$unit}.\",\n        'in' => \"The selected {$field} is invalid.\",\n    };\n}\n\nfunction validate(array $data, array $rules): array\n{\n    $errors = [];\n    foreach ($rules as $field => $ruleString) {\n        $value = $data[$field] ?? null;\n        $empty = $value === null || (is_string($value) && trim($value) === '');\n\n        foreach (explode('|', $ruleString) as $rule) {\n            [$name, $param] = array_pad(explode(':', $rule, 2), 2, null);\n\n            $fails = match ($name) {\n                'required' => $empty,\n                'email' => !$empty && preg_match('/^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$/', (string) $value) !== 1,\n                'min' => !$empty && ruleSize($value) < (int) $param,\n                'max' => !$empty && ruleSize($value) > (int) $param,\n                'in' => !$empty && !in_array((string) $value, explode(',', (string) $param), true),\n                default => throw new InvalidArgumentException(\"Unknown rule: {$name}\"),\n            };\n\n            if ($fails) {\n                $errors[$field][] = ruleMessage($field, $name, $param, $value);\n                if ($name === 'required') {\n                    break;\n                }\n            }\n        }\n    }\n\n    return $errors;\n}\n",
+    "tests": [
+      {
+        "name": "valid data → []",
+        "code": "$errors = validate(\n    ['email' => 'ali@example.com', 'password' => 'secret123'],\n    ['email' => 'required|email', 'password' => 'required|min:8']\n);\nassert_eq($errors, []);"
+      },
+      {
+        "name": "required stops other rules",
+        "code": "assert_eq(validate([], ['email' => 'required|email']), ['email' => ['The email field is required.']]);\nassert_eq(validate(['email' => '   '], ['email' => 'required|email']), ['email' => ['The email field is required.']]);"
+      },
+      {
+        "name": "email + string min",
+        "code": "$errors = validate(\n    ['email' => 'nope', 'password' => '123'],\n    ['email' => 'required|email', 'password' => 'required|min:8']\n);\nassert_eq($errors, [\n    'email' => ['The email must be a valid email address.'],\n    'password' => ['The password must be at least 8 characters.'],\n]);"
+      },
+      {
+        "name": "numeric min / max use the value",
+        "code": "assert_eq(validate(['age' => 15], ['age' => 'min:18|max:99']), ['age' => ['The age must be at least 18.']]);\nassert_eq(validate(['age' => 120], ['age' => 'min:18|max:99']), ['age' => ['The age may not be greater than 99.']]);\nassert_eq(validate(['age' => 30], ['age' => 'min:18|max:99']), []);"
+      },
+      {
+        "name": "string max",
+        "code": "assert_eq(validate(['code' => 'ABCDEFG'], ['code' => 'max:5']), ['code' => ['The code may not be greater than 5 characters.']]);"
+      },
+      {
+        "name": "optional empty field is skipped",
+        "code": "assert_eq(validate([], ['nickname' => 'min:3']), []);\nassert_eq(validate(['nickname' => ''], ['nickname' => 'min:3|in:a,b']), []);"
+      },
+      {
+        "name": "several errors on one field, in rule order",
+        "code": "assert_eq(validate(['username' => 'ab'], ['username' => 'min:3|in:admin,root']), [\n    'username' => ['The username must be at least 3 characters.', 'The selected username is invalid.'],\n]);\nassert_eq(validate(['role' => 'root'], ['role' => 'in:admin,root']), []);"
+      },
+      {
+        "name": "unknown rule throws",
+        "code": "assert_throws(InvalidArgumentException::class, fn() => validate(['x' => 'y'], ['x' => 'required|uuid']));"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "لف على الـ `$rules`، ولكل field قسّم الـ string بـ `explode('|', ...)`، وكل rule بـ `explode(':', $rule, 2)` عشان تفصل الاسم عن الـ parameter.",
+        "احسب `$empty` مرة واحدة لكل field. `required` بتفشل لو `$empty` وتعمل `break`؛ وباقي الـ rules تفشل بس لو **مش** `$empty`.",
+        "`match ($name)` بيرجع bool لكل rule، و`default => throw new InvalidArgumentException(...)`. لـ min/max اعمل helper بيرجع `strlen` للـ strings والقيمة للأرقام."
+      ],
+      "en": [
+        "Loop over `$rules`; for each field split with `explode('|', ...)` and each rule with `explode(':', $rule, 2)` to separate name and parameter.",
+        "Compute `$empty` once per field. `required` fails when `$empty` and `break`s; every other rule can only fail when **not** `$empty`.",
+        "A `match ($name)` returns a bool per rule, with `default => throw new InvalidArgumentException(...)`. For min/max add a helper returning `strlen` for strings and the value for numbers."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده تقريباً اللي بيعمله `Validator` في Laravel: parse للـ rule string، وبعدين كل rule ليها check ورسالة. الـ `match` بيخلي إضافة rule جديدة سطر واحد.",
+        "فكرة إن الـ field الفاضي غير الـ required بيتعدّى هي اللي بتخلي `'nickname' => 'min:3'` يعني \"لو بعته لازم يبقى 3 حروف على الأقل\" — نفس سلوك Laravel (عكس `sometimes`/`nullable` في تفاصيل أكتر).",
+        "`min`/`max` معناهم بيختلف حسب النوع: طول للـ string وقيمة للرقم — ودي بالظبط حاجة Laravel بيعملها بـ `getSize()`.",
+        "خلي بالك من `explode(':', $rule, 2)` بالـ limit — عشان rule زي `regex:/a:b/` متتقسمش غلط. و`array_pad` بيحمي من `Undefined array key 1` في rules من غير parameter.",
+        "**سؤال متابعة:** إزاي تضيف custom rule كـ class (`Rule` object)؟ وإيه فايدة `bail`؟"
+      ],
+      "en": [
+        "This is roughly what Laravel's `Validator` does: parse the rule string, then each rule has a check and a message. `match` makes adding a rule a one-liner.",
+        "Skipping empty non-required fields is what makes `'nickname' => 'min:3'` mean \"if sent, at least 3 chars\" — matching Laravel (with `sometimes`/`nullable` refining it further).",
+        "`min`/`max` depend on type: length for strings, value for numbers — exactly what Laravel's `getSize()` does.",
+        "Note the limit in `explode(':', $rule, 2)` so a rule like `regex:/a:b/` isn't split wrongly, and `array_pad` avoids `Undefined array key 1` for rules without a parameter.",
+        "**Follow-up:** how would you support custom rule objects? What does `bail` do?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(عدد الـ rules)",
+      "en": "Time O(total number of rules)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "laravel-ch03",
+    "track": "laravel",
+    "kind": "code",
+    "level": "easy",
+    "lang": "php",
+    "topic": {
+      "ar": "Routing",
+      "en": "Routing"
+    },
+    "title": {
+      "ar": "Route matcher بـ {id} و {slug?}",
+      "en": "Route matcher with {id} and {slug?}"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `matchRoute(string $pattern, string $path): ?array` زي الـ Router في Laravel:",
+        "- قسّم الاتنين على `/` وتجاهل الـ segments الفاضية (فالـ trailing slash مش فارق).",
+        "- `{name}` بيمسك segment واحد إجباري. `{name?}` اختياري (هيكون في الآخر بس) ولو مش موجود قيمته `null`.",
+        "- الـ segments الثابتة لازم تتطابق بالظبط. لو فيه segments زيادة في الـ path أو أي اختلاف ← `null`.",
+        "- الـ params بترجع strings زي ما هي. route ثابت بيطابق ← `[]` (مش `null`).",
+        "واكتب كمان `findRoute(array $routes, string $path): ?array` — `$routes` شكلها `['name' => 'pattern']`؛ رجّع `['name' => ..., 'params' => [...]]` لأول route يطابق، أو `null`.",
+        "- `matchRoute('/posts/{id}/{slug?}', '/posts/7')` ← `['id' => '7', 'slug' => null]`",
+        "- `matchRoute('/users/{id}', '/users/1/edit')` ← `null`",
+        "- `matchRoute('/about', '/about/')` ← `[]`"
+      ],
+      "en": [
+        "Write `matchRoute(string $pattern, string $path): ?array`, like Laravel's router:",
+        "- split both on `/` and ignore empty segments (so a trailing slash doesn't matter);",
+        "- `{name}` captures one required segment; `{name?}` is optional (only at the end) and is `null` when absent;",
+        "- static segments must match exactly; extra path segments or any mismatch → `null`;",
+        "- params are returned as strings. A matching static route returns `[]` (not `null`).",
+        "Also write `findRoute(array $routes, string $path): ?array` — `$routes` is `['name' => 'pattern']`; return `['name' => ..., 'params' => [...]]` for the first match, or `null`.",
+        "- `matchRoute('/posts/{id}/{slug?}', '/posts/7')` → `['id' => '7', 'slug' => null]`",
+        "- `matchRoute('/users/{id}', '/users/1/edit')` → `null`",
+        "- `matchRoute('/about', '/about/')` → `[]`"
+      ]
+    },
+    "starter": "<?php\n\nfunction matchRoute(string $pattern, string $path): ?array\n{\n    // TODO\n    return null;\n}\n\nfunction findRoute(array $routes, string $path): ?array\n{\n    // TODO\n    return null;\n}\n",
+    "solution": "<?php\n\nfunction routeSegments(string $uri): array\n{\n    return array_values(array_filter(explode('/', $uri), fn(string $s): bool => $s !== ''));\n}\n\nfunction matchRoute(string $pattern, string $path): ?array\n{\n    $patternParts = routeSegments($pattern);\n    $pathParts = routeSegments($path);\n    if (count($pathParts) > count($patternParts)) {\n        return null;\n    }\n\n    $params = [];\n    foreach ($patternParts as $i => $part) {\n        if (preg_match('/^\\{(\\w+)(\\?)?\\}$/', $part, $m)) {\n            $optional = ($m[2] ?? '') === '?';\n            if (isset($pathParts[$i])) {\n                $params[$m[1]] = $pathParts[$i];\n            } elseif ($optional) {\n                $params[$m[1]] = null;\n            } else {\n                return null;\n            }\n            continue;\n        }\n\n        if (($pathParts[$i] ?? null) !== $part) {\n            return null;\n        }\n    }\n\n    return $params;\n}\n\nfunction findRoute(array $routes, string $path): ?array\n{\n    foreach ($routes as $name => $pattern) {\n        $params = matchRoute($pattern, $path);\n        if ($params !== null) {\n            return ['name' => $name, 'params' => $params];\n        }\n    }\n\n    return null;\n}\n",
+    "tests": [
+      {
+        "name": "/users/{id} matches /users/42",
+        "code": "assert_eq(matchRoute('/users/{id}', '/users/42'), ['id' => '42']);"
+      },
+      {
+        "name": "optional {slug?} present and missing",
+        "code": "assert_eq(matchRoute('/posts/{id}/{slug?}', '/posts/7/hello-world'), ['id' => '7', 'slug' => 'hello-world']);\nassert_eq(matchRoute('/posts/{id}/{slug?}', '/posts/7'), ['id' => '7', 'slug' => null]);"
+      },
+      {
+        "name": "mismatches return null",
+        "code": "assert_eq(matchRoute('/users/{id}', '/users'), null);\nassert_eq(matchRoute('/users/{id}', '/users/1/edit'), null);\nassert_eq(matchRoute('/users/{id}', '/admins/1'), null);"
+      },
+      {
+        "name": "static routes return [] not null",
+        "code": "assert_eq(matchRoute('/about', '/about'), []);\nassert_eq(matchRoute('/about', '/about/'), []);\nassert_eq(matchRoute('/', '/'), []);"
+      },
+      {
+        "name": "params stay strings",
+        "code": "assert_eq(matchRoute('/orders/{code}', '/orders/005'), ['code' => '005']);"
+      },
+      {
+        "name": "findRoute returns the first match",
+        "code": "$routes = [\n    'home' => '/',\n    'users.create' => '/users/create',\n    'users.show' => '/users/{id}',\n];\nassert_eq(findRoute($routes, '/users/create'), ['name' => 'users.create', 'params' => []]);\nassert_eq(findRoute($routes, '/users/9'), ['name' => 'users.show', 'params' => ['id' => '9']]);\nassert_eq(findRoute($routes, '/'), ['name' => 'home', 'params' => []]);\nassert_eq(findRoute($routes, '/nope/x/y'), null);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "حوّل الاتنين لـ lists من الـ segments: `array_values(array_filter(explode('/', $uri)))` — بس خلي بالك إن `array_filter` من غير callback هتشيل `'0'` كمان.",
+        "لف على segments الـ pattern: لو segment شكله `{...}` (regex `/^\\{(\\w+)(\\?)?\\}$/`) خد القيمة المقابلة من الـ path، غير كده لازم يساويها بـ `===`.",
+        "لو الـ path فيه segments أكتر من الـ pattern ارجع `null` من الأول. وفي `findRoute` افحص `!== null` مش truthiness — عشان `[]` match صحيح."
+      ],
+      "en": [
+        "Turn both into segment lists: `array_values(array_filter(explode('/', $uri), ...))` — note that `array_filter` without a callback would also drop `'0'`.",
+        "Walk the pattern segments: a `{...}` segment (regex `/^\\{(\\w+)(\\?)?\\}$/`) takes the matching path segment; any other must be `===` equal.",
+        "Reject early when the path has more segments than the pattern. In `findRoute` test `!== null`, not truthiness — `[]` is a valid match."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "المقارنة segment بـ segment أبسط وأأمن من تحويل الـ pattern لـ regex كامل (اللي محتاج `preg_quote` للأجزاء الثابتة).",
+        "النقطة المهمة: الـ static route بترجع `[]` — وده **falsy** في PHP. لو كتبت `if ($params = matchRoute(...))` في `findRoute` الـ `/users/create` و `/` عمرهم ما هيتطابقوا. عشان كده `!== null`.",
+        "ترتيب الـ routes مهم: `/users/create` لازم تيجي قبل `/users/{id}` وإلا `create` هيتمسك كـ id — نفس المشكلة الحقيقية في `routes/web.php`.",
+        "Laravel فعلياً بيعمل compile للـ routes لـ regex (عن طريق Symfony Routing) وبيدعم constraints زي `->whereNumber('id')`.",
+        "**سؤال متابعة:** إزاي تضيف `where('id', '[0-9]+')`؟ وإزاي route caching (`php artisan route:cache`) بيسرّع الـ matching؟"
+      ],
+      "en": [
+        "Segment-by-segment comparison is simpler and safer than compiling the whole pattern into a regex (which needs `preg_quote` for static parts).",
+        "Key detail: a static route returns `[]`, which is **falsy** in PHP. Writing `if ($params = matchRoute(...))` in `findRoute` would never match `/users/create` or `/`. Hence `!== null`.",
+        "Route order matters: `/users/create` must precede `/users/{id}` or `create` gets captured as an id — the same real-world issue in `routes/web.php`.",
+        "Laravel actually compiles routes to regexes (via Symfony Routing) and supports constraints like `->whereNumber('id')`.",
+        "**Follow-up:** how would you add `where('id', '[0-9]+')`? How does `php artisan route:cache` speed up matching?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(عدد الـ segments) لكل route",
+      "en": "Time O(segments) per route"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "laravel-ch04",
+    "track": "laravel",
+    "kind": "code",
+    "level": "hard",
+    "lang": "php",
+    "topic": {
+      "ar": "Middleware",
+      "en": "Middleware"
+    },
+    "title": {
+      "ar": "Middleware Pipeline زي Laravel",
+      "en": "Laravel-style middleware Pipeline"
+    },
+    "prompt": {
+      "ar": [
+        "اعمل class `Pipeline` بالـ fluent API بتاعة Laravel: `(new Pipeline)->send($request)->through($pipes)->then($destination)`.",
+        "- `send(mixed $passable): static` و `through(array $pipes): static` بيرجعوا **نفس** الـ object.",
+        "- كل pipe يا إما `Closure` شكلها `function ($passable, Closure $next)`، يا إما object فيه method `handle($passable, Closure $next)`.",
+        "- `then(Closure $destination): mixed` بتشغّل الـ pipes بالترتيب؛ كل pipe يقدر يعدّل الـ passable قبل `$next`، يعدّل الناتج بعده، أو **ميناديش `$next` خالص** (short-circuit).",
+        "- لو مفيش pipes: `then` ترجع `$destination($passable)`.",
+        "- pipes A ثم B ← الترتيب: A قبل، B قبل، destination، B بعد، A بعد (onion)."
+      ],
+      "en": [
+        "Build a `Pipeline` class with Laravel's fluent API: `(new Pipeline)->send($request)->through($pipes)->then($destination)`.",
+        "- `send(mixed $passable): static` and `through(array $pipes): static` return the **same** object.",
+        "- Each pipe is either a `Closure` of the form `function ($passable, Closure $next)`, or an object with `handle($passable, Closure $next)`.",
+        "- `then(Closure $destination): mixed` runs the pipes in order; a pipe may change the passable before `$next`, change the result after it, or **not call `$next` at all** (short-circuit).",
+        "- With no pipes, `then` returns `$destination($passable)`.",
+        "- pipes A then B → order: A before, B before, destination, B after, A after (an onion)."
+      ]
+    },
+    "starter": "<?php\n\nclass Pipeline\n{\n    private mixed $passable = null;\n    private array $pipes = [];\n\n    public function send(mixed $passable): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function through(array $pipes): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function then(Closure $destination): mixed\n    {\n        // TODO: wrap the destination in the pipes, innermost = last pipe\n        return null;\n    }\n}\n",
+    "solution": "<?php\n\nclass Pipeline\n{\n    private mixed $passable = null;\n    private array $pipes = [];\n\n    public function send(mixed $passable): static\n    {\n        $this->passable = $passable;\n        return $this;\n    }\n\n    public function through(array $pipes): static\n    {\n        $this->pipes = $pipes;\n        return $this;\n    }\n\n    public function then(Closure $destination): mixed\n    {\n        $next = $destination;\n        foreach (array_reverse($this->pipes) as $pipe) {\n            $next = function ($passable) use ($pipe, $next) {\n                return $pipe instanceof Closure\n                    ? $pipe($passable, $next)\n                    : $pipe->handle($passable, $next);\n            };\n        }\n\n        return $next($this->passable);\n    }\n}\n",
+    "tests": [
+      {
+        "name": "no pipes → destination result",
+        "code": "assert_eq((new Pipeline())->send(5)->through([])->then(fn($x) => $x * 2), 10);"
+      },
+      {
+        "name": "pipes run in onion order",
+        "code": "$log = [];\n$a = function ($p, $next) use (&$log) {\n    $log[] = 'a:before';\n    $r = $next($p . 'a');\n    $log[] = 'a:after';\n    return $r;\n};\n$b = function ($p, $next) use (&$log) {\n    $log[] = 'b:before';\n    $r = $next($p . 'b');\n    $log[] = 'b:after';\n    return $r;\n};\n$result = (new Pipeline())->send('')->through([$a, $b])->then(function ($p) use (&$log) {\n    $log[] = 'core';\n    return $p . '!';\n});\nassert_eq($result, 'ab!');\nassert_eq($log, ['a:before', 'b:before', 'core', 'b:after', 'a:after']);"
+      },
+      {
+        "name": "a middleware can short-circuit",
+        "code": "$reached = false;\n$auth = fn($req, $next) => $req['user'] === null ? 'redirect:/login' : $next($req);\n$result = (new Pipeline())\n    ->send(['user' => null])\n    ->through([$auth])\n    ->then(function ($req) use (&$reached) {\n        $reached = true;\n        return 'dashboard';\n    });\nassert_eq($result, 'redirect:/login');\nassert_eq($reached, false);"
+      },
+      {
+        "name": "a middleware can change the response",
+        "code": "$upper = fn($p, $next) => strtoupper($next($p));\n$trim = fn($p, $next) => $next(trim($p));\nassert_eq((new Pipeline())->send('  hi ')->through([$upper, $trim])->then(fn($p) => \"<$p>\"), '<HI>');"
+      },
+      {
+        "name": "object middleware with handle()",
+        "code": "$mw = new class {\n    public function handle($request, Closure $next)\n    {\n        $request['locale'] = 'ar';\n        return $next($request);\n    }\n};\n$result = (new Pipeline())->send(['path' => '/'])->through([$mw])->then(fn($r) => $r);\nassert_eq($result, ['path' => '/', 'locale' => 'ar']);"
+      },
+      {
+        "name": "fluent methods return the same pipeline",
+        "code": "$p = new Pipeline();\nassert_true($p->send(1) === $p, 'send() must return $this');\nassert_true($p->through([]) === $p, 'through() must return $this');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فكّر في الـ pipes كطبقات بصل حوالين الـ destination: كل طبقة closure بتاخد `$passable` بس.",
+        "ابدأ من الـ destination وابني لبرّه: لف على الـ pipes **بالعكس** (`array_reverse`)، وكل مرة اعمل closure جديدة بتلف اللي قبلها.",
+        "`$next = function ($passable) use ($pipe, $next) { return $pipe instanceof Closure ? $pipe($passable, $next) : $pipe->handle($passable, $next); };` وفي الآخر `return $next($this->passable);`."
+      ],
+      "en": [
+        "Picture the pipes as onion layers around the destination: each layer is a closure taking just `$passable`.",
+        "Build from the inside out: iterate the pipes **in reverse** (`array_reverse`), each time wrapping the previous closure in a new one.",
+        "`$next = function ($passable) use ($pipe, $next) { return $pipe instanceof Closure ? $pipe($passable, $next) : $pipe->handle($passable, $next); };` then `return $next($this->passable);`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده قلب الـ HTTP kernel في Laravel: الـ request بيعدّي على الـ middleware وكل واحد بيقرر يكمّل بـ `$next($request)` أو يرجع response على طول (زي `auth` لما يعمل redirect).",
+        "بناء السلسلة بالعكس بيخلي أول pipe هو الطبقة الخارجية. Laravel بيعمل نفس الحكاية بـ `array_reduce(array_reverse($pipes), $this->carry(), $destination)`.",
+        "خلي بالك إن `use ($pipe, $next)` بياخد **نسخة** من `$next` وقت إنشاء الـ closure — ده اللي بيبني الـ chain صح. لو استخدمت `use (&$next)` هتعمل infinite recursion.",
+        "الكود اللي قبل `$next()` بيشتغل في طريق الدخول، واللي بعده في طريق الرجوع — عشان كده middleware زي `EncryptCookies` بيعدّل الـ request والـ response في نفس المكان.",
+        "**سؤال متابعة:** إزاي تدعم pipes كـ class-name strings (`'auth'`) بتتعمل resolve من الـ container؟ وإيه هو terminable middleware؟"
+      ],
+      "en": [
+        "This is the heart of Laravel's HTTP kernel: the request flows through middleware and each one either continues with `$next($request)` or returns a response immediately (like `auth` redirecting).",
+        "Building the chain in reverse makes the first pipe the outermost layer. Laravel does the same with `array_reduce(array_reverse($pipes), $this->carry(), $destination)`.",
+        "`use ($pipe, $next)` captures a **copy** of `$next` at creation time — that's what builds the chain. `use (&$next)` would recurse forever.",
+        "Code before `$next()` runs on the way in, code after it on the way out — which is how middleware like `EncryptCookies` touches both request and response.",
+        "**Follow-up:** how would you accept class-name strings (`'auth'`) resolved from the container? What is terminable middleware?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(عدد الـ pipes)",
+      "en": "Time O(number of pipes)"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "laravel-ch05",
+    "track": "laravel",
+    "kind": "code",
+    "level": "hard",
+    "lang": "php",
+    "topic": {
+      "ar": "Service container",
+      "en": "Service container"
+    },
+    "title": {
+      "ar": "Service container: bind و singleton و make",
+      "en": "Service container: bind, singleton, make"
+    },
+    "prompt": {
+      "ar": [
+        "اعمل class `Container` صغيرة زي الـ service container في Laravel:",
+        "- `bind(string $abstract, Closure $factory): void` — كل `make` بتنادي الـ factory وترجع object جديد.",
+        "- `singleton(string $abstract, Closure $factory): void` — الـ factory تتنادى **مرة واحدة** (lazy، أول `make`) وبعدها نفس الـ instance.",
+        "- `instance(string $abstract, mixed $object): void` — سجّل object جاهز.",
+        "- `has(string $abstract): bool`.",
+        "- `make(string $abstract): mixed` — الـ factory بتاخد الـ container نفسه كـ argument (عشان تعمل resolve لـ dependencies). لو مفيش binding بس الـ `$abstract` اسم class موجودة اعمل `new $abstract()`. غير كده ارمي `RuntimeException`.",
+        "- لو عملت `bind`/`singleton` تاني لنفس الاسم، أي instance قديم محفوظ يتشال.",
+        "- `$c->bind('db', fn(Container $c) => 'db:' . $c->make('config')['driver'])`"
+      ],
+      "en": [
+        "Build a small `Container` like Laravel's service container:",
+        "- `bind(string $abstract, Closure $factory): void` — every `make` calls the factory and returns a new object.",
+        "- `singleton(string $abstract, Closure $factory): void` — the factory runs **once** (lazily, on first `make`); later calls return the same instance.",
+        "- `instance(string $abstract, mixed $object): void` — register a ready-made object.",
+        "- `has(string $abstract): bool`.",
+        "- `make(string $abstract): mixed` — factories receive the container itself (to resolve their dependencies). With no binding but an existing class name, return `new $abstract()`; otherwise throw `RuntimeException`.",
+        "- Re-binding a name (`bind`/`singleton`) drops any cached instance for it.",
+        "- `$c->bind('db', fn(Container $c) => 'db:' . $c->make('config')['driver'])`"
+      ]
+    },
+    "starter": "<?php\n\nclass Container\n{\n    private array $bindings = [];\n    private array $instances = [];\n\n    public function bind(string $abstract, Closure $factory): void\n    {\n        // TODO\n    }\n\n    public function singleton(string $abstract, Closure $factory): void\n    {\n        // TODO\n    }\n\n    public function instance(string $abstract, mixed $object): void\n    {\n        // TODO\n    }\n\n    public function has(string $abstract): bool\n    {\n        // TODO\n        return false;\n    }\n\n    public function make(string $abstract): mixed\n    {\n        // TODO\n        throw new LogicException('Not implemented');\n    }\n}\n",
+    "solution": "<?php\n\nclass Container\n{\n    private array $bindings = [];  // abstract => ['factory' => Closure, 'shared' => bool]\n    private array $instances = []; // abstract => resolved shared object\n\n    public function bind(string $abstract, Closure $factory): void\n    {\n        $this->register($abstract, $factory, false);\n    }\n\n    public function singleton(string $abstract, Closure $factory): void\n    {\n        $this->register($abstract, $factory, true);\n    }\n\n    public function instance(string $abstract, mixed $object): void\n    {\n        $this->instances[$abstract] = $object;\n    }\n\n    public function has(string $abstract): bool\n    {\n        return isset($this->bindings[$abstract]) || array_key_exists($abstract, $this->instances);\n    }\n\n    public function make(string $abstract): mixed\n    {\n        if (array_key_exists($abstract, $this->instances)) {\n            return $this->instances[$abstract];\n        }\n\n        if (!isset($this->bindings[$abstract])) {\n            if (class_exists($abstract)) {\n                return new $abstract();\n            }\n            throw new RuntimeException(\"Target [{$abstract}] is not bound.\");\n        }\n\n        $binding = $this->bindings[$abstract];\n        $object = ($binding['factory'])($this);\n        if ($binding['shared']) {\n            $this->instances[$abstract] = $object;\n        }\n\n        return $object;\n    }\n\n    private function register(string $abstract, Closure $factory, bool $shared): void\n    {\n        unset($this->instances[$abstract]);\n        $this->bindings[$abstract] = ['factory' => $factory, 'shared' => $shared];\n    }\n}\n",
+    "tests": [
+      {
+        "name": "bind returns a fresh object each time",
+        "code": "$c = new Container();\n$c->bind('clock', fn() => new stdClass());\nassert_true($c->make('clock') instanceof stdClass, 'expected stdClass');\nassert_true($c->make('clock') !== $c->make('clock'), 'bind must not cache');"
+      },
+      {
+        "name": "singleton is created once, lazily",
+        "code": "$calls = 0;\n$c = new Container();\n$c->singleton('logger', function () use (&$calls) {\n    $calls++;\n    return new ArrayObject();\n});\nassert_eq($calls, 0);\n$first = $c->make('logger');\n$second = $c->make('logger');\nassert_true($first === $second, 'singleton must return the same instance');\nassert_eq($calls, 1);"
+      },
+      {
+        "name": "factories receive the container",
+        "code": "$c = new Container();\n$c->bind('config', fn() => ['driver' => 'sqlite']);\n$c->bind('db', fn(Container $c) => 'db:' . $c->make('config')['driver']);\nassert_eq($c->make('db'), 'db:sqlite');"
+      },
+      {
+        "name": "instance() registers an existing object",
+        "code": "$c = new Container();\n$obj = new stdClass();\n$c->instance('request', $obj);\nassert_true($c->make('request') === $obj, 'expected the same object');\nassert_eq($c->has('request'), true);"
+      },
+      {
+        "name": "unknown name throws RuntimeException",
+        "code": "$c = new Container();\nassert_eq($c->has('mailer'), false);\nassert_throws(RuntimeException::class, fn() => $c->make('mailer'));"
+      },
+      {
+        "name": "unbound class name is instantiated",
+        "code": "$c = new Container();\nassert_true($c->make(ArrayObject::class) instanceof ArrayObject, 'expected new ArrayObject');"
+      },
+      {
+        "name": "re-binding drops the cached singleton",
+        "code": "$c = new Container();\n$c->singleton('cache', fn() => 'file');\nassert_eq($c->make('cache'), 'file');\n$c->singleton('cache', fn() => 'redis');\nassert_eq($c->make('cache'), 'redis');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج جدولين: واحد للـ bindings (الـ factory + هل هي shared) وواحد للـ instances اللي اتعملت resolve خلاص.",
+        "`make` تشيّك الأول على `$instances`، بعدين على `$bindings`؛ تنادي `$factory($this)`، ولو shared تخزّن الناتج في `$instances`.",
+        "في `bind`/`singleton` اعمل `unset($this->instances[$abstract])` قبل ما تسجّل. ولو مفيش binding: `class_exists($abstract) ? new $abstract() : throw new RuntimeException(...)`."
+      ],
+      "en": [
+        "You need two tables: bindings (factory + shared flag) and already-resolved instances.",
+        "`make` checks `$instances` first, then `$bindings`; it calls `$factory($this)` and stores the result in `$instances` when shared.",
+        "In `bind`/`singleton` do `unset($this->instances[$abstract])` before registering. With no binding: `class_exists($abstract) ? new $abstract() : throw new RuntimeException(...)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ container بيفصل **مين بيعمل الـ object** عن **مين بيستخدمه** — الكود بيطلب `make('db')` ومش فارق معاه إزاي اتبنى. ده أساس الـ Inversion of Control.",
+        "الفرق بين `bind` و `singleton` هو مدة حياة الـ object: جديد كل مرة ولا واحد مشترك طول الـ request. الـ singleton هنا lazy — مبيتعملش غير لما حد يطلبه.",
+        "تمرير `$this` للـ factory بيخلّي الـ dependencies تتعمل resolve recursively (الـ `db` بيطلب `config`).",
+        "Laravel بيعمل autowiring كمان: بيقرا الـ constructor بـ Reflection ويعمل `make` لكل type-hint. إحنا عملنا نسخة مبسطة (`new $abstract()` من غير arguments).",
+        "الغلط الشائع: تعمل الـ singleton وقت الـ `singleton()` نفسها (eager) — بيضيع الأداء وبيكسر الحالات اللي الـ dependency فيها لسه مش متسجلة.",
+        "**سؤال متابعة:** إزاي تضيف autowiring بـ `ReflectionClass::getConstructor()`؟ وإزاي تكتشف circular dependency؟"
+      ],
+      "en": [
+        "A container separates **who builds** an object from **who uses** it — code asks for `make('db')` without caring how it's built. That's Inversion of Control.",
+        "`bind` vs `singleton` is about lifetime: new every time vs one shared instance. Our singleton is lazy — built only when first requested.",
+        "Passing `$this` to factories lets dependencies resolve recursively (`db` asks for `config`).",
+        "Laravel also autowires: it reflects on the constructor and `make`s each type-hint. We implement the simple version (`new $abstract()` with no arguments).",
+        "Common mistake: building the singleton inside `singleton()` (eagerly) — wasteful, and it breaks when a dependency isn't registered yet.",
+        "**Follow-up:** add autowiring with `ReflectionClass::getConstructor()`. How would you detect a circular dependency?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل `make` O(1) غير تكلفة الـ factory",
+      "en": "Each `make` is O(1) plus the factory cost"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "laravel-ch06",
+    "track": "laravel",
+    "kind": "code",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Eloquent",
+      "en": "Eloquent"
+    },
+    "title": {
+      "ar": "Query builder بيطلع SQL و bindings",
+      "en": "Query builder that compiles SQL + bindings"
+    },
+    "prompt": {
+      "ar": [
+        "اعمل class `QueryBuilder` بيبني SELECT بـ placeholders زي Laravel — **عمر القيم ما تتحط جوه الـ SQL**:",
+        "- `QueryBuilder::table(string $table): static`.",
+        "- `select(string ...$columns): static` — الـ default هو `*`.",
+        "- `where(string $column, mixed $operator, mixed $value = null): static` — لو اتنادت بـ argument اتنين بس يبقى الـ operator هو `=`. الـ operators المسموحة: `= != < > <= >= like` (`like` تطلع `LIKE`)، غير كده `InvalidArgumentException`.",
+        "- `whereIn(string $column, array $values): static` ← `col IN (?, ?, ?)`؛ ولو الـ array فاضية ← `0 = 1`.",
+        "- `orderBy(string $column, string $direction = 'asc'): static` (`asc`/`desc` بأي case، غير كده exception) و `limit(int $n): static`.",
+        "- `toSql(): string` و `getBindings(): array`. الـ wheres بتتربط بـ ` AND ` بترتيب إضافتها.",
+        "- `QueryBuilder::table('users')->where('age', '>=', 18)->where('country', 'EG')->toSql()` ← `'SELECT * FROM users WHERE age >= ? AND country = ?'` والـ bindings `[18, 'EG']`"
+      ],
+      "en": [
+        "Build a `QueryBuilder` that compiles a SELECT with placeholders like Laravel — **values never go into the SQL string**:",
+        "- `QueryBuilder::table(string $table): static`.",
+        "- `select(string ...$columns): static` — defaults to `*`.",
+        "- `where(string $column, mixed $operator, mixed $value = null): static` — called with two arguments, the operator is `=`. Allowed operators: `= != < > <= >= like` (`like` renders as `LIKE`); anything else throws `InvalidArgumentException`.",
+        "- `whereIn(string $column, array $values): static` → `col IN (?, ?, ?)`; an empty array → `0 = 1`.",
+        "- `orderBy(string $column, string $direction = 'asc'): static` (`asc`/`desc`, any case; otherwise throw) and `limit(int $n): static`.",
+        "- `toSql(): string` and `getBindings(): array`. Wheres are joined with ` AND ` in the order added.",
+        "- `QueryBuilder::table('users')->where('age', '>=', 18)->where('country', 'EG')->toSql()` → `'SELECT * FROM users WHERE age >= ? AND country = ?'` with bindings `[18, 'EG']`"
+      ]
+    },
+    "starter": "<?php\n\nclass QueryBuilder\n{\n    // TODO: state for columns, wheres, bindings, orders, limit\n\n    public function __construct(private string $table)\n    {\n    }\n\n    public static function table(string $table): static\n    {\n        return new static($table);\n    }\n\n    public function select(string ...$columns): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function where(string $column, mixed $operator, mixed $value = null): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function whereIn(string $column, array $values): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function orderBy(string $column, string $direction = 'asc'): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function limit(int $n): static\n    {\n        // TODO\n        return $this;\n    }\n\n    public function toSql(): string\n    {\n        // TODO\n        return '';\n    }\n\n    public function getBindings(): array\n    {\n        // TODO\n        return [];\n    }\n}\n",
+    "solution": "<?php\n\nclass QueryBuilder\n{\n    private const OPERATORS = ['=', '!=', '<', '>', '<=', '>=', 'LIKE'];\n\n    private array $columns = ['*'];\n    private array $wheres = [];\n    private array $bindings = [];\n    private array $orders = [];\n    private ?int $limit = null;\n\n    public function __construct(private string $table)\n    {\n    }\n\n    public static function table(string $table): static\n    {\n        return new static($table);\n    }\n\n    public function select(string ...$columns): static\n    {\n        $this->columns = $columns === [] ? ['*'] : $columns;\n        return $this;\n    }\n\n    public function where(string $column, mixed $operator, mixed $value = null): static\n    {\n        if (func_num_args() === 2) {\n            [$operator, $value] = ['=', $operator];\n        }\n\n        $operator = strtoupper((string) $operator);\n        if (!in_array($operator, self::OPERATORS, true)) {\n            throw new InvalidArgumentException(\"Invalid operator: {$operator}\");\n        }\n\n        $this->wheres[] = \"{$column} {$operator} ?\";\n        $this->bindings[] = $value;\n        return $this;\n    }\n\n    public function whereIn(string $column, array $values): static\n    {\n        if ($values === []) {\n            $this->wheres[] = '0 = 1';\n            return $this;\n        }\n\n        $placeholders = implode(', ', array_fill(0, count($values), '?'));\n        $this->wheres[] = \"{$column} IN ({$placeholders})\";\n        array_push($this->bindings, ...array_values($values));\n        return $this;\n    }\n\n    public function orderBy(string $column, string $direction = 'asc'): static\n    {\n        $direction = strtoupper($direction);\n        if ($direction !== 'ASC' && $direction !== 'DESC') {\n            throw new InvalidArgumentException(\"Invalid direction: {$direction}\");\n        }\n\n        $this->orders[] = \"{$column} {$direction}\";\n        return $this;\n    }\n\n    public function limit(int $n): static\n    {\n        $this->limit = $n;\n        return $this;\n    }\n\n    public function toSql(): string\n    {\n        $sql = 'SELECT ' . implode(', ', $this->columns) . ' FROM ' . $this->table;\n        if ($this->wheres !== []) {\n            $sql .= ' WHERE ' . implode(' AND ', $this->wheres);\n        }\n        if ($this->orders !== []) {\n            $sql .= ' ORDER BY ' . implode(', ', $this->orders);\n        }\n        if ($this->limit !== null) {\n            $sql .= ' LIMIT ' . $this->limit;\n        }\n\n        return $sql;\n    }\n\n    public function getBindings(): array\n    {\n        return $this->bindings;\n    }\n}\n",
+    "tests": [
+      {
+        "name": "plain table select",
+        "code": "$q = QueryBuilder::table('users');\nassert_eq($q->toSql(), 'SELECT * FROM users');\nassert_eq($q->getBindings(), []);"
+      },
+      {
+        "name": "two-argument where means =",
+        "code": "$q = QueryBuilder::table('users')->where('active', 1);\nassert_eq($q->toSql(), 'SELECT * FROM users WHERE active = ?');\nassert_eq($q->getBindings(), [1]);"
+      },
+      {
+        "name": "wheres are AND-ed in order",
+        "code": "$q = QueryBuilder::table('users')->where('age', '>=', 18)->where('country', 'EG')->where('name', 'like', 'A%');\nassert_eq($q->toSql(), 'SELECT * FROM users WHERE age >= ? AND country = ? AND name LIKE ?');\nassert_eq($q->getBindings(), [18, 'EG', 'A%']);"
+      },
+      {
+        "name": "values are never inlined",
+        "code": "$q = QueryBuilder::table('users')->where('name', \"x' OR 1=1 --\");\nassert_eq($q->toSql(), 'SELECT * FROM users WHERE name = ?');\nassert_eq($q->getBindings(), [\"x' OR 1=1 --\"]);"
+      },
+      {
+        "name": "whereIn expands placeholders",
+        "code": "$q = QueryBuilder::table('posts')->where('published', true)->whereIn('id', [3, 5, 8]);\nassert_eq($q->toSql(), 'SELECT * FROM posts WHERE published = ? AND id IN (?, ?, ?)');\nassert_eq($q->getBindings(), [true, 3, 5, 8]);\n$empty = QueryBuilder::table('posts')->whereIn('id', []);\nassert_eq($empty->toSql(), 'SELECT * FROM posts WHERE 0 = 1');\nassert_eq($empty->getBindings(), []);"
+      },
+      {
+        "name": "select + orderBy + limit",
+        "code": "$q = QueryBuilder::table('users')\n    ->select('id', 'name')\n    ->where('active', true)\n    ->orderBy('name')\n    ->orderBy('id', 'desc')\n    ->limit(10);\nassert_eq($q->toSql(), 'SELECT id, name FROM users WHERE active = ? ORDER BY name ASC, id DESC LIMIT 10');\nassert_eq($q->getBindings(), [true]);"
+      },
+      {
+        "name": "invalid operator / direction throw",
+        "code": "assert_throws(InvalidArgumentException::class, fn() => QueryBuilder::table('t')->where('a', 'DROP', 1));\nassert_throws(InvalidArgumentException::class, fn() => QueryBuilder::table('t')->orderBy('a', 'sideways'));"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن الأجزاء في arrays منفصلة (`$wheres` كـ strings فيها `?`، و `$bindings` بالقيم بنفس الترتيب)، وركّب الـ SQL كله في `toSql()` بس.",
+        "عشان تعرف إن `where` اتنادت بـ argument اتنين استخدم `func_num_args() === 2` (مش `$value === null` — لأن `where('deleted_at', '=', null)` حالة تانية).",
+        "لـ `whereIn`: `implode(', ', array_fill(0, count($values), '?'))` وضيف القيم للـ bindings بـ `array_push($this->bindings, ...$values)`. وفي `toSql` ضيف ` WHERE`/` ORDER BY`/` LIMIT` بس لو فيه حاجة."
+      ],
+      "en": [
+        "Keep the parts in separate arrays (`$wheres` as strings containing `?`, `$bindings` with values in the same order) and assemble the SQL only in `toSql()`.",
+        "To detect a two-argument `where`, use `func_num_args() === 2` (not `$value === null` — `where('deleted_at', '=', null)` is a different call).",
+        "For `whereIn`: `implode(', ', array_fill(0, count($values), '?'))` and append the values with `array_push($this->bindings, ...$values)`. In `toSql`, add ` WHERE` / ` ORDER BY` / ` LIMIT` only when present."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الفصل بين الـ SQL والـ bindings هو اللي بيحمي من **SQL injection**: الـ driver (PDO) بيبعت القيم منفصلة، فـ `x' OR 1=1 --` بتفضل string عادية.",
+        "الـ operators والـ direction مش ممكن يبقوا placeholders، عشان كده لازم whitelist — ده بالظبط سبب إن Laravel بيرمي exception على operator غريب.",
+        "`whereIn([])` حالة حقيقية: `IN ()` syntax error في أغلب الـ databases، فبنرجع شرط دايماً false زي Laravel (`0 = 1`).",
+        "الـ builder هنا mutable وبيرجع `$this` (زي Laravel)، عشان كده لو عايز تستخدم نفس الـ base query مرتين محتاج `clone`.",
+        "**سؤال متابعة:** إزاي تضيف `orWhere` و nested groups `where(fn($q) => ...)`؟ وإزاي `toRawSql()` في Laravel 10 بيعرض القيم من غير ما يكسر الأمان؟"
+      ],
+      "en": [
+        "Separating SQL from bindings is what prevents **SQL injection**: the driver (PDO) sends values separately, so `x' OR 1=1 --` stays a plain string.",
+        "Operators and sort directions can't be placeholders, so they need a whitelist — which is why Laravel throws on an unknown operator.",
+        "`whereIn([])` is a real edge case: `IN ()` is a syntax error in most databases, so we emit an always-false condition like Laravel (`0 = 1`).",
+        "This builder is mutable and returns `$this` (as in Laravel), so reusing a base query twice needs `clone`.",
+        "**Follow-up:** add `orWhere` and nested groups `where(fn($q) => ...)`. How does Laravel 10's `toRawSql()` show values for debugging?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(عدد الشروط) لـ toSql",
+      "en": "Time O(number of clauses) for toSql"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "laravel-ch07",
+    "track": "laravel",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Eloquent",
+      "en": "Eloquent"
+    },
+    "title": {
+      "ar": "الصفحة بطيئة: query لكل post",
+      "en": "Slow page: one query per post"
+    },
+    "prompt": {
+      "ar": [
+        "`postTitlesWithAuthors(FakeDb $db): array` بترجع list زي `'Intro by Ali'` لكل post (أو `'... by Unknown'` لو الـ author مش موجود).",
+        "الناتج صح، بس صفحة فيها 50 post بتعمل **51 query**، والـ DBA زعلان. الـ `FakeDb` بيعد الـ queries في `$db->queries` — **متعدلش `FakeDb`**.",
+        "المطلوب إن عدد الـ queries يبقى ثابت (2 على الأكتر) مهما كان عدد الـ posts، والناتج يفضل زي ما هو."
+      ],
+      "en": [
+        "`postTitlesWithAuthors(FakeDb $db): array` returns a list like `'Intro by Ali'` for each post (or `'... by Unknown'` when the author is missing).",
+        "The output is right, but a page with 50 posts runs **51 queries** and the DBA is unhappy. `FakeDb` counts queries in `$db->queries` — **don't change `FakeDb`**.",
+        "Make the number of queries constant (at most 2) regardless of how many posts there are, keeping the output identical."
+      ]
+    },
+    "starter": "<?php\n\nclass FakeDb\n{\n    public int $queries = 0;\n\n    public function __construct(private array $posts, private array $authors)\n    {\n    }\n\n    /** SELECT * FROM posts */\n    public function allPosts(): array\n    {\n        $this->queries++;\n        return $this->posts;\n    }\n\n    /** SELECT * FROM authors WHERE id = ? */\n    public function findAuthor(int $id): ?array\n    {\n        $this->queries++;\n        return $this->authors[$id] ?? null;\n    }\n\n    /** SELECT * FROM authors WHERE id IN (...) — returns [id => author] */\n    public function findAuthors(array $ids): array\n    {\n        $this->queries++;\n        return array_intersect_key($this->authors, array_flip($ids));\n    }\n}\n\nfunction postTitlesWithAuthors(FakeDb $db): array\n{\n    $result = [];\n    foreach ($db->allPosts() as $post) {\n        $author = $db->findAuthor($post['author_id']);\n        $result[] = $post['title'] . ' by ' . ($author['name'] ?? 'Unknown');\n    }\n\n    return $result;\n}\n",
+    "solution": "<?php\n\nclass FakeDb\n{\n    public int $queries = 0;\n\n    public function __construct(private array $posts, private array $authors)\n    {\n    }\n\n    /** SELECT * FROM posts */\n    public function allPosts(): array\n    {\n        $this->queries++;\n        return $this->posts;\n    }\n\n    /** SELECT * FROM authors WHERE id = ? */\n    public function findAuthor(int $id): ?array\n    {\n        $this->queries++;\n        return $this->authors[$id] ?? null;\n    }\n\n    /** SELECT * FROM authors WHERE id IN (...) — returns [id => author] */\n    public function findAuthors(array $ids): array\n    {\n        $this->queries++;\n        return array_intersect_key($this->authors, array_flip($ids));\n    }\n}\n\nfunction postTitlesWithAuthors(FakeDb $db): array\n{\n    $posts = $db->allPosts();\n    // eager load: one WHERE IN query for all authors instead of one query per post\n    $authors = $db->findAuthors(array_unique(array_column($posts, 'author_id')));\n\n    $result = [];\n    foreach ($posts as $post) {\n        $author = $authors[$post['author_id']] ?? null;\n        $result[] = $post['title'] . ' by ' . ($author['name'] ?? 'Unknown');\n    }\n\n    return $result;\n}\n",
+    "tests": [
+      {
+        "name": "titles with author names",
+        "code": "$db = new FakeDb(\n    [\n        ['id' => 1, 'title' => 'Intro', 'author_id' => 1],\n        ['id' => 2, 'title' => 'PHP 8', 'author_id' => 2],\n        ['id' => 3, 'title' => 'Traits', 'author_id' => 1],\n    ],\n    [1 => ['id' => 1, 'name' => 'Ali'], 2 => ['id' => 2, 'name' => 'Mona']]\n);\nassert_eq(postTitlesWithAuthors($db), ['Intro by Ali', 'PHP 8 by Mona', 'Traits by Ali']);"
+      },
+      {
+        "name": "3 posts → at most 2 queries",
+        "code": "$db = new FakeDb(\n    [\n        ['id' => 1, 'title' => 'Intro', 'author_id' => 1],\n        ['id' => 2, 'title' => 'PHP 8', 'author_id' => 2],\n        ['id' => 3, 'title' => 'Traits', 'author_id' => 1],\n    ],\n    [1 => ['id' => 1, 'name' => 'Ali'], 2 => ['id' => 2, 'name' => 'Mona']]\n);\npostTitlesWithAuthors($db);\nassert_true($db->queries <= 2, \"expected at most 2 queries, got {$db->queries}\");"
+      },
+      {
+        "name": "50 posts still → at most 2 queries",
+        "code": "$posts = [];\nfor ($i = 1; $i <= 50; $i++) {\n    $posts[] = ['id' => $i, 'title' => \"Post $i\", 'author_id' => $i % 5 + 1];\n}\n$authors = [];\nfor ($a = 1; $a <= 5; $a++) {\n    $authors[$a] = ['id' => $a, 'name' => \"Author $a\"];\n}\n$db = new FakeDb($posts, $authors);\n$out = postTitlesWithAuthors($db);\nassert_eq(count($out), 50);\nassert_eq($out[0], 'Post 1 by Author 2');\nassert_eq($out[49], 'Post 50 by Author 1');\nassert_true($db->queries <= 2, \"expected at most 2 queries, got {$db->queries}\");"
+      },
+      {
+        "name": "missing author → Unknown",
+        "code": "$db = new FakeDb(\n    [['id' => 1, 'title' => 'Ghost post', 'author_id' => 99]],\n    [1 => ['id' => 1, 'name' => 'Ali']]\n);\nassert_eq(postTitlesWithAuthors($db), ['Ghost post by Unknown']);"
+      },
+      {
+        "name": "no posts → []",
+        "code": "$db = new FakeDb([], [1 => ['id' => 1, 'name' => 'Ali']]);\nassert_eq(postTitlesWithAuthors($db), []);\nassert_true($db->queries <= 2, 'too many queries');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "عدّ الـ queries: واحدة للـ posts، وكام واحدة جوه الـ loop؟",
+        "ده الـ **N+1 problem**. الحل إنك تجيب كل الـ authors المطلوبين مرة واحدة قبل الـ loop — `FakeDb` فيها method جاهزة لكده.",
+        "`array_unique(array_column($posts, 'author_id'))` ← `$db->findAuthors(...)` بترجع `[id => author]`، وجوه الـ loop استخدم `$authors[$post['author_id']] ?? null`."
+      ],
+      "en": [
+        "Count the queries: one for the posts, and how many inside the loop?",
+        "This is the **N+1 problem**. Fetch all needed authors in one go before the loop — `FakeDb` already has a method for that.",
+        "`array_unique(array_column($posts, 'author_id'))` → `$db->findAuthors(...)` returns `[id => author]`; inside the loop use `$authors[$post['author_id']] ?? null`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ N+1: query واحدة تجيب N records، وبعدين query لكل record عشان الـ relation. في Eloquent بيحصل لما تكتب `$post->author->name` جوه loop من غير `with('author')`.",
+        "الحل هو **eager loading**: `Post::with('author')->get()` بيعمل بالظبط اللي عملناه — query للـ posts وquery واحدة `WHERE id IN (...)` للـ authors، وبعدين يربطهم في الـ memory بالـ key.",
+        "الـ lookup جوه الـ loop بقى O(1) من الـ array المفهرسة بالـ id، فالأداء بقى O(n) والـ queries ثابتة = 2.",
+        "الـ interviewer عايز يسمع إنك بتكتشف ده بأدوات زي Laravel Debugbar/Telescope، أو `Model::preventLazyLoading()` في الـ development اللي بترمي exception على أي lazy load.",
+        "**سؤال متابعة:** إمتى تستخدم `load()` بدل `with()`؟ وإيه هو `withCount()` وليه أحسن من `$post->comments->count()`؟"
+      ],
+      "en": [
+        "N+1: one query fetches N records, then one more query per record for a relation. In Eloquent it happens when you access `$post->author->name` in a loop without `with('author')`.",
+        "The fix is **eager loading**: `Post::with('author')->get()` does exactly what we did — one query for posts, one `WHERE id IN (...)` for authors, then matches them in memory by key.",
+        "The lookup inside the loop is now O(1) from an id-keyed array, so the work is O(n) with a constant 2 queries.",
+        "Interviewers want to hear how you'd detect it: Laravel Debugbar/Telescope, or `Model::preventLazyLoading()` in development, which throws on lazy loads.",
+        "**Follow-up:** when do you use `load()` instead of `with()`? What does `withCount()` do and why is it better than `$post->comments->count()`?"
+      ]
+    },
+    "complexity": {
+      "ar": "2 queries ووقت O(n)",
+      "en": "2 queries, time O(n)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "laravel-ch08",
+    "track": "laravel",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "php",
+    "topic": {
+      "ar": "Eloquent",
+      "en": "Eloquent"
+    },
+    "title": {
+      "ar": "مستخدم عادي بقى admin",
+      "en": "A regular user became admin"
+    },
+    "prompt": {
+      "ar": [
+        "عندنا `Model` صغير زي Eloquent: الـ attributes بتتخزن في `$attributes` وبنقراها/نكتبها بـ `__get` / `__set` (والـ `__set` بينادي mutator زي `setPasswordAttribute` لو موجود). `User` معرّف `$fillable = ['name', 'email', 'password']`.",
+        "`registerUser($request)` و `updateProfile($user, $request)` بياخدوا الـ request كله زي ما هو.",
+        "حد بعت `is_admin=1` مع فورم التسجيل… وبقى admin! وواحد تاني غيّر الـ `role` بتاعه من صفحة البروفايل.",
+        "صلّح الـ bug بحيث `fill()` تحترم الـ `$fillable`. `forceFill()` (للكود الموثوق بس) لازم تفضل تقبل أي key، والـ mutators لازم تفضل شغالة."
+      ],
+      "en": [
+        "We have a tiny Eloquent-like `Model`: attributes live in `$attributes` and are read/written via `__get` / `__set` (`__set` calls a mutator such as `setPasswordAttribute` when it exists). `User` declares `$fillable = ['name', 'email', 'password']`.",
+        "`registerUser($request)` and `updateProfile($user, $request)` pass the whole request through.",
+        "Someone sent `is_admin=1` with the sign-up form… and became an admin! Another user changed their own `role` from the profile page.",
+        "Fix the bug so `fill()` respects `$fillable`. `forceFill()` (trusted code only) must still accept any key, and mutators must keep working."
+      ]
+    },
+    "starter": "<?php\n\nclass Model\n{\n    protected array $fillable = [];\n    protected array $attributes = [];\n\n    public function __construct(array $attributes = [])\n    {\n        $this->fill($attributes);\n    }\n\n    public function fill(array $attributes): static\n    {\n        foreach ($attributes as $key => $value) {\n            $this->$key = $value;\n        }\n\n        return $this;\n    }\n\n    public function forceFill(array $attributes): static\n    {\n        foreach ($attributes as $key => $value) {\n            $this->$key = $value;\n        }\n\n        return $this;\n    }\n\n    public function __get(string $key): mixed\n    {\n        return $this->attributes[$key] ?? null;\n    }\n\n    public function __set(string $key, mixed $value): void\n    {\n        $mutator = 'set' . str_replace('_', '', ucwords($key, '_')) . 'Attribute';\n        if (method_exists($this, $mutator)) {\n            $this->$mutator($value);\n            return;\n        }\n\n        $this->attributes[$key] = $value;\n    }\n\n    public function toArray(): array\n    {\n        return $this->attributes;\n    }\n}\n\nclass User extends Model\n{\n    protected array $fillable = ['name', 'email', 'password'];\n\n    protected function setPasswordAttribute(string $value): void\n    {\n        $this->attributes['password'] = 'hashed:' . md5($value);\n    }\n}\n\nfunction registerUser(array $request): User\n{\n    return new User($request);\n}\n\nfunction updateProfile(User $user, array $request): User\n{\n    return $user->fill($request);\n}\n",
+    "solution": "<?php\n\nclass Model\n{\n    protected array $fillable = [];\n    protected array $attributes = [];\n\n    public function __construct(array $attributes = [])\n    {\n        $this->fill($attributes);\n    }\n\n    public function fill(array $attributes): static\n    {\n        foreach ($attributes as $key => $value) {\n            if (!in_array($key, $this->fillable, true)) {\n                continue; // mass-assignment guard: silently drop keys not in $fillable\n            }\n            $this->$key = $value;\n        }\n\n        return $this;\n    }\n\n    public function forceFill(array $attributes): static\n    {\n        foreach ($attributes as $key => $value) {\n            $this->$key = $value;\n        }\n\n        return $this;\n    }\n\n    public function __get(string $key): mixed\n    {\n        return $this->attributes[$key] ?? null;\n    }\n\n    public function __set(string $key, mixed $value): void\n    {\n        $mutator = 'set' . str_replace('_', '', ucwords($key, '_')) . 'Attribute';\n        if (method_exists($this, $mutator)) {\n            $this->$mutator($value);\n            return;\n        }\n\n        $this->attributes[$key] = $value;\n    }\n\n    public function toArray(): array\n    {\n        return $this->attributes;\n    }\n}\n\nclass User extends Model\n{\n    protected array $fillable = ['name', 'email', 'password'];\n\n    protected function setPasswordAttribute(string $value): void\n    {\n        $this->attributes['password'] = 'hashed:' . md5($value);\n    }\n}\n\nfunction registerUser(array $request): User\n{\n    return new User($request);\n}\n\nfunction updateProfile(User $user, array $request): User\n{\n    return $user->fill($request);\n}\n",
+    "tests": [
+      {
+        "name": "fillable fields are assigned",
+        "code": "$u = registerUser(['name' => 'Ali', 'email' => 'ali@x.io']);\nassert_eq($u->toArray(), ['name' => 'Ali', 'email' => 'ali@x.io']);\nassert_eq($u->name, 'Ali');"
+      },
+      {
+        "name": "is_admin from the request is ignored",
+        "code": "$u = registerUser(['name' => 'Eve', 'is_admin' => true]);\nassert_eq($u->is_admin, null);\nassert_eq($u->toArray(), ['name' => 'Eve']);"
+      },
+      {
+        "name": "mutators still run through fill",
+        "code": "$u = registerUser(['name' => 'Sam', 'password' => 'secret']);\nassert_eq($u->password, 'hashed:' . md5('secret'));"
+      },
+      {
+        "name": "updateProfile cannot change role",
+        "code": "$u = registerUser(['name' => 'Sam']);\n$u->role = 'user';\nupdateProfile($u, ['name' => 'Sammy', 'role' => 'admin']);\nassert_eq($u->role, 'user');\nassert_eq($u->name, 'Sammy');"
+      },
+      {
+        "name": "forceFill bypasses the guard",
+        "code": "$u = new User();\n$u->forceFill(['is_admin' => true]);\nassert_eq($u->is_admin, true);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ `User` معرّف `$fillable`… بس مين بيستخدمها فعلاً؟",
+        "`fill()` بتلف على كل الـ keys اللي جاية من الـ request وتكتبها من غير أي check.",
+        "جوه الـ loop في `fill()` بس: لو `!in_array($key, $this->fillable, true)` اعمل `continue`. متلمسش `forceFill` ولا `__set`."
+      ],
+      "en": [
+        "`User` declares `$fillable`… but who actually reads it?",
+        "`fill()` loops over every key from the request and writes it with no check at all.",
+        "Inside the `fill()` loop only: if `!in_array($key, $this->fillable, true)`, `continue`. Leave `forceFill` and `__set` alone."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ **mass assignment** هو إنك تبعت array كاملة من الـ request للـ model (`User::create($request->all())`). من غير whitelist أي حد يقدر يضيف field زي `is_admin` أو `role` أو `balance` ويتكتب.",
+        "Eloquent بيحمي بـ `$fillable` (whitelist) أو `$guarded` (blacklist). الـ `fill()` بتتجاهل أي key مش مسموح (أو ترمي `MassAssignmentException` لو فعّلت `Model::preventSilentlyDiscardingAttributes()`).",
+        "`forceFill` موجودة عشان الكود الموثوق (seeders، jobs داخلية) — بس عمرك ما تبعتلها input من المستخدم.",
+        "الأحسن كمان في Laravel إنك تستخدم `$request->validated()` أو `$request->only([...])` بدل `$request->all()` — دفاع على مستويين.",
+        "**سؤال متابعة:** إيه الفرق بين `$fillable` و `$guarded = []`؟ وليه `$guarded = []` خطر في الـ production؟"
+      ],
+      "en": [
+        "**Mass assignment** means passing a whole request array to a model (`User::create($request->all())`). Without a whitelist anyone can add a field like `is_admin`, `role` or `balance` and have it saved.",
+        "Eloquent guards with `$fillable` (whitelist) or `$guarded` (blacklist). `fill()` silently drops disallowed keys (or throws `MassAssignmentException` with `Model::preventSilentlyDiscardingAttributes()`).",
+        "`forceFill` exists for trusted code (seeders, internal jobs) — never feed it user input.",
+        "In Laravel also prefer `$request->validated()` or `$request->only([...])` over `$request->all()` — defence in depth.",
+        "**Follow-up:** `$fillable` vs `$guarded = []` — why is `$guarded = []` dangerous in production?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(k·f) لعدد الـ keys والـ fillable",
+      "en": "Time O(k·f) for keys × fillable"
+    },
+    "minutes": 7
+  }
+]

@@ -1,0 +1,1634 @@
+[
+ {
+  "id": "python-ch01",
+  "track": "python",
+  "kind": "code",
+  "level": "easy",
+  "lang": "python",
+  "topic": {
+   "ar": "Data structures",
+   "en": "Data structures"
+  },
+  "title": {
+   "ar": "Two Sum باستخدام dict",
+   "en": "Two Sum with a dict"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب `two_sum(nums, target)` اللي بترجع `[i, j]` (و `i < j`) لأول زوج أرقام مجموعهم بيساوي `target`، أو `None` لو مفيش.",
+    "مينفعش تستخدم نفس العنصر مرتين، والمطلوب حل في لفة واحدة O(n) مش loop جوه loop.",
+    "- two_sum([2, 7, 11, 15], 9) → [0, 1]",
+    "- two_sum([3, 2, 4], 6) → [1, 2]  (مش [0, 0])",
+    "- two_sum([1, 2], 10) → None"
+   ],
+   "en": [
+    "Write `two_sum(nums, target)` that returns `[i, j]` (with `i < j`) for the first pair whose values add up to `target`, or `None` if there is none.",
+    "You may not use the same element twice, and the goal is a single O(n) pass, not a nested loop.",
+    "- two_sum([2, 7, 11, 15], 9) → [0, 1]",
+    "- two_sum([3, 2, 4], 6) → [1, 2]  (not [0, 0])",
+    "- two_sum([1, 2], 10) → None"
+   ]
+  },
+  "starter": "def two_sum(nums, target):\n    # TODO: return [i, j] with i < j, or None\n    pass\n",
+  "solution": "def two_sum(nums, target):\n    seen = {}  # value -> index where we saw it\n    for j, n in enumerate(nums):\n        i = seen.get(target - n)\n        if i is not None:\n            return [i, j]\n        seen[n] = j\n    return None\n",
+  "tests": [
+   {
+    "name": "two_sum([2,7,11,15], 9) → [0, 1]",
+    "code": "assert_eq(two_sum([2, 7, 11, 15], 9), [0, 1])"
+   },
+   {
+    "name": "doesn't reuse the same element",
+    "code": "assert_eq(two_sum([3, 2, 4], 6), [1, 2])"
+   },
+   {
+    "name": "duplicates: two_sum([3,3], 6) → [0, 1]",
+    "code": "assert_eq(two_sum([3, 3], 6), [0, 1])"
+   },
+   {
+    "name": "negative numbers",
+    "code": "assert_eq(two_sum([-1, -2, -3, -4, -5], -8), [2, 4])"
+   },
+   {
+    "name": "no pair → None",
+    "code": "assert_eq(two_sum([1, 2], 10), None)\nassert_eq(two_sum([], 0), None)"
+   },
+   {
+    "name": "zero target with 0 index",
+    "code": "assert_eq(two_sum([0, 4, 3, 0], 0), [0, 3])"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "بدل ما تجرب كل زوج، فكر: وانت واقف على رقم `n`، إيه الرقم اللي محتاجه عشان توصل لـ `target`؟",
+    "خزن كل رقم شفته في dict من القيمة للـ index بتاعها، ودور فيه على `target - n` في O(1).",
+    "لف بـ `enumerate`: لو `target - n` موجود في الـ dict رجع `[seen[target - n], j]`، غير كده خزن `seen[n] = j` بعد الفحص مش قبله."
+   ],
+   "en": [
+    "Instead of trying every pair, ask: standing on `n`, which value do I still need to reach `target`?",
+    "Store every value you've seen in a dict from value to index, and look up `target - n` in O(1).",
+    "Loop with `enumerate`: if `target - n` is in the dict return `[seen[target - n], j]`; otherwise store `seen[n] = j` after the check, not before."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "الـ dict هنا هو \"ذاكرة\" بالأرقام اللي عدينا عليها، فكل عنصر بيتشاف مرة واحدة والـ lookup بياخد O(1) في المتوسط.",
+    "خلي بالك من الترتيب: لازم تدور على `target - n` **قبل** ما تضيف `n` نفسه، وإلا `[3, 2, 4]` مع 6 هيرجع `[0, 0]` لأن 3 + 3 = 6.",
+    "الحل الساذج loop جوه loop بيشتغل بس O(n²)، والـ interviewer عايز يشوفك بتبدل مساحة بوقت بشكل واعي.",
+    "**سؤال متابعة:** لو الـ array مترتبة، تقدر تحلها بـ O(1) مساحة؟ (أيوه، بـ two pointers من الطرفين)."
+   ],
+   "en": [
+    "The dict is a memory of the values already visited, so each element is seen once and each lookup is O(1) on average.",
+    "Mind the order: look up `target - n` **before** storing `n`, otherwise `[3, 2, 4]` with 6 returns `[0, 0]` because 3 + 3 = 6.",
+    "The naive nested loop works but is O(n²); the interviewer wants to see you trade space for time on purpose.",
+    "**Follow-up:** if the array is sorted, can you do it in O(1) space? (Yes: two pointers from both ends.)"
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n) والمساحة O(n)",
+   "en": "Time O(n), space O(n)"
+  },
+  "minutes": 8
+ },
+ {
+  "id": "python-ch02",
+  "track": "python",
+  "kind": "code",
+  "level": "easy",
+  "lang": "python",
+  "topic": {
+   "ar": "Data structures",
+   "en": "Data structures"
+  },
+  "title": {
+   "ar": "الأقواس المتوازنة بـ stack",
+   "en": "Balanced brackets with a stack"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب `is_valid(s)` اللي بترجع `True` لو كل الأقواس `()[]{}` في الـ string متقفلة صح وبالترتيب الصح، و`False` غير كده.",
+    "أي حرف تاني غير الأقواس بيتجاهل. الـ string الفاضي يعتبر صح.",
+    "- is_valid(\"([{}])\") → True",
+    "- is_valid(\"([)]\") → False",
+    "- is_valid(\"((\") → False"
+   ],
+   "en": [
+    "Write `is_valid(s)` that returns `True` if every bracket `()[]{}` in the string is closed correctly and in the right order, otherwise `False`.",
+    "Any other character is ignored. The empty string is valid.",
+    "- is_valid(\"([{}])\") → True",
+    "- is_valid(\"([)]\") → False",
+    "- is_valid(\"((\") → False"
+   ]
+  },
+  "starter": "def is_valid(s):\n    # TODO: return True / False\n    pass\n",
+  "solution": "def is_valid(s):\n    pairs = {\")\": \"(\", \"]\": \"[\", \"}\": \"{\"}\n    stack = []\n    for ch in s:\n        if ch in \"([{\":\n            stack.append(ch)\n        elif ch in pairs:\n            if not stack or stack.pop() != pairs[ch]:\n                return False\n    return not stack\n",
+  "tests": [
+   {
+    "name": "is_valid(\"()[]{}\") → True",
+    "code": "assert_eq(is_valid(\"()[]{}\"), True)"
+   },
+   {
+    "name": "nested: \"([{}])\" → True",
+    "code": "assert_eq(is_valid(\"([{}])\"), True)"
+   },
+   {
+    "name": "wrong type: \"(]\" → False",
+    "code": "assert_eq(is_valid(\"(]\"), False)"
+   },
+   {
+    "name": "wrong order: \"([)]\" → False",
+    "code": "assert_eq(is_valid(\"([)]\"), False)"
+   },
+   {
+    "name": "unclosed / closing first",
+    "code": "assert_eq(is_valid(\"((\"), False)\nassert_eq(is_valid(\")(\"), False)"
+   },
+   {
+    "name": "empty and other characters",
+    "code": "assert_eq(is_valid(\"\"), True)\nassert_eq(is_valid(\"f(a[0]) { x }\"), True)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "مجرد عد الأقواس مش كفاية: `\"([)]\"` العدد فيها مظبوط بس الترتيب غلط. محتاج تفتكر آخر قوس اتفتح.",
+    "\"آخر واحد دخل أول واحد يخرج\" = stack. في Python الـ list بـ `append` و`pop` بتعمل الشغل ده.",
+    "اعمل dict من القوس القافل للفاتح؛ مع كل قافل اعمل `pop` وقارن، ولو الـ stack فاضي ساعتها رجع False، وفي الآخر الـ stack لازم يكون فاضي."
+   ],
+   "en": [
+    "Counting brackets is not enough: `\"([)]\"` has matching counts but the wrong order. You need to remember the last opened bracket.",
+    "\"Last in, first out\" means a stack. In Python a list with `append` and `pop` does the job.",
+    "Map each closer to its opener; on every closer `pop` and compare (an empty stack means False), and at the end the stack must be empty."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "كل قوس فاتح بيتحط على الـ stack، وكل قافل لازم يطابق اللي فوق خالص؛ ده بيضمن إن التداخل صح.",
+    "الغلطتين المشهورتين: نسيان إن `stack.pop()` على list فاضية بيرمي `IndexError`، ونسيان التشييك في الآخر إن الـ stack فاضي (`\"((\"`).",
+    "الـ interviewer بيختبر هنا إنك تعرف تختار الـ data structure الصح بسرعة وتغطي الـ edge cases من غير ما يقولك.",
+    "**سؤال متابعة:** لو فيه نوع واحد بس من الأقواس، تقدر تستغنى عن الـ stack؟ (أيوه، counter واحد يكفي بشرط إنه ما ينزلش تحت الصفر)."
+   ],
+   "en": [
+    "Every opener is pushed, and every closer must match the top of the stack, which guarantees correct nesting.",
+    "The two classic misses: `pop()` on an empty list raises `IndexError`, and forgetting the final emptiness check (`\"((\"`).",
+    "The interviewer is checking that you pick the right data structure quickly and cover edge cases unprompted.",
+    "**Follow-up:** with only one bracket type, can you drop the stack? (Yes, a single counter that never goes below zero.)"
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n) والمساحة O(n)",
+   "en": "Time O(n), space O(n)"
+  },
+  "minutes": 8
+ },
+ {
+  "id": "python-ch03",
+  "track": "python",
+  "kind": "code",
+  "level": "medium",
+  "lang": "python",
+  "topic": {
+   "ar": "Strings",
+   "en": "Strings"
+  },
+  "title": {
+   "ar": "جمّع الـ anagrams",
+   "en": "Group anagrams"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب `group_anagrams(words)` اللي بتجمع الكلمات اللي حروفها نفس الحروف بنفس العدد (anagrams) في groups.",
+    "رجع list of lists: الـ groups بترتيب أول ظهور ليها، والكلمات جوه كل group بنفس ترتيبها في الـ input. الكلمات المكررة بتفضل موجودة.",
+    "- group_anagrams([\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]) → [[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]",
+    "- group_anagrams([\"aab\", \"abb\"]) → [[\"aab\"], [\"abb\"]]  (نفس الحروف بس بعدد مختلف)",
+    "- group_anagrams([]) → []"
+   ],
+   "en": [
+    "Write `group_anagrams(words)` that groups words made of the same letters with the same counts (anagrams).",
+    "Return a list of lists: groups in order of first appearance, words inside each group in input order. Duplicates are kept.",
+    "- group_anagrams([\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]) → [[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]]",
+    "- group_anagrams([\"aab\", \"abb\"]) → [[\"aab\"], [\"abb\"]]  (same letters, different counts)",
+    "- group_anagrams([]) → []"
+   ]
+  },
+  "starter": "def group_anagrams(words):\n    # TODO\n    pass\n",
+  "solution": "from collections import defaultdict\n\ndef group_anagrams(words):\n    groups = defaultdict(list)  # sorted letters -> words; dicts keep insertion order\n    for w in words:\n        groups[\"\".join(sorted(w))].append(w)\n    return list(groups.values())\n",
+  "tests": [
+   {
+    "name": "classic example",
+    "code": "assert_eq(group_anagrams([\"eat\", \"tea\", \"tan\", \"ate\", \"nat\", \"bat\"]), [[\"eat\", \"tea\", \"ate\"], [\"tan\", \"nat\"], [\"bat\"]])"
+   },
+   {
+    "name": "group_anagrams([]) → []",
+    "code": "assert_eq(group_anagrams([]), [])"
+   },
+   {
+    "name": "empty word is its own group",
+    "code": "assert_eq(group_anagrams([\"\"]), [[\"\"]])"
+   },
+   {
+    "name": "duplicates are kept",
+    "code": "assert_eq(group_anagrams([\"abc\", \"bca\", \"cab\", \"abc\"]), [[\"abc\", \"bca\", \"cab\", \"abc\"]])"
+   },
+   {
+    "name": "letter counts matter (not just the set)",
+    "code": "assert_eq(group_anagrams([\"aab\", \"abb\", \"bab\"]), [[\"aab\"], [\"abb\", \"bab\"]])"
+   },
+   {
+    "name": "order of first appearance",
+    "code": "assert_eq(group_anagrams([\"ab\", \"a\", \"b\", \"ba\"]), [[\"ab\", \"ba\"], [\"a\"], [\"b\"]])"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "محتاج \"توقيع\" ثابت لكل كلمة: كل الـ anagrams لازم يطلعوا نفس التوقيع.",
+    "لو رتبت حروف الكلمة `\"\".join(sorted(w))` هتطلع نفس النتيجة لكل الـ anagrams، واستخدمها كـ key في dict.",
+    "`defaultdict(list)`: لكل كلمة `groups[key].append(w)`، وفي الآخر `list(groups.values())` — والـ dict في Python بيحافظ على ترتيب الإضافة."
+   ],
+   "en": [
+    "You need a stable \"signature\" per word that all anagrams share.",
+    "Sorting the letters, `\"\".join(sorted(w))`, gives the same result for every anagram; use it as a dict key.",
+    "`defaultdict(list)`: for each word `groups[key].append(w)`, then `list(groups.values())` — Python dicts keep insertion order."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "الـ key هو الحروف مترتبة، فأي كلمتين anagrams بيقعوا في نفس الـ bucket، والـ dict بيحافظ على ترتيب أول ظهور فمحتاجش sort إضافي.",
+    "غلطة شائعة: استخدام `set(w)` أو `frozenset(w)` كـ key — بيجمع `\"aab\"` مع `\"abb\"` لأنه بيتجاهل عدد كل حرف.",
+    "بديل: `tuple` فيه عدد كل حرف من 26 حرف؛ ده بيخلي الـ key في O(k) بدل O(k log k) للكلمات الطويلة.",
+    "**سؤال متابعة:** إزاي تخلي المقارنة case-insensitive وتتجاهل المسافات؟ (طبّع الكلمة قبل ما تعمل الـ key بس خزن الكلمة الأصلية)."
+   ],
+   "en": [
+    "The key is the sorted letters, so any two anagrams land in the same bucket, and the dict keeps first-appearance order with no extra sort.",
+    "Common mistake: using `set(w)` / `frozenset(w)` as the key — it merges `\"aab\"` and `\"abb\"` because it ignores letter counts.",
+    "Alternative: a 26-slot count tuple as the key, which is O(k) instead of O(k log k) for long words.",
+    "**Follow-up:** how would you make it case-insensitive and ignore spaces? (Normalize when building the key, but store the original word.)"
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n · k log k) حيث k طول الكلمة، والمساحة O(n · k)",
+   "en": "Time O(n · k log k) where k is word length, space O(n · k)"
+  },
+  "minutes": 12
+ },
+ {
+  "id": "python-ch04",
+  "track": "python",
+  "kind": "code",
+  "level": "medium",
+  "lang": "python",
+  "topic": {
+   "ar": "Strings",
+   "en": "Strings"
+  },
+  "title": {
+   "ar": "أكتر الكلمات تكرارًا",
+   "en": "Top-k frequent words"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب `top_k_words(text, k)` اللي بترجع أكتر `k` كلمات تكرارًا في النص كـ list of tuples `(word, count)`.",
+    "الكلمة = حروف إنجليزي متتالية `[a-z]+` بعد ما تحول النص لـ lowercase (الأرقام وعلامات الترقيم فواصل).",
+    "الترتيب: العدد تنازلي، ولو فيه تعادل الكلمات أبجديًا. لو `k` أكبر من عدد الكلمات رجع كلهم.",
+    "- top_k_words(\"the cat and the hat\", 1) → [(\"the\", 2)]",
+    "- top_k_words(\"b a c a b\", 2) → [(\"a\", 2), (\"b\", 2)]",
+    "- top_k_words(\"Hi! hi, HI. there\", 5) → [(\"hi\", 3), (\"there\", 1)]"
+   ],
+   "en": [
+    "Write `top_k_words(text, k)` that returns the `k` most frequent words as a list of `(word, count)` tuples.",
+    "A word is a run of English letters `[a-z]+` after lowercasing the text (digits and punctuation are separators).",
+    "Order: count descending, ties broken alphabetically. If `k` exceeds the number of distinct words, return them all.",
+    "- top_k_words(\"the cat and the hat\", 1) → [(\"the\", 2)]",
+    "- top_k_words(\"b a c a b\", 2) → [(\"a\", 2), (\"b\", 2)]",
+    "- top_k_words(\"Hi! hi, HI. there\", 5) → [(\"hi\", 3), (\"there\", 1)]"
+   ]
+  },
+  "starter": "import re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    # TODO\n    pass\n",
+  "solution": "import re\nfrom collections import Counter\n\ndef top_k_words(text, k):\n    counts = Counter(re.findall(r\"[a-z]+\", text.lower()))\n    ranked = sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))  # count desc, then word asc\n    return ranked[:k]\n",
+  "tests": [
+   {
+    "name": "single top word",
+    "code": "assert_eq(top_k_words(\"the cat and the hat\", 1), [(\"the\", 2)])"
+   },
+   {
+    "name": "ties are alphabetical",
+    "code": "assert_eq(top_k_words(\"b a c a b\", 2), [(\"a\", 2), (\"b\", 2)])"
+   },
+   {
+    "name": "case and punctuation",
+    "code": "assert_eq(top_k_words(\"Hi! hi, HI. there\", 5), [(\"hi\", 3), (\"there\", 1)])"
+   },
+   {
+    "name": "digits split words",
+    "code": "assert_eq(top_k_words(\"go2go 42 GO\", 2), [(\"go\", 3)])"
+   },
+   {
+    "name": "empty text / k = 0",
+    "code": "assert_eq(top_k_words(\"\", 3), [])\nassert_eq(top_k_words(\"a b\", 0), [])"
+   },
+   {
+    "name": "full ranking",
+    "code": "assert_eq(top_k_words(\"x y z y z z w\", 4), [(\"z\", 3), (\"y\", 2), (\"w\", 1), (\"x\", 1)])"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "قسم المشكلة: استخراج الكلمات، العد، الترتيب.",
+    "`re.findall(r\"[a-z]+\", text.lower())` بيطلع الكلمات، و`Counter` بيعدها. بس `most_common` بيكسر التعادل بترتيب الظهور مش أبجديًا.",
+    "رتب `counts.items()` بـ key مركب `(-count, word)` وخد أول `k` بالـ slicing."
+   ],
+   "en": [
+    "Split the problem: extract words, count, rank.",
+    "`re.findall(r\"[a-z]+\", text.lower())` extracts words and `Counter` counts them. But `most_common` breaks ties by insertion order, not alphabetically.",
+    "Sort `counts.items()` with the compound key `(-count, word)` and slice the first `k`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "الـ key `(-count, word)` بيخلي `sorted` يرتب العدد تنازلي (بالسالب) والكلمة تصاعدي في نفس الخطوة، وده أنضف من `sort` مرتين.",
+    "الفخ هنا: `Counter.most_common(k)` لوحده بيرجع `[(\"b\", 2), (\"a\", 2)]` في مثال `\"b a c a b\"` لأنه بيحافظ على ترتيب أول ظهور في التعادل.",
+    "الـ interviewer عايز يشوف إنك عارف الـ stdlib (`re`, `Counter`) ومش هتكتب parser بإيدك، وإنك بتسأل عن قواعد التعادل.",
+    "**سؤال متابعة:** لو النص ضخم و`k` صغير؟ استخدم `heapq.nsmallest(k, counts.items(), key=...)` بـ O(n log k) بدل sort كامل."
+   ],
+   "en": [
+    "The key `(-count, word)` lets one `sorted` call order counts descending (via negation) and words ascending, cleaner than two sorts.",
+    "The trap: `Counter.most_common(k)` alone returns `[(\"b\", 2), (\"a\", 2)]` for `\"b a c a b\"`, since ties keep first-seen order.",
+    "The interviewer wants to see you reach for the stdlib (`re`, `Counter`) instead of a hand-made parser, and that you ask about tie rules.",
+    "**Follow-up:** huge text with small `k`? Use `heapq.nsmallest(k, counts.items(), key=...)` for O(n log k) instead of a full sort."
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n + m log m) حيث m عدد الكلمات المختلفة، والمساحة O(m)",
+   "en": "Time O(n + m log m) with m distinct words, space O(m)"
+  },
+  "minutes": 12
+ },
+ {
+  "id": "python-ch05",
+  "track": "python",
+  "kind": "code",
+  "level": "medium",
+  "lang": "python",
+  "topic": {
+   "ar": "Generators",
+   "en": "Generators"
+  },
+  "title": {
+   "ar": "flatten بالـ generator",
+   "en": "Flatten with a generator"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب generator function اسمها `flatten(items)` بتعمل `yield` لكل القيم الموجودة في list متداخلة لأي عمق.",
+    "بس الـ `list` والـ `tuple` هما اللي بيتفكوا؛ الـ strings وأي حاجة تانية تتعامل كقيمة واحدة. لازم تكون lazy (generator حقيقي، مش بترجع list).",
+    "- list(flatten([1, [2, [3, [4]]]])) → [1, 2, 3, 4]",
+    "- list(flatten([\"ab\", (\"cd\", 5)])) → [\"ab\", \"cd\", 5]",
+    "- list(flatten([[], [[]]])) → []"
+   ],
+   "en": [
+    "Write a generator function `flatten(items)` that yields every value in an arbitrarily nested list.",
+    "Only `list` and `tuple` are unpacked; strings and anything else are treated as single values. It must be lazy (a real generator, not a returned list).",
+    "- list(flatten([1, [2, [3, [4]]]])) → [1, 2, 3, 4]",
+    "- list(flatten([\"ab\", (\"cd\", 5)])) → [\"ab\", \"cd\", 5]",
+    "- list(flatten([[], [[]]])) → []"
+   ]
+  },
+  "starter": "def flatten(items):\n    # TODO: yield every leaf value\n    pass\n",
+  "solution": "def flatten(items):\n    for x in items:\n        if isinstance(x, (list, tuple)):\n            yield from flatten(x)  # delegate to the nested generator\n        else:\n            yield x\n",
+  "tests": [
+   {
+    "name": "deep nesting",
+    "code": "assert_eq(list(flatten([1, [2, [3, [4]]]])), [1, 2, 3, 4])"
+   },
+   {
+    "name": "flatten([]) → []",
+    "code": "assert_eq(list(flatten([])), [])"
+   },
+   {
+    "name": "empty sublists vanish",
+    "code": "assert_eq(list(flatten([[], [[]], [[], [5]]])), [5])"
+   },
+   {
+    "name": "strings are not split; tuples are",
+    "code": "assert_eq(list(flatten([\"ab\", [\"cd\", (\"e\", 5)]])), [\"ab\", \"cd\", \"e\", 5])"
+   },
+   {
+    "name": "returns a generator",
+    "code": "import types\nassert_true(isinstance(flatten([1]), types.GeneratorType), \"flatten must be a generator function\")"
+   },
+   {
+    "name": "lazy: next() works step by step",
+    "code": "g = flatten([1, [2, 3]])\nassert_eq(next(g), 1)\nassert_eq(list(g), [2, 3])"
+   },
+   {
+    "name": "other values stay whole",
+    "code": "assert_eq(list(flatten([{\"a\": 1}, [None, 0]])), [{\"a\": 1}, None, 0])"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "الـ generator هي function فيها `yield`؛ كل `yield` بيطلع قيمة واحدة ويوقف لحد ما حد يطلب اللي بعدها.",
+    "المشكلة recursive بطبيعتها: لو العنصر list أو tuple فكه بنفس الـ function، غير كده هو قيمة.",
+    "`yield from flatten(x)` بيمرر كل قيم الـ generator الداخلي لبره، واستخدم `isinstance(x, (list, tuple))` عشان الـ strings ما تتفكش."
+   ],
+   "en": [
+    "A generator is a function containing `yield`; each `yield` emits one value and pauses until the next is requested.",
+    "The problem is naturally recursive: if an element is a list or tuple, flatten it with the same function; otherwise it is a value.",
+    "`yield from flatten(x)` forwards every value of the inner generator, and `isinstance(x, (list, tuple))` keeps strings intact."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "`yield from` بيوصل الـ generators ببعض، فالقيم بتطلع واحدة واحدة من غير ما نبني lists وسيطة في الذاكرة.",
+    "غلطة كلاسيك: التشييك بـ `hasattr(x, \"__iter__\")` — الـ string iterable وكل حرف فيه string برضه، فتدخل في recursion لا نهائية.",
+    "غلطة تانية: تبني list وترجعها؛ بتشتغل بس مش lazy، والـ interviewer بيسأل عن الفرق في الذاكرة مع data كبيرة.",
+    "**سؤال متابعة:** لو العمق 100,000؟ الـ recursion هيضرب `RecursionError`، فالحل iterative بـ stack من الـ iterators."
+   ],
+   "en": [
+    "`yield from` chains generators, so values stream out one by one without building intermediate lists.",
+    "Classic mistake: checking `hasattr(x, \"__iter__\")` — strings are iterable and each character is a string, so it recurses forever.",
+    "Another one: building and returning a list; it works but isn't lazy, and interviewers ask about memory with big data.",
+    "**Follow-up:** what about depth 100,000? Recursion hits `RecursionError`, so go iterative with an explicit stack of iterators."
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n) لعدد العناصر الكلي، والمساحة O(d) لعمق التداخل",
+   "en": "Time O(n) over all elements, space O(d) for nesting depth"
+  },
+  "minutes": 12
+ },
+ {
+  "id": "python-ch06",
+  "track": "python",
+  "kind": "code",
+  "level": "easy",
+  "lang": "python",
+  "topic": {
+   "ar": "Generators",
+   "en": "Generators"
+  },
+  "title": {
+   "ar": "قسّم أي iterable لـ chunks",
+   "en": "Chunk any iterable"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب generator اسمها `chunked(iterable, size)` بتطلع lists طول كل واحدة `size`، وآخر واحدة ممكن تكون أقصر.",
+    "لازم تشتغل مع أي iterable حتى الـ generators اللانهائية (يعني مفيش `len()` ولا slicing على الـ input). لو `size < 1` ارمي `ValueError`.",
+    "- list(chunked([1, 2, 3, 4, 5, 6, 7], 3)) → [[1, 2, 3], [4, 5, 6], [7]]",
+    "- list(chunked([1, 2, 3, 4], 2)) → [[1, 2], [3, 4]]  (من غير chunk فاضية في الآخر)",
+    "- next(chunked(itertools.count(), 3)) → [0, 1, 2]"
+   ],
+   "en": [
+    "Write a generator `chunked(iterable, size)` that yields lists of length `size`; the last one may be shorter.",
+    "It must work with any iterable, including infinite generators (so no `len()` or slicing on the input). If `size < 1`, raise `ValueError`.",
+    "- list(chunked([1, 2, 3, 4, 5, 6, 7], 3)) → [[1, 2, 3], [4, 5, 6], [7]]",
+    "- list(chunked([1, 2, 3, 4], 2)) → [[1, 2], [3, 4]]  (no empty trailing chunk)",
+    "- next(chunked(itertools.count(), 3)) → [0, 1, 2]"
+   ]
+  },
+  "starter": "def chunked(iterable, size):\n    # TODO: yield lists of `size` items\n    pass\n",
+  "solution": "from itertools import islice\n\ndef chunked(iterable, size):\n    if size < 1:\n        raise ValueError(\"size must be >= 1\")\n    it = iter(iterable)  # one shared iterator, consumed chunk by chunk\n    while True:\n        chunk = list(islice(it, size))\n        if not chunk:\n            return\n        yield chunk\n",
+  "tests": [
+   {
+    "name": "7 items in 3s",
+    "code": "assert_eq(list(chunked([1, 2, 3, 4, 5, 6, 7], 3)), [[1, 2, 3], [4, 5, 6], [7]])"
+   },
+   {
+    "name": "exact multiple: no empty chunk",
+    "code": "assert_eq(list(chunked([1, 2, 3, 4], 2)), [[1, 2], [3, 4]])"
+   },
+   {
+    "name": "empty input → []",
+    "code": "assert_eq(list(chunked([], 3)), [])"
+   },
+   {
+    "name": "works on a string",
+    "code": "assert_eq(list(chunked(\"abcde\", 2)), [[\"a\", \"b\"], [\"c\", \"d\"], [\"e\"]])"
+   },
+   {
+    "name": "works on an infinite iterator",
+    "code": "from itertools import count\ng = chunked(count(), 3)\nassert_eq(next(g), [0, 1, 2])\nassert_eq(next(g), [3, 4, 5])"
+   },
+   {
+    "name": "size 0 → ValueError",
+    "code": "assert_raises(ValueError, lambda: list(chunked([1, 2], 0)))"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "عشان تشتغل مع generators، حوّل الـ input لـ iterator واحد بـ `iter()` واسحب منه على مراحل.",
+    "`itertools.islice(it, size)` بياخد لحد `size` عنصر من الـ iterator ويكمل من مكان ما وقف المرة الجاية.",
+    "في `while True`: `chunk = list(islice(it, size))`؛ لو فاضية اعمل `return`، غير كده `yield chunk`."
+   ],
+   "en": [
+    "To support generators, turn the input into a single iterator with `iter()` and pull from it in steps.",
+    "`itertools.islice(it, size)` takes up to `size` items from the iterator, and the next call continues where it stopped.",
+    "In a `while True`: `chunk = list(islice(it, size))`; if empty `return`, otherwise `yield chunk`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "السر إن كل `islice` بيستهلك من نفس الـ iterator، فالعناصر مش بتتكرر ومش بنحتاج نعرف الطول مسبقًا.",
+    "الحل الشائع `for i in range(0, len(xs), size): yield xs[i:i+size]` بيقع مع الـ generators لأن مالهاش `len` ولا slicing.",
+    "خلي بالك: الـ `ValueError` هنا بيترمي أول ما تبدأ تلف على الـ generator مش وقت النداء، لأن جسم الـ generator مش بيتنفذ غير مع أول `next`.",
+    "**سؤال متابعة:** في Python 3.12 فيه `itertools.batched` بيعمل نفس الفكرة بس بيرجع tuples."
+   ],
+   "en": [
+    "The trick is that every `islice` consumes the same iterator, so nothing repeats and the length is never needed.",
+    "The common `for i in range(0, len(xs), size): yield xs[i:i+size]` breaks on generators, which have no `len` or slicing.",
+    "Note: the `ValueError` fires on the first iteration, not at call time, because a generator body only runs on the first `next`.",
+    "**Follow-up:** Python 3.12 adds `itertools.batched`, which does the same but yields tuples."
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n) والمساحة O(size)",
+   "en": "Time O(n), space O(size)"
+  },
+  "minutes": 10
+ },
+ {
+  "id": "python-ch07",
+  "track": "python",
+  "kind": "code",
+  "level": "medium",
+  "lang": "python",
+  "topic": {
+   "ar": "Decorators",
+   "en": "Decorators"
+  },
+  "title": {
+   "ar": "decorator للـ memoization",
+   "en": "Memoize decorator"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب decorator اسمه `memoize(fn)` بيخزن نتيجة كل نداء حسب الـ positional arguments (كلها hashable)، ولو اتنادت بنفس الـ args تاني يرجع النتيجة المتخزنة من غير ما ينادي `fn`.",
+    "لازم يحافظ على `__name__` و`__doc__` بتوع الـ function الأصلية، ولازم يخزن كمان النتايج الـ falsy زي `0` و`None`.",
+    "- `@memoize def fib(n)` → `fib(80)` بيخلص فورًا = 23416728348467685",
+    "- square(4) مرتين → الـ function الأصلية اتنادت مرة واحدة",
+    "- square.__name__ → \"square\""
+   ],
+   "en": [
+    "Write a decorator `memoize(fn)` that caches each result by its positional arguments (all hashable); a repeated call with the same args returns the cached result without calling `fn`.",
+    "It must keep the original `__name__` and `__doc__`, and must also cache falsy results such as `0` and `None`.",
+    "- `@memoize def fib(n)` → `fib(80)` returns instantly = 23416728348467685",
+    "- square(4) twice → the original function ran once",
+    "- square.__name__ → \"square\""
+   ]
+  },
+  "starter": "import functools\n\ndef memoize(fn):\n    # TODO: return a caching wrapper\n    pass\n",
+  "solution": "import functools\n\ndef memoize(fn):\n    cache = {}\n\n    @functools.wraps(fn)  # copies __name__, __doc__, __wrapped__\n    def wrapper(*args):\n        if args not in cache:  # membership, not truthiness: 0 / None are valid results\n            cache[args] = fn(*args)\n        return cache[args]\n\n    return wrapper\n",
+  "tests": [
+   {
+    "name": "caches repeated calls",
+    "code": "calls = []\n@memoize\ndef square(x):\n    calls.append(x)\n    return x * x\nassert_eq(square(4), 16)\nassert_eq(square(4), 16)\nassert_eq(calls, [4])"
+   },
+   {
+    "name": "different args are separate entries",
+    "code": "calls = []\n@memoize\ndef sub(a, b):\n    calls.append((a, b))\n    return a - b\nassert_eq(sub(5, 2), 3)\nassert_eq(sub(2, 5), -3)\nsub(5, 2)\nassert_eq(len(calls), 2)"
+   },
+   {
+    "name": "keeps __name__ and __doc__",
+    "code": "@memoize\ndef area(r):\n    \"Area of a square.\"\n    return r * r\nassert_eq(area.__name__, \"area\")\nassert_eq(area.__doc__, \"Area of a square.\")"
+   },
+   {
+    "name": "falsy results (0, None) are cached",
+    "code": "calls = []\n@memoize\ndef nothing(x):\n    calls.append(x)\n@memoize\ndef zero(x):\n    calls.append(x)\n    return 0\nnothing(1); nothing(1)\nzero(2); zero(2)\nassert_eq(calls, [1, 2])"
+   },
+   {
+    "name": "recursive fib(80) is fast",
+    "code": "@memoize\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\nassert_eq(fib(80), 23416728348467685)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "الـ decorator هو function بتاخد function وترجع function تانية (wrapper) بتلف حواليها.",
+    "خلي الـ cache dict جوه `memoize` عشان الـ wrapper يشوفه كـ closure، والـ key هو الـ tuple `args` نفسه.",
+    "زين الـ wrapper بـ `@functools.wraps(fn)`، واستخدم `if args not in cache` مش `if cache.get(args)`."
+   ],
+   "en": [
+    "A decorator is a function that takes a function and returns another function (a wrapper) around it.",
+    "Keep the cache dict inside `memoize` so the wrapper sees it as a closure; the key is the `args` tuple itself.",
+    "Decorate the wrapper with `@functools.wraps(fn)`, and use `if args not in cache`, not `if cache.get(args)`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "كل function متزينة بياخد cache خاص بيها لأن الـ dict بيتعمل مرة واحدة لكل نداء لـ `memoize`، والـ wrapper بيمسكه كـ closure.",
+    "في fib الـ recursive call بيروح للاسم `fib` اللي بقى الـ wrapper، فكل قيمة بتتحسب مرة واحدة وده بيحول O(2ⁿ) لـ O(n).",
+    "الغلطتين اللي الـ interviewer مستنيهم: نسيان `functools.wraps` (فالـ `__name__` يبقى `\"wrapper\"` والـ debugging والـ docs يبوظوا)، والتشييك بالـ truthiness فالنتايج `0` و`None` ما تتخزنش.",
+    "**سؤال متابعة:** إمتى تستخدم `functools.lru_cache` / `functools.cache` بدل كده؟ وإزاي تدعم kwargs؟ (key زي `(args, frozenset(kwargs.items()))`)."
+   ],
+   "en": [
+    "Each decorated function gets its own cache because the dict is created once per `memoize` call and captured by the wrapper's closure.",
+    "In fib the recursive call resolves the name `fib`, which is now the wrapper, so each value is computed once — O(2ⁿ) becomes O(n).",
+    "The two misses interviewers look for: forgetting `functools.wraps` (so `__name__` becomes `\"wrapper\"`, hurting debugging and docs) and a truthiness check that never caches `0` or `None`.",
+    "**Follow-up:** when would you use `functools.lru_cache` / `functools.cache` instead? How would you support kwargs? (A key like `(args, frozenset(kwargs.items()))`.)"
+   ]
+  },
+  "complexity": {
+   "ar": "كل نداء O(1) في المتوسط بعد أول مرة، والمساحة O(عدد الـ args المختلفة)",
+   "en": "O(1) average per repeated call, space O(distinct argument tuples)"
+  },
+  "minutes": 12
+ },
+ {
+  "id": "python-ch08",
+  "track": "python",
+  "kind": "code",
+  "level": "hard",
+  "lang": "python",
+  "topic": {
+   "ar": "Decorators",
+   "en": "Decorators"
+  },
+  "title": {
+   "ar": "decorator للـ retry",
+   "en": "Retry decorator"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب decorator factory اسمه `retry(times, exceptions=(Exception,), on_retry=None)` بيعيد محاولة الـ function لو رمت exception من الأنواع اللي في `exceptions`.",
+    "- `times` = إجمالي عدد المحاولات. لو `times < 1` ارمي `ValueError` وقت نداء `retry(...)` نفسه.",
+    "- `exceptions` ممكن تكون tuple أو list من الـ exception classes (والـ subclasses بتتمسك برضه).",
+    "- أي exception مش في القائمة يطلع فورًا من غير retry.",
+    "- بعد آخر محاولة فاشلة ارمي آخر exception زي ما هو.",
+    "- قبل كل إعادة نادي `on_retry(attempt, exc)` لو موجودة (`attempt` رقم المحاولة اللي فشلت، من 1).",
+    "- الـ args والـ kwargs بتتمرر زي ما هي، والـ `__name__` يتحفظ.",
+    "مثال: function بتفشل مرتين بـ `ValueError` وبعدين ترجع `\"ok\"` → مع `@retry(3, [ValueError])` بترجع `\"ok\"` بعد 3 محاولات."
+   ],
+   "en": [
+    "Write a decorator factory `retry(times, exceptions=(Exception,), on_retry=None)` that retries the function when it raises one of the `exceptions` types.",
+    "- `times` is the total number of attempts. If `times < 1`, raise `ValueError` when `retry(...)` itself is called.",
+    "- `exceptions` may be a tuple or a list of exception classes (subclasses are caught too).",
+    "- Any other exception propagates immediately, without retrying.",
+    "- After the last failed attempt, re-raise that last exception unchanged.",
+    "- Before each retry, call `on_retry(attempt, exc)` if given (`attempt` is the 1-based number of the attempt that failed).",
+    "- Args and kwargs pass through unchanged, and `__name__` is preserved.",
+    "Example: a function that fails twice with `ValueError`, then returns `\"ok\"` → with `@retry(3, [ValueError])` it returns `\"ok\"` after 3 attempts."
+   ]
+  },
+  "starter": "import functools\n\ndef retry(times, exceptions=(Exception,), on_retry=None):\n    # TODO: return a decorator\n    pass\n",
+  "solution": "import functools\n\ndef retry(times, exceptions=(Exception,), on_retry=None):\n    if times < 1:\n        raise ValueError(\"times must be >= 1\")\n    exceptions = tuple(exceptions)  # `except` needs a class or a tuple, not a list\n\n    def decorator(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, times + 1):\n                try:\n                    return fn(*args, **kwargs)\n                except exceptions as exc:\n                    if attempt == times:\n                        raise  # out of attempts: re-raise the last error\n                    if on_retry is not None:\n                        on_retry(attempt, exc)\n\n        return wrapper\n\n    return decorator\n",
+  "tests": [
+   {
+    "name": "succeeds on the 3rd attempt (list of exceptions)",
+    "code": "state = {\"n\": 0}\n@retry(3, [ValueError, TypeError])\ndef flaky():\n    state[\"n\"] += 1\n    if state[\"n\"] < 3:\n        raise ValueError(\"boom\")\n    return \"ok\"\nassert_eq(flaky(), \"ok\")\nassert_eq(state[\"n\"], 3)"
+   },
+   {
+    "name": "gives up after `times` and re-raises the last error",
+    "code": "state = {\"n\": 0}\n@retry(2, (ValueError,))\ndef always():\n    state[\"n\"] += 1\n    raise ValueError(\"attempt %d\" % state[\"n\"])\ntry:\n    always()\n    assert_true(False, \"expected ValueError\")\nexcept ValueError as e:\n    assert_eq(str(e), \"attempt 2\")\nassert_eq(state[\"n\"], 2)"
+   },
+   {
+    "name": "other exceptions are not retried",
+    "code": "state = {\"n\": 0}\n@retry(5, (ValueError,))\ndef broken():\n    state[\"n\"] += 1\n    raise KeyError(\"x\")\nassert_raises(KeyError, broken)\nassert_eq(state[\"n\"], 1)"
+   },
+   {
+    "name": "subclasses are caught",
+    "code": "state = {\"n\": 0}\n@retry(3, (LookupError,))\ndef f():\n    state[\"n\"] += 1\n    if state[\"n\"] == 1:\n        raise KeyError(\"first\")\n    return state[\"n\"]\nassert_eq(f(), 2)"
+   },
+   {
+    "name": "on_retry(attempt, exc) before each retry",
+    "code": "log = []\n@retry(3, on_retry=lambda attempt, exc: log.append((attempt, str(exc))))\ndef fail():\n    raise RuntimeError(\"down\")\nassert_raises(RuntimeError, fail)\nassert_eq(log, [(1, \"down\"), (2, \"down\")])"
+   },
+   {
+    "name": "passes args/kwargs and keeps __name__",
+    "code": "@retry(2)\ndef add(a, b=0):\n    return a + b\nassert_eq(add(2, b=3), 5)\nassert_eq(add.__name__, \"add\")"
+   },
+   {
+    "name": "times < 1 → ValueError",
+    "code": "assert_raises(ValueError, retry, 0)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "عندك 3 طبقات: `retry(...)` بترجع decorator، والـ decorator بياخد `fn` ويرجع wrapper، والـ wrapper هو اللي بيتنادى فعلًا.",
+    "جوه الـ wrapper: loop على المحاولات من 1 لـ `times` وفيها `try: return fn(...)` و`except exceptions as exc`. خلي بالك إن `except` ما بيقبلش list.",
+    "حوّل `exceptions` لـ tuple، وفي الـ except: لو دي آخر محاولة اعمل `raise` من غير argument، غير كده نادي `on_retry(attempt, exc)` وكمل. والتشييك على `times` يتعمل بره الـ decorator."
+   ],
+   "en": [
+    "There are 3 layers: `retry(...)` returns a decorator, the decorator takes `fn` and returns a wrapper, and the wrapper is what actually runs.",
+    "Inside the wrapper: loop over attempts 1..`times` with `try: return fn(...)` / `except exceptions as exc`. Note that `except` does not accept a list.",
+    "Convert `exceptions` to a tuple; in the except, on the last attempt use a bare `raise`, otherwise call `on_retry(attempt, exc)` and continue. Validate `times` outside the decorator."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "`except exceptions` بتمسك بس الأنواع المطلوبة وأي subclass منها، وأي حاجة تانية بتعدي لفوق طبيعي من غير ما نكتب كود زيادة.",
+    "الـ `raise` من غير argument جوه الـ except بيرمي نفس الـ exception بالـ traceback الأصلي، أحسن من `raise exc` أو إنك ترمي exception جديد بيخبي السبب.",
+    "فخ مشهور: `except [ValueError]` بيرمي `TypeError: catching classes that do not inherit from BaseException is not allowed` — عشان كده `tuple(exceptions)`. وفخ تاني: الـ loop تخلص وترجع `None` بهدوء بدل ما ترمي الخطأ.",
+    "الـ interviewer بيختبر فهمك للـ decorator factory (closures فوق بعض) و`functools.wraps` والتعامل الصح مع الـ exceptions.",
+    "**سؤال متابعة:** إزاي تضيف exponential backoff (`delay * 2 ** attempt`) مع jitter؟ وليه مهم ما تعملش retry على عمليات مش idempotent؟"
+   ],
+   "en": [
+    "`except exceptions` catches only the requested types and their subclasses; everything else propagates naturally with no extra code.",
+    "A bare `raise` inside the except re-raises the same exception with its original traceback — better than `raise exc` or a new exception that hides the cause.",
+    "Known trap: `except [ValueError]` raises `TypeError: catching classes that do not inherit from BaseException is not allowed` — hence `tuple(exceptions)`. Another: the loop finishing and silently returning `None` instead of raising.",
+    "The interviewer is testing decorator factories (nested closures), `functools.wraps`, and correct exception handling.",
+    "**Follow-up:** how would you add exponential backoff (`delay * 2 ** attempt`) with jitter? Why is it risky to retry non-idempotent operations?"
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(times) نداءات كحد أقصى، والمساحة O(1)",
+   "en": "At most O(times) calls, space O(1)"
+  },
+  "minutes": 22
+ },
+ {
+  "id": "python-ch09",
+  "track": "python",
+  "kind": "code",
+  "level": "medium",
+  "lang": "python",
+  "topic": {
+   "ar": "OOP",
+   "en": "OOP"
+  },
+  "title": {
+   "ar": "context manager بيسجل ويكتم الأخطاء",
+   "en": "Recording suppress context manager"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب class اسمها `Suppress(*exc_types)` تتستخدم مع `with` وتكتم الـ exceptions اللي من الأنواع دي (أو subclasses منها) وتسجلها.",
+    "- `__enter__` يرجع الـ object نفسه (عشان `with Suppress(...) as s`).",
+    "- لو اتكتم exception، يتخزن في `s.error`؛ لو البلوك خلص من غير أخطاء `s.error` يبقى `None`.",
+    "- أي exception من نوع تاني يطلع عادي.",
+    "- نفس الـ object ينفع يتستخدم في أكتر من `with`، وكل مرة `error` يبدأ من `None`.",
+    "- `with Suppress(ZeroDivisionError) as s: 1 / 0` → الكود يكمل و`type(s.error)` هو `ZeroDivisionError`",
+    "- `with Suppress(KeyError): raise ValueError()` → `ValueError` يطلع"
+   ],
+   "en": [
+    "Write a class `Suppress(*exc_types)` used with `with` that swallows exceptions of those types (or their subclasses) and records them.",
+    "- `__enter__` returns the object itself (for `with Suppress(...) as s`).",
+    "- A swallowed exception is stored in `s.error`; if the block finishes cleanly `s.error` is `None`.",
+    "- Exceptions of any other type propagate normally.",
+    "- The same object can be reused in several `with` blocks, and `error` starts as `None` each time.",
+    "- `with Suppress(ZeroDivisionError) as s: 1 / 0` → execution continues and `type(s.error)` is `ZeroDivisionError`",
+    "- `with Suppress(KeyError): raise ValueError()` → `ValueError` propagates"
+   ]
+  },
+  "starter": "class Suppress:\n    def __init__(self, *exc_types):\n        self.exc_types = exc_types\n        self.error = None\n\n    def __enter__(self):\n        # TODO\n        pass\n\n    def __exit__(self, exc_type, exc, tb):\n        # TODO: return True to swallow the exception\n        pass\n",
+  "solution": "class Suppress:\n    def __init__(self, *exc_types):\n        self.exc_types = exc_types\n        self.error = None\n\n    def __enter__(self):\n        self.error = None  # reset on every use\n        return self\n\n    def __exit__(self, exc_type, exc, tb):\n        if exc_type is not None and issubclass(exc_type, self.exc_types):\n            self.error = exc\n            return True  # truthy return value = exception handled\n        return False\n",
+  "tests": [
+   {
+    "name": "swallows and records the error",
+    "code": "with Suppress(ZeroDivisionError) as s:\n    1 / 0\nassert_true(isinstance(s.error, ZeroDivisionError), \"s.error should hold the exception\")"
+   },
+   {
+    "name": "no error → s.error is None",
+    "code": "with Suppress(KeyError) as s:\n    x = 1 + 1\nassert_true(isinstance(s, Suppress), \"__enter__ must return self\")\nassert_eq(s.error, None)"
+   },
+   {
+    "name": "other exceptions propagate",
+    "code": "def run():\n    with Suppress(KeyError):\n        raise ValueError(\"not mine\")\nassert_raises(ValueError, run)"
+   },
+   {
+    "name": "subclasses and multiple types",
+    "code": "with Suppress(TypeError, LookupError) as s:\n    {}[\"missing\"]\nassert_true(isinstance(s.error, KeyError), \"KeyError is a LookupError\")"
+   },
+   {
+    "name": "rest of the block is skipped",
+    "code": "ran = []\nwith Suppress(RuntimeError):\n    ran.append(1)\n    raise RuntimeError(\"stop\")\n    ran.append(2)\nassert_eq(ran, [1])"
+   },
+   {
+    "name": "reusing resets error",
+    "code": "s = Suppress(KeyError)\nwith s:\n    raise KeyError(\"a\")\nassert_true(isinstance(s.error, KeyError), \"first use records\")\nwith s:\n    pass\nassert_eq(s.error, None)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "الـ `with` بينادي `__enter__` في الأول، وقيمته هي اللي بتروح للـ `as`. وفي الآخر بينادي `__exit__(exc_type, exc, tb)` حتى لو حصل exception.",
+    "لو `__exit__` رجعت قيمة truthy الـ exception بيتكتم، لو رجعت falsy بيكمل لفوق. ولو مفيش exception الـ 3 arguments بيبقوا `None`.",
+    "في `__enter__` صفّر `self.error` ورجع `self`. في `__exit__`: لو `exc_type` مش `None` و`issubclass(exc_type, self.exc_types)` خزن `exc` ورجع `True`."
+   ],
+   "en": [
+    "`with` calls `__enter__` first, and its return value is what `as` receives. At the end it calls `__exit__(exc_type, exc, tb)`, even if an exception happened.",
+    "If `__exit__` returns a truthy value the exception is swallowed; falsy lets it propagate. With no exception, all 3 arguments are `None`.",
+    "In `__enter__` reset `self.error` and return `self`. In `__exit__`: if `exc_type` is not `None` and `issubclass(exc_type, self.exc_types)`, store `exc` and return `True`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "`issubclass` بيقبل tuple من الـ classes، فبسطر واحد بنغطي الأنواع المتعددة والـ subclasses (`KeyError` تحت `LookupError`).",
+    "غلطة شائعة: `__enter__` ما ترجعش `self`، فـ `as s` تبقى `None`. غلطة تانية: ترجع `True` دايمًا من `__exit__` فتكتم كل الأخطاء حتى اللي مش بتاعتك — ودي bug خطيرة بتخبي مشاكل حقيقية.",
+    "الـ interviewer بيختبر فهمك لـ protocol الـ context manager نفسه مش بس استخدام `with open(...)`.",
+    "**سؤال متابعة:** اكتبها بـ `@contextlib.contextmanager` و`try/except` حوالين الـ `yield`. وإيه الفرق بينها وبين `contextlib.suppress`؟"
+   ],
+   "en": [
+    "`issubclass` accepts a tuple of classes, so one line covers multiple types and subclasses (`KeyError` is a `LookupError`).",
+    "Common mistake: `__enter__` not returning `self`, so `as s` is `None`. Another: always returning `True` from `__exit__`, swallowing every error — a dangerous bug that hides real problems.",
+    "The interviewer is checking that you understand the context manager protocol itself, not just `with open(...)`.",
+    "**Follow-up:** write it with `@contextlib.contextmanager` and a `try/except` around `yield`. How does it differ from `contextlib.suppress`?"
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(1) والمساحة O(1)",
+   "en": "Time O(1), space O(1)"
+  },
+  "minutes": 12
+ },
+ {
+  "id": "python-ch10",
+  "track": "python",
+  "kind": "code",
+  "level": "easy",
+  "lang": "python",
+  "topic": {
+   "ar": "OOP",
+   "en": "OOP"
+  },
+  "title": {
+   "ar": "validation بالـ @property",
+   "en": "Validation with @property"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب class اسمها `Temperature(celsius=0.0)` فيها:",
+    "- property اسمها `celsius` (getter وsetter). الـ setter يرفض أي حاجة مش `int` أو `float` بـ `TypeError` (والـ `bool` مرفوض برضه)، ويرفض أي قيمة أقل من `-273.15` بـ `ValueError`.",
+    "- property اسمها `fahrenheit` محسوبة (`c * 9 / 5 + 32`) وليها setter بيحول ويخزن في `celsius` بنفس الـ validation.",
+    "- الـ validation لازم يشتغل كمان في `__init__`.",
+    "- Temperature(25).fahrenheit → 77.0",
+    "- t.fahrenheit = 212 → t.celsius == 100.0",
+    "- Temperature(-300) → ValueError"
+   ],
+   "en": [
+    "Write a class `Temperature(celsius=0.0)` with:",
+    "- a `celsius` property (getter and setter). The setter rejects anything that is not an `int` or `float` with `TypeError` (`bool` is rejected too), and any value below `-273.15` with `ValueError`.",
+    "- a computed `fahrenheit` property (`c * 9 / 5 + 32`) whose setter converts and stores into `celsius` with the same validation.",
+    "- Validation must also apply in `__init__`.",
+    "- Temperature(25).fahrenheit → 77.0",
+    "- t.fahrenheit = 212 → t.celsius == 100.0",
+    "- Temperature(-300) → ValueError"
+   ]
+  },
+  "starter": "class Temperature:\n    def __init__(self, celsius=0.0):\n        # TODO: validate through a property\n        self._celsius = celsius\n",
+  "solution": "class Temperature:\n    ABSOLUTE_ZERO = -273.15\n\n    def __init__(self, celsius=0.0):\n        self.celsius = celsius  # goes through the setter, so it is validated\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value):\n        if isinstance(value, bool) or not isinstance(value, (int, float)):\n            raise TypeError(\"celsius must be a number\")\n        if value < self.ABSOLUTE_ZERO:\n            raise ValueError(\"below absolute zero\")\n        self._celsius = value\n\n    @property\n    def fahrenheit(self):\n        return self._celsius * 9 / 5 + 32\n\n    @fahrenheit.setter\n    def fahrenheit(self, value):\n        if isinstance(value, bool) or not isinstance(value, (int, float)):\n            raise TypeError(\"fahrenheit must be a number\")\n        self.celsius = (value - 32) * 5 / 9\n",
+  "tests": [
+   {
+    "name": "Temperature(25).fahrenheit → 77.0",
+    "code": "assert_eq(Temperature(25).fahrenheit, 77.0)\nassert_eq(Temperature().celsius, 0.0)"
+   },
+   {
+    "name": "fahrenheit setter updates celsius",
+    "code": "t = Temperature()\nt.fahrenheit = 212\nassert_eq(t.celsius, 100.0)"
+   },
+   {
+    "name": "__init__ validates too",
+    "code": "assert_raises(ValueError, Temperature, -300)"
+   },
+   {
+    "name": "setter rejects below absolute zero",
+    "code": "t = Temperature(10)\ndef set_low():\n    t.celsius = -273.16\nassert_raises(ValueError, set_low)\nassert_eq(t.celsius, 10)\nt.celsius = -273.15\nassert_eq(t.celsius, -273.15)"
+   },
+   {
+    "name": "non-numbers → TypeError (bool too)",
+    "code": "def set_text():\n    Temperature().celsius = \"hot\"\nassert_raises(TypeError, set_text)\nassert_raises(TypeError, Temperature, True)"
+   },
+   {
+    "name": "fahrenheit below absolute zero → ValueError",
+    "code": "def set_f():\n    Temperature().fahrenheit = -500\nassert_raises(ValueError, set_f)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "`@property` بيخليك تكتب `t.celsius` كأنه attribute عادي بس في الحقيقة بينادي method، فتقدر تحط validation في الـ setter.",
+    "خزن القيمة الحقيقية في `self._celsius`، واعمل `@celsius.setter` فيه التشييكات. في `__init__` اكتب `self.celsius = ...` (من غير underscore) عشان يعدي على الـ setter.",
+    "`bool` subclass من `int`، فشيك عليه الأول: `isinstance(value, bool) or not isinstance(value, (int, float))`. والـ `fahrenheit` setter يحول ويكتب في `self.celsius`."
+   ],
+   "en": [
+    "`@property` lets you write `t.celsius` like a plain attribute while actually calling a method, so the setter can validate.",
+    "Store the real value in `self._celsius` and put the checks in `@celsius.setter`. In `__init__` assign `self.celsius = ...` (no underscore) so it goes through the setter.",
+    "`bool` is a subclass of `int`, so check it first: `isinstance(value, bool) or not isinstance(value, (int, float))`. The `fahrenheit` setter converts and assigns `self.celsius`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "مصدر الحقيقة واحد (`_celsius`) و`fahrenheit` بتتحسب منه، فمستحيل القيمتين يبقوا مش متسقين.",
+    "الغلطة الأشهر: `self._celsius = celsius` في `__init__` — الـ object يتعمل بقيمة غلط لأن الـ validation اتعدى. عشان كده بنعدي على الـ setter.",
+    "الـ property بتخليك تبدأ بـ public attribute بسيط وتضيف validation بعدين من غير ما تكسر الكود اللي بيستخدم الـ class — ودي النقطة اللي الـ interviewer عايز يسمعها مقارنة بـ getters/setters زي Java.",
+    "**سؤال متابعة:** لو عندك 10 attributes بنفس الـ validation، إزاي تمنع التكرار؟ (descriptor class فيها `__set_name__` و`__set__`)."
+   ],
+   "en": [
+    "There is one source of truth (`_celsius`) and `fahrenheit` is derived from it, so the two can never disagree.",
+    "The classic mistake: `self._celsius = celsius` in `__init__` — the object is built with an invalid value because validation was bypassed. Hence going through the setter.",
+    "Properties let you start with a plain public attribute and add validation later without breaking callers — the point interviewers want versus Java-style getters/setters.",
+    "**Follow-up:** with 10 attributes sharing the same validation, how do you avoid repetition? (A descriptor class with `__set_name__` and `__set__`.)"
+   ]
+  },
+  "complexity": {
+   "ar": "كل عملية O(1)",
+   "en": "Every operation is O(1)"
+  },
+  "minutes": 10
+ },
+ {
+  "id": "python-ch11",
+  "track": "python",
+  "kind": "code",
+  "level": "hard",
+  "lang": "python",
+  "topic": {
+   "ar": "OOP",
+   "en": "OOP"
+  },
+  "title": {
+   "ar": "dataclass لرقم الإصدار",
+   "en": "Version dataclass with ordering"
+  },
+  "prompt": {
+   "ar": [
+    "عدّل الـ dataclass `Version(major, minor=0, patch=0)` عشان تمثل رقم إصدار زي `1.10.2`:",
+    "- المقارنة (`<`, `>`, `sorted`) تكون رقمية: `1.10.0` أكبر من `1.9.9`.",
+    "- immutable وhashable (ينفع تتحط في set أو key في dict)؛ أي تعديل على field يرمي `AttributeError` (أو subclass منه).",
+    "- في `__post_init__`: أي field مش `int` أو سالب → `ValueError`.",
+    "- `Version.parse(s)` (classmethod) تقبل `\"1\"` و`\"1.2\"` و`\"1.2.3\"` (الناقص = 0)، وأي شكل تاني → `ValueError`.",
+    "- `str(Version(1, 2, 3))` → `\"1.2.3\"`.",
+    "- Version.parse(\"1.10.0\") > Version.parse(\"1.9.9\") → True",
+    "- Version.parse(\"2\") == Version(2, 0, 0) → True"
+   ],
+   "en": [
+    "Extend the dataclass `Version(major, minor=0, patch=0)` to represent a version such as `1.10.2`:",
+    "- Comparison (`<`, `>`, `sorted`) is numeric: `1.10.0` is greater than `1.9.9`.",
+    "- Immutable and hashable (usable in a set or as a dict key); assigning a field raises `AttributeError` (or a subclass of it).",
+    "- In `__post_init__`: any field that is not an `int` or is negative → `ValueError`.",
+    "- `Version.parse(s)` (classmethod) accepts `\"1\"`, `\"1.2\"` and `\"1.2.3\"` (missing parts = 0); anything else → `ValueError`.",
+    "- `str(Version(1, 2, 3))` → `\"1.2.3\"`.",
+    "- Version.parse(\"1.10.0\") > Version.parse(\"1.9.9\") → True",
+    "- Version.parse(\"2\") == Version(2, 0, 0) → True"
+   ]
+  },
+  "starter": "from dataclasses import dataclass\n\n@dataclass\nclass Version:\n    major: int\n    minor: int = 0\n    patch: int = 0\n\n    # TODO: ordering, immutability, validation, parse(), __str__\n",
+  "solution": "from dataclasses import dataclass\n\n@dataclass(order=True, frozen=True)  # order: compares (major, minor, patch) tuples; frozen: immutable + hashable\nclass Version:\n    major: int\n    minor: int = 0\n    patch: int = 0\n\n    def __post_init__(self):\n        for value in (self.major, self.minor, self.patch):\n            if isinstance(value, bool) or not isinstance(value, int) or value < 0:\n                raise ValueError(f\"invalid version part: {value!r}\")\n\n    @classmethod\n    def parse(cls, s):\n        parts = s.split(\".\")\n        if not 1 <= len(parts) <= 3 or not all(p.isdigit() for p in parts):\n            raise ValueError(f\"invalid version: {s!r}\")\n        return cls(*(int(p) for p in parts))\n\n    def __str__(self):\n        return f\"{self.major}.{self.minor}.{self.patch}\"\n",
+  "tests": [
+   {
+    "name": "parse(\"1.2.3\") == Version(1, 2, 3)",
+    "code": "assert_eq(Version.parse(\"1.2.3\"), Version(1, 2, 3))"
+   },
+   {
+    "name": "numeric ordering: 1.10.0 > 1.9.9",
+    "code": "assert_true(Version.parse(\"1.10.0\") > Version.parse(\"1.9.9\"), \"1.10.0 should be greater\")\nassert_true(Version(1, 2) < Version(1, 2, 1), \"1.2.0 < 1.2.1\")"
+   },
+   {
+    "name": "sorted() works",
+    "code": "vs = [Version.parse(s) for s in [\"2.0\", \"1.10.1\", \"1.2\", \"1.10\"]]\nassert_eq([str(v) for v in sorted(vs)], [\"1.2.0\", \"1.10.0\", \"1.10.1\", \"2.0.0\"])"
+   },
+   {
+    "name": "missing parts default to 0 + __str__",
+    "code": "assert_eq(Version.parse(\"2\"), Version(2, 0, 0))\nassert_eq(str(Version.parse(\"2\")), \"2.0.0\")"
+   },
+   {
+    "name": "invalid strings → ValueError",
+    "code": "for bad in [\"1.x\", \"1.2.3.4\", \"\", \"1..2\", \"-1.0\"]:\n    assert_raises(ValueError, Version.parse, bad)"
+   },
+   {
+    "name": "__post_init__ validation",
+    "code": "assert_raises(ValueError, Version, 1, -1)\nassert_raises(ValueError, Version, \"1\")"
+   },
+   {
+    "name": "frozen and hashable",
+    "code": "v = Version(1)\nassert_eq(len({v, Version.parse(\"1.0.0\")}), 1)\nassert_raises(AttributeError, setattr, v, \"major\", 5)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "الـ decorator `@dataclass` بياخد options: فيه واحد بيولد `<`/`>` وواحد بيخلي الـ object immutable.",
+    "`@dataclass(order=True, frozen=True)`: الـ order بيقارن الـ fields كـ tuple بالترتيب (major ثم minor ثم patch)، والـ frozen بيمنع التعديل وبيولد `__hash__`.",
+    "`__post_init__` بيتنادى بعد الـ `__init__` المتولد فحط فيه التشييك. و`parse`: `split(\".\")`، اتأكد إن عدد الأجزاء 1–3 وكل جزء `isdigit()`، وبعدين `cls(*(int(p) for p in parts))`."
+   ],
+   "en": [
+    "The `@dataclass` decorator takes options: one generates `<`/`>`, another makes the object immutable.",
+    "`@dataclass(order=True, frozen=True)`: order compares fields as a tuple in declaration order (major, then minor, then patch); frozen blocks assignment and generates `__hash__`.",
+    "`__post_init__` runs after the generated `__init__`, so validate there. For `parse`: `split(\".\")`, check 1–3 parts each `isdigit()`, then `cls(*(int(p) for p in parts))`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "`order=True` بيقارن tuple الـ fields، وده بالظبط معنى semantic versioning، فمش محتاج تكتب `__lt__` بإيدك. ولأننا بنقارن ints مش strings، `10 > 9`.",
+    "الغلطة الكلاسيك: مقارنة الـ versions كـ strings — `\"1.10.0\" < \"1.9.9\"` بتطلع True لأن `\"1\" < \"9\"` حرف بحرف.",
+    "`frozen=True` مع `eq=True` (الـ default) بيولد `__hash__` من الـ fields؛ من غير frozen الـ dataclass بيبقى unhashable لأن `__hash__` بيتحط `None`.",
+    "`p.isdigit()` بيرفض `\"\"` و`\"-1\"` و`\"x\"` قبل `int()`، وخلي بالك إن `int(\" 1 \")` لوحده كان هيقبل المسافات.",
+    "**سؤال متابعة:** إزاي تدعم pre-release زي `1.0.0-beta` اللي لازم يبقى أصغر من `1.0.0`؟ (field إضافي مع `field(compare=...)` أو `__lt__` مخصص)."
+   ],
+   "en": [
+    "`order=True` compares the tuple of fields, which is exactly semantic-version ordering, so there's no hand-written `__lt__`. Since we compare ints, not strings, `10 > 9`.",
+    "The classic mistake is comparing versions as strings — `\"1.10.0\" < \"1.9.9\"` is True because `\"1\" < \"9\"` character by character.",
+    "`frozen=True` with `eq=True` (the default) generates `__hash__` from the fields; without frozen, the dataclass is unhashable because `__hash__` is set to `None`.",
+    "`p.isdigit()` rejects `\"\"`, `\"-1\"` and `\"x\"` before `int()`; note that `int(\" 1 \")` alone would accept surrounding spaces.",
+    "**Follow-up:** how would you support pre-releases like `1.0.0-beta`, which must sort before `1.0.0`? (An extra field with `field(compare=...)` or a custom `__lt__`.)"
+   ]
+  },
+  "complexity": {
+   "ar": "المقارنة O(1) والـ parse O(طول الـ string)",
+   "en": "Comparison O(1), parse O(len(s))"
+  },
+  "minutes": 20
+ },
+ {
+  "id": "python-ch12",
+  "track": "python",
+  "kind": "code",
+  "level": "hard",
+  "lang": "python",
+  "topic": {
+   "ar": "Data structures",
+   "en": "Data structures"
+  },
+  "title": {
+   "ar": "LRU cache بـ OrderedDict",
+   "en": "LRU cache with OrderedDict"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب class اسمها `LRUCache(capacity)` (لو `capacity < 1` → `ValueError`):",
+    "- `get(key, default=None)`: يرجع القيمة ويخلي الـ key \"الأحدث استخدامًا\"، أو `default` لو مش موجود.",
+    "- `put(key, value)`: يضيف أو يحدث القيمة ويخليها الأحدث؛ لو العدد زاد عن `capacity` يشيل الـ key الأقدم استخدامًا.",
+    "- `len(cache)` و`key in cache` — والـ `in` **مش** بتعتبر استخدام.",
+    "- كل العمليات O(1).",
+    "- cap 2: put a, put b, get a, put c → `b` اتشال",
+    "- put(\"x\", 0) ثم get(\"x\", \"missing\") → 0"
+   ],
+   "en": [
+    "Write a class `LRUCache(capacity)` (if `capacity < 1` → `ValueError`):",
+    "- `get(key, default=None)`: returns the value and marks the key most recently used, or `default` if missing.",
+    "- `put(key, value)`: inserts or updates and marks it most recent; if the size exceeds `capacity`, evict the least recently used key.",
+    "- `len(cache)` and `key in cache` — `in` does **not** count as a use.",
+    "- All operations are O(1).",
+    "- cap 2: put a, put b, get a, put c → `b` is evicted",
+    "- put(\"x\", 0) then get(\"x\", \"missing\") → 0"
+   ]
+  },
+  "starter": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        # TODO\n        pass\n\n    def get(self, key, default=None):\n        # TODO\n        pass\n\n    def put(self, key, value):\n        # TODO\n        pass\n\n    def __len__(self):\n        # TODO\n        return 0\n\n    def __contains__(self, key):\n        # TODO\n        return False\n",
+  "solution": "from collections import OrderedDict\n\nclass LRUCache:\n    def __init__(self, capacity):\n        if capacity < 1:\n            raise ValueError(\"capacity must be >= 1\")\n        self.capacity = capacity\n        self._data = OrderedDict()  # oldest first, newest last\n\n    def get(self, key, default=None):\n        if key not in self._data:\n            return default\n        self._data.move_to_end(key)  # mark as most recently used\n        return self._data[key]\n\n    def put(self, key, value):\n        self._data[key] = value\n        self._data.move_to_end(key)\n        if len(self._data) > self.capacity:\n            self._data.popitem(last=False)  # evict the least recently used\n\n    def __len__(self):\n        return len(self._data)\n\n    def __contains__(self, key):\n        return key in self._data\n",
+  "tests": [
+   {
+    "name": "basic put / get",
+    "code": "c = LRUCache(2)\nc.put(\"a\", 1)\nassert_eq(c.get(\"a\"), 1)\nassert_eq(c.get(\"zzz\"), None)\nassert_eq(c.get(\"zzz\", -1), -1)"
+   },
+   {
+    "name": "evicts the least recently used",
+    "code": "c = LRUCache(2)\nc.put(\"a\", 1); c.put(\"b\", 2)\nc.get(\"a\")\nc.put(\"c\", 3)\nassert_true(\"b\" not in c, \"b should be evicted\")\nassert_true(\"a\" in c and \"c\" in c, \"a and c stay\")"
+   },
+   {
+    "name": "updating a key refreshes it",
+    "code": "c = LRUCache(2)\nc.put(\"a\", 1); c.put(\"b\", 2)\nc.put(\"a\", 10)\nc.put(\"c\", 3)\nassert_eq(c.get(\"a\"), 10)\nassert_true(\"b\" not in c, \"b should be evicted\")\nassert_eq(len(c), 2)"
+   },
+   {
+    "name": "`in` does not refresh",
+    "code": "c = LRUCache(2)\nc.put(\"a\", 1); c.put(\"b\", 2)\nassert_true(\"a\" in c, \"a present\")\nc.put(\"c\", 3)\nassert_true(\"a\" not in c, \"a should be evicted\")"
+   },
+   {
+    "name": "size never exceeds capacity",
+    "code": "c = LRUCache(3)\nfor i in range(10):\n    c.put(i, i * i)\nassert_eq(len(c), 3)\nassert_eq([c.get(i) for i in (7, 8, 9)], [49, 64, 81])"
+   },
+   {
+    "name": "falsy values are real values",
+    "code": "c = LRUCache(1)\nc.put(\"x\", 0)\nassert_eq(c.get(\"x\", \"missing\"), 0)"
+   },
+   {
+    "name": "capacity < 1 → ValueError",
+    "code": "assert_raises(ValueError, LRUCache, 0)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "محتاج حاجتين في O(1): lookup بالـ key، ومعرفة مين الأقدم استخدامًا. `OrderedDict` بيجمعهم.",
+    "`OrderedDict.move_to_end(key)` بينقل الـ key للآخر (الأحدث)، و`popitem(last=False)` بيشيل أول واحد (الأقدم).",
+    "في `get`: لو مش موجود رجع `default`، غير كده `move_to_end` ورجع القيمة. في `put`: خزن، `move_to_end`، ولو الطول عدى الـ capacity اعمل `popitem(last=False)`."
+   ],
+   "en": [
+    "You need two O(1) things: key lookup, and knowing which key is least recently used. `OrderedDict` provides both.",
+    "`OrderedDict.move_to_end(key)` moves a key to the end (newest), and `popitem(last=False)` removes the first (oldest).",
+    "In `get`: missing → `default`, otherwise `move_to_end` and return the value. In `put`: store, `move_to_end`, and if over capacity `popitem(last=False)`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "`OrderedDict` من جوه hash table + doubly linked list، فالنقل للآخر والشيل من الأول O(1) — ودي نفس الفكرة اللي الـ interviewer عايزك تشرحها لو طلب تنفيذ من غير مكتبات.",
+    "خلي بالك من `put` لـ key موجود: الـ assignment لوحده في OrderedDict مش بيغير مكانه، فلازم `move_to_end` وإلا هيتشال وهو لسه مستخدم حالًا.",
+    "فخ تاني: `return self._data.get(key) or default` بيبوظ مع القيم الـ falsy زي `0`.",
+    "حل بـ list عادية للترتيب بيبقى `list.remove` بـ O(n)، وده اللي الـ interviewer بيدور عليه في سؤال \"كل العمليات O(1)\".",
+    "**سؤال متابعة:** نفذها من غير OrderedDict (dict + doubly linked list بـ sentinel nodes)، وإزاي تخليها thread-safe؟"
+   ],
+   "en": [
+    "Internally `OrderedDict` is a hash table plus a doubly linked list, so moving to the end and popping the front are O(1) — the idea the interviewer wants explained if asked to build it without libraries.",
+    "Watch `put` on an existing key: assignment alone does not move it in an OrderedDict, so call `move_to_end`, or a key just used could be evicted.",
+    "Another trap: `return self._data.get(key) or default` breaks on falsy values like `0`.",
+    "Tracking order with a plain list makes `list.remove` O(n), which is exactly what the \"all operations O(1)\" requirement is screening for.",
+    "**Follow-up:** implement it without OrderedDict (dict + doubly linked list with sentinel nodes). How would you make it thread-safe?"
+   ]
+  },
+  "complexity": {
+   "ar": "كل عملية O(1) والمساحة O(capacity)",
+   "en": "O(1) per operation, space O(capacity)"
+  },
+  "minutes": 20
+ },
+ {
+  "id": "python-ch13",
+  "track": "python",
+  "kind": "code",
+  "level": "medium",
+  "lang": "python",
+  "topic": {
+   "ar": "Algorithms",
+   "en": "Algorithms"
+  },
+  "title": {
+   "ar": "دمج الـ intervals",
+   "en": "Merge intervals"
+  },
+  "prompt": {
+   "ar": [
+    "اكتب `merge_intervals(intervals)` اللي بتاخد list من `[start, end]` (مش لازم مترتبة) وترجع list جديدة من الـ intervals بعد دمج المتداخل منها، مترتبة بالـ start.",
+    "الـ intervals اللي بتلمس بعض (`[1, 4]` و`[4, 5]`) بتتدمج. ممنوع تعدل الـ input (ولا الـ lists اللي جواه).",
+    "- merge_intervals([[1, 3], [2, 6], [8, 10]]) → [[1, 6], [8, 10]]",
+    "- merge_intervals([[1, 10], [2, 3]]) → [[1, 10]]",
+    "- merge_intervals([]) → []"
+   ],
+   "en": [
+    "Write `merge_intervals(intervals)` that takes a list of `[start, end]` pairs (not necessarily sorted) and returns a new list with overlapping intervals merged, sorted by start.",
+    "Touching intervals (`[1, 4]` and `[4, 5]`) merge. Do not modify the input (or the lists inside it).",
+    "- merge_intervals([[1, 3], [2, 6], [8, 10]]) → [[1, 6], [8, 10]]",
+    "- merge_intervals([[1, 10], [2, 3]]) → [[1, 10]]",
+    "- merge_intervals([]) → []"
+   ]
+  },
+  "starter": "def merge_intervals(intervals):\n    # TODO\n    pass\n",
+  "solution": "def merge_intervals(intervals):\n    merged = []\n    for start, end in sorted(intervals):\n        if merged and start <= merged[-1][1]:\n            merged[-1][1] = max(merged[-1][1], end)  # extend, never shrink\n        else:\n            merged.append([start, end])  # a fresh list, not the caller's\n    return merged\n",
+  "tests": [
+   {
+    "name": "classic example",
+    "code": "assert_eq(merge_intervals([[1, 3], [2, 6], [8, 10], [15, 18]]), [[1, 6], [8, 10], [15, 18]])"
+   },
+   {
+    "name": "touching intervals merge",
+    "code": "assert_eq(merge_intervals([[1, 4], [4, 5]]), [[1, 5]])"
+   },
+   {
+    "name": "unsorted input",
+    "code": "assert_eq(merge_intervals([[8, 10], [1, 3], [2, 4]]), [[1, 4], [8, 10]])"
+   },
+   {
+    "name": "contained intervals don't shrink the end",
+    "code": "assert_eq(merge_intervals([[1, 10], [2, 3], [4, 5]]), [[1, 10]])"
+   },
+   {
+    "name": "empty and single",
+    "code": "assert_eq(merge_intervals([]), [])\nassert_eq(merge_intervals([[5, 7]]), [[5, 7]])"
+   },
+   {
+    "name": "input is not modified",
+    "code": "data = [[1, 3], [2, 4], [6, 7]]\nresult = merge_intervals(data)\nassert_eq(result, [[1, 4], [6, 7]])\nassert_eq(data, [[1, 3], [2, 4], [6, 7]])"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "لو الـ intervals مترتبة بالـ start، المتداخلين هيبقوا جنب بعض.",
+    "رتب، وامشي عليهم وانت محتفظ بآخر interval في النتيجة: لو الـ start الجديد ≤ نهاية الأخير يبقى متداخل.",
+    "لو متداخل: `merged[-1][1] = max(merged[-1][1], end)`، غير كده `merged.append([start, end])` (list جديدة عشان ما تعدلش الـ input)."
+   ],
+   "en": [
+    "If the intervals are sorted by start, overlapping ones end up adjacent.",
+    "Sort, then walk them keeping the last merged interval: if the new start ≤ its end, they overlap.",
+    "On overlap: `merged[-1][1] = max(merged[-1][1], end)`; otherwise `merged.append([start, end])` (a new list so the input stays untouched)."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "بعد الـ sort، أي interval إما بيكمل آخر واحد في النتيجة أو بيبدأ واحد جديد؛ مفيش داعي ترجع لورا، فالشغل كله لفة واحدة بعد الترتيب.",
+    "غلطتين مشهورين: `merged[-1][1] = end` من غير `max` (فـ `[1, 10]` + `[2, 3]` تبقى `[1, 3]`)، و`merged.append(interval)` بنفس الـ list بتاعة الـ caller فلما تمددها بتعدل الـ input من غير ما تاخد بالك.",
+    "`sorted()` بترجع list جديدة ومش بتلمس الأصل، عكس `intervals.sort()`.",
+    "**سؤال متابعة:** لو جالك interval جديد عايز تدخله في list مدموجة ومترتبة أصلًا (Insert Interval)؟ تقدر تعملها O(n) من غير sort."
+   ],
+   "en": [
+    "After sorting, each interval either extends the last merged one or starts a new one; no backtracking, so it's a single pass after the sort.",
+    "Two famous bugs: `merged[-1][1] = end` without `max` (so `[1, 10]` + `[2, 3]` becomes `[1, 3]`), and appending the caller's own list, so extending it silently mutates the input.",
+    "`sorted()` returns a new list and leaves the original alone, unlike `intervals.sort()`.",
+    "**Follow-up:** insert one new interval into an already merged, sorted list (Insert Interval)? You can do it in O(n) without sorting."
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n log n) بسبب الـ sort، والمساحة O(n)",
+   "en": "Time O(n log n) for the sort, space O(n)"
+  },
+  "minutes": 15
+ },
+ {
+  "id": "python-ch14",
+  "track": "python",
+  "kind": "bug",
+  "level": "easy",
+  "lang": "python",
+  "topic": {
+   "ar": "Functions",
+   "en": "Functions"
+  },
+  "title": {
+   "ar": "headers بتتسرب بين الـ requests",
+   "en": "Headers leaking between requests"
+  },
+  "prompt": {
+   "ar": [
+    "الـ function `build_request(url, headers=..., params=None)` بتجهز request: بتضيف `User-Agent` للـ headers، وبتحط الـ params في الـ query string.",
+    "البلاغات من الفريق:",
+    "- واحد ضاف `Authorization` للـ headers بتاعة request، فبقى **كل** request بعد كده من غير headers طالع بنفس الـ `Authorization`.",
+    "- اللي بيبعت dict headers بتاعه بيلاقي الـ dict نفسه اتعدل واتضاف فيه `User-Agent`.",
+    "صلح الـ bugs من غير ما تغير شكل الـ output: `{\"url\": ..., \"headers\": {...}}`."
+   ],
+   "en": [
+    "`build_request(url, headers=..., params=None)` prepares a request: it adds a `User-Agent` header and puts the params into the query string.",
+    "Bug reports from the team:",
+    "- Someone added `Authorization` to one request's headers, and now **every** later request built without headers carries that same `Authorization`.",
+    "- Callers who pass their own headers dict find that dict modified with a `User-Agent` added.",
+    "Fix the bugs without changing the output shape: `{\"url\": ..., \"headers\": {...}}`."
+   ]
+  },
+  "starter": "def build_request(url, headers={}, params=None):\n    headers[\"User-Agent\"] = \"my-client/1.0\"\n    if params:\n        query = \"&\".join(f\"{k}={v}\" for k, v in params.items())\n        url = f\"{url}?{query}\"\n    return {\"url\": url, \"headers\": headers}\n",
+  "solution": "def build_request(url, headers=None, params=None):\n    headers = dict(headers or {})  # fix: fresh dict per call; never the shared default or the caller's dict\n    headers[\"User-Agent\"] = \"my-client/1.0\"\n    if params:\n        query = \"&\".join(f\"{k}={v}\" for k, v in params.items())\n        url = f\"{url}?{query}\"\n    return {\"url\": url, \"headers\": headers}\n",
+  "tests": [
+   {
+    "name": "builds url and headers",
+    "code": "r = build_request(\"https://api.test/users\", params={\"page\": 2, \"q\": \"py\"})\nassert_eq(r[\"url\"], \"https://api.test/users?page=2&q=py\")\nassert_eq(r[\"headers\"], {\"User-Agent\": \"my-client/1.0\"})"
+   },
+   {
+    "name": "headers don't leak into later calls",
+    "code": "r1 = build_request(\"https://a.test\")\nr1[\"headers\"][\"Authorization\"] = \"Bearer secret\"\nr2 = build_request(\"https://b.test\")\nassert_true(\"Authorization\" not in r2[\"headers\"], \"Authorization leaked into another request\")"
+   },
+   {
+    "name": "each call gets its own dict",
+    "code": "r1 = build_request(\"https://a.test\")\nr2 = build_request(\"https://b.test\")\nassert_true(r1[\"headers\"] is not r2[\"headers\"], \"two requests share one headers dict\")"
+   },
+   {
+    "name": "caller's dict is not modified",
+    "code": "mine = {\"Accept\": \"application/json\"}\nr = build_request(\"https://a.test\", mine)\nassert_eq(mine, {\"Accept\": \"application/json\"})\nassert_eq(r[\"headers\"], {\"Accept\": \"application/json\", \"User-Agent\": \"my-client/1.0\"})"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "إمتى Python بتحسب الـ default value بتاعة parameter؟ مع كل نداء ولا مرة واحدة؟",
+    "الـ default `{}` بيتعمل مرة واحدة وقت الـ `def`، فكل النداءات من غير headers بتشارك نفس الـ dict. وكمان الكود بيكتب مباشرة في الـ dict اللي الـ caller بعته.",
+    "خلي الـ default `None`، وجوه الـ function اعمل نسخة جديدة دايمًا: `headers = dict(headers or {})`."
+   ],
+   "en": [
+    "When does Python evaluate a parameter's default value — on every call, or once?",
+    "The `{}` default is created once at `def` time, so every call without headers shares the same dict. The code also writes straight into the caller's dict.",
+    "Default to `None` and always build a fresh copy inside: `headers = dict(headers or {})`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "الـ default values بتتحسب **مرة واحدة** لما الـ `def` يتنفذ وبتتخزن في `build_request.__defaults__`، فأي mutable default (list, dict, set) بيبقى state مشترك بين كل النداءات.",
+    "الـ pattern الصح: `None` كـ sentinel وتعمل object جديد جوه الـ function. وهنا كمان بنعمل copy بـ `dict(...)` عشان ما نعدلش dict الـ caller — دي bug تانية منفصلة بس من نفس العيلة (mutation of input).",
+    "الـ interviewer بيسأل السؤال ده عشان يشوف إنك فاهم إن الـ `def` نفسه statement بيتنفذ، وإن الأسماء في Python references لـ objects.",
+    "**سؤال متابعة:** إمتى ممكن الـ mutable default يبقى مقصود؟ (cache بسيط بين النداءات — بس الأوضح تستخدم `functools.cache`)."
+   ],
+   "en": [
+    "Default values are evaluated **once**, when `def` executes, and stored in `build_request.__defaults__`, so any mutable default (list, dict, set) is state shared by all calls.",
+    "The correct pattern is `None` as a sentinel plus a new object inside the function. Here we also copy with `dict(...)` so the caller's dict is never mutated — a separate bug from the same family (mutating inputs).",
+    "Interviewers ask this to see that you understand `def` is an executed statement and that Python names are references to objects.",
+    "**Follow-up:** when could a mutable default be intentional? (A tiny cache across calls — though `functools.cache` says it more clearly.)"
+   ]
+  },
+  "complexity": {
+   "ar": "O(عدد الـ headers + الـ params)",
+   "en": "O(number of headers + params)"
+  },
+  "minutes": 8
+ },
+ {
+  "id": "python-ch15",
+  "track": "python",
+  "kind": "bug",
+  "level": "medium",
+  "lang": "python",
+  "topic": {
+   "ar": "Functions",
+   "en": "Functions"
+  },
+  "title": {
+   "ar": "كل الـ lambdas بترجع نفس النتيجة",
+   "en": "All the lambdas return the same thing"
+  },
+  "prompt": {
+   "ar": [
+    "عندنا function بتعمل list من الـ multipliers، وfunction بتعمل validators لطول كل field:",
+    "- `make_multipliers(n)` المفروض ترجع `[f0, f1, ..., f(n-1)]` بحيث `fi(x) == x * i`.",
+    "- `make_validators(rules)` بتاخد dict من اسم الـ field لأقصى طول، وترجع dict من اسم الـ field لـ function بترجع `True` لو طول القيمة ≤ الحد.",
+    "المشكلة: `make_multipliers(4)[0](5)` بيرجع `15` بدل `0`، وvalidator الـ `username` (حده 5) بيقبل `\"abcdefg\"` لما يبقى فيه rules تانية. لاقي السبب وصلحه في الاتنين."
+   ],
+   "en": [
+    "We have a function that builds a list of multipliers and another that builds length validators per field:",
+    "- `make_multipliers(n)` should return `[f0, f1, ..., f(n-1)]` where `fi(x) == x * i`.",
+    "- `make_validators(rules)` takes a dict of field name → max length and returns a dict of field name → function that returns `True` when the value's length is ≤ the limit.",
+    "The problem: `make_multipliers(4)[0](5)` returns `15` instead of `0`, and the `username` validator (limit 5) accepts `\"abcdefg\"` when other rules exist. Find the cause and fix both."
+   ]
+  },
+  "starter": "def make_multipliers(n):\n    return [lambda x: x * i for i in range(n)]\n\n\ndef make_validators(rules):\n    validators = {}\n    for name, limit in rules.items():\n        validators[name] = lambda value: len(value) <= limit\n    return validators\n",
+  "solution": "def make_multipliers(n):\n    return [lambda x, i=i: x * i for i in range(n)]  # fix: bind the current i now, not at call time\n\n\ndef make_validators(rules):\n    validators = {}\n    for name, limit in rules.items():\n        validators[name] = lambda value, limit=limit: len(value) <= limit  # fix: capture this loop's limit\n    return validators\n",
+  "tests": [
+   {
+    "name": "multipliers[0](5) → 0",
+    "code": "fs = make_multipliers(4)\nassert_eq(fs[0](5), 0)"
+   },
+   {
+    "name": "each multiplier uses its own i",
+    "code": "fs = make_multipliers(4)\nassert_eq([f(10) for f in fs], [0, 10, 20, 30])"
+   },
+   {
+    "name": "make_multipliers(0) → []",
+    "code": "assert_eq(make_multipliers(0), [])"
+   },
+   {
+    "name": "username limit is respected",
+    "code": "v = make_validators({\"username\": 5, \"bio\": 20})\nassert_eq(v[\"username\"](\"abcdefg\"), False)\nassert_eq(v[\"username\"](\"abc\"), True)"
+   },
+   {
+    "name": "bio limit is respected",
+    "code": "v = make_validators({\"username\": 5, \"bio\": 20})\nassert_eq(v[\"bio\"](\"x\" * 20), True)\nassert_eq(v[\"bio\"](\"x\" * 21), False)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "الـ lambda بتقرا قيمة `i` إمتى بالظبط: وقت ما اتعملت ولا وقت ما اتنادت؟",
+    "الـ closure في Python بيمسك الـ **variable** نفسه مش قيمته. كل الـ lambdas بيشاوروا على نفس `i`، ولما تناديهم الـ loop تكون خلصت و`i` بقت آخر قيمة.",
+    "اربط القيمة الحالية وقت إنشاء الـ lambda: default argument زي `lambda x, i=i: x * i` (أو `functools.partial` أو factory function)."
+   ],
+   "en": [
+    "When exactly does the lambda read `i`: when it is created, or when it is called?",
+    "A Python closure captures the **variable**, not its value. All the lambdas point to the same `i`, and by the time you call them the loop has finished and `i` holds its last value.",
+    "Bind the current value at creation time: a default argument such as `lambda x, i=i: x * i` (or `functools.partial`, or a factory function)."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "ده اسمه **late binding**: الأسماء الحرة جوه الـ closure بتتحل وقت التنفيذ. بعد الـ loop، `i` = 3 و`limit` = آخر حد، فكل الـ functions بتشوف نفس القيمة.",
+    "الـ default argument بيتحسب وقت الـ `lambda` نفسها، فكل function بتاخد نسختها. الحل الأنضف في كود production هو factory: `def make(i): return lambda x: x * i`.",
+    "خلي بالك: نفس المشكلة موجودة في JavaScript مع `var` في الـ loop، بس في Python حتى الـ list comprehension ليها scope واحد للـ variable.",
+    "**سؤال متابعة:** إيه عيب حل `i=i`؟ (بيغير الـ signature: حد ممكن ينادي `f(5, 100)` ويغير `i` بالغلط)."
+   ],
+   "en": [
+    "This is **late binding**: free names in a closure are looked up at call time. After the loop, `i` is 3 and `limit` is the last limit, so every function sees the same value.",
+    "A default argument is evaluated when the `lambda` itself is created, so each function gets its own copy. The cleaner production fix is a factory: `def make(i): return lambda x: x * i`.",
+    "Note: JavaScript has the same issue with `var` in loops, but in Python even a list comprehension has a single variable shared by all iterations.",
+    "**Follow-up:** what's the drawback of `i=i`? (It changes the signature: someone could call `f(5, 100)` and override `i` by accident.)"
+   ]
+  },
+  "complexity": {
+   "ar": "O(n) لإنشاء الـ functions وO(1) لكل نداء",
+   "en": "O(n) to build, O(1) per call"
+  },
+  "minutes": 12
+ },
+ {
+  "id": "python-ch16",
+  "track": "python",
+  "kind": "bug",
+  "level": "easy",
+  "lang": "python",
+  "topic": {
+   "ar": "Data structures",
+   "en": "Data structures"
+  },
+  "title": {
+   "ar": "بيفوّت users وهو بيمسح",
+   "en": "Skips users while deleting"
+  },
+  "prompt": {
+   "ar": [
+    "`remove_inactive(users)` المفروض تمسح كل user عنده `\"active\": False` من الـ list نفسها (in place) وترجع عدد اللي اتمسحوا.",
+    "الـ function بتشتغل في بعض الحالات، بس لما يبقى فيه اتنين inactive ورا بعض، واحد منهم بيفضل في الـ list. صلحها وخليها لسه بتعدل نفس الـ list اللي اتبعتت."
+   ],
+   "en": [
+    "`remove_inactive(users)` should delete every user with `\"active\": False` from the list itself (in place) and return how many were removed.",
+    "It works in some cases, but when two inactive users are next to each other, one of them stays in the list. Fix it, still mutating the same list that was passed in."
+   ]
+  },
+  "starter": "def remove_inactive(users):\n    removed = 0\n    for user in users:\n        if not user[\"active\"]:\n            users.remove(user)\n            removed += 1\n    return removed\n",
+  "solution": "def remove_inactive(users):\n    removed = 0\n    for user in list(users):  # fix: iterate over a copy while removing from the original\n        if not user[\"active\"]:\n            users.remove(user)\n            removed += 1\n    return removed\n",
+  "tests": [
+   {
+    "name": "alternating users",
+    "code": "users = [{\"id\": 1, \"active\": True}, {\"id\": 2, \"active\": False}, {\"id\": 3, \"active\": True}]\nassert_eq(remove_inactive(users), 1)\nassert_eq([u[\"id\"] for u in users], [1, 3])"
+   },
+   {
+    "name": "consecutive inactive users",
+    "code": "users = [{\"id\": 1, \"active\": False}, {\"id\": 2, \"active\": False}, {\"id\": 3, \"active\": True}]\nassert_eq(remove_inactive(users), 2)\nassert_eq([u[\"id\"] for u in users], [3])"
+   },
+   {
+    "name": "all inactive",
+    "code": "users = [{\"id\": i, \"active\": False} for i in range(5)]\nassert_eq(remove_inactive(users), 5)\nassert_eq(users, [])"
+   },
+   {
+    "name": "empty list",
+    "code": "users = []\nassert_eq(remove_inactive(users), 0)\nassert_eq(users, [])"
+   },
+   {
+    "name": "mutates the list in place",
+    "code": "users = [{\"id\": 1, \"active\": True}, {\"id\": 2, \"active\": False}, {\"id\": 3, \"active\": False}]\nsame = users\nremove_inactive(users)\nassert_true(same is users and len(same) == 1, \"the original list object must be updated\")"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "الـ `for` على list بيمشي بـ index داخلي (0, 1, 2…). إيه اللي بيحصل للعناصر لما تمسح عنصر وانت في النص؟",
+    "لما تمسح العنصر رقم 0، كل العناصر بتزحف خطوة لورا، والـ loop بتروح للـ index 1 فتفوّت العنصر اللي كان رقم 1.",
+    "لف على نسخة (`for user in list(users)`) وامسح من الأصل، أو ابني الـ list الجديدة وحطها مكان القديمة بـ `users[:] = [...]`."
+   ],
+   "en": [
+    "A `for` over a list walks an internal index (0, 1, 2…). What happens to the elements when you remove one mid-loop?",
+    "When you remove element 0, everything shifts left by one, and the loop moves to index 1 — skipping the element that was at index 1.",
+    "Loop over a copy (`for user in list(users)`) and remove from the original, or rebuild and assign in place with `users[:] = [...]`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "الـ list iterator بيمسك index بس، فلما تعدل الـ list وانت ماشي عليها الـ index بيبقى بيشاور على عنصر مختلف عن المتوقع. Python ما بترميش error هنا (عكس الـ dict اللي بيرمي `RuntimeError: dictionary changed size during iteration`).",
+    "اللفة على `list(users)` بتمشي على snapshot ثابت، والمسح بيحصل على الأصل. بس `remove` نفسها O(n) فالحل ده O(n²) في أسوأ حالة.",
+    "الحل الأحسن في الأداء: `users[:] = [u for u in users if u[\"active\"]]` — O(n) وبيعدل نفس الـ object، عكس `users = [...]` اللي بيغير الاسم المحلي بس.",
+    "**سؤال متابعة:** إيه الفرق بين `users[:] = ...` و`users = ...` جوه function؟ ولو عايز تمسح من dict وانت بتلف عليه هتعمل إيه؟"
+   ],
+   "en": [
+    "A list iterator only tracks an index, so mutating the list while iterating makes that index point at a different element than you expect. Python raises no error here (unlike dicts, which raise `RuntimeError: dictionary changed size during iteration`).",
+    "Iterating over `list(users)` walks a fixed snapshot while removing from the original. But `remove` itself is O(n), so this fix is O(n²) worst case.",
+    "The faster fix: `users[:] = [u for u in users if u[\"active\"]]` — O(n) and it mutates the same object, unlike `users = [...]`, which only rebinds the local name.",
+    "**Follow-up:** what's the difference between `users[:] = ...` and `users = ...` inside a function? How would you delete from a dict while looping over it?"
+   ]
+  },
+  "complexity": {
+   "ar": "الحل المصلح O(n²) بسبب `remove`، وبالـ slice assignment يبقى O(n)",
+   "en": "The minimal fix is O(n²) due to `remove`; slice assignment makes it O(n)"
+  },
+  "minutes": 8
+ },
+ {
+  "id": "python-ch17",
+  "track": "python",
+  "kind": "bug",
+  "level": "easy",
+  "lang": "python",
+  "topic": {
+   "ar": "Strings",
+   "en": "Strings"
+  },
+  "title": {
+   "ar": "بيلاقي الحاجة ساعات بس",
+   "en": "Finds items only sometimes"
+  },
+  "prompt": {
+   "ar": [
+    "`find_index(items, target)` بترجع index أول عنصر يساوي `target` أو `-1`، و`count_status(orders, status)` بتعد الـ orders اللي الـ status بتاعها بيساوي `status`.",
+    "في الـ tests البسيطة كله تمام (`find_index([1, 2, 3], 2)` → 1)، بس في production مع IDs كبيرة جاية من parsing، أو status جاي من الـ request، بيرجعوا `-1` و`0` مع إن القيم موجودة. لاقي السبب وصلحه."
+   ],
+   "en": [
+    "`find_index(items, target)` returns the index of the first item equal to `target`, or `-1`; `count_status(orders, status)` counts orders whose status equals `status`.",
+    "Simple tests pass (`find_index([1, 2, 3], 2)` → 1), but in production, with large parsed IDs or a status coming from a request, they return `-1` and `0` even though the values are there. Find the cause and fix it."
+   ]
+  },
+  "starter": "def find_index(items, target):\n    for i, item in enumerate(items):\n        if item is target:\n            return i\n    return -1\n\n\ndef count_status(orders, status):\n    return sum(1 for order in orders if order[\"status\"] is status)\n",
+  "solution": "def find_index(items, target):\n    for i, item in enumerate(items):\n        if item == target:  # fix: compare values, not object identity\n            return i\n    return -1\n\n\ndef count_status(orders, status):\n    return sum(1 for order in orders if order[\"status\"] == status)  # fix: == instead of is\n",
+  "tests": [
+   {
+    "name": "small ints",
+    "code": "assert_eq(find_index([1, 2, 3], 2), 1)\nassert_eq(find_index([], 1), -1)"
+   },
+   {
+    "name": "large int parsed at runtime",
+    "code": "assert_eq(find_index([10, 1000, 7], int(\"1000\")), 1)"
+   },
+   {
+    "name": "string built at runtime",
+    "code": "assert_eq(find_index([\"ann\", \"bob\"], \"\".join([\"b\", \"o\", \"b\"])), 1)"
+   },
+   {
+    "name": "missing value → -1",
+    "code": "assert_eq(find_index([\"ann\", \"bob\"], \"carl\"), -1)"
+   },
+   {
+    "name": "count_status with a request value",
+    "code": "orders = [{\"status\": \"paid\"}, {\"status\": \"pending\"}, {\"status\": \"paid\"}]\nstatus_from_request = \"PAID\".lower()\nassert_eq(count_status(orders, status_from_request), 2)"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "إيه الفرق بين \"القيمتين متساويين\" و\"دول نفس الـ object في الذاكرة\"؟",
+    "`is` بيقارن الـ identity (`id()`)، و`==` بيقارن القيمة. Python بتعمل cache للأرقام الصغيرة (-5 لـ 256) وبتعمل interning لبعض الـ strings، فـ `is` بينجح بالصدفة في الأمثلة الصغيرة.",
+    "استبدل `is` بـ `==` في المقارنتين. خلي `is` للـ singletons بس زي `None`."
+   ],
+   "en": [
+    "What's the difference between \"these values are equal\" and \"these are the same object in memory\"?",
+    "`is` compares identity (`id()`), `==` compares value. CPython caches small ints (-5 to 256) and interns some strings, so `is` happens to work on small examples.",
+    "Replace `is` with `==` in both comparisons. Keep `is` for singletons such as `None`."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "`int(\"1000\")` و`\"PAID\".lower()` بيعملوا objects جديدة وقت التشغيل، فـ `is` بيرجع `False` حتى لو القيمة نفسها. الأرقام الصغيرة والـ string literals بتبان شغالة بسبب تحسينات داخلية في CPython مش مضمونة.",
+    "عشان كده الـ bug ده خطير: الـ unit tests البسيطة بتعدي وproduction يقع. Python 3.8+ بتطلع `SyntaxWarning` لو كتبت `x is \"literal\"` مباشرة، بس مع variables مفيش تحذير.",
+    "القاعدة: `is` لـ `None` و`True`/`False` والـ sentinels، و`==` لأي مقارنة قيم.",
+    "**سؤال متابعة:** إمتى `a == b` يبقى True و`a is b` False والعكس؟ وإيه اللي بيتحكم في `==` في الـ classes بتاعتك؟ (`__eq__`)."
+   ],
+   "en": [
+    "`int(\"1000\")` and `\"PAID\".lower()` create new objects at runtime, so `is` returns `False` even for the same value. Small ints and string literals only appear to work because of CPython optimizations that aren't guaranteed.",
+    "That's what makes this bug dangerous: simple unit tests pass and production breaks. Python 3.8+ emits a `SyntaxWarning` for `x is \"literal\"`, but there is no warning when comparing variables.",
+    "Rule: `is` for `None`, `True`/`False` and sentinels; `==` for every value comparison.",
+    "**Follow-up:** when is `a == b` True while `a is b` is False, and vice versa? What controls `==` for your own classes? (`__eq__`.)"
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(n) والمساحة O(1)",
+   "en": "Time O(n), space O(1)"
+  },
+  "minutes": 7
+ },
+ {
+  "id": "python-ch18",
+  "track": "python",
+  "kind": "bug",
+  "level": "hard",
+  "lang": "python",
+  "topic": {
+   "ar": "Data structures",
+   "en": "Data structures"
+  },
+  "title": {
+   "ar": "تعديل خانة بيغير الـ grid كله",
+   "en": "Editing one cell changes the whole grid"
+  },
+  "prompt": {
+   "ar": [
+    "كود لعبة tic-tac-toe فيه function `make_grid(rows, cols, fill=0)` بتعمل grid، و`with_cell(grid, r, c, value)` المفروض ترجع grid **جديدة** فيها الخانة `[r][c]` متغيرة ومن غير ما تلمس الـ grid الأصلية (عشان الـ undo history).",
+    "الأعراض:",
+    "- لما اللاعب يحط `X` في `grid[0][0]` بيظهر `X` في أول عمود في كل الصفوف.",
+    "- بعد `with_cell`، الـ grid القديمة اللي في الـ history بتتغير هي كمان.",
+    "صلح الـ bugs الاتنين."
+   ],
+   "en": [
+    "A tic-tac-toe codebase has `make_grid(rows, cols, fill=0)` to create a grid, and `with_cell(grid, r, c, value)`, which should return a **new** grid with cell `[r][c]` changed, leaving the original untouched (for undo history).",
+    "Symptoms:",
+    "- When a player puts `X` at `grid[0][0]`, an `X` shows up in the first column of every row.",
+    "- After `with_cell`, the old grid stored in the history changes too.",
+    "Fix both bugs."
+   ]
+  },
+  "starter": "def make_grid(rows, cols, fill=0):\n    return [[fill] * cols] * rows\n\n\ndef with_cell(grid, r, c, value):\n    new_grid = grid.copy()\n    new_grid[r][c] = value\n    return new_grid\n",
+  "solution": "def make_grid(rows, cols, fill=0):\n    return [[fill] * cols for _ in range(rows)]  # fix: a new row object per row\n\n\ndef with_cell(grid, r, c, value):\n    new_grid = [row.copy() for row in grid]  # fix: copy the rows too, not just the outer list\n    new_grid[r][c] = value\n    return new_grid\n",
+  "tests": [
+   {
+    "name": "make_grid shape",
+    "code": "assert_eq(make_grid(2, 3), [[0, 0, 0], [0, 0, 0]])\nassert_eq(make_grid(1, 2, \".\"), [[\".\", \".\"]])"
+   },
+   {
+    "name": "setting one cell changes only that cell",
+    "code": "g = make_grid(3, 3, \".\")\ng[0][0] = \"X\"\nassert_eq(g, [[\"X\", \".\", \".\"], [\".\", \".\", \".\"], [\".\", \".\", \".\"]])"
+   },
+   {
+    "name": "rows are distinct objects",
+    "code": "g = make_grid(3, 2)\nassert_true(g[0] is not g[1] and g[1] is not g[2], \"rows must not be the same list\")"
+   },
+   {
+    "name": "with_cell returns the updated grid",
+    "code": "g = [[\".\", \".\"], [\".\", \".\"]]\nassert_eq(with_cell(g, 1, 0, \"O\"), [[\".\", \".\"], [\"O\", \".\"]])"
+   },
+   {
+    "name": "with_cell does not modify the original",
+    "code": "g = [[\".\", \".\"], [\".\", \".\"]]\nhistory = [g]\nwith_cell(g, 0, 1, \"X\")\nassert_eq(history[0], [[\".\", \".\"], [\".\", \".\"]])"
+   },
+   {
+    "name": "a full move sequence",
+    "code": "g0 = make_grid(3, 3, \".\")\ng1 = with_cell(g0, 1, 1, \"X\")\ng2 = with_cell(g1, 0, 2, \"O\")\nassert_eq(g0[1][1], \".\")\nassert_eq(g1, [[\".\", \".\", \".\"], [\".\", \"X\", \".\"], [\".\", \".\", \".\"]])\nassert_eq(g2, [[\".\", \".\", \"O\"], [\".\", \"X\", \".\"], [\".\", \".\", \".\"]])"
+   }
+  ],
+  "hints": {
+   "ar": [
+    "اطبع `[id(row) for row in grid]` — هل الصفوف objects مختلفة فعلًا؟",
+    "`[row] * 3` بيعمل list فيها 3 references لـ **نفس** الـ row. و`grid.copy()` shallow: بتنسخ الـ list الخارجية بس والصفوف جواها لسه مشتركة.",
+    "اعمل كل صف جديد بـ list comprehension: `[[fill] * cols for _ in range(rows)]`، وانسخ كل صف في `with_cell`: `[row.copy() for row in grid]` (أو `copy.deepcopy`)."
+   ],
+   "en": [
+    "Print `[id(row) for row in grid]` — are the rows really different objects?",
+    "`[row] * 3` builds a list of 3 references to the **same** row. And `grid.copy()` is shallow: it copies only the outer list, the rows inside are still shared.",
+    "Create each row in a comprehension: `[[fill] * cols for _ in range(rows)]`, and copy each row in `with_cell`: `[row.copy() for row in grid]` (or `copy.deepcopy`)."
+   ]
+  },
+  "explain": {
+   "ar": [
+    "الضرب `*` على list بيكرر الـ references مش الـ objects. `[fill] * cols` سليمة لأن الـ fill immutable (رقم أو string)، لكن `[[...]] * rows` بيخلي كل الصفوف list واحدة.",
+    "الـ list comprehension بتنفذ `[fill] * cols` من جديد في كل لفة، فكل صف object مستقل.",
+    "`list.copy()` و`grid[:]` و`list(grid)` كلهم shallow. لـ grid من مستويين كفاية تنسخ كل صف؛ `copy.deepcopy` أعم بس أبطأ وبينسخ حتى الحاجات اللي مش محتاجة.",
+    "الـ interviewer هنا بيختبر الـ mental model بتاع \"الأسماء references\" في Python، ودي أساس bugs كتير في state management.",
+    "**سؤال متابعة:** لو الخانات نفسها objects mutable (مثلًا dict لكل خانة)، `row.copy()` لسه كفاية؟ (لأ، ساعتها محتاج deep copy أو immutable cells)."
+   ],
+   "en": [
+    "`*` on a list repeats references, not objects. `[fill] * cols` is fine because the fill is immutable (a number or string), but `[[...]] * rows` makes every row the same list.",
+    "A list comprehension evaluates `[fill] * cols` again on each iteration, so every row is an independent object.",
+    "`list.copy()`, `grid[:]` and `list(grid)` are all shallow. For a two-level grid, copying each row is enough; `copy.deepcopy` is more general but slower and copies things that don't need it.",
+    "The interviewer is probing the \"names are references\" mental model in Python, the root of many state-management bugs.",
+    "**Follow-up:** if the cells were mutable objects themselves (say, a dict per cell), would `row.copy()` still be enough? (No — you'd need a deep copy or immutable cells.)"
+   ]
+  },
+  "complexity": {
+   "ar": "الوقت O(rows × cols) والمساحة O(rows × cols)",
+   "en": "Time O(rows × cols), space O(rows × cols)"
+  },
+  "minutes": 15
+ }
+]

@@ -51,6 +51,12 @@ export default function Navbar() {
           <PillLink to="/#tracks" active={pathname.startsWith('/track/')}>
             {t('nav.tracks')}
           </PillLink>
+          <PillLink to="/plan" active={pathname === '/plan'}>
+            {t('nav.plan')}
+          </PillLink>
+          <PillLink to="/challenges" active={pathname.startsWith('/challenges')}>
+            {t('nav.challenges')}
+          </PillLink>
           <PillLink to="/interview" active={pathname === '/interview'}>
             {t('nav.mock')}
           </PillLink>

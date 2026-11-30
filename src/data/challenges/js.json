@@ -1,0 +1,2294 @@
+[
+  {
+    "id": "js-ch01",
+    "track": "js",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "اعمل flatten لـ array لحد عمق معين",
+      "en": "Flatten an array to a given depth"
+    },
+    "prompt": {
+      "en": [
+        "Write `flatten(arr, depth = 1)` that returns a **new** array with nested arrays flattened up to `depth` levels — like `Array.prototype.flat`, but without using `flat()` or `flatMap()`.",
+        "- flatten([1, [2, [3, [4]]]]) → [1, 2, [3, [4]]]",
+        "- flatten([1, [2, [3, [4]]]], 2) → [1, 2, 3, [4]]",
+        "- flatten([1, [2, [3, [4]]]], Infinity) → [1, 2, 3, 4]",
+        "Edge cases checked: `depth = 0` returns a shallow copy (not the same array), and `[]` returns `[]`."
+      ],
+      "ar": [
+        "اكتب `flatten(arr, depth = 1)` اللي بترجع array **جديدة** بعد ما تفرد الـ arrays المتداخلة لحد `depth` مستويات — زي `Array.prototype.flat` بالظبط، بس من غير ما تستخدم `flat()` أو `flatMap()`.",
+        "- flatten([1, [2, [3, [4]]]]) → [1, 2, [3, [4]]]",
+        "- flatten([1, [2, [3, [4]]]], 2) → [1, 2, 3, [4]]",
+        "- flatten([1, [2, [3, [4]]]], Infinity) → [1, 2, 3, 4]",
+        "خلي بالك من الحالات دي: `depth = 0` لازم ترجع نسخة (مش نفس الـ array)، و `[]` ترجع `[]`."
+      ]
+    },
+    "starter": "function flatten(arr, depth = 1) {\n  // TODO: return a new array, flattened up to \"depth\" levels\n}\n",
+    "solution": "function flatten(arr, depth = 1) {\n  const out = [];\n  for (const item of arr) {\n    if (Array.isArray(item) && depth > 0) {\n      out.push(...flatten(item, depth - 1));\n    } else {\n      out.push(item);\n    }\n  }\n  return out;\n}\n",
+    "tests": [
+      {
+        "name": "default depth is 1",
+        "code": "expect(flatten([1, [2, [3, [4]]]])).toEqual([1, 2, [3, [4]]]);"
+      },
+      {
+        "name": "depth 2",
+        "code": "expect(flatten([1, [2, [3, [4]]]], 2)).toEqual([1, 2, 3, [4]]);"
+      },
+      {
+        "name": "depth Infinity",
+        "code": "expect(flatten([1, [2, [3, [4, [5]]]]], Infinity)).toEqual([1, 2, 3, 4, 5]);"
+      },
+      {
+        "name": "depth 0 → shallow copy",
+        "code": "const a = [1, [2]];\nconst res = flatten(a, 0);\nexpect(res).toEqual([1, [2]]);\nexpect(res).not.toBe(a);"
+      },
+      {
+        "name": "flatten([]) → []",
+        "code": "expect(flatten([])).toEqual([]);"
+      },
+      {
+        "name": "does not mutate the input",
+        "code": "const a = [1, [2, [3]]];\nflatten(a, Infinity);\nexpect(a).toEqual([1, [2, [3]]]);"
+      },
+      {
+        "name": "works without Array.prototype.flat",
+        "code": "const orig = Array.prototype.flat;\nArray.prototype.flat = function () { throw new Error('flat() is not allowed'); };\ntry {\n  expect(flatten([1, [2, [3]]], Infinity)).toEqual([1, 2, 3]);\n} finally {\n  Array.prototype.flat = orig;\n}"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Walk the array item by item and decide: is this item an array I'm still allowed to open?",
+        "Recursion fits naturally: flattening a nested array is the same problem with `depth - 1`.",
+        "Loop over items; if `Array.isArray(item) && depth > 0` push the spread of `flatten(item, depth - 1)`, else push the item itself."
+      ],
+      "ar": [
+        "لف على العناصر واحد واحد واسأل: هل العنصر ده array ولسه مسموحلي أفتحها؟",
+        "الـ recursion مناسب جداً هنا: إنك تفرد array جوه array هو نفس المشكلة بس بـ `depth - 1`.",
+        "لف على العناصر؛ لو `Array.isArray(item) && depth > 0` اعمل push لـ spread بتاع `flatten(item, depth - 1)`، غير كده اعمل push للعنصر نفسه."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Each level of recursion consumes one unit of `depth`; when it reaches 0 nested arrays are copied as-is. `Infinity - 1` is still `Infinity`, so full flattening comes for free.",
+        "A common mistake is ignoring `depth` and always flattening completely, or returning the input itself when `depth` is 0 — callers then mutate your caller's array by accident.",
+        "The interviewer is checking recursion, the difference between copying and mutating, and whether you know `Array.isArray` (not `typeof`, which says `'object'`).",
+        "**Follow-up:** do it iteratively with an explicit stack to avoid stack overflow on very deep arrays. **Follow-up:** how would you handle sparse arrays (holes)?"
+      ],
+      "ar": [
+        "كل مستوى recursion بياكل واحد من `depth`؛ ولما يوصل لـ 0 الـ arrays المتداخلة بتتنسخ زي ما هي. و `Infinity - 1` لسه `Infinity`، فالـ flatten الكامل بييجي ببلاش.",
+        "الغلطة المشهورة إنك تتجاهل `depth` وتفرد كله، أو ترجع نفس الـ input لما `depth` تبقى 0 — فاللي بيستخدم الـ function يعدّل الـ array الأصلية من غير ما يقصد.",
+        "الـ interviewer هنا بيشوف فهمك للـ recursion، والفرق بين النسخ والـ mutation، وإنك عارف `Array.isArray` (مش `typeof` اللي بيقول `'object'`).",
+        "**سؤال متابعة:** اعملها iterative بـ stack عشان تتفادى stack overflow مع arrays عميقة جداً. **سؤال متابعة:** هتتعامل إزاي مع الـ sparse arrays (الخانات الفاضية)؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) على كل العناصر المتداخلة، والمساحة O(n)",
+      "en": "Time O(n) over all nested elements, space O(n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "js-ch02",
+    "track": "js",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "صلّح الـ median الغلط",
+      "en": "Fix the wrong median"
+    },
+    "prompt": {
+      "en": [
+        "`median(nums)` should return the median of an array of numbers (the middle value after sorting ascending, or the average of the two middle values for an even length), `null` for an empty array, and must not modify the input.",
+        "It passes on small examples like `[3, 1, 2]`, but QA reports wrong answers in production:",
+        "- median([10, 9, 2]) → should be 9, returns 2",
+        "- median([1, 100, 25, 3]) → should be 14, returns 62.5",
+        "Find and fix the bug."
+      ],
+      "ar": [
+        "`median(nums)` المفروض ترجع الـ median لـ array أرقام (القيمة اللي في النص بعد الترتيب تصاعدي، أو متوسط القيمتين اللي في النص لو الطول زوجي)، وترجع `null` لو الـ array فاضية، ومن غير ما تعدّل الـ input.",
+        "شغالة تمام على أمثلة صغيرة زي `[3, 1, 2]`، بس الـ QA بيقولوا إن النتايج غلط في الـ production:",
+        "- median([10, 9, 2]) → المفروض 9، بترجع 2",
+        "- median([1, 100, 25, 3]) → المفروض 14، بترجع 62.5",
+        "لاقي الـ bug وصلّحه."
+      ]
+    },
+    "starter": "function median(nums) {\n  if (nums.length === 0) return null;\n  const sorted = [...nums].sort();\n  const mid = Math.floor(sorted.length / 2);\n  if (sorted.length % 2 === 1) return sorted[mid];\n  return (sorted[mid - 1] + sorted[mid]) / 2;\n}\n",
+    "solution": "function median(nums) {\n  if (nums.length === 0) return null;\n  const sorted = [...nums].sort((a, b) => a - b); // fixed: numeric comparator (default sort compares strings)\n  const mid = Math.floor(sorted.length / 2);\n  if (sorted.length % 2 === 1) return sorted[mid];\n  return (sorted[mid - 1] + sorted[mid]) / 2;\n}\n",
+    "tests": [
+      {
+        "name": "median([3, 1, 2]) → 2",
+        "code": "expect(median([3, 1, 2])).toBe(2);"
+      },
+      {
+        "name": "median([10, 9, 2]) → 9",
+        "code": "expect(median([10, 9, 2])).toBe(9);"
+      },
+      {
+        "name": "median([1, 100, 25, 3]) → 14",
+        "code": "expect(median([1, 100, 25, 3])).toBe(14);"
+      },
+      {
+        "name": "negative numbers",
+        "code": "expect(median([-1, -20, 5])).toBe(-1);"
+      },
+      {
+        "name": "median([]) → null",
+        "code": "expect(median([])).toBeNull();"
+      },
+      {
+        "name": "does not mutate the input",
+        "code": "const a = [10, 9, 2];\nmedian(a);\nexpect(a).toEqual([10, 9, 2]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The logic for picking the middle looks fine — check what `sorted` actually contains for `[10, 9, 2]`.",
+        "What does `.sort()` compare when you don't give it a function?",
+        "Default `sort` converts items to strings, so `'10' < '9'`. Pass a comparator that subtracts the numbers."
+      ],
+      "ar": [
+        "الجزء اللي بيختار النص شكله سليم — اطبع `sorted` وشوف فيها إيه مع `[10, 9, 2]`.",
+        "`.sort()` بتقارن إيه لما مش بتديها function؟",
+        "الـ `sort` الافتراضية بتحوّل العناصر لـ strings، فـ `'10' < '9'`. ادّيها comparator بيطرح الأرقام."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Without a comparator, `Array.prototype.sort` converts elements to strings and compares UTF-16 code units, so `[10, 9, 2]` becomes `[10, 2, 9]`. Single-digit inputs hide the bug.",
+        "`(a, b) => a - b` returns negative/zero/positive, which is exactly what `sort` expects for ascending numeric order.",
+        "The copy `[...nums]` is already correct — `sort` sorts in place, so without the copy the caller's array would be reordered.",
+        "**Follow-up:** how do you sort descending, or sort objects by a numeric field? **Follow-up:** can you find the median without a full sort (quickselect, O(n) average)?"
+      ],
+      "ar": [
+        "من غير comparator، `Array.prototype.sort` بتحوّل العناصر لـ strings وتقارنها حرف حرف، فـ `[10, 9, 2]` بتبقى `[10, 2, 9]`. والأرقام اللي من رقم واحد بتخبّي الـ bug.",
+        "`(a, b) => a - b` بترجع سالب/صفر/موجب، وده بالظبط اللي `sort` مستنياه عشان ترتب تصاعدي بالأرقام.",
+        "النسخة `[...nums]` أصلاً صح — `sort` بترتب in place، فمن غير النسخة كنت هتبوّظ ترتيب الـ array بتاعة اللي نادى الـ function.",
+        "**سؤال متابعة:** إزاي ترتب تنازلي، أو ترتب objects حسب field رقمي؟ **سؤال متابعة:** تقدر تجيب الـ median من غير sort كامل (quickselect، O(n) في المتوسط)؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n log n) والمساحة O(n)",
+      "en": "Time O(n log n), space O(n)"
+    },
+    "minutes": 5
+  },
+  {
+    "id": "js-ch03",
+    "track": "js",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "صلّح مجموع الـ category",
+      "en": "Fix the category total"
+    },
+    "prompt": {
+      "en": [
+        "`sumByCategory(items, categoryId)` should add up `amount` for every item whose `categoryId` is exactly the number passed in. Items imported from an old CSV may have `categoryId: ''` (uncategorized) or a string like `'2'` — those must **never** be counted.",
+        "Symptoms: the function returns `undefined` (or `NaN`) instead of a number, and when it is called with category `0` the uncategorized items sneak into the total.",
+        "- sumByCategory([{ categoryId: 1, amount: 10 }, { categoryId: 1, amount: 20 }], 1) → 30",
+        "- sumByCategory([{ categoryId: 0, amount: 5 }, { categoryId: '', amount: 7 }], 0) → 5",
+        "- sumByCategory([], 3) → 0"
+      ],
+      "ar": [
+        "`sumByCategory(items, categoryId)` المفروض تجمع `amount` لكل item الـ `categoryId` بتاعه هو بالظبط الرقم اللي اتبعت. فيه items جاية من CSV قديم ممكن يكون `categoryId: ''` (من غير category) أو string زي `'2'` — دول **مينفعش** يتحسبوا أبداً.",
+        "الأعراض: الـ function بترجع `undefined` (أو `NaN`) بدل رقم، ولما تتنادى بـ category `0` الـ items اللي من غير category بتدخل في المجموع.",
+        "- sumByCategory([{ categoryId: 1, amount: 10 }, { categoryId: 1, amount: 20 }], 1) → 30",
+        "- sumByCategory([{ categoryId: 0, amount: 5 }, { categoryId: '', amount: 7 }], 0) → 5",
+        "- sumByCategory([], 3) → 0"
+      ]
+    },
+    "starter": "function sumByCategory(items, categoryId) {\n  return items.reduce((sum, item) => {\n    if (item.categoryId == categoryId) {\n      sum += item.amount;\n    }\n  }, 0);\n}\n",
+    "solution": "function sumByCategory(items, categoryId) {\n  return items.reduce((sum, item) => {\n    if (item.categoryId === categoryId) { // fixed: strict equality ('' == 0 is true)\n      sum += item.amount;\n    }\n    return sum; // fixed: the reducer must return the accumulator\n  }, 0);\n}\n",
+    "tests": [
+      {
+        "name": "sums matching items",
+        "code": "expect(sumByCategory([{ categoryId: 1, amount: 10 }, { categoryId: 2, amount: 99 }, { categoryId: 1, amount: 20 }], 1)).toBe(30);"
+      },
+      {
+        "name": "no matches → 0",
+        "code": "expect(sumByCategory([{ categoryId: 2, amount: 4 }], 1)).toBe(0);"
+      },
+      {
+        "name": "empty list → 0",
+        "code": "expect(sumByCategory([], 3)).toBe(0);"
+      },
+      {
+        "name": "category 0 ignores '' items",
+        "code": "expect(sumByCategory([{ categoryId: 0, amount: 5 }, { categoryId: '', amount: 7 }, { categoryId: 0, amount: 1 }], 0)).toBe(6);"
+      },
+      {
+        "name": "string '2' is not category 2",
+        "code": "expect(sumByCategory([{ categoryId: 2, amount: 3 }, { categoryId: '2', amount: 100 }], 2)).toBe(3);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "There are two separate problems: one makes the result `undefined`, the other lets wrong items in.",
+        "What does a `reduce` callback with no `return` give to the next iteration? And what does `'' == 0` evaluate to?",
+        "Return `sum` at the end of the callback on every path, and compare with `===` so no type coercion happens."
+      ],
+      "ar": [
+        "فيه مشكلتين منفصلين: واحدة بتخلي النتيجة `undefined`، والتانية بتدخّل items مش بتاعتها.",
+        "الـ callback بتاع `reduce` لو مفيهوش `return` بيدي إيه للـ iteration اللي بعدها؟ وكمان `'' == 0` نتيجتها إيه؟",
+        "رجّع `sum` في آخر الـ callback في كل الحالات، وقارن بـ `===` عشان مفيش type coercion يحصل."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`reduce` passes whatever the callback **returns** as the next accumulator. With braces and no `return`, the callback returns `undefined`, so after the first item `sum` is `undefined` and `undefined + amount` is `NaN`.",
+        "`==` coerces types: `'' == 0`, `'2' == 2` and `'0' == 0` are all `true`. Using `===` compares type and value, which is what the business rule says.",
+        "With an empty array `reduce` just returns the initial value `0`, which is why that case seemed to work.",
+        "**Follow-up:** when is `== null` acceptable (checking `null` and `undefined` together)? **Follow-up:** rewrite with `filter` + `reduce`, or with a plain `for...of` — which is clearer?"
+      ],
+      "ar": [
+        "`reduce` بتدي اللي الـ callback **بيرجّعه** كـ accumulator للخطوة الجاية. لما تكتب أقواس `{}` من غير `return`، الـ callback بيرجّع `undefined`، فبعد أول item الـ `sum` بقى `undefined`، و `undefined + amount` بتطلع `NaN`.",
+        "`==` بيعمل type coercion: `'' == 0` و `'2' == 2` و `'0' == 0` كلهم `true`. الـ `===` بيقارن النوع والقيمة، وده اللي الـ business rule عايزه.",
+        "مع array فاضية `reduce` بترجّع القيمة الابتدائية `0` على طول، عشان كده الحالة دي كانت شكلها شغالة.",
+        "**سؤال متابعة:** امتى `== null` مقبولة (إنك تشيك على `null` و `undefined` مع بعض)؟ **سؤال متابعة:** اكتبها بـ `filter` + `reduce`، أو بـ `for...of` عادي — أنهي أوضح؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(1)",
+      "en": "Time O(n), space O(1)"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "js-ch04",
+    "track": "js",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "Leaderboard بيبوّظ الـ input بتاعه",
+      "en": "Leaderboard that scrambles its input"
+    },
+    "prompt": {
+      "en": [
+        "`withRanks(players)` takes `[{ name, score }]` and returns a new array sorted by `score` descending, where each entry also has `rank` (1-based).",
+        "The returned leaderboard is correct, but other parts of the app break after calling it: the original `players` list (shown elsewhere in signup order) is suddenly reordered, and its objects now carry a `rank` field.",
+        "- withRanks([{ name: 'a', score: 5 }, { name: 'b', score: 9 }]) → [{ name: 'b', score: 9, rank: 1 }, { name: 'a', score: 5, rank: 2 }]",
+        "The input array and the input objects must stay exactly as they were. Find and fix the bug(s)."
+      ],
+      "ar": [
+        "`withRanks(players)` بتاخد `[{ name, score }]` وبترجع array جديدة مترتبة حسب `score` تنازلي، وكل عنصر فيها عنده كمان `rank` (بيبدأ من 1).",
+        "الـ leaderboard اللي راجع صح، بس حاجات تانية في الـ app بتبوظ بعد ما ننادي الـ function: الـ `players` الأصلية (اللي معروضة في حتة تانية بترتيب التسجيل) ترتيبها اتغير فجأة، والـ objects بتاعتها بقى فيها `rank`.",
+        "- withRanks([{ name: 'a', score: 5 }, { name: 'b', score: 9 }]) → [{ name: 'b', score: 9, rank: 1 }, { name: 'a', score: 5, rank: 2 }]",
+        "الـ array والـ objects اللي داخلين لازم يفضلوا زي ما هم بالظبط. لاقي الـ bug (أو الـ bugs) وصلّحها."
+      ]
+    },
+    "starter": "function withRanks(players) {\n  const sorted = players.sort((a, b) => b.score - a.score);\n  return sorted.map((p, i) => {\n    p.rank = i + 1;\n    return p;\n  });\n}\n",
+    "solution": "function withRanks(players) {\n  const sorted = [...players].sort((a, b) => b.score - a.score); // fixed: sort a copy, sort() works in place\n  return sorted.map((p, i) => ({ ...p, rank: i + 1 })); // fixed: new objects instead of mutating the input ones\n}\n",
+    "tests": [
+      {
+        "name": "ranks by score descending",
+        "code": "const res = withRanks([{ name: 'a', score: 5 }, { name: 'b', score: 9 }, { name: 'c', score: 7 }]);\nexpect(res).toEqual([{ name: 'b', score: 9, rank: 1 }, { name: 'c', score: 7, rank: 2 }, { name: 'a', score: 5, rank: 3 }]);"
+      },
+      {
+        "name": "input order is unchanged",
+        "code": "const players = [{ name: 'a', score: 5 }, { name: 'b', score: 9 }];\nwithRanks(players);\nexpect(players.map((p) => p.name)).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "input objects get no rank",
+        "code": "const players = [{ name: 'a', score: 5 }, { name: 'b', score: 9 }];\nwithRanks(players);\nexpect(players[0].rank).toBeUndefined();\nexpect(players[1].rank).toBeUndefined();"
+      },
+      {
+        "name": "returns a different array",
+        "code": "const players = [{ name: 'a', score: 1 }];\nexpect(withRanks(players)).not.toBe(players);"
+      },
+      {
+        "name": "empty list",
+        "code": "expect(withRanks([])).toEqual([]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Two different things get modified: the array itself and the objects inside it.",
+        "`Array.prototype.sort` sorts in place and returns the same array. Assigning `p.rank` writes into the caller's object.",
+        "Sort a copy (`[...players]`) and build new objects in `map` with `{ ...p, rank: i + 1 }`."
+      ],
+      "ar": [
+        "فيه حاجتين مختلفين بيتعدّلوا: الـ array نفسها، والـ objects اللي جواها.",
+        "`Array.prototype.sort` بترتب in place وبترجّع نفس الـ array. و `p.rank = ...` بتكتب في الـ object بتاع اللي نادى الـ function.",
+        "رتّب نسخة (`[...players]`) واعمل objects جديدة في الـ `map` بـ `{ ...p, rank: i + 1 }`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`sort` mutates and returns the **same** array reference, so `sorted === players`. Copying first with `[...players]` (or `players.slice()`, or `toSorted` in ES2023) keeps the input intact.",
+        "Copying the array is not enough: a shallow copy still shares the same objects, so `p.rank = ...` would still leak. Returning `{ ...p, rank }` creates fresh objects.",
+        "Interviewers use this to check whether you think about **who owns the data**. In React/Redux, mutating props or state like this causes stale UI and bugs that are very hard to trace.",
+        "**Follow-up:** how would you give players with equal scores the same rank? **Follow-up:** what do `toSorted`, `toReversed` and `with` add in modern JavaScript?"
+      ],
+      "ar": [
+        "`sort` بتعمل mutation وبترجّع **نفس** الـ reference، يعني `sorted === players`. لو نسخت الأول بـ `[...players]` (أو `players.slice()`، أو `toSorted` في ES2023) الـ input هيفضل سليم.",
+        "نسخ الـ array لوحده مش كفاية: الـ shallow copy لسه شايلة نفس الـ objects، فـ `p.rank = ...` هتسرّب برضه. إنك ترجّع `{ ...p, rank }` بيعمل objects جديدة.",
+        "الـ interviewer بيستخدم السؤال ده عشان يشوف إنت بتفكر في **مين صاحب الداتا**. في React/Redux الـ mutation دي للـ props أو الـ state بتعمل UI مش بيتحدث و bugs صعب جداً تتتبع.",
+        "**سؤال متابعة:** إزاي تدي اللاعبين اللي ليهم نفس الـ score نفس الـ rank؟ **سؤال متابعة:** `toSorted` و `toReversed` و `with` ضافوا إيه في الـ JavaScript الحديثة؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n log n) والمساحة O(n)",
+      "en": "Time O(n log n), space O(n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "js-ch05",
+    "track": "js",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Strings",
+      "en": "Strings"
+    },
+    "title": {
+      "ar": "Palindrome من غير علامات الترقيم",
+      "en": "Palindrome ignoring punctuation"
+    },
+    "prompt": {
+      "en": [
+        "Write `isPalindrome(s)` that returns `true` if `s` reads the same forwards and backwards, considering only letters `a–z` and digits `0–9` and ignoring case. Everything else (spaces, punctuation) is skipped.",
+        "- isPalindrome('A man, a plan, a canal: Panama') → true",
+        "- isPalindrome('race a car') → false",
+        "- isPalindrome('') → true",
+        "Digits count as characters: `'12321'` is a palindrome, `'1a2'` is not."
+      ],
+      "ar": [
+        "اكتب `isPalindrome(s)` اللي بترجع `true` لو `s` بتتقري نفس الشكل من الأول ومن الآخر، مع اعتبار الحروف `a–z` والأرقام `0–9` بس ومن غير ما تفرق بين capital و small. أي حاجة تانية (مسافات، علامات ترقيم) بتتشال.",
+        "- isPalindrome('A man, a plan, a canal: Panama') → true",
+        "- isPalindrome('race a car') → false",
+        "- isPalindrome('') → true",
+        "الأرقام بتتحسب: `'12321'` palindrome، و `'1a2'` لأ."
+      ]
+    },
+    "starter": "function isPalindrome(s) {\n  // TODO\n}\n",
+    "solution": "function isPalindrome(s) {\n  const clean = s.toLowerCase().replace(/[^a-z0-9]/g, '');\n  let i = 0;\n  let j = clean.length - 1;\n  while (i < j) {\n    if (clean[i] !== clean[j]) return false;\n    i++;\n    j--;\n  }\n  return true;\n}\n",
+    "tests": [
+      {
+        "name": "'A man, a plan, a canal: Panama' → true",
+        "code": "expect(isPalindrome('A man, a plan, a canal: Panama')).toBe(true);"
+      },
+      {
+        "name": "'race a car' → false",
+        "code": "expect(isPalindrome('race a car')).toBe(false);"
+      },
+      {
+        "name": "'' → true",
+        "code": "expect(isPalindrome('')).toBe(true);"
+      },
+      {
+        "name": "\"No 'x' in Nixon\" → true",
+        "code": "expect(isPalindrome(\"No 'x' in Nixon\")).toBe(true);"
+      },
+      {
+        "name": "digits count",
+        "code": "expect(isPalindrome('12321')).toBe(true);\nexpect(isPalindrome('1a2')).toBe(false);"
+      },
+      {
+        "name": "only punctuation → true",
+        "code": "expect(isPalindrome('.,!? ')).toBe(true);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Split the problem in two: normalize the string, then check it.",
+        "Lower-case it and drop every character that is not `a-z` or `0-9` (a regex with a negated class works well).",
+        "Use two pointers from both ends moving inward; return `false` on the first mismatch."
+      ],
+      "ar": [
+        "قسّم المشكلة لجزئين: نضّف الـ string، وبعدين اتشيك عليها.",
+        "حوّلها lower case وشيل أي حرف مش `a-z` أو `0-9` (regex فيه negated class هتنفع جداً).",
+        "استخدم two pointers من الطرفين وقرّبهم من بعض؛ أول ما تلاقي اختلاف رجّع `false`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Normalizing first turns a messy problem into a simple comparison. The two-pointer loop avoids building a reversed copy and stops at the first mismatch.",
+        "`clean === [...clean].reverse().join('')` also works and is fine to mention — it's O(n) too, just with an extra string.",
+        "A frequent bug is lower-casing **after** filtering with `/[^a-z]/` (dropping capital letters) or forgetting digits.",
+        "**Follow-up:** do it in O(1) extra space by skipping non-alphanumerics with the pointers instead of building `clean`. **Follow-up:** what changes for Unicode letters like `é` or Arabic (`\\p{L}` with the `u` flag)?"
+      ],
+      "ar": [
+        "إنك تنضّف الـ string الأول بيحوّل مشكلة ملخبطة لمقارنة بسيطة. والـ two pointers بيوفّروا إنك تعمل نسخة معكوسة وبيقفوا عند أول اختلاف.",
+        "`clean === [...clean].reverse().join('')` شغالة برضه وعادي تذكرها — هي O(n) بس بتعمل string زيادة.",
+        "bug مشهور إنك تعمل filter بـ `/[^a-z]/` **قبل** الـ lower case (فالحروف الكابيتال بتتمسح)، أو تنسى الأرقام.",
+        "**سؤال متابعة:** اعملها بـ O(1) مساحة زيادة عن طريق إن الـ pointers نفسهم يتخطوا الحروف اللي مش alphanumeric بدل ما تعمل `clean`. **سؤال متابعة:** إيه اللي يتغير مع حروف Unicode زي `é` أو العربي (`\\p{L}` مع flag `u`)؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "js-ch06",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Objects",
+      "en": "Objects"
+    },
+    "title": {
+      "ar": "وصول آمن لـ property عميقة: get()",
+      "en": "Safe deep property access: get()"
+    },
+    "prompt": {
+      "en": [
+        "Write `get(obj, path, defaultValue)` like lodash's `get`. `path` is a string using dots and/or brackets: `'a.b[0].c'` and `'a.b.0.c'` mean the same thing.",
+        "Return the value at the path. If any step is missing (`undefined`/`null` along the way) or the final value is `undefined`, return `defaultValue`. Falsy real values (`0`, `''`, `false`, `null`) are returned as-is.",
+        "- get({ a: { b: [{ c: 42 }] } }, 'a.b[0].c') → 42",
+        "- get({ a: null }, 'a.b', 'none') → 'none'",
+        "- get({ a: { zero: 0 } }, 'a.zero', 5) → 0"
+      ],
+      "ar": [
+        "اكتب `get(obj, path, defaultValue)` زي `get` بتاعة lodash. الـ `path` string فيه نقط و/أو أقواس: `'a.b[0].c'` و `'a.b.0.c'` نفس المعنى.",
+        "رجّع القيمة اللي في الـ path ده. لو أي خطوة مش موجودة (`undefined`/`null` في النص) أو القيمة الأخيرة `undefined`، رجّع `defaultValue`. القيم الـ falsy الحقيقية (`0` و `''` و `false` و `null`) بترجع زي ما هي.",
+        "- get({ a: { b: [{ c: 42 }] } }, 'a.b[0].c') → 42",
+        "- get({ a: null }, 'a.b', 'none') → 'none'",
+        "- get({ a: { zero: 0 } }, 'a.zero', 5) → 0"
+      ]
+    },
+    "starter": "function get(obj, path, defaultValue) {\n  // TODO\n}\n",
+    "solution": "function get(obj, path, defaultValue) {\n  const keys = path.replace(/\\[(\\w+)\\]/g, '.$1').split('.').filter(Boolean);\n  let cur = obj;\n  for (const key of keys) {\n    if (cur === null || cur === undefined) return defaultValue;\n    cur = cur[key];\n  }\n  return cur === undefined ? defaultValue : cur;\n}\n",
+    "tests": [
+      {
+        "name": "get(obj, 'a.b[0].c') → 42",
+        "code": "expect(get({ a: { b: [{ c: 42 }] } }, 'a.b[0].c')).toBe(42);"
+      },
+      {
+        "name": "dot index 'a.b.0.c' → 42",
+        "code": "expect(get({ a: { b: [{ c: 42 }] } }, 'a.b.0.c')).toBe(42);"
+      },
+      {
+        "name": "missing path → default / undefined",
+        "code": "const obj = { a: { b: 1 } };\nexpect(get(obj, 'a.x.y', 'none')).toBe('none');\nexpect(get(obj, 'a.x.y')).toBeUndefined();"
+      },
+      {
+        "name": "null in the middle → default",
+        "code": "expect(get({ a: null }, 'a.b', 'none')).toBe('none');"
+      },
+      {
+        "name": "falsy values are returned",
+        "code": "const obj = { a: { zero: 0, empty: '', no: false, nil: null } };\nexpect(get(obj, 'a.zero', 5)).toBe(0);\nexpect(get(obj, 'a.empty', 'd')).toBe('');\nexpect(get(obj, 'a.no', true)).toBe(false);\nexpect(get(obj, 'a.nil', 'd')).toBeNull();"
+      },
+      {
+        "name": "consecutive brackets 'm[1][0]'",
+        "code": "expect(get({ m: [[1], [2, 3]] }, 'm[1][0]')).toBe(2);"
+      },
+      {
+        "name": "top-level key",
+        "code": "expect(get({ x: 1 }, 'x')).toBe(1);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "First turn the path string into a list of keys, then walk the object one key at a time.",
+        "Normalize brackets to dots: `'a.b[0].c'` → `'a.b.0.c'`, then `split('.')`. Array indexes work as string keys too.",
+        "Loop over keys; if the current value is `null`/`undefined` return the default, otherwise step in. At the end, only `undefined` means 'use the default' — don't use `||`."
+      ],
+      "ar": [
+        "الأول حوّل الـ path لـ list من الـ keys، وبعدين امشي جوه الـ object key ورا key.",
+        "حوّل الأقواس لنقط: `'a.b[0].c'` → `'a.b.0.c'`، وبعدين `split('.')`. الـ index بتاع الـ array بيشتغل كـ string key عادي.",
+        "لف على الـ keys؛ لو القيمة الحالية `null`/`undefined` رجّع الـ default، غير كده ادخل جوه. في الآخر، `undefined` بس هي اللي معناها رجّع الـ default — متستخدمش `||`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Parsing first (regex replace + split) keeps the walking loop trivial. `filter(Boolean)` drops empty segments from inputs like `'[0].a'`.",
+        "The classic wrong answer is `return value || defaultValue`, which replaces `0`, `''` and `false` with the default. Checking `=== undefined` is precise.",
+        "This is basically what optional chaining (`obj?.a?.b?.[0]`) gives you at the language level; the interviewer checks parsing, null-safety and falsy-value handling.",
+        "**Follow-up:** write the matching `set(obj, path, value)` that creates missing objects/arrays along the way. **Follow-up:** how would you support keys that contain dots, e.g. `a['x.y']`?"
+      ],
+      "ar": [
+        "إنك تعمل parse الأول (regex replace + split) بيخلي اللوب اللي بيمشي جوه الـ object بسيط جداً. و `filter(Boolean)` بتشيل الأجزاء الفاضية في input زي `'[0].a'`.",
+        "الإجابة الغلط المشهورة `return value || defaultValue`، ودي بتبدّل `0` و `''` و `false` بالـ default. الـ check بـ `=== undefined` هو الدقيق.",
+        "ده تقريباً اللي الـ optional chaining (`obj?.a?.b?.[0]`) بيديهولك في اللغة نفسها؛ الـ interviewer بيشوف الـ parsing والـ null-safety والتعامل مع القيم الـ falsy.",
+        "**سؤال متابعة:** اكتب `set(obj, path, value)` اللي بتعمل الـ objects/arrays الناقصة في السكة. **سؤال متابعة:** هتدعم إزاي keys فيها نقطة زي `a['x.y']`؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(طول الـ path) والمساحة O(عدد الـ keys)",
+      "en": "Time O(length of path), space O(number of keys)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "js-ch07",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Objects",
+      "en": "Objects"
+    },
+    "title": {
+      "ar": "اعمل deepEqual",
+      "en": "Implement deepEqual"
+    },
+    "prompt": {
+      "en": [
+        "Write `deepEqual(a, b)` that returns `true` when two values are structurally equal: primitives compare by value (and `NaN` equals `NaN`), arrays compare element by element, plain objects compare key by key regardless of key order.",
+        "Two objects with different key sets are **not** equal, even if the extra key holds `undefined`. An array is never equal to a non-array object. `null` is only equal to `null`.",
+        "- deepEqual({ a: 1, b: [1, 2] }, { b: [1, 2], a: 1 }) → true",
+        "- deepEqual({ a: 1 }, { a: 1, b: undefined }) → false",
+        "- deepEqual([1, 2], { 0: 1, 1: 2 }) → false"
+      ],
+      "ar": [
+        "اكتب `deepEqual(a, b)` اللي بترجع `true` لما القيمتين يكونوا متساويين في الشكل: الـ primitives بتتقارن بالقيمة (و `NaN` تساوي `NaN`)، الـ arrays عنصر عنصر، والـ plain objects key بـ key من غير ما يفرق ترتيب الـ keys.",
+        "اتنين objects الـ keys بتاعتهم مختلفة **مش** متساويين، حتى لو الـ key الزيادة قيمته `undefined`. والـ array عمرها ما تساوي object مش array. و `null` مبتساويش غير `null`.",
+        "- deepEqual({ a: 1, b: [1, 2] }, { b: [1, 2], a: 1 }) → true",
+        "- deepEqual({ a: 1 }, { a: 1, b: undefined }) → false",
+        "- deepEqual([1, 2], { 0: 1, 1: 2 }) → false"
+      ]
+    },
+    "starter": "function deepEqual(a, b) {\n  // TODO\n}\n",
+    "solution": "function deepEqual(a, b) {\n  if (Object.is(a, b)) return true;\n  if (typeof a !== 'object' || typeof b !== 'object' || a === null || b === null) return false;\n  if (Array.isArray(a) !== Array.isArray(b)) return false;\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n  if (keysA.length !== keysB.length) return false;\n  return keysA.every((k) => Object.prototype.hasOwnProperty.call(b, k) && deepEqual(a[k], b[k]));\n}\n",
+    "tests": [
+      {
+        "name": "primitives",
+        "code": "expect(deepEqual(1, 1)).toBe(true);\nexpect(deepEqual('a', 'b')).toBe(false);\nexpect(deepEqual(1, '1')).toBe(false);"
+      },
+      {
+        "name": "NaN equals NaN",
+        "code": "expect(deepEqual(NaN, NaN)).toBe(true);"
+      },
+      {
+        "name": "nested, key order ignored",
+        "code": "expect(deepEqual({ a: 1, b: { c: [1, 2, { d: 3 }] } }, { b: { c: [1, 2, { d: 3 }] }, a: 1 })).toBe(true);"
+      },
+      {
+        "name": "different nested value → false",
+        "code": "expect(deepEqual({ a: { b: [1, 2] } }, { a: { b: [1, 3] } })).toBe(false);"
+      },
+      {
+        "name": "extra undefined key → false",
+        "code": "expect(deepEqual({ a: 1 }, { a: 1, b: undefined })).toBe(false);\nexpect(deepEqual({ a: 1, b: undefined }, { a: 1, c: undefined })).toBe(false);"
+      },
+      {
+        "name": "array vs object → false",
+        "code": "expect(deepEqual([1, 2], { 0: 1, 1: 2 })).toBe(false);"
+      },
+      {
+        "name": "null handling",
+        "code": "expect(deepEqual(null, null)).toBe(true);\nexpect(deepEqual(null, {})).toBe(false);\nexpect(deepEqual({}, null)).toBe(false);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Handle the easy cases first: identical values, then 'at least one is not an object'.",
+        "For two objects: same array-ness, same number of keys, and every key of `a` exists in `b` with a deeply-equal value (recursion).",
+        "`Object.is(a, b)` handles `NaN`. Then bail out unless both are non-null objects, compare `Array.isArray`, compare `Object.keys` lengths, and check each key with `hasOwnProperty` + recursive call."
+      ],
+      "ar": [
+        "ابدأ بالحالات السهلة: لو القيمتين نفس الحاجة، وبعدين لو واحدة منهم على الأقل مش object.",
+        "لـ اتنين objects: الاتنين arrays أو الاتنين لأ، نفس عدد الـ keys، وكل key في `a` موجود في `b` وقيمته deep equal (recursion).",
+        "`Object.is(a, b)` بيحل موضوع `NaN`. بعدين اخرج لو الاتنين مش objects غير null، قارن `Array.isArray`، قارن طول `Object.keys`، واتشيك على كل key بـ `hasOwnProperty` + نداء recursive."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The structure is: fast path for identical values, type guard, shape check (array-ness + key count), then recursive comparison of each key.",
+        "`JSON.stringify(a) === JSON.stringify(b)` is the tempting wrong answer: it depends on key order, drops `undefined` keys, turns `NaN` into `null`, and throws on circular structures.",
+        "The `hasOwnProperty` check matters: without it, `{ a: undefined }` vs `{ b: undefined }` would compare `undefined` to `undefined` and pass.",
+        "**Follow-up:** add support for `Date`, `Map`, `Set` and circular references (track visited pairs). **Follow-up:** should `0` and `-0` be equal? `Object.is` says no, `===` says yes."
+      ],
+      "ar": [
+        "الهيكل كالتالي: fast path لو القيم متطابقة، بعدين type guard، بعدين check على الشكل (array ولا لأ + عدد الـ keys)، وبعدين مقارنة recursive لكل key.",
+        "`JSON.stringify(a) === JSON.stringify(b)` هي الإجابة الغلط المغرية: بتعتمد على ترتيب الـ keys، بتشيل الـ keys اللي قيمتها `undefined`، بتحوّل `NaN` لـ `null`، وبتضرب error مع الـ circular structures.",
+        "الـ check بـ `hasOwnProperty` مهم: من غيره `{ a: undefined }` و `{ b: undefined }` هيقارنوا `undefined` بـ `undefined` ويعدّوا.",
+        "**سؤال متابعة:** ضيف دعم لـ `Date` و `Map` و `Set` والـ circular references (احفظ الأزواج اللي زرتها). **سؤال متابعة:** هل `0` و `-0` متساويين؟ `Object.is` بيقول لأ، و `===` بيقول آه."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) على كل القيم المتداخلة، والمساحة O(العمق)",
+      "en": "Time O(n) over all nested values, space O(depth)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "js-ch08",
+    "track": "js",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Objects",
+      "en": "Objects"
+    },
+    "title": {
+      "ar": "اعمل deepClone (مع الـ cycles)",
+      "en": "Implement deepClone (with cycles)"
+    },
+    "prompt": {
+      "en": [
+        "Write `deepClone(value)` that returns a deep copy, without using `structuredClone` or `JSON`. It must support:",
+        "- primitives, `null`, `undefined` → returned as-is",
+        "- plain objects and arrays → new objects/arrays, cloned recursively",
+        "- `Date` → a new `Date` with the same time; `Map` and `Set` → new instances with cloned values (Map keys can be kept as-is)",
+        "- circular references and shared references: if the same object appears twice in the input, it appears as **one** cloned object twice in the output; `a.self = a` must clone to `copy.self === copy`"
+      ],
+      "ar": [
+        "اكتب `deepClone(value)` اللي بترجع deep copy، من غير ما تستخدم `structuredClone` أو `JSON`. لازم تدعم:",
+        "- الـ primitives و `null` و `undefined` → ترجع زي ما هي",
+        "- الـ plain objects والـ arrays → objects/arrays جديدة، بتتنسخ recursive",
+        "- `Date` → `Date` جديدة بنفس الوقت؛ `Map` و `Set` → instances جديدة والقيم جواها متنسخة (الـ keys بتاعة الـ Map ممكن تفضل زي ما هي)",
+        "- الـ circular references والـ shared references: لو نفس الـ object ظهر مرتين في الـ input، يظهر كـ object **واحد** متنسخ مرتين في الـ output؛ و `a.self = a` لازم يتنسخ لـ `copy.self === copy`"
+      ]
+    },
+    "starter": "function deepClone(value) {\n  // TODO\n}\n",
+    "solution": "function deepClone(value, seen = new Map()) {\n  if (value === null || typeof value !== 'object') return value;\n  if (seen.has(value)) return seen.get(value);\n  if (value instanceof Date) return new Date(value.getTime());\n  if (value instanceof Map) {\n    const copy = new Map();\n    seen.set(value, copy);\n    value.forEach((v, k) => copy.set(k, deepClone(v, seen)));\n    return copy;\n  }\n  if (value instanceof Set) {\n    const copy = new Set();\n    seen.set(value, copy);\n    value.forEach((v) => copy.add(deepClone(v, seen)));\n    return copy;\n  }\n  const copy = Array.isArray(value) ? [] : {};\n  seen.set(value, copy);\n  for (const key of Object.keys(value)) {\n    copy[key] = deepClone(value[key], seen);\n  }\n  return copy;\n}\n",
+    "tests": [
+      {
+        "name": "nested objects are independent",
+        "code": "const src = { a: { b: { c: 1 } }, list: [1, [2]] };\nconst copy = deepClone(src);\nexpect(copy).toEqual(src);\ncopy.a.b.c = 9;\ncopy.list[1].push(3);\nexpect(src.a.b.c).toBe(1);\nexpect(src.list[1]).toEqual([2]);"
+      },
+      {
+        "name": "primitives returned as-is",
+        "code": "expect(deepClone(5)).toBe(5);\nexpect(deepClone('x')).toBe('x');\nexpect(deepClone(null)).toBeNull();\nexpect(deepClone(undefined)).toBeUndefined();"
+      },
+      {
+        "name": "Date is cloned",
+        "code": "const d = new Date(2020, 0, 15);\nconst copy = deepClone({ d });\nexpect(copy.d).toBeInstanceOf(Date);\nexpect(copy.d.getTime()).toBe(d.getTime());\nexpect(copy.d).not.toBe(d);"
+      },
+      {
+        "name": "Map and Set are cloned",
+        "code": "const src = { m: new Map([['k', { v: 1 }]]), s: new Set([1, 2]) };\nconst copy = deepClone(src);\nexpect(copy.m).toBeInstanceOf(Map);\nexpect(copy.m.get('k')).toEqual({ v: 1 });\nexpect(copy.m.get('k')).not.toBe(src.m.get('k'));\nexpect(copy.s).toEqual(new Set([1, 2]));\nexpect(copy.s).not.toBe(src.s);"
+      },
+      {
+        "name": "circular reference",
+        "code": "const a = { name: 'a' };\na.self = a;\nconst copy = deepClone(a);\nexpect(copy).not.toBe(a);\nexpect(copy.self).toBe(copy);\nexpect(copy.name).toBe('a');"
+      },
+      {
+        "name": "shared references stay shared",
+        "code": "const shared = { x: 1 };\nconst copy = deepClone({ p: shared, q: [shared] });\nexpect(copy.p).toBe(copy.q[0]);\nexpect(copy.p).not.toBe(shared);"
+      },
+      {
+        "name": "works without structuredClone",
+        "code": "const orig = globalThis.structuredClone;\nglobalThis.structuredClone = () => { throw new Error('structuredClone is not allowed'); };\ntry {\n  const copy = deepClone({ a: [1, { b: 2 }] });\n  expect(copy).toEqual({ a: [1, { b: 2 }] });\n} finally {\n  globalThis.structuredClone = orig;\n}"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Start with plain objects/arrays via recursion, then add special cases for `Date`, `Map`, `Set`.",
+        "To survive cycles you need memory: a `Map` (or `WeakMap`) from original object → its clone, passed through the recursion.",
+        "Check `seen` before cloning; create the empty clone and **store it in `seen` before** recursing into children — that's what makes `a.self = a` resolve to the clone."
+      ],
+      "ar": [
+        "ابدأ بالـ plain objects والـ arrays بالـ recursion، وبعدين ضيف حالات خاصة لـ `Date` و `Map` و `Set`.",
+        "عشان تعدّي الـ cycles محتاج ذاكرة: `Map` (أو `WeakMap`) من الـ object الأصلي → النسخة بتاعته، وتعدّيها في الـ recursion.",
+        "اتشيك على `seen` قبل النسخ؛ اعمل النسخة الفاضية و **خزّنها في `seen` قبل** ما تدخل recursive على الأولاد — ده اللي بيخلي `a.self = a` يشاور على النسخة."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The `seen` map is the heart of it: registering the new container **before** cloning its children means any path that leads back to the original object gets the clone instead of recursing forever. It also keeps shared references shared.",
+        "`JSON.parse(JSON.stringify(x))` is the usual shortcut and the usual trap: it loses `Date` (becomes a string), `Map`/`Set` (become `{}`), `undefined`, functions, and throws on cycles.",
+        "The interviewer checks recursion, type dispatch with `instanceof`, and whether you know about cycles — many candidates only discover them when the stack overflows.",
+        "**Follow-up:** why might a `WeakMap` be preferred for `seen`? **Follow-up:** how would you preserve prototypes/class instances (`Object.create(Object.getPrototypeOf(v))`) and symbol keys?"
+      ],
+      "ar": [
+        "الـ `seen` map هي قلب الحل: إنك تسجّل الـ container الجديد **قبل** ما تنسخ ولاده معناه إن أي طريق بيرجع للـ object الأصلي هياخد النسخة بدل ما يفضل يلف للأبد. وكمان بيخلي الـ shared references تفضل shared.",
+        "`JSON.parse(JSON.stringify(x))` هو الاختصار المشهور والفخ المشهور: بيضيّع الـ `Date` (بتبقى string)، والـ `Map`/`Set` (بيبقوا `{}`)، والـ `undefined`، والـ functions، وبيضرب error مع الـ cycles.",
+        "الـ interviewer بيشوف الـ recursion، والـ type dispatch بـ `instanceof`، وهل إنت واخد بالك من الـ cycles — ناس كتير بتكتشفها لما الـ stack يضرب.",
+        "**سؤال متابعة:** ليه ممكن نفضّل `WeakMap` لـ `seen`؟ **سؤال متابعة:** هتحافظ إزاي على الـ prototypes/الـ class instances (`Object.create(Object.getPrototypeOf(v))`) والـ symbol keys؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) على كل القيم اللي يوصلها، والمساحة O(n)",
+      "en": "Time O(n) over all reachable values, space O(n)"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "js-ch09",
+    "track": "js",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Objects",
+      "en": "Objects"
+    },
+    "title": {
+      "ar": "تحديث الـ settings بيسرّب للـ state القديمة",
+      "en": "Settings update leaks into the old state"
+    },
+    "prompt": {
+      "en": [
+        "`updateThemeColor(settings, color)` should return a **new** settings object with `theme.color` changed and `version` incremented, leaving the old object untouched (the app keeps old versions for undo).",
+        "Bug report: after an update, the 'undo' history shows the new color in every old version, and a React component reading the old settings re-renders with the new color.",
+        "- updateThemeColor({ version: 1, theme: { color: 'red', font: 'Inter' } }, 'blue') → { version: 2, theme: { color: 'blue', font: 'Inter' } }",
+        "Find and fix the bug."
+      ],
+      "ar": [
+        "`updateThemeColor(settings, color)` المفروض ترجّع settings object **جديد** فيه `theme.color` متغيّر و `version` زاد واحد، والـ object القديم يفضل زي ما هو (الـ app بيحتفظ بالنسخ القديمة عشان الـ undo).",
+        "الـ bug report: بعد أي update، تاريخ الـ undo بيعرض اللون الجديد في كل النسخ القديمة، و component في React بيقرا الـ settings القديمة بيظهر باللون الجديد.",
+        "- updateThemeColor({ version: 1, theme: { color: 'red', font: 'Inter' } }, 'blue') → { version: 2, theme: { color: 'blue', font: 'Inter' } }",
+        "لاقي الـ bug وصلّحه."
+      ]
+    },
+    "starter": "function updateThemeColor(settings, color) {\n  const next = { ...settings };\n  next.theme.color = color;\n  next.version = settings.version + 1;\n  return next;\n}\n",
+    "solution": "function updateThemeColor(settings, color) {\n  const next = { ...settings, theme: { ...settings.theme } }; // fixed: copy the nested object too\n  next.theme.color = color;\n  next.version = settings.version + 1;\n  return next;\n}\n",
+    "tests": [
+      {
+        "name": "returns the updated settings",
+        "code": "const res = updateThemeColor({ version: 1, theme: { color: 'red', font: 'Inter' } }, 'blue');\nexpect(res).toEqual({ version: 2, theme: { color: 'blue', font: 'Inter' } });"
+      },
+      {
+        "name": "old settings keep the old color",
+        "code": "const old = { version: 1, theme: { color: 'red', font: 'Inter' } };\nupdateThemeColor(old, 'blue');\nexpect(old.theme.color).toBe('red');\nexpect(old.version).toBe(1);"
+      },
+      {
+        "name": "nested theme is a new object",
+        "code": "const old = { version: 1, theme: { color: 'red' } };\nconst res = updateThemeColor(old, 'blue');\nexpect(res).not.toBe(old);\nexpect(res.theme).not.toBe(old.theme);"
+      },
+      {
+        "name": "history of versions stays intact",
+        "code": "const v1 = { version: 1, theme: { color: 'red' } };\nconst v2 = updateThemeColor(v1, 'blue');\nconst v3 = updateThemeColor(v2, 'green');\nexpect([v1.theme.color, v2.theme.color, v3.theme.color]).toEqual(['red', 'blue', 'green']);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The top-level object really is new — look one level deeper.",
+        "Spread (`{ ...obj }`) is a **shallow** copy: nested objects are shared by reference between the old and new object.",
+        "Copy every level you change: `{ ...settings, theme: { ...settings.theme } }` (or set `color` directly in that nested spread)."
+      ],
+      "ar": [
+        "الـ object اللي برا فعلاً جديد — بص مستوى واحد لجوه.",
+        "الـ spread (`{ ...obj }`) بيعمل **shallow** copy: الـ objects اللي جوه بتفضل مشتركة بالـ reference بين القديم والجديد.",
+        "انسخ كل مستوى إنت بتغيّر فيه: `{ ...settings, theme: { ...settings.theme } }` (أو حط `color` على طول جوه الـ spread ده)."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`{ ...settings }` copies own properties one level deep. `next.theme` and `settings.theme` are the same object, so writing `next.theme.color` changes the old version too.",
+        "The fix copies exactly the path being changed (top level + `theme`). That is the immutable-update pattern Redux/React rely on: unchanged branches stay shared, changed branches are new.",
+        "Deep-cloning everything (`structuredClone`) also fixes it, but it is wasteful and breaks reference equality checks for parts that didn't change (`React.memo`, selectors).",
+        "**Follow-up:** how does Immer let you write `draft.theme.color = color` safely? **Follow-up:** what does `Object.freeze` protect, and why is it also shallow?"
+      ],
+      "ar": [
+        "`{ ...settings }` بينسخ الـ properties مستوى واحد بس. `next.theme` و `settings.theme` هما نفس الـ object، فلما تكتب `next.theme.color` النسخة القديمة بتتغير هي كمان.",
+        "الحل بينسخ بالظبط الـ path اللي بيتغير (المستوى اللي برا + `theme`). ده الـ immutable-update pattern اللي Redux و React معتمدين عليه: الأجزاء اللي متغيرتش بتفضل مشتركة، واللي اتغيرت بتبقى جديدة.",
+        "إنك تعمل deep clone لكله (`structuredClone`) بيحل المشكلة برضه، بس فيه هدر وبيبوّظ الـ reference equality للأجزاء اللي متغيرتش (`React.memo` والـ selectors).",
+        "**سؤال متابعة:** Immer بيخليك تكتب `draft.theme.color = color` بأمان إزاي؟ **سؤال متابعة:** `Object.freeze` بيحمي إيه، وليه هو كمان shallow؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(k) لعدد الـ keys اللي اتنسخت، والمساحة O(k)",
+      "en": "Time O(k) for k copied keys, space O(k)"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "js-ch10",
+    "track": "js",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Functions",
+      "en": "Functions"
+    },
+    "title": {
+      "ar": "اعمل pipe",
+      "en": "Implement pipe"
+    },
+    "prompt": {
+      "en": [
+        "Write `pipe(...fns)` that returns a function running the given functions **left to right**: the first one receives all the arguments, each next one receives the previous result.",
+        "- pipe(x => x + 1, x => x * 2)(3) → 8",
+        "- pipe((a, b) => a + b, x => x * 10)(2, 3) → 50",
+        "- pipe()(5) → 5 (no functions = identity)"
+      ],
+      "ar": [
+        "اكتب `pipe(...fns)` اللي بترجع function بتشغّل الـ functions اللي اتبعتت **من الشمال لليمين**: أول واحدة بتاخد كل الـ arguments، وكل واحدة بعدها بتاخد نتيجة اللي قبلها.",
+        "- pipe(x => x + 1, x => x * 2)(3) → 8",
+        "- pipe((a, b) => a + b, x => x * 10)(2, 3) → 50",
+        "- pipe()(5) → 5 (من غير functions = identity)"
+      ]
+    },
+    "starter": "function pipe(...fns) {\n  // TODO\n}\n",
+    "solution": "function pipe(...fns) {\n  return function (...args) {\n    if (fns.length === 0) return args[0];\n    let result = fns[0](...args);\n    for (let i = 1; i < fns.length; i++) {\n      result = fns[i](result);\n    }\n    return result;\n  };\n}\n",
+    "tests": [
+      {
+        "name": "runs left to right",
+        "code": "const add1 = (x) => x + 1;\nconst double = (x) => x * 2;\nexpect(pipe(add1, double)(3)).toBe(8);\nexpect(pipe(double, add1)(3)).toBe(7);"
+      },
+      {
+        "name": "first function gets all args",
+        "code": "expect(pipe((a, b) => a + b, (x) => x * 10)(2, 3)).toBe(50);"
+      },
+      {
+        "name": "pipe()(5) → 5",
+        "code": "expect(pipe()(5)).toBe(5);"
+      },
+      {
+        "name": "single function",
+        "code": "expect(pipe((s) => s.toUpperCase())('hi')).toBe('HI');"
+      },
+      {
+        "name": "many functions, reusable",
+        "code": "const f = pipe((x) => x + 1, (x) => x * 3, String, (s) => s + '!');\nexpect(f(1)).toBe('6!');\nexpect(f(2)).toBe('9!');"
+      }
+    ],
+    "hints": {
+      "en": [
+        "`pipe` doesn't run anything itself — it returns a new function that will.",
+        "Call the first function with all args, then feed the result through the rest in order.",
+        "`fns.reduce((acc, fn) => fn(acc), ...)` is the idiomatic loop; just treat the first call (spread args) and the empty list specially."
+      ],
+      "ar": [
+        "`pipe` نفسها مش بتشغّل حاجة — هي بترجّع function جديدة هي اللي هتشغّل.",
+        "نادي أول function بكل الـ args، وبعدين عدّي النتيجة على الباقيين بالترتيب.",
+        "`fns.reduce((acc, fn) => fn(acc), ...)` هي الطريقة المعتادة؛ بس خلي بالك من أول نداء (الـ args كلها) ومن الـ list الفاضية."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`pipe` is a higher-order function: it closes over `fns` and returns a function. Calling it threads one value through a chain of transformations.",
+        "A common slip is writing `compose` (right to left) by accident, or passing only the first argument to the first function.",
+        "Interviewers use it to check comfort with closures, rest/spread and `reduce`.",
+        "**Follow-up:** write `compose` (right to left) in one line with `reduceRight`. **Follow-up:** make an async `pipeAsync` where any step may return a Promise."
+      ],
+      "ar": [
+        "`pipe` هي higher-order function: بتعمل closure على `fns` وبترجّع function. لما تناديها بتعدّي قيمة واحدة على سلسلة من التحويلات.",
+        "غلطة مشهورة إنك تكتب `compose` (من اليمين للشمال) من غير ما تاخد بالك، أو تبعت أول argument بس لأول function.",
+        "الـ interviewer بيشوف إنت مرتاح مع الـ closures والـ rest/spread و `reduce`.",
+        "**سؤال متابعة:** اكتب `compose` (من اليمين للشمال) في سطر واحد بـ `reduceRight`. **سؤال متابعة:** اعمل `pipeAsync` أي خطوة فيها ممكن ترجّع Promise."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(k) لكل نداء لعدد k functions، والمساحة O(1)",
+      "en": "Time O(k) per call for k functions, space O(1)"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "js-ch11",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Functions",
+      "en": "Functions"
+    },
+    "title": {
+      "ar": "اعمل curry",
+      "en": "Implement curry"
+    },
+    "prompt": {
+      "en": [
+        "Write `curry(fn)` that returns a curried version of `fn`. The curried function collects arguments across calls (one or several at a time) and calls `fn` once it has at least `fn.length` arguments.",
+        "- const add3 = curry((a, b, c) => a + b + c)",
+        "- add3(1)(2)(3) → 6, add3(1, 2)(3) → 6, add3(1)(2, 3) → 6, add3(1, 2, 3) → 6",
+        "Partial applications must be reusable and independent: `const add1 = add3(1); add1(2)(3)` and `add1(10)(10)` must both work."
+      ],
+      "ar": [
+        "اكتب `curry(fn)` اللي بترجع نسخة curried من `fn`. الـ function دي بتجمع الـ arguments على كذا نداء (واحد أو أكتر في كل مرة) وبتنادي `fn` أول ما يبقى معاها على الأقل `fn.length` arguments.",
+        "- const add3 = curry((a, b, c) => a + b + c)",
+        "- add3(1)(2)(3) → 6، add3(1, 2)(3) → 6، add3(1)(2, 3) → 6، add3(1, 2, 3) → 6",
+        "الـ partial applications لازم تبقى reusable ومستقلة: `const add1 = add3(1); add1(2)(3)` و `add1(10)(10)` الاتنين لازم يشتغلوا."
+      ]
+    },
+    "starter": "function curry(fn) {\n  // TODO\n}\n",
+    "solution": "function curry(fn) {\n  return function curried(...args) {\n    if (args.length >= fn.length) {\n      return fn.apply(this, args);\n    }\n    return (...more) => curried.apply(this, [...args, ...more]);\n  };\n}\n",
+    "tests": [
+      {
+        "name": "one arg at a time",
+        "code": "const add3 = curry((a, b, c) => a + b + c);\nexpect(add3(1)(2)(3)).toBe(6);"
+      },
+      {
+        "name": "mixed groupings",
+        "code": "const add3 = curry((a, b, c) => a + b + c);\nexpect(add3(1, 2)(3)).toBe(6);\nexpect(add3(1)(2, 3)).toBe(6);\nexpect(add3(1, 2, 3)).toBe(6);"
+      },
+      {
+        "name": "partials are independent",
+        "code": "const add3 = curry((a, b, c) => a + b + c);\nconst add1 = add3(1);\nexpect(add1(2)(3)).toBe(6);\nexpect(add1(10)(10)).toBe(21);\nexpect(add1(2, 3)).toBe(6);"
+      },
+      {
+        "name": "argument order is kept",
+        "code": "const join = curry((a, b, c) => a + '-' + b + '-' + c);\nexpect(join('x')('y')('z')).toBe('x-y-z');"
+      },
+      {
+        "name": "single-arg function",
+        "code": "const inc = curry((x) => x + 1);\nexpect(inc(1)).toBe(2);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "`fn.length` tells you how many parameters `fn` declares — that's your 'enough arguments' threshold.",
+        "Return a function that checks the collected args: enough → call `fn`; not enough → return another function that waits for more.",
+        "Keep collected args immutable per step: build `[...args, ...more]` instead of pushing into a shared array, otherwise partials leak into each other."
+      ],
+      "ar": [
+        "`fn.length` بيقولك `fn` معرّفة كام parameter — ده الحد اللي يقولك 'كفاية arguments'.",
+        "رجّع function بتشيك على الـ args اللي اتجمعت: لو كفاية → نادي `fn`؛ لو لأ → رجّع function تانية مستنية الباقي.",
+        "خلي الـ args اللي اتجمعت immutable في كل خطوة: اعمل `[...args, ...more]` بدل ما تعمل push في array مشتركة، وإلا الـ partials هتسرّب لبعض."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Each call returns either the final result or a new closure that remembers the arguments so far. Because each closure builds a **new** array, `add1(2)` and `add1(10)` don't share state.",
+        "The typical bug is a single `let collected = []` outside the returned function: after the first full call it's already filled, so the next use returns garbage or calls `fn` too early.",
+        "This checks closures, `fn.length`, rest/spread, and `apply` for forwarding `this`.",
+        "**Follow-up:** `fn.length` ignores default and rest parameters — how would you curry `(a, b = 1) => …`? **Follow-up:** support a placeholder like `_` to skip positions: `add3(_, 2)(1)(3)`."
+      ],
+      "ar": [
+        "كل نداء يا إما بيرجّع النتيجة النهائية يا إما closure جديدة فاكرة الـ arguments لحد دلوقتي. وعشان كل closure بتعمل array **جديدة**، `add1(2)` و `add1(10)` مش بيشاركوا state.",
+        "الـ bug المعتاد إنك تعمل `let collected = []` واحدة برا الـ function اللي راجعة: بعد أول نداء كامل بتبقى مليانة، فالاستخدام اللي بعده يرجّع زبالة أو ينادي `fn` بدري.",
+        "السؤال ده بيختبر الـ closures و `fn.length` والـ rest/spread و `apply` عشان تعدّي `this`.",
+        "**سؤال متابعة:** `fn.length` مش بيحسب الـ default والـ rest parameters — هتعمل curry إزاي لـ `(a, b = 1) => …`؟ **سؤال متابعة:** ادعم placeholder زي `_` عشان تسيب أماكن فاضية: `add3(_, 2)(1)(3)`."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) نسخ إجمالي لـ n arguments، والمساحة O(n)",
+      "en": "Time O(n) total copying for n arguments, space O(n)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "js-ch12",
+    "track": "js",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Closures",
+      "en": "Closures"
+    },
+    "title": {
+      "ar": "اعمل once",
+      "en": "Implement once"
+    },
+    "prompt": {
+      "en": [
+        "Write `once(fn)` that returns a wrapper which calls `fn` only on the **first** call (with that call's arguments and `this`). Every later call returns the result of the first call without calling `fn` again.",
+        "- const init = once(() => { console.log('init'); return 42 })",
+        "- init() → logs 'init', returns 42; init() → returns 42, logs nothing",
+        "Even if `fn` returns `undefined`, it must still run only once."
+      ],
+      "ar": [
+        "اكتب `once(fn)` اللي بترجع wrapper بينادي `fn` في **أول** نداء بس (بنفس الـ arguments و `this` بتوع النداء ده). أي نداء بعد كده بيرجّع نتيجة أول نداء من غير ما ينادي `fn` تاني.",
+        "- const init = once(() => { console.log('init'); return 42 })",
+        "- init() → بتطبع 'init' وترجّع 42؛ init() → بترجّع 42 ومش بتطبع حاجة",
+        "حتى لو `fn` بترجّع `undefined`، لازم تشتغل مرة واحدة بس."
+      ]
+    },
+    "starter": "function once(fn) {\n  // TODO\n}\n",
+    "solution": "function once(fn) {\n  let called = false;\n  let result;\n  return function (...args) {\n    if (!called) {\n      called = true;\n      result = fn.apply(this, args);\n    }\n    return result;\n  };\n}\n",
+    "tests": [
+      {
+        "name": "calls fn only once",
+        "code": "let n = 0;\nconst f = once(() => ++n);\nf(); f(); f();\nexpect(n).toBe(1);"
+      },
+      {
+        "name": "returns the first result",
+        "code": "const f = once((x) => x * 2);\nexpect(f(5)).toBe(10);\nexpect(f(100)).toBe(10);"
+      },
+      {
+        "name": "undefined result still runs once",
+        "code": "let n = 0;\nconst f = once(() => { n++; });\nf(); f();\nexpect(n).toBe(1);"
+      },
+      {
+        "name": "passes this",
+        "code": "const obj = { v: 7, get: once(function () { return this.v; }) };\nexpect(obj.get()).toBe(7);"
+      },
+      {
+        "name": "wrappers are independent",
+        "code": "let n = 0;\nconst a = once(() => ++n);\nconst b = once(() => ++n);\na(); b(); a(); b();\nexpect(n).toBe(2);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The wrapper needs to remember something between calls — that's a closure.",
+        "Keep a boolean flag and the stored result in variables outside the returned function.",
+        "Don't use `result === undefined` as the 'already called' check; use a separate `called` flag, and `fn.apply(this, args)` to forward `this`."
+      ],
+      "ar": [
+        "الـ wrapper محتاج يفتكر حاجة بين النداءات — ودي closure.",
+        "خلي flag من نوع boolean والنتيجة المتخزنة في متغيرات برا الـ function اللي راجعة.",
+        "متستخدمش `result === undefined` عشان تعرف اتنادت ولا لأ؛ استخدم flag منفصل `called`، و `fn.apply(this, args)` عشان تعدّي `this`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`called` and `result` live in the closure created by each `once(...)` call, so each wrapper has its own private state.",
+        "Using the result as the flag breaks for functions that return `undefined` (or `0`, `''` if you use truthiness).",
+        "Returning a regular `function` (not an arrow) lets callers' `this` reach `fn` through `apply`.",
+        "**Follow-up:** should `once` release the reference to `fn` after the first call (memory)? **Follow-up:** what should happen if `fn` throws on the first call — try again next time or not?"
+      ],
+      "ar": [
+        "`called` و `result` عايشين في الـ closure اللي بيتعمل مع كل نداء لـ `once(...)`، فكل wrapper ليه state خاصة بيه.",
+        "إنك تستخدم النتيجة نفسها كـ flag بيبوظ مع functions بترجّع `undefined` (أو `0` و `''` لو بتشيك بالـ truthiness).",
+        "إنك ترجّع `function` عادية (مش arrow) بيخلي الـ `this` بتاع اللي نادى يوصل لـ `fn` عن طريق `apply`.",
+        "**سؤال متابعة:** هل `once` المفروض تسيب الـ reference بتاع `fn` بعد أول نداء (عشان الـ memory)؟ **سؤال متابعة:** لو `fn` ضربت error في أول نداء، المفروض نجرب تاني المرة الجاية ولا لأ؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) لكل نداء والمساحة O(1)",
+      "en": "Time O(1) per call, space O(1)"
+    },
+    "minutes": 5
+  },
+  {
+    "id": "js-ch13",
+    "track": "js",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Closures",
+      "en": "Closures"
+    },
+    "title": {
+      "ar": "اعمل memoize",
+      "en": "Implement memoize"
+    },
+    "prompt": {
+      "en": [
+        "Write `memoize(fn)` that caches results by arguments. Calling the memoized function again with the same arguments returns the cached result without calling `fn`.",
+        "Use `JSON.stringify(args)` as the cache key, so `(1, 2)` and `('1,2')` are different keys. Falsy results like `0` must be cached too.",
+        "- const slowSquare = memoize((n) => n * n)",
+        "- slowSquare(4) → 16 (computed), slowSquare(4) → 16 (from cache)"
+      ],
+      "ar": [
+        "اكتب `memoize(fn)` اللي بتعمل cache للنتايج حسب الـ arguments. لو ناديت الـ function تاني بنفس الـ arguments بترجّع النتيجة من الـ cache من غير ما تنادي `fn`.",
+        "استخدم `JSON.stringify(args)` كـ key للـ cache، عشان `(1, 2)` و `('1,2')` يبقوا keys مختلفة. والنتايج الـ falsy زي `0` لازم تتخزن برضه.",
+        "- const slowSquare = memoize((n) => n * n)",
+        "- slowSquare(4) → 16 (اتحسبت)، slowSquare(4) → 16 (من الـ cache)"
+      ]
+    },
+    "starter": "function memoize(fn) {\n  // TODO\n}\n",
+    "solution": "function memoize(fn) {\n  const cache = new Map();\n  return function (...args) {\n    const key = JSON.stringify(args);\n    if (cache.has(key)) return cache.get(key);\n    const result = fn.apply(this, args);\n    cache.set(key, result);\n    return result;\n  };\n}\n",
+    "tests": [
+      {
+        "name": "same args computed once",
+        "code": "let calls = 0;\nconst sq = memoize((n) => { calls++; return n * n; });\nexpect(sq(4)).toBe(16);\nexpect(sq(4)).toBe(16);\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "different args computed separately",
+        "code": "let calls = 0;\nconst sq = memoize((n) => { calls++; return n * n; });\nsq(2); sq(3); sq(2);\nexpect(calls).toBe(2);"
+      },
+      {
+        "name": "multiple arguments",
+        "code": "let calls = 0;\nconst add = memoize((a, b) => { calls++; return a + b; });\nexpect(add(1, 2)).toBe(3);\nexpect(add(2, 1)).toBe(3);\nexpect(add(1, 2)).toBe(3);\nexpect(calls).toBe(2);"
+      },
+      {
+        "name": "(1, 2) and ('1,2') are different keys",
+        "code": "const f = memoize((...args) => args.length);\nexpect(f(1, 2)).toBe(2);\nexpect(f('1,2')).toBe(1);"
+      },
+      {
+        "name": "falsy result 0 is cached",
+        "code": "let calls = 0;\nconst zero = memoize(() => { calls++; return 0; });\nzero(); zero();\nexpect(calls).toBe(1);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "You need storage that survives between calls of the returned function — a closure over a cache.",
+        "Build a key from all arguments with `JSON.stringify(args)` and look it up before calling `fn`.",
+        "Use a `Map` and `cache.has(key)` (not `if (cache[key])`) so cached `0`/`false`/`undefined` count as hits."
+      ],
+      "ar": [
+        "محتاج مكان تخزين يعيش بين نداءات الـ function اللي راجعة — closure على cache.",
+        "اعمل key من كل الـ arguments بـ `JSON.stringify(args)` ودوّر عليه قبل ما تنادي `fn`.",
+        "استخدم `Map` و `cache.has(key)` (مش `if (cache[key])`) عشان الـ `0`/`false`/`undefined` المتخزنين يتحسبوا hits."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The cache lives in the closure, so each memoized function has its own. `JSON.stringify(args)` captures all arguments and their types in one string.",
+        "Common bugs: keying only on `args[0]`, using `args.join(',')` (which collides `(1, 2)` with `('1,2')`), and truthiness checks that miss cached falsy values.",
+        "Memoization only makes sense for **pure** functions — same input, same output, no side effects.",
+        "**Follow-up:** how would you bound the cache size (LRU) or add a TTL? **Follow-up:** `JSON.stringify` can't tell two different objects with the same content apart and fails on cycles — when would you key by reference with a `WeakMap`?"
+      ],
+      "ar": [
+        "الـ cache عايش في الـ closure، فكل function معمولها memoize ليها cache خاص بيها. و `JSON.stringify(args)` بيمسك كل الـ arguments وأنواعها في string واحد.",
+        "bugs مشهورة: إنك تعمل key بـ `args[0]` بس، أو تستخدم `args.join(',')` (فـ `(1, 2)` تتلخبط مع `('1,2')`)، أو تشيك بالـ truthiness فتفوّت القيم الـ falsy المتخزنة.",
+        "الـ memoization منطقية بس مع الـ functions الـ **pure** — نفس الـ input يدي نفس الـ output، ومفيش side effects.",
+        "**سؤال متابعة:** هتحدد حجم الـ cache إزاي (LRU) أو تضيف TTL؟ **سؤال متابعة:** `JSON.stringify` مش بيفرّق بين اتنين objects مختلفين بنفس المحتوى وبيضرب مع الـ cycles — امتى تعمل key بالـ reference بـ `WeakMap`؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(حجم الـ args) لكل نداء عشان الـ key، والمساحة O(عدد النداءات المختلفة)",
+      "en": "Time O(size of args) per call for the key, space O(number of distinct calls)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "js-ch14",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Closures",
+      "en": "Closures"
+    },
+    "title": {
+      "ar": "اعمل debounce",
+      "en": "Implement debounce"
+    },
+    "prompt": {
+      "en": [
+        "Write `debounce(fn, ms)` that returns a function which delays calling `fn` until `ms` milliseconds have passed **since the last call**. Every new call restarts the timer. When `fn` finally runs it gets the **latest** arguments and `this`.",
+        "- Typing 'abc' quickly into a search box with `debounce(search, 300)` calls `search('abc')` once, 300 ms after the last key.",
+        "- Two bursts separated by more than `ms` → `fn` runs twice."
+      ],
+      "ar": [
+        "اكتب `debounce(fn, ms)` اللي بترجع function بتأجل نداء `fn` لحد ما يعدّي `ms` milliseconds **من آخر نداء**. كل نداء جديد بيبدأ الـ timer من الأول. ولما `fn` تشتغل أخيراً بتاخد **آخر** arguments و `this`.",
+        "- لو كتبت 'abc' بسرعة في search box عليه `debounce(search, 300)` → `search('abc')` بتتنادى مرة واحدة، بعد آخر حرف بـ 300 ms.",
+        "- لو فيه دفعتين بينهم أكتر من `ms` → `fn` بتشتغل مرتين."
+      ]
+    },
+    "starter": "function debounce(fn, ms) {\n  // TODO\n}\n",
+    "solution": "function debounce(fn, ms) {\n  let timer = null;\n  return function (...args) {\n    clearTimeout(timer);\n    timer = setTimeout(() => {\n      timer = null;\n      fn.apply(this, args);\n    }, ms);\n  };\n}\n",
+    "tests": [
+      {
+        "name": "calls once after a burst",
+        "code": "let n = 0;\nconst d = debounce(() => n++, 40);\nd(); d(); d();\nexpect(n).toBe(0);\nawait sleep(70);\nexpect(n).toBe(1);"
+      },
+      {
+        "name": "uses the latest arguments",
+        "code": "let got = null;\nconst d = debounce((x) => { got = x; }, 30);\nd('a'); d('ab'); d('abc');\nawait sleep(60);\nexpect(got).toBe('abc');"
+      },
+      {
+        "name": "each call restarts the timer",
+        "code": "let n = 0;\nconst d = debounce(() => n++, 50);\nd();\nawait sleep(30);\nd();\nawait sleep(30);\nexpect(n).toBe(0);\nawait sleep(50);\nexpect(n).toBe(1);"
+      },
+      {
+        "name": "separate bursts → separate calls",
+        "code": "let n = 0;\nconst d = debounce(() => n++, 20);\nd(); d();\nawait sleep(50);\nd(); d();\nawait sleep(50);\nexpect(n).toBe(2);"
+      },
+      {
+        "name": "keeps this",
+        "code": "let got = null;\nconst obj = { v: 5, run: debounce(function () { got = this.v; }, 20) };\nobj.run();\nawait sleep(45);\nexpect(got).toBe(5);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "You need to remember the pending timer between calls of the returned function.",
+        "On every call: cancel the pending timer, then schedule a new one.",
+        "Store the id from `setTimeout` in a closure variable, call `clearTimeout(timer)` first, and in the callback use `fn.apply(this, args)` (arrow callback keeps `this`)."
+      ],
+      "ar": [
+        "محتاج تفتكر الـ timer اللي مستني بين نداءات الـ function اللي راجعة.",
+        "في كل نداء: الغي الـ timer اللي مستني، وبعدين اعمل واحد جديد.",
+        "خزّن الـ id اللي راجع من `setTimeout` في متغير في الـ closure، نادي `clearTimeout(timer)` الأول، وجوه الـ callback استخدم `fn.apply(this, args)` (الـ arrow callback بيحافظ على `this`)."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The closure holds one `timer`. Each call clears it and schedules a fresh one, so `fn` only fires after a quiet period of `ms`.",
+        "The naive version schedules `setTimeout` on every call without `clearTimeout` — it just delays every call instead of collapsing them, which the 'restarts the timer' test catches.",
+        "The arrow function inside `setTimeout` captures the wrapper's `this` and `args`, so the latest call's context is used.",
+        "**Follow-up:** add `{ leading: true }` to fire on the first call, and a `.cancel()` / `.flush()` method. **Follow-up:** when do you pick debounce (search input, resize end) vs throttle (scroll, mousemove)?"
+      ],
+      "ar": [
+        "الـ closure شايلة `timer` واحد. كل نداء بيلغيه ويعمل واحد جديد، فـ `fn` مش بتشتغل غير بعد فترة هدوء قدها `ms`.",
+        "النسخة الساذجة بتعمل `setTimeout` مع كل نداء من غير `clearTimeout` — كده هي بتأخر كل نداء بدل ما تجمّعهم، والـ test بتاع 'restarts the timer' بيمسكها.",
+        "الـ arrow function جوه `setTimeout` بتمسك `this` و `args` بتوع الـ wrapper، فبيتستخدم الـ context بتاع آخر نداء.",
+        "**سؤال متابعة:** ضيف `{ leading: true }` عشان تشتغل مع أول نداء، و method `.cancel()` / `.flush()`. **سؤال متابعة:** امتى تختار debounce (search input، نهاية الـ resize) وامتى throttle (scroll، mousemove)؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) لكل نداء والمساحة O(1)",
+      "en": "Time O(1) per call, space O(1)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "js-ch15",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Closures",
+      "en": "Closures"
+    },
+    "title": {
+      "ar": "اعمل throttle",
+      "en": "Implement throttle"
+    },
+    "prompt": {
+      "en": [
+        "Write `throttle(fn, ms)` that returns a function which calls `fn` **immediately** on the first call, then ignores further calls until `ms` milliseconds have passed since the last time `fn` ran. No trailing call is needed.",
+        "`fn` receives the arguments and `this` of the call that actually runs it.",
+        "- t(1); t(2); t(3) quickly with `ms = 50` → `fn(1)` only",
+        "- t(1); wait 60 ms; t(2) → `fn(1)` then `fn(2)`"
+      ],
+      "ar": [
+        "اكتب `throttle(fn, ms)` اللي بترجع function بتنادي `fn` **على طول** في أول نداء، وبعدين بتتجاهل أي نداءات لحد ما يعدّي `ms` milliseconds من آخر مرة `fn` اشتغلت. مش محتاجين trailing call.",
+        "`fn` بتاخد الـ arguments و `this` بتوع النداء اللي فعلاً شغّلها.",
+        "- t(1); t(2); t(3) بسرعة مع `ms = 50` → `fn(1)` بس",
+        "- t(1); استنى 60 ms; t(2) → `fn(1)` وبعدين `fn(2)`"
+      ]
+    },
+    "starter": "function throttle(fn, ms) {\n  // TODO\n}\n",
+    "solution": "function throttle(fn, ms) {\n  let last = -Infinity;\n  return function (...args) {\n    const now = Date.now();\n    if (now - last >= ms) {\n      last = now;\n      return fn.apply(this, args);\n    }\n  };\n}\n",
+    "tests": [
+      {
+        "name": "first call runs immediately",
+        "code": "const calls = [];\nconst t = throttle((x) => calls.push(x), 50);\nt(1);\nexpect(calls).toEqual([1]);"
+      },
+      {
+        "name": "calls inside the window are ignored",
+        "code": "const calls = [];\nconst t = throttle((x) => calls.push(x), 50);\nt(1); t(2); t(3);\nawait sleep(10);\nexpect(calls).toEqual([1]);"
+      },
+      {
+        "name": "runs again after the window",
+        "code": "const calls = [];\nconst t = throttle((x) => calls.push(x), 40);\nt(1);\nawait sleep(60);\nt(2);\nexpect(calls).toEqual([1, 2]);"
+      },
+      {
+        "name": "steady stream is rate-limited",
+        "code": "const calls = [];\nconst t = throttle((x) => calls.push(x), 50);\nfor (let i = 0; i < 12; i++) { t(i); await sleep(10); }\nexpect(calls[0]).toBe(0);\nexpect(calls.length).toBeGreaterThanOrEqual(2);\nexpect(calls.length).toBeLessThanOrEqual(4);"
+      },
+      {
+        "name": "keeps this and args",
+        "code": "let got = null;\nconst obj = { v: 3, run: throttle(function (x) { got = this.v + x; }, 30) };\nobj.run(4);\nexpect(got).toBe(7);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Unlike debounce, the first call must run right away — you need to remember **when** `fn` last ran.",
+        "Store a timestamp in the closure; on each call compare `Date.now()` with it.",
+        "Start `last` at `-Infinity` (or 0); if `now - last >= ms`, update `last` and call `fn.apply(this, args)`, otherwise do nothing."
+      ],
+      "ar": [
+        "عكس الـ debounce، أول نداء لازم يشتغل على طول — محتاج تفتكر `fn` اشتغلت **امتى** آخر مرة.",
+        "خزّن timestamp في الـ closure؛ وفي كل نداء قارن `Date.now()` بيه.",
+        "ابدأ `last` بـ `-Infinity` (أو 0)؛ لو `now - last >= ms` حدّث `last` ونادي `fn.apply(this, args)`، غير كده متعملش حاجة."
+      ]
+    },
+    "explain": {
+      "en": [
+        "A timestamp is enough for leading-edge throttling: it guarantees at most one call per `ms` window and needs no timers to clean up.",
+        "A timer-based version (`if (waiting) return; waiting = true; setTimeout(() => waiting = false, ms)`) works too. Mixing it up with debounce — delaying the first call — is the usual mistake.",
+        "Interviewers want you to explain the difference: throttle guarantees a steady rate during continuous events; debounce waits for the events to stop.",
+        "**Follow-up:** add a trailing call so the last event in a burst is never lost. **Follow-up:** why is `requestAnimationFrame` often a better throttle for scroll-driven UI?"
+      ],
+      "ar": [
+        "الـ timestamp كفاية للـ leading-edge throttling: بيضمن نداء واحد بالكتير في كل فترة `ms` ومش محتاج timers تنضفها.",
+        "نسخة بالـ timer (`if (waiting) return; waiting = true; setTimeout(() => waiting = false, ms)`) شغالة برضه. الغلطة المعتادة إنك تخلطها بالـ debounce — وتأخر أول نداء.",
+        "الـ interviewer عايزك تشرح الفرق: الـ throttle بيضمن معدل ثابت طول ما الـ events شغالة؛ الـ debounce بيستنى الـ events تقف.",
+        "**سؤال متابعة:** ضيف trailing call عشان آخر event في الدفعة ميضيعش. **سؤال متابعة:** ليه `requestAnimationFrame` غالباً throttle أحسن للـ UI اللي بيتحرك مع الـ scroll؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) لكل نداء والمساحة O(1)",
+      "en": "Time O(1) per call, space O(1)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "js-ch16",
+    "track": "js",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Closures",
+      "en": "Closures"
+    },
+    "title": {
+      "ar": "كل الـ labels طالعة بنفس الرقم",
+      "en": "Every label shows the same number"
+    },
+    "prompt": {
+      "en": [
+        "`scheduleLabels(items, onLabel)` should call `onLabel` once per item, staggered by 10 ms, with a numbered label: `'1. a'`, `'2. b'`, `'3. c'`.",
+        "Instead, for `['a', 'b', 'c']` it calls `onLabel` three times with `'4. undefined'`.",
+        "Find and fix the bug."
+      ],
+      "ar": [
+        "`scheduleLabels(items, onLabel)` المفروض تنادي `onLabel` مرة لكل item، بفرق 10 ms بين كل واحد، وبـ label مترقّم: `'1. a'` و `'2. b'` و `'3. c'`.",
+        "بدل كده، مع `['a', 'b', 'c']` بتنادي `onLabel` تلات مرات بـ `'4. undefined'`.",
+        "لاقي الـ bug وصلّحه."
+      ]
+    },
+    "starter": "function scheduleLabels(items, onLabel) {\n  for (var i = 0; i < items.length; i++) {\n    setTimeout(function () {\n      onLabel(i + 1 + '. ' + items[i]);\n    }, 10 * i);\n  }\n}\n",
+    "solution": "function scheduleLabels(items, onLabel) {\n  for (let i = 0; i < items.length; i++) { // fixed: let gives each iteration its own i\n    setTimeout(function () {\n      onLabel(i + 1 + '. ' + items[i]);\n    }, 10 * i);\n  }\n}\n",
+    "tests": [
+      {
+        "name": "['a','b','c'] → numbered labels",
+        "code": "const out = [];\nscheduleLabels(['a', 'b', 'c'], (s) => out.push(s));\nawait sleep(60);\nexpect(out).toEqual(['1. a', '2. b', '3. c']);"
+      },
+      {
+        "name": "single item",
+        "code": "const out = [];\nscheduleLabels(['only'], (s) => out.push(s));\nawait sleep(30);\nexpect(out).toEqual(['1. only']);"
+      },
+      {
+        "name": "empty list → no calls",
+        "code": "const out = [];\nscheduleLabels([], (s) => out.push(s));\nawait sleep(20);\nexpect(out).toEqual([]);"
+      },
+      {
+        "name": "labels are staggered in order",
+        "code": "const out = [];\nscheduleLabels(['x', 'y'], (s) => out.push(s));\nawait sleep(3);\nexpect(out).toEqual(['1. x']);\nawait sleep(40);\nexpect(out).toEqual(['1. x', '2. y']);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The callbacks run **after** the loop has finished. What is `i` at that moment?",
+        "`var` is function-scoped: all three callbacks close over the very same `i` variable.",
+        "Give each iteration its own binding — `let` in the `for` header does exactly that."
+      ],
+      "ar": [
+        "الـ callbacks بتشتغل **بعد** ما اللوب يخلص. `i` قيمته كام ساعتها؟",
+        "`var` scope بتاعه الـ function كلها: التلات callbacks عاملين closure على نفس المتغير `i` بالظبط.",
+        "خلي كل iteration ليها binding خاص بيها — `let` في رأس الـ `for` بتعمل كده بالظبط."
+      ]
+    },
+    "explain": {
+      "en": [
+        "With `var` there is one `i` for the whole function. By the time the timers fire the loop has ended with `i === 3`, so every callback prints `3 + 1` and `items[3]` (undefined).",
+        "`let` in a `for` loop creates a fresh binding per iteration, so each closure captures its own `i`. The delays were already correct because `10 * i` is evaluated during the loop.",
+        "Pre-ES6 fixes were an IIFE `(function (j) { … })(i)` or passing `i` as an extra `setTimeout` argument — good to mention.",
+        "**Follow-up:** what does this print: `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i))`? And with `let`? **Follow-up:** explain the temporal dead zone for `let`/`const`."
+      ],
+      "ar": [
+        "مع `var` فيه `i` واحد بس للـ function كلها. على ما الـ timers تشتغل اللوب يكون خلص و `i === 3`، فكل callback بيطبع `3 + 1` و `items[3]` (اللي هي undefined).",
+        "`let` في الـ `for` بتعمل binding جديد لكل iteration، فكل closure بتمسك `i` بتاعها. والـ delays كانت صح أصلاً لأن `10 * i` بيتحسب وقت اللوب.",
+        "الحلول قبل ES6 كانت IIFE زي `(function (j) { … })(i)` أو إنك تبعت `i` كـ argument زيادة لـ `setTimeout` — حلو تذكرهم.",
+        "**سؤال متابعة:** الكود ده هيطبع إيه: `for (var i = 0; i < 3; i++) setTimeout(() => console.log(i))`؟ وبـ `let`؟ **سؤال متابعة:** اشرح الـ temporal dead zone بتاعة `let`/`const`."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n) timers مستنية",
+      "en": "Time O(n), space O(n) pending timers"
+    },
+    "minutes": 5
+  },
+  {
+    "id": "js-ch17",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "this",
+      "en": "this"
+    },
+    "title": {
+      "ar": "اعمل bind بنفسك",
+      "en": "Implement bind"
+    },
+    "prompt": {
+      "en": [
+        "Write `myBind(fn, thisArg, ...presetArgs)` that behaves like `fn.bind(thisArg, ...presetArgs)`, without using `Function.prototype.bind`. (`call` and `apply` are allowed.)",
+        "The returned function always calls `fn` with `this === thisArg`, even if it is called as a method of another object, and passes the preset arguments followed by the call's arguments. It returns `fn`'s return value.",
+        "- const greet = function (greeting, mark) { return greeting + ', ' + this.name + mark }",
+        "- myBind(greet, { name: 'Sara' }, 'Hi')('!') → 'Hi, Sara!'"
+      ],
+      "ar": [
+        "اكتب `myBind(fn, thisArg, ...presetArgs)` اللي بتشتغل زي `fn.bind(thisArg, ...presetArgs)`، من غير ما تستخدم `Function.prototype.bind`. (`call` و `apply` مسموحين.)",
+        "الـ function اللي راجعة دايماً بتنادي `fn` و `this === thisArg`، حتى لو اتنادت كـ method على object تاني، وبتبعت الـ preset arguments وبعدهم arguments النداء نفسه. وبترجّع اللي `fn` رجّعته.",
+        "- const greet = function (greeting, mark) { return greeting + ', ' + this.name + mark }",
+        "- myBind(greet, { name: 'Sara' }, 'Hi')('!') → 'Hi, Sara!'"
+      ]
+    },
+    "starter": "function myBind(fn, thisArg, ...presetArgs) {\n  // TODO\n}\n",
+    "solution": "function myBind(fn, thisArg, ...presetArgs) {\n  return function (...laterArgs) {\n    return fn.apply(thisArg, [...presetArgs, ...laterArgs]);\n  };\n}\n",
+    "tests": [
+      {
+        "name": "binds this",
+        "code": "const getName = function () { return this.name; };\nexpect(myBind(getName, { name: 'Ali' })()).toBe('Ali');"
+      },
+      {
+        "name": "preset + later arguments",
+        "code": "const greet = function (greeting, mark) { return greeting + ', ' + this.name + mark; };\nexpect(myBind(greet, { name: 'Sara' }, 'Hi')('!')).toBe('Hi, Sara!');\nexpect(myBind(greet, { name: 'Sara' })('Hey', '?')).toBe('Hey, Sara?');"
+      },
+      {
+        "name": "call-site this is ignored",
+        "code": "const getName = function () { return this.name; };\nconst bound = myBind(getName, { name: 'Ali' });\nconst other = { name: 'Other', bound };\nexpect(other.bound()).toBe('Ali');\nexpect(bound.call({ name: 'X' })).toBe('Ali');"
+      },
+      {
+        "name": "fixes a detached method",
+        "code": "const counter = { count: 0, inc() { this.count++; return this.count; } };\nconst inc = myBind(counter.inc, counter);\ninc(); inc();\nexpect(counter.count).toBe(2);"
+      },
+      {
+        "name": "without native bind",
+        "code": "const orig = Function.prototype.bind;\nFunction.prototype.bind = function () { throw new Error('bind() is not allowed'); };\ntry {\n  const add = function (a, b) { return this.base + a + b; };\n  expect(myBind(add, { base: 10 }, 1)(2)).toBe(13);\n} finally {\n  Function.prototype.bind = orig;\n}"
+      }
+    ],
+    "hints": {
+      "en": [
+        "`myBind` returns a new function; the binding happens when **that** function is called.",
+        "Inside it, you need a way to call `fn` with a chosen `this` — that's what `call` / `apply` do.",
+        "Return `function (...later) { return fn.apply(thisArg, [...preset, ...later]); }` — and don't forget the `return`."
+      ],
+      "ar": [
+        "`myBind` بترجّع function جديدة؛ والـ binding بيحصل لما **الـ function دي** تتنادى.",
+        "جواها محتاج طريقة تنادي `fn` بـ `this` إنت اللي تختاره — ودي شغلة `call` / `apply`.",
+        "رجّع `function (...later) { return fn.apply(thisArg, [...preset, ...later]); }` — ومتنساش الـ `return`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`this` in a normal function is decided by **how** it is called. `apply` overrides that, and because the wrapper ignores its own `this`, the bound context always wins.",
+        "Missing the `return`, or forgetting to concatenate the preset and later arguments in the right order, are the usual mistakes.",
+        "Interviewers use it to test the four `this` rules: default, implicit (`obj.m()`), explicit (`call`/`apply`/`bind`), and `new`.",
+        "**Follow-up:** native bound functions can be used with `new` (then `thisArg` is ignored) — how would you support that? **Follow-up:** why does `bind` not work on arrow functions?"
+      ],
+      "ar": [
+        "`this` في الـ function العادية بيتحدد حسب **طريقة** النداء. `apply` بيغيّر ده، وعشان الـ wrapper بيتجاهل الـ `this` بتاعه، الـ context المربوط دايماً هو اللي بيكسب.",
+        "إنك تنسى الـ `return`، أو تنسى تجمع الـ preset والـ later arguments بالترتيب الصح، دي الغلطات المعتادة.",
+        "الـ interviewer بيختبر بيها القواعد الأربعة بتاعة `this`: الـ default، الـ implicit (`obj.m()`)، الـ explicit (`call`/`apply`/`bind`)، و `new`.",
+        "**سؤال متابعة:** الـ bound functions الأصلية ينفع تتستخدم مع `new` (وساعتها `thisArg` بيتجاهل) — هتدعم ده إزاي؟ **سؤال متابعة:** ليه `bind` مش بتشتغل مع الـ arrow functions؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لكل نداء لعدد n arguments، والمساحة O(n)",
+      "en": "Time O(n) per call for n arguments, space O(n)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "js-ch18",
+    "track": "js",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "this",
+      "en": "this"
+    },
+    "title": {
+      "ar": "الـ Cart بيضرب وهو بيحسب الضريبة",
+      "en": "Cart crashes when computing tax"
+    },
+    "prompt": {
+      "en": [
+        "`Cart` stores items and a tax rate. `pricesWithTax()` should return each item's price including tax (rounded to cents) and `total()` the sum of those prices (rounded to cents).",
+        "Adding items works, but calling `pricesWithTax()` or `total()` on a non-empty cart throws `TypeError: Cannot read properties of undefined (reading 'taxRate')`.",
+        "- new Cart(0.1).add('pen', 10).add('book', 20).pricesWithTax() → [11, 22]",
+        "- …same cart….total() → 33",
+        "Find and fix the bug."
+      ],
+      "ar": [
+        "`Cart` بيخزن items ونسبة ضريبة. `pricesWithTax()` المفروض ترجّع سعر كل item بالضريبة (مقرّب لأقرب قرش)، و `total()` مجموع الأسعار دي (مقرّب لأقرب قرش).",
+        "إضافة الـ items شغالة، بس أول ما تنادي `pricesWithTax()` أو `total()` على cart فيه حاجة بيضرب `TypeError: Cannot read properties of undefined (reading 'taxRate')`.",
+        "- new Cart(0.1).add('pen', 10).add('book', 20).pricesWithTax() → [11, 22]",
+        "- …نفس الـ cart….total() → 33",
+        "لاقي الـ bug وصلّحه."
+      ]
+    },
+    "starter": "class Cart {\n  constructor(taxRate) {\n    this.taxRate = taxRate;\n    this.items = [];\n  }\n\n  add(name, price) {\n    this.items.push({ name, price });\n    return this;\n  }\n\n  pricesWithTax() {\n    return this.items.map(function (item) {\n      return Math.round(item.price * (1 + this.taxRate) * 100) / 100;\n    });\n  }\n\n  total() {\n    let sum = 0;\n    this.items.forEach(function (item) {\n      sum += item.price * (1 + this.taxRate);\n    });\n    return Math.round(sum * 100) / 100;\n  }\n}\n",
+    "solution": "class Cart {\n  constructor(taxRate) {\n    this.taxRate = taxRate;\n    this.items = [];\n  }\n\n  add(name, price) {\n    this.items.push({ name, price });\n    return this;\n  }\n\n  pricesWithTax() {\n    return this.items.map((item) => { // fixed: arrow function keeps the Cart's this\n      return Math.round(item.price * (1 + this.taxRate) * 100) / 100;\n    });\n  }\n\n  total() {\n    let sum = 0;\n    this.items.forEach((item) => { // fixed: arrow function keeps the Cart's this\n      sum += item.price * (1 + this.taxRate);\n    });\n    return Math.round(sum * 100) / 100;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "pricesWithTax → [11, 22]",
+        "code": "const cart = new Cart(0.1).add('pen', 10).add('book', 20);\nexpect(cart.pricesWithTax()).toEqual([11, 22]);"
+      },
+      {
+        "name": "total → 33",
+        "code": "const cart = new Cart(0.1).add('pen', 10).add('book', 20);\nexpect(cart.total()).toBe(33);"
+      },
+      {
+        "name": "zero tax",
+        "code": "const cart = new Cart(0).add('a', 5);\nexpect(cart.pricesWithTax()).toEqual([5]);\nexpect(cart.total()).toBe(5);"
+      },
+      {
+        "name": "empty cart",
+        "code": "const cart = new Cart(0.2);\nexpect(cart.pricesWithTax()).toEqual([]);\nexpect(cart.total()).toBe(0);"
+      },
+      {
+        "name": "carts are independent",
+        "code": "const a = new Cart(0.5).add('x', 2);\nconst b = new Cart(0).add('x', 2);\nexpect(a.total()).toBe(3);\nexpect(b.total()).toBe(2);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The error says `this` is `undefined` — but inside which function?",
+        "The callbacks passed to `map` and `forEach` are regular `function`s. Class code is strict mode, so a plain function call gets `this === undefined`.",
+        "Use arrow functions for the callbacks (they take `this` from the surrounding method), or pass `this` as the second argument of `map`/`forEach`."
+      ],
+      "ar": [
+        "الـ error بيقول إن `this` قيمته `undefined` — بس جوه أنهي function؟",
+        "الـ callbacks اللي بتتبعت لـ `map` و `forEach` هي `function` عادية. والكود اللي جوه class بيبقى strict mode، فلما function عادية تتنادى `this` بيبقى `undefined`.",
+        "استخدم arrow functions للـ callbacks (بتاخد `this` من الـ method اللي حواليها)، أو ابعت `this` كـ argument تاني لـ `map`/`forEach`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`this` is not inherited by nested regular functions: `map` calls the callback as a plain function, so inside it `this` is `undefined` (strict mode) — not the cart.",
+        "Arrow functions have no own `this`; they capture it lexically from `pricesWithTax`/`total`, where it is the cart instance.",
+        "Older fixes: `const self = this`, `.bind(this)`, or `items.map(fn, this)`. All valid, arrows are just the cleanest.",
+        "**Follow-up:** why does `const t = cart.total; t()` also break, and how do class fields like `total = () => {…}` change that? **Follow-up:** what's the cost of arrow class fields (one function per instance)?"
+      ],
+      "ar": [
+        "الـ `this` مش بيتورث للـ functions العادية اللي جوه: `map` بتنادي الـ callback كـ function عادية، فجواها `this` بيبقى `undefined` (strict mode) — مش الـ cart.",
+        "الـ arrow functions ملهاش `this` خاص بيها؛ بتمسكه lexically من `pricesWithTax`/`total`، واللي هو هناك الـ cart instance.",
+        "حلول أقدم: `const self = this`، أو `.bind(this)`، أو `items.map(fn, this)`. كلهم صح، بس الـ arrows أنضف.",
+        "**سؤال متابعة:** ليه `const t = cart.total; t()` بتضرب برضه، وإزاي الـ class fields زي `total = () => {…}` بتغير ده؟ **سؤال متابعة:** إيه تمن الـ arrow class fields (function لكل instance)؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "js-ch19",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Promises",
+      "en": "Promises"
+    },
+    "title": {
+      "ar": "اعمل Promise.all بنفسك",
+      "en": "Implement Promise.all"
+    },
+    "prompt": {
+      "en": [
+        "Write `promiseAll(items)` that behaves like `Promise.all` without using `Promise.all`, `allSettled`, `any` or `race`.",
+        "- It returns a Promise that resolves to an array of results **in the same order as `items`**, no matter which finishes first.",
+        "- Items may be Promises or plain values.",
+        "- It rejects as soon as any item rejects, with that error. `promiseAll([])` resolves to `[]`."
+      ],
+      "ar": [
+        "اكتب `promiseAll(items)` اللي بتشتغل زي `Promise.all` من غير ما تستخدم `Promise.all` أو `allSettled` أو `any` أو `race`.",
+        "- بترجّع Promise بتعمل resolve لـ array من النتايج **بنفس ترتيب `items`**، مهما كان مين خلص الأول.",
+        "- الـ items ممكن تكون Promises أو قيم عادية.",
+        "- بتعمل reject أول ما أي item يعمل reject، بنفس الـ error. و `promiseAll([])` بتعمل resolve لـ `[]`."
+      ]
+    },
+    "starter": "function promiseAll(items) {\n  // TODO\n}\n",
+    "solution": "function promiseAll(items) {\n  return new Promise((resolve, reject) => {\n    const results = new Array(items.length);\n    let remaining = items.length;\n    if (remaining === 0) {\n      resolve(results);\n      return;\n    }\n    items.forEach((item, i) => {\n      Promise.resolve(item).then((value) => {\n        results[i] = value;\n        remaining--;\n        if (remaining === 0) resolve(results);\n      }, reject);\n    });\n  });\n}\n",
+    "tests": [
+      {
+        "name": "keeps input order",
+        "code": "const delay = (v, ms) => new Promise((res) => setTimeout(() => res(v), ms));\nawait expect(promiseAll([delay('a', 30), delay('b', 5), delay('c', 15)])).resolves.toEqual(['a', 'b', 'c']);"
+      },
+      {
+        "name": "plain values are allowed",
+        "code": "await expect(promiseAll([1, Promise.resolve(2), 3])).resolves.toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "promiseAll([]) → []",
+        "code": "const p = promiseAll([]);\nexpect(p).toBeInstanceOf(Promise);\nawait expect(p).resolves.toEqual([]);"
+      },
+      {
+        "name": "rejects with the error",
+        "code": "const delay = (v, ms) => new Promise((res) => setTimeout(() => res(v), ms));\nawait expect(promiseAll([delay(1, 20), Promise.reject(new Error('boom'))])).rejects.toThrow('boom');"
+      },
+      {
+        "name": "rejects fast (does not wait for others)",
+        "code": "const slow = new Promise((res) => setTimeout(() => res(1), 300));\nconst fail = new Promise((_, rej) => setTimeout(() => rej(new Error('fast')), 10));\nconst t0 = Date.now();\nawait expect(promiseAll([slow, fail])).rejects.toThrow('fast');\nexpect(Date.now() - t0).toBeLessThan(200);"
+      },
+      {
+        "name": "undefined results are kept",
+        "code": "await expect(promiseAll([Promise.resolve(undefined), 2])).resolves.toHaveLength(2);"
+      },
+      {
+        "name": "works without native Promise.all",
+        "code": "const orig = Promise.all;\nPromise.all = () => { throw new Error('Promise.all is not allowed'); };\ntry {\n  await expect(promiseAll([Promise.resolve('x'), 'y'])).resolves.toEqual(['x', 'y']);\n} finally {\n  Promise.all = orig;\n}"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Return `new Promise((resolve, reject) => …)` and subscribe to every item.",
+        "Write each result at its own index (`results[i] = value`) and count how many are done — don't use `push`.",
+        "Wrap each item with `Promise.resolve(item)` so plain values work; on each fulfillment decrement a counter and `resolve(results)` when it hits 0; pass `reject` directly as the error handler. Handle the empty array up front."
+      ],
+      "ar": [
+        "رجّع `new Promise((resolve, reject) => …)` واشترك في كل item.",
+        "اكتب كل نتيجة في الـ index بتاعها (`results[i] = value`) وعدّ كام واحد خلص — متستخدمش `push`.",
+        "لف كل item بـ `Promise.resolve(item)` عشان القيم العادية تشتغل؛ مع كل نجاح قلّل counter ولما يوصل 0 اعمل `resolve(results)`؛ وابعت `reject` على طول كـ error handler. واتعامل مع الـ array الفاضية في الأول."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Storing by index preserves order; counting completions (not `results.length`) tells you when everything is done — `results.length` is already `n` from the start, and sparse writes make it unreliable.",
+        "`reject` can be called many times but a Promise settles only once, so the first rejection wins and later ones are ignored automatically.",
+        "Wrong answers: awaiting items one by one in a loop (sequential, and slow to reject), using `push` (order by completion), or forgetting the empty-array case (never resolves).",
+        "**Follow-up:** implement `allSettled` (never rejects, returns `{ status, value | reason }`) and `race`. **Follow-up:** what happens to the other Promises after `Promise.all` rejects — are they cancelled?"
+      ],
+      "ar": [
+        "إنك تخزن بالـ index بيحافظ على الترتيب؛ وإنك تعدّ اللي خلصوا (مش `results.length`) هو اللي يقولك كله خلص — `results.length` أصلاً `n` من الأول، والكتابة في أماكن متفرقة بتخليه مش مضمون.",
+        "`reject` ممكن تتنادى كذا مرة بس الـ Promise بتـ settle مرة واحدة، فأول rejection هو اللي بيكسب والباقي بيتجاهل لوحده.",
+        "إجابات غلط: إنك تعمل await على الـ items واحد ورا التاني في لوب (sequential وبطيء في الـ reject)، أو تستخدم `push` (الترتيب يبقى حسب مين خلص)، أو تنسى حالة الـ array الفاضية (عمرها ما تعمل resolve).",
+        "**سؤال متابعة:** اعمل `allSettled` (عمرها ما تعمل reject وبترجّع `{ status, value | reason }`) و `race`. **سؤال متابعة:** إيه اللي بيحصل لباقي الـ Promises بعد ما `Promise.all` تعمل reject — هل بتتلغي؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) زائد أبطأ item، والمساحة O(n)",
+      "en": "Time O(n) plus the slowest item, space O(n)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "js-ch20",
+    "track": "js",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Promises",
+      "en": "Promises"
+    },
+    "title": {
+      "ar": "Retry مع exponential backoff",
+      "en": "Retry with exponential backoff"
+    },
+    "prompt": {
+      "en": [
+        "Write `retry(fn, { retries = 3, delay = 100 } = {})`. It calls `fn(attempt)` (attempt starts at 0) and returns a Promise of its result. `fn` may return a value, return a Promise, or throw.",
+        "- If the attempt fails and retries remain, wait `delay * 2 ** attempt` ms (100, 200, 400, …) and try again.",
+        "- After `retries` retries (so `retries + 1` attempts in total) reject with the **last** error.",
+        "- retry(() => fetchUser(), { retries: 2, delay: 50 }) → tries at ~0 ms, ~50 ms, ~150 ms",
+        "Do not declare a function named `sleep` (the test runner already uses that name)."
+      ],
+      "ar": [
+        "اكتب `retry(fn, { retries = 3, delay = 100 } = {})`. بتنادي `fn(attempt)` (الـ attempt بيبدأ من 0) وبترجّع Promise بالنتيجة. `fn` ممكن ترجّع قيمة، أو ترجّع Promise، أو تضرب error.",
+        "- لو المحاولة فشلت ولسه فيه retries، استنى `delay * 2 ** attempt` ms (100، 200، 400، …) وجرب تاني.",
+        "- بعد `retries` محاولات إعادة (يعني `retries + 1` محاولة إجمالاً) اعمل reject بـ **آخر** error.",
+        "- retry(() => fetchUser(), { retries: 2, delay: 50 }) → بيجرب عند ~0 ms و ~50 ms و ~150 ms",
+        "متعرّفش function اسمها `sleep` (الـ test runner مستخدم الاسم ده)."
+      ]
+    },
+    "starter": "async function retry(fn, { retries = 3, delay = 100 } = {}) {\n  // TODO\n}\n",
+    "solution": "async function retry(fn, { retries = 3, delay = 100 } = {}) {\n  let attempt = 0;\n  while (true) {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      if (attempt >= retries) throw err;\n      await new Promise((resolve) => setTimeout(resolve, delay * 2 ** attempt));\n      attempt++;\n    }\n  }\n}\n",
+    "tests": [
+      {
+        "name": "resolves on the first try",
+        "code": "let calls = 0;\nconst res = await retry(async () => { calls++; return 'ok'; }, { retries: 3, delay: 5 });\nexpect(res).toBe('ok');\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "succeeds after two failures",
+        "code": "let calls = 0;\nconst res = await retry(async () => {\n  calls++;\n  if (calls < 3) throw new Error('flaky');\n  return 'done';\n}, { retries: 3, delay: 5 });\nexpect(res).toBe('done');\nexpect(calls).toBe(3);"
+      },
+      {
+        "name": "rejects with the last error",
+        "code": "let calls = 0;\nawait expect(retry(async () => { calls++; throw new Error('fail #' + calls); }, { retries: 2, delay: 5 })).rejects.toThrow('fail #3');\nexpect(calls).toBe(3);"
+      },
+      {
+        "name": "retries: 0 → single attempt",
+        "code": "let calls = 0;\nawait expect(retry(() => { calls++; throw new Error('nope'); }, { retries: 0, delay: 5 })).rejects.toThrow('nope');\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "passes the attempt number",
+        "code": "const seen = [];\nawait retry((attempt) => { seen.push(attempt); if (attempt < 2) throw new Error('x'); return attempt; }, { retries: 5, delay: 2 });\nexpect(seen).toEqual([0, 1, 2]);"
+      },
+      {
+        "name": "sync throw is retried too",
+        "code": "let calls = 0;\nconst res = await retry(() => { calls++; if (calls === 1) throw new Error('sync'); return 42; }, { retries: 1, delay: 5 });\nexpect(res).toBe(42);"
+      },
+      {
+        "name": "backoff doubles the delay",
+        "code": "const times = [];\nawait expect(retry(() => { times.push(Date.now()); return Promise.reject(new Error('down')); }, { retries: 2, delay: 25 })).rejects.toThrow('down');\nexpect(times).toHaveLength(3);\nexpect(times[1] - times[0]).toBeGreaterThanOrEqual(20);\nexpect(times[2] - times[1]).toBeGreaterThanOrEqual(45);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "A loop with `try/await/catch` is easier to get right than recursion with `.then` chains.",
+        "Use `return await fn(attempt)` inside `try` so both thrown errors and rejected Promises land in `catch`.",
+        "In `catch`: if `attempt >= retries` rethrow; otherwise `await new Promise(r => setTimeout(r, delay * 2 ** attempt))`, increment `attempt`, loop again."
+      ],
+      "ar": [
+        "لوب فيه `try/await/catch` أسهل تظبطه من recursion بسلاسل `.then`.",
+        "استخدم `return await fn(attempt)` جوه الـ `try` عشان الـ errors اللي بتتعمل throw والـ Promises اللي بتعمل reject يوصلوا الاتنين للـ `catch`.",
+        "في الـ `catch`: لو `attempt >= retries` اعمل throw تاني؛ غير كده `await new Promise(r => setTimeout(r, delay * 2 ** attempt))`، زوّد `attempt`، ولف تاني."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`return await` matters: `return fn()` without `await` would return the rejected Promise **out of** the `try`, so the `catch` never sees the failure.",
+        "Exponential backoff gives a struggling server more breathing room on each failure instead of hammering it at a fixed rate.",
+        "The interviewer checks async error handling, off-by-one in attempts vs retries, and that you rethrow the **last** error rather than a generic one.",
+        "**Follow-up:** add jitter (`delay * 2 ** attempt * Math.random()`) to avoid thundering herds, a `maxDelay` cap, and a `shouldRetry(err)` predicate (don't retry a 400). **Follow-up:** how would you support cancellation with `AbortController`?"
+      ],
+      "ar": [
+        "`return await` مهمة: `return fn()` من غير `await` هترجّع الـ Promise اللي عاملة reject **برا** الـ `try`، فالـ `catch` عمره ما يشوف الفشل.",
+        "الـ exponential backoff بيدّي الـ server اللي تعبان فرصة يتنفس أكتر مع كل فشل، بدل ما تفضل تضربه بمعدل ثابت.",
+        "الـ interviewer بيشوف التعامل مع الـ async errors، والـ off-by-one بين عدد المحاولات والـ retries، وإنك بترمي **آخر** error مش error عام.",
+        "**سؤال متابعة:** ضيف jitter (`delay * 2 ** attempt * Math.random()`) عشان تتفادى الـ thundering herd، وحد أقصى `maxDelay`، و predicate زي `shouldRetry(err)` (متعملش retry على 400). **سؤال متابعة:** هتدعم الإلغاء إزاي بـ `AbortController`؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(retries) محاولة، والانتظار حوالي delay·(2^retries − 1) ms إجمالاً؛ والمساحة O(1)",
+      "en": "Time O(retries) attempts, waiting about delay·(2^retries − 1) ms in total; space O(1)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "js-ch21",
+    "track": "js",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Async",
+      "en": "Async"
+    },
+    "title": {
+      "ar": "Task runner بحد أقصى للتوازي",
+      "en": "Concurrency-limited task runner"
+    },
+    "prompt": {
+      "en": [
+        "Write `runWithLimit(tasks, limit)`. `tasks` is an array of functions; each returns a Promise when called. Run them with **at most `limit` running at the same time**, starting the next task as soon as any running one finishes (a pool, not fixed batches).",
+        "- Resolve with all results **in the same order as `tasks`**.",
+        "- If any task rejects, reject with that error.",
+        "- runWithLimit([], 3) → resolves to []",
+        "Example: 6 upload tasks with `limit = 2` → 2 uploads in flight at any moment until the queue is empty."
+      ],
+      "ar": [
+        "اكتب `runWithLimit(tasks, limit)`. الـ `tasks` array من functions؛ كل واحدة لما تتنادى بترجّع Promise. شغّلهم بحيث **بالكتير `limit` شغالين في نفس الوقت**، وأول ما أي واحد يخلص تبدأ اللي بعده على طول (pool، مش batches ثابتة).",
+        "- اعمل resolve بكل النتايج **بنفس ترتيب `tasks`**.",
+        "- لو أي task عمل reject، اعمل reject بنفس الـ error.",
+        "- runWithLimit([], 3) → بتعمل resolve لـ []",
+        "مثال: 6 tasks upload و `limit = 2` → 2 uploads شغالين في أي لحظة لحد ما الطابور يخلص."
+      ]
+    },
+    "starter": "function runWithLimit(tasks, limit) {\n  // TODO\n}\n",
+    "solution": "function runWithLimit(tasks, limit) {\n  return new Promise((resolve, reject) => {\n    const results = new Array(tasks.length);\n    let next = 0;\n    let done = 0;\n    let failed = false;\n    if (tasks.length === 0) {\n      resolve(results);\n      return;\n    }\n    const launch = () => {\n      if (failed || next >= tasks.length) return;\n      const i = next++;\n      Promise.resolve()\n        .then(() => tasks[i]())\n        .then((value) => {\n          results[i] = value;\n          done++;\n          if (done === tasks.length) resolve(results);\n          else launch();\n        }, (err) => {\n          failed = true;\n          reject(err);\n        });\n    };\n    for (let k = 0; k < Math.min(limit, tasks.length); k++) launch();\n  });\n}\n",
+    "tests": [
+      {
+        "name": "results keep task order",
+        "code": "const task = (v, ms) => () => new Promise((res) => setTimeout(() => res(v), ms));\nawait expect(runWithLimit([task('a', 30), task('b', 5), task('c', 15)], 2)).resolves.toEqual(['a', 'b', 'c']);"
+      },
+      {
+        "name": "never more than limit at once",
+        "code": "let running = 0, max = 0;\nconst task = (v) => () => {\n  running++; max = Math.max(max, running);\n  return new Promise((res) => setTimeout(() => { running--; res(v); }, 15));\n};\nconst res = await runWithLimit([1, 2, 3, 4, 5, 6].map(task), 2);\nexpect(res).toEqual([1, 2, 3, 4, 5, 6]);\nexpect(max).toBe(2);"
+      },
+      {
+        "name": "limit larger than task count",
+        "code": "let running = 0, max = 0;\nconst task = (v) => () => {\n  running++; max = Math.max(max, running);\n  return new Promise((res) => setTimeout(() => { running--; res(v); }, 10));\n};\nawait expect(runWithLimit([1, 2, 3].map(task), 10)).resolves.toEqual([1, 2, 3]);\nexpect(max).toBe(3);"
+      },
+      {
+        "name": "runWithLimit([], 3) → []",
+        "code": "await expect(runWithLimit([], 3)).resolves.toEqual([]);"
+      },
+      {
+        "name": "rejects when a task fails",
+        "code": "const ok = () => new Promise((res) => setTimeout(() => res(1), 10));\nconst bad = () => Promise.reject(new Error('upload failed'));\nawait expect(runWithLimit([ok, bad, ok], 2)).rejects.toThrow('upload failed');"
+      },
+      {
+        "name": "pool, not batches",
+        "code": "const task = (ms) => () => new Promise((res) => setTimeout(() => res(ms), ms));\nconst t0 = Date.now();\nawait runWithLimit([task(200), task(30), task(30), task(30), task(30)], 2);\nexpect(Date.now() - t0).toBeLessThan(245);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Think of `limit` workers: each worker takes the next unstarted task, runs it, then takes another.",
+        "Keep a shared `next` index and a `done` counter; store each result at its task's index.",
+        "Start `min(limit, n)` launches. Each launch grabs `i = next++`, runs `tasks[i]()`, saves `results[i]`, and on completion either resolves (all done) or launches again. Reject on the first error and stop launching."
+      ],
+      "ar": [
+        "تخيّل إن عندك `limit` workers: كل worker بياخد أول task لسه مبدأش، يشغّله، وبعدين ياخد غيره.",
+        "خلي index مشترك `next` و counter اسمه `done`؛ وخزّن كل نتيجة في الـ index بتاع الـ task بتاعها.",
+        "ابدأ `min(limit, n)` مرة. كل مرة بتاخد `i = next++`، تشغّل `tasks[i]()`، تخزن `results[i]`، ولما تخلص يا إما تعمل resolve (لو كله خلص) يا إما تشغّل واحد كمان. اعمل reject مع أول error ووقّف التشغيل."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Each completion immediately starts the next task, so the pool stays full: total time is driven by the work, not by the slowest task in each batch.",
+        "The common simpler answer — split into chunks of `limit` and `await Promise.all(chunk)` — respects the limit but wastes slots; the 'pool, not batches' test catches it. Running everything sequentially fails the `max === limit` test.",
+        "`Promise.resolve().then(() => tasks[i]())` also turns a task that throws synchronously into a rejection instead of crashing the runner.",
+        "**Follow-up:** return `allSettled`-style results instead of failing fast. **Follow-up:** how is this used in practice (e.g. limiting parallel HTTP requests or file uploads, `p-limit`)?"
+      ],
+      "ar": [
+        "كل ما task يخلص بيبدأ اللي بعده على طول، فالـ pool بيفضل مليان: الوقت الإجمالي بيتحدد بالشغل نفسه، مش بأبطأ task في كل batch.",
+        "الإجابة الأبسط المشهورة — تقسمهم chunks كل واحدة `limit` وتعمل `await Promise.all(chunk)` — بتحترم الحد بس بتضيّع أماكن فاضية؛ والـ test بتاع 'pool, not batches' بيمسكها. ولو شغّلت كله ورا بعض هتفشل في test الـ `max === limit`.",
+        "`Promise.resolve().then(() => tasks[i]())` كمان بتحوّل الـ task اللي بيضرب error synchronously لـ rejection بدل ما يوقع الـ runner.",
+        "**سؤال متابعة:** رجّع نتايج بشكل `allSettled` بدل ما توقف مع أول فشل. **سؤال متابعة:** ده بيتستخدم إزاي في الواقع (زي تحديد عدد الـ HTTP requests أو الـ uploads المتوازية، `p-limit`)؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت ≈ إجمالي الشغل / limit، والمساحة O(n)",
+      "en": "Time ≈ total work / limit, space O(n)"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "js-ch22",
+    "track": "js",
+    "kind": "bug",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Async",
+      "en": "Async"
+    },
+    "title": {
+      "ar": "الحفظ بيرجع قبل ما أي حاجة تتحفظ",
+      "en": "Saving returns before anything is saved"
+    },
+    "prompt": {
+      "en": [
+        "`saveAll(items, saveOne)` must save the items **one at a time, in order** (the API rejects parallel writes), and resolve with the saved results in input order. If a save fails it must reject with that error and not start the remaining saves.",
+        "`saveAndCount(items, saveOne)` should resolve with how many items were saved.",
+        "Symptoms: `saveAll` resolves to `[]` immediately, the API receives all writes at once, a failed save shows up as an 'unhandled rejection' instead of rejecting `saveAll`, and `saveAndCount` resolves to `undefined`.",
+        "Find and fix the bugs (there are two)."
+      ],
+      "ar": [
+        "`saveAll(items, saveOne)` لازم تحفظ الـ items **واحد ورا التاني وبالترتيب** (الـ API بيرفض الكتابة المتوازية)، وتعمل resolve بالنتايج المحفوظة بنفس ترتيب الـ input. لو حفظ فشل لازم تعمل reject بنفس الـ error ومتبدأش الباقي.",
+        "`saveAndCount(items, saveOne)` المفروض تعمل resolve بعدد الـ items اللي اتحفظت.",
+        "الأعراض: `saveAll` بتعمل resolve لـ `[]` على طول، الـ API بيستقبل كل الكتابات مرة واحدة، الحفظ اللي بيفشل بيظهر كـ 'unhandled rejection' بدل ما `saveAll` تعمل reject، و `saveAndCount` بترجّع `undefined`.",
+        "لاقي الـ bugs وصلّحها (هما اتنين)."
+      ]
+    },
+    "starter": "async function saveAll(items, saveOne) {\n  const results = [];\n  items.forEach(async (item) => {\n    const saved = await saveOne(item);\n    results.push(saved);\n  });\n  return results;\n}\n\nasync function saveAndCount(items, saveOne) {\n  const results = saveAll(items, saveOne);\n  return results.length;\n}\n",
+    "solution": "async function saveAll(items, saveOne) {\n  const results = [];\n  for (const item of items) { // fixed: forEach doesn't wait for async callbacks\n    const saved = await saveOne(item);\n    results.push(saved);\n  }\n  return results;\n}\n\nasync function saveAndCount(items, saveOne) {\n  const results = await saveAll(items, saveOne); // fixed: await the Promise before reading .length\n  return results.length;\n}\n",
+    "tests": [
+      {
+        "name": "resolves with all results",
+        "code": "const saveOne = async (x) => { await sleep(5); return x * 10; };\nawait expect(saveAll([1, 2, 3], saveOne)).resolves.toEqual([10, 20, 30]);"
+      },
+      {
+        "name": "keeps order with uneven delays",
+        "code": "const saveOne = async (x) => { await sleep(x); return 'saved-' + x; };\nawait expect(saveAll([30, 10, 1], saveOne)).resolves.toEqual(['saved-30', 'saved-10', 'saved-1']);"
+      },
+      {
+        "name": "one save at a time",
+        "code": "let running = 0, max = 0;\nconst saveOne = async (x) => { running++; max = Math.max(max, running); await sleep(5); running--; return x; };\nawait saveAll([1, 2, 3, 4], saveOne);\nexpect(max).toBe(1);"
+      },
+      {
+        "name": "saveAndCount → 3",
+        "code": "const saveOne = async (x) => { await sleep(2); return x; };\nawait expect(saveAndCount(['a', 'b', 'c'], saveOne)).resolves.toBe(3);"
+      },
+      {
+        "name": "empty list",
+        "code": "await expect(saveAll([], async (x) => x)).resolves.toEqual([]);\nawait expect(saveAndCount([], async (x) => x)).resolves.toBe(0);"
+      },
+      {
+        "name": "failure rejects and stops",
+        "code": "const started = [];\nconst saveOne = async (x) => { started.push(x); await sleep(5); if (x === 2) throw new Error('save failed: 2'); return x; };\nawait expect(saveAll([1, 2, 3], saveOne)).rejects.toThrow('save failed: 2');\nexpect(started).toEqual([1, 2]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Ask yourself: does `forEach` know or care that its callback returns a Promise?",
+        "`forEach` fires every async callback immediately and ignores the Promises they return, so `saveAll` returns before any `await` finishes. Then look at what `saveAll(...)` returns when you don't `await` it.",
+        "Replace `forEach` with a `for...of` loop that `await`s each save, and `await saveAll(...)` inside `saveAndCount`."
+      ],
+      "ar": [
+        "اسأل نفسك: هل `forEach` عارفة أو فارق معاها إن الـ callback بيرجّع Promise؟",
+        "`forEach` بتشغّل كل الـ async callbacks على طول وبتتجاهل الـ Promises اللي راجعة، فـ `saveAll` بترجع قبل ما أي `await` يخلص. وبعدين بص `saveAll(...)` بترجّع إيه لما متعملهاش `await`.",
+        "بدّل `forEach` بـ `for...of` بيعمل `await` لكل حفظ، واعمل `await saveAll(...)` جوه `saveAndCount`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`forEach` calls the callback and throws away its return value. With an `async` callback that return value is a Promise, so nothing waits for it: all saves start in parallel and `results` is returned while still empty. A rejection inside has no one listening — hence 'unhandled rejection'.",
+        "Inside an `async` function, `for...of` + `await` pauses the whole function on each item, giving sequential order, correct results, and errors that propagate to the caller (and stop the loop).",
+        "`saveAll(...)` always returns a Promise; `promise.length` is `undefined`. Forgetting `await` is the second bug.",
+        "If parallel saves were allowed, `await Promise.all(items.map(saveOne))` would be the right tool — knowing **when** you want sequential vs parallel is what the interviewer wants to hear.",
+        "**Follow-up:** which array methods are safe with async callbacks (`map` + `Promise.all`), and which aren't (`forEach`, `filter`, `reduce` without care)? **Follow-up:** how would you write an async `reduce` that runs sequentially?"
+      ],
+      "ar": [
+        "`forEach` بتنادي الـ callback وبترمي اللي بيرجّعه. ومع callback `async` اللي راجع ده Promise، فمحدش بيستناه: كل الحفظ بيبدأ بالتوازي و `results` بترجع وهي لسه فاضية. وأي rejection جوه مفيش حد سامعه — عشان كده 'unhandled rejection'.",
+        "جوه `async` function، `for...of` + `await` بيوقف الـ function كلها عند كل item، فبتاخد ترتيب sequential ونتايج صح، والـ errors بتوصل للي نادى (وبتوقف اللوب).",
+        "`saveAll(...)` دايماً بترجّع Promise؛ و `promise.length` قيمتها `undefined`. نسيان الـ `await` هو الـ bug التاني.",
+        "لو الحفظ المتوازي كان مسموح، `await Promise.all(items.map(saveOne))` كانت هتبقى الأداة الصح — وإنك تعرف **امتى** عايز sequential وامتى parallel هو اللي الـ interviewer عايز يسمعه.",
+        "**سؤال متابعة:** أنهي array methods آمنة مع الـ async callbacks (`map` + `Promise.all`)، وأنهي لأ (`forEach`، `filter`، `reduce` من غير حرص)؟ **سؤال متابعة:** هتكتب async `reduce` بيشتغل sequential إزاي؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت = مجموع أوقات كل الحفظ (sequential)، والمساحة O(n)",
+      "en": "Time = sum of all save times (sequential), space O(n)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "js-ch23",
+    "track": "js",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Data structures",
+      "en": "Data structures"
+    },
+    "title": {
+      "ar": "ابني EventEmitter",
+      "en": "Build an EventEmitter"
+    },
+    "prompt": {
+      "en": [
+        "Implement `class EventEmitter` with:",
+        "- `on(event, listener)` — add a listener; returns `this` for chaining",
+        "- `off(event, listener)` — remove that listener (also works for a listener added with `once`); returns `this`",
+        "- `once(event, listener)` — listener runs at most one time; returns `this`",
+        "- `emit(event, ...args)` — call the event's listeners in the order they were added with `args`; return `true` if there were listeners, else `false`",
+        "Removing a listener while an event is being emitted must not skip the other listeners of that emit."
+      ],
+      "ar": [
+        "اعمل `class EventEmitter` فيها:",
+        "- `on(event, listener)` — بتضيف listener؛ وبترجّع `this` عشان الـ chaining",
+        "- `off(event, listener)` — بتشيل الـ listener ده (وبتشتغل كمان مع listener اتضاف بـ `once`)؛ وبترجّع `this`",
+        "- `once(event, listener)` — الـ listener بيشتغل مرة واحدة بالكتير؛ وبترجّع `this`",
+        "- `emit(event, ...args)` — بتنادي الـ listeners بتوع الـ event بترتيب إضافتهم ومعاهم `args`؛ وبترجّع `true` لو كان فيه listeners، غير كده `false`",
+        "لو listener اتشال وإحنا في نص emit، مينفعش الـ listeners التانيين في نفس الـ emit يتنطوا."
+      ]
+    },
+    "starter": "class EventEmitter {\n  on(event, listener) {\n    // TODO\n  }\n\n  off(event, listener) {\n    // TODO\n  }\n\n  once(event, listener) {\n    // TODO\n  }\n\n  emit(event, ...args) {\n    // TODO\n  }\n}\n",
+    "solution": "class EventEmitter {\n  constructor() {\n    this.events = new Map();\n  }\n\n  on(event, listener) {\n    if (!this.events.has(event)) this.events.set(event, []);\n    this.events.get(event).push(listener);\n    return this;\n  }\n\n  off(event, listener) {\n    const list = this.events.get(event);\n    if (!list) return this;\n    const i = list.findIndex((l) => l === listener || l.original === listener);\n    if (i !== -1) list.splice(i, 1);\n    return this;\n  }\n\n  once(event, listener) {\n    const wrapper = (...args) => {\n      this.off(event, wrapper);\n      listener.apply(this, args);\n    };\n    wrapper.original = listener;\n    return this.on(event, wrapper);\n  }\n\n  emit(event, ...args) {\n    const list = this.events.get(event);\n    if (!list || list.length === 0) return false;\n    [...list].forEach((listener) => listener.apply(this, args));\n    return true;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "on + emit with args",
+        "code": "const e = new EventEmitter();\nlet got = null;\ne.on('greet', (a, b) => { got = a + ' ' + b; });\ne.emit('greet', 'hello', 'world');\nexpect(got).toBe('hello world');"
+      },
+      {
+        "name": "listeners run in order",
+        "code": "const e = new EventEmitter();\nconst log = [];\ne.on('x', () => log.push(1)).on('x', () => log.push(2));\ne.emit('x');\nexpect(log).toEqual([1, 2]);"
+      },
+      {
+        "name": "emit returns true/false",
+        "code": "const e = new EventEmitter();\nexpect(e.emit('nobody')).toBe(false);\ne.on('a', () => {});\nexpect(e.emit('a')).toBe(true);"
+      },
+      {
+        "name": "off removes a listener",
+        "code": "const e = new EventEmitter();\nlet n = 0;\nconst fn = () => n++;\ne.on('a', fn);\ne.emit('a');\ne.off('a', fn);\ne.emit('a');\nexpect(n).toBe(1);"
+      },
+      {
+        "name": "once fires only once",
+        "code": "const e = new EventEmitter();\nlet n = 0;\ne.once('a', (x) => { n += x; });\ne.emit('a', 5);\ne.emit('a', 5);\nexpect(n).toBe(5);"
+      },
+      {
+        "name": "off works on a once listener",
+        "code": "const e = new EventEmitter();\nlet n = 0;\nconst fn = () => n++;\ne.once('a', fn);\ne.off('a', fn);\ne.emit('a');\nexpect(n).toBe(0);"
+      },
+      {
+        "name": "removing during emit skips nobody",
+        "code": "const e = new EventEmitter();\nconst log = [];\nconst first = () => { log.push('first'); e.off('a', first); };\ne.on('a', first);\ne.on('a', () => log.push('second'));\ne.emit('a');\nexpect(log).toEqual(['first', 'second']);"
+      },
+      {
+        "name": "emitters are independent",
+        "code": "const a = new EventEmitter();\nconst b = new EventEmitter();\nlet n = 0;\na.on('x', () => n++);\nb.emit('x');\nexpect(n).toBe(0);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Store a list of listeners per event name — a `Map<string, Function[]>` created in the constructor.",
+        "For `once`, register a wrapper that removes itself and then calls the real listener. Keep a link from the wrapper to the original so `off` can find it.",
+        "In `emit`, iterate over a **copy** of the listeners array (`[...list]`) so removals during the loop don't shift indexes."
+      ],
+      "ar": [
+        "خزّن list من الـ listeners لكل اسم event — `Map<string, Function[]>` تتعمل في الـ constructor.",
+        "لـ `once`، سجّل wrapper بيشيل نفسه وبعدين ينادي الـ listener الحقيقي. وخلي فيه رابط من الـ wrapper للأصلي عشان `off` تلاقيه.",
+        "في `emit`، لف على **نسخة** من array الـ listeners (`[...list]`) عشان أي شيل وإنت في نص اللوب ميزحلقش الـ indexes."
+      ]
+    },
+    "explain": {
+      "en": [
+        "A map of arrays gives O(1) lookup per event and preserves insertion order. Keeping state on the instance (not module-level) makes emitters independent.",
+        "Iterating the live array while a listener calls `off` shifts the remaining items left and skips the next listener — copying first is the standard fix (Node does the same).",
+        "The `once` wrapper with `.original` is what lets `off(event, fn)` remove a `once` listener — a detail interviewers like to probe.",
+        "**Follow-up:** what should happen when `'error'` is emitted with no listeners (Node throws)? **Follow-up:** how would you prevent memory leaks from listeners that are never removed (max listeners warning, returning an unsubscribe function)?"
+      ],
+      "ar": [
+        "Map فيها arrays بتديك lookup بـ O(1) لكل event وبتحافظ على ترتيب الإضافة. وإنك تخلي الـ state على الـ instance (مش على مستوى الـ module) بيخلي كل emitter مستقل.",
+        "لو لفيت على الـ array الأصلية و listener نادى `off`، العناصر اللي بعده بتتزحلق شمال والـ listener اللي بعده بيتنط — النسخ الأول هو الحل المعروف (و Node بيعمل كده).",
+        "الـ wrapper بتاع `once` اللي فيه `.original` هو اللي بيخلي `off(event, fn)` تقدر تشيل listener اتضاف بـ `once` — وده detail الـ interviewers بيحبوا يسألوا فيه.",
+        "**سؤال متابعة:** المفروض يحصل إيه لما `'error'` يتعمله emit ومفيش listeners (Node بيعمل throw)؟ **سؤال متابعة:** هتمنع الـ memory leaks من listeners عمرها ما بتتشال إزاي (تحذير max listeners، أو إنك ترجّع function للـ unsubscribe)؟"
+      ]
+    },
+    "complexity": {
+      "ar": "on/emit بـ O(k) لكل event فيه k listeners، و off بـ O(k)، والمساحة O(إجمالي الـ listeners)",
+      "en": "on/emit O(k) per event with k listeners, off O(k), space O(total listeners)"
+    },
+    "minutes": 18
+  },
+  {
+    "id": "js-ch24",
+    "track": "js",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Data structures",
+      "en": "Data structures"
+    },
+    "title": {
+      "ar": "LRU cache بعمليات O(1)",
+      "en": "LRU cache with O(1) operations"
+    },
+    "prompt": {
+      "en": [
+        "Implement `class LRUCache` with `constructor(capacity)`, `get(key)` and `put(key, value)`, both in O(1) average time.",
+        "- `get(key)` returns the value, or `-1` if the key is missing. A successful `get` marks the key as most recently used.",
+        "- `put(key, value)` inserts or updates the key and marks it most recently used. If the cache grows beyond `capacity`, evict the **least recently used** key.",
+        "- cache = new LRUCache(2); put(1, 'a'); put(2, 'b'); get(1) → 'a'; put(3, 'c') evicts key 2; get(2) → -1",
+        "Stored falsy values (like `0`) must be returned as-is, not as `-1`."
+      ],
+      "ar": [
+        "اعمل `class LRUCache` فيها `constructor(capacity)` و `get(key)` و `put(key, value)`، الاتنين بـ O(1) في المتوسط.",
+        "- `get(key)` بترجّع القيمة، أو `-1` لو الـ key مش موجود. والـ `get` الناجحة بتعلّم الـ key إنه آخر واحد اتستخدم.",
+        "- `put(key, value)` بتضيف أو تحدّث الـ key وتعلّمه إنه آخر واحد اتستخدم. لو الـ cache كبر عن `capacity`، اطرد الـ key **اللي بقاله أطول وقت متستخدمش**.",
+        "- cache = new LRUCache(2); put(1, 'a'); put(2, 'b'); get(1) → 'a'; put(3, 'c') بيطرد key 2; get(2) → -1",
+        "القيم الـ falsy المتخزنة (زي `0`) لازم ترجع زي ما هي، مش `-1`."
+      ]
+    },
+    "starter": "class LRUCache {\n  constructor(capacity) {\n    this.capacity = capacity;\n  }\n\n  get(key) {\n    // TODO\n  }\n\n  put(key, value) {\n    // TODO\n  }\n}\n",
+    "solution": "class LRUCache {\n  constructor(capacity) {\n    this.capacity = capacity;\n    this.map = new Map(); // insertion order: oldest first\n  }\n\n  get(key) {\n    if (!this.map.has(key)) return -1;\n    const value = this.map.get(key);\n    this.map.delete(key);\n    this.map.set(key, value);\n    return value;\n  }\n\n  put(key, value) {\n    if (this.map.has(key)) this.map.delete(key);\n    this.map.set(key, value);\n    if (this.map.size > this.capacity) {\n      const oldest = this.map.keys().next().value;\n      this.map.delete(oldest);\n    }\n  }\n}\n",
+    "tests": [
+      {
+        "name": "get after put",
+        "code": "const c = new LRUCache(2);\nc.put(1, 'a');\nexpect(c.get(1)).toBe('a');"
+      },
+      {
+        "name": "missing key → -1",
+        "code": "const c = new LRUCache(2);\nexpect(c.get(42)).toBe(-1);"
+      },
+      {
+        "name": "evicts the least recently used",
+        "code": "const c = new LRUCache(2);\nc.put(1, 'a'); c.put(2, 'b'); c.put(3, 'c');\nexpect(c.get(1)).toBe(-1);\nexpect(c.get(2)).toBe('b');\nexpect(c.get(3)).toBe('c');"
+      },
+      {
+        "name": "get refreshes recency",
+        "code": "const c = new LRUCache(2);\nc.put(1, 'a'); c.put(2, 'b');\nc.get(1);\nc.put(3, 'c');\nexpect(c.get(2)).toBe(-1);\nexpect(c.get(1)).toBe('a');"
+      },
+      {
+        "name": "put on existing key updates and refreshes",
+        "code": "const c = new LRUCache(2);\nc.put(1, 'a'); c.put(2, 'b');\nc.put(1, 'A');\nc.put(3, 'c');\nexpect(c.get(1)).toBe('A');\nexpect(c.get(2)).toBe(-1);"
+      },
+      {
+        "name": "capacity 1",
+        "code": "const c = new LRUCache(1);\nc.put('x', 1); c.put('y', 2);\nexpect(c.get('x')).toBe(-1);\nexpect(c.get('y')).toBe(2);"
+      },
+      {
+        "name": "falsy values are stored",
+        "code": "const c = new LRUCache(2);\nc.put('zero', 0);\nexpect(c.get('zero')).toBe(0);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "You need O(1) lookup **and** an ordering by recency. A JavaScript `Map` gives you both: it remembers insertion order.",
+        "To mark a key as most recently used, delete it and set it again — it moves to the end. The first key in iteration order is the least recently used.",
+        "`get`: if present, delete + set and return. `put`: delete if present, set, and if `size > capacity` delete `map.keys().next().value`."
+      ],
+      "ar": [
+        "محتاج lookup بـ O(1) **و** ترتيب حسب آخر استخدام. الـ `Map` في JavaScript بتديك الاتنين: بتفتكر ترتيب الإضافة.",
+        "عشان تعلّم key إنه آخر واحد اتستخدم، امسحه وحطه تاني — بيروح لآخر الترتيب. وأول key في الترتيب هو اللي بقاله أطول وقت متستخدمش.",
+        "`get`: لو موجود، delete + set ورجّعه. `put`: امسحه لو موجود، اعمل set، ولو `size > capacity` امسح `map.keys().next().value`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`Map` iterates in insertion order, and `delete` + `set` moves a key to the end in O(1). So the front of the map is always the LRU entry and `keys().next()` finds it in O(1).",
+        "The textbook language-agnostic answer is a hash map + doubly linked list; be ready to sketch it, since some interviewers ask you not to rely on `Map` ordering.",
+        "Common bugs: forgetting that `get` refreshes recency, not refreshing on `put` of an existing key, evicting before inserting (off by one), and using `if (!value)` so `0` looks missing.",
+        "**Follow-up:** implement it with your own doubly linked list. **Follow-up:** add per-entry TTL, or make it LFU (least *frequently* used) — what data structures change?"
+      ],
+      "ar": [
+        "`Map` بتلف بترتيب الإضافة، و `delete` + `set` بيودّي الـ key للآخر بـ O(1). فأول الـ map دايماً هو الـ LRU، و `keys().next()` بتجيبه بـ O(1).",
+        "الإجابة الكلاسيكية اللي مش مرتبطة بلغة هي hash map + doubly linked list؛ خليك جاهز ترسمها، لأن فيه interviewers بيطلبوا متعتمدش على ترتيب الـ `Map`.",
+        "bugs مشهورة: إنك تنسى إن `get` بتحدّث الترتيب، أو متحدّثش الترتيب في `put` لـ key موجود، أو تطرد قبل ما تضيف (off by one)، أو تستخدم `if (!value)` فالـ `0` يبان كأنه مش موجود.",
+        "**سؤال متابعة:** اعملها بـ doubly linked list بتاعتك. **سؤال متابعة:** ضيف TTL لكل entry، أو خليها LFU (الأقل *تكراراً* في الاستخدام) — إيه الـ data structures اللي هتتغير؟"
+      ]
+    },
+    "complexity": {
+      "ar": "get/put بـ O(1) في المتوسط، والمساحة O(capacity)",
+      "en": "get/put O(1) average, space O(capacity)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "js-ch25",
+    "track": "js",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Algorithms",
+      "en": "Algorithms"
+    },
+    "title": {
+      "ar": "Two Sum في لفة واحدة",
+      "en": "Two Sum in one pass"
+    },
+    "prompt": {
+      "en": [
+        "Write `twoSum(nums, target)` that returns the indices `[i, j]` (with `i < j`) of the two numbers that add up to `target`, or `null` if there is no such pair. You may not use the same element twice. Each test has at most one valid answer.",
+        "- twoSum([2, 7, 11, 15], 9) → [0, 1]",
+        "- twoSum([3, 2, 4], 6) → [1, 2]",
+        "- twoSum([1, 2, 3], 7) → null",
+        "Aim for O(n) time."
+      ],
+      "ar": [
+        "اكتب `twoSum(nums, target)` اللي بترجّع الـ indices `[i, j]` (مع `i < j`) للرقمين اللي مجموعهم `target`، أو `null` لو مفيش. مينفعش تستخدم نفس العنصر مرتين. وكل test فيه إجابة صح واحدة بالكتير.",
+        "- twoSum([2, 7, 11, 15], 9) → [0, 1]",
+        "- twoSum([3, 2, 4], 6) → [1, 2]",
+        "- twoSum([1, 2, 3], 7) → null",
+        "حاول توصل لـ O(n)."
+      ]
+    },
+    "starter": "function twoSum(nums, target) {\n  // TODO\n}\n",
+    "solution": "function twoSum(nums, target) {\n  const seen = new Map(); // value -> index\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (seen.has(need)) return [seen.get(need), i];\n    seen.set(nums[i], i);\n  }\n  return null;\n}\n",
+    "tests": [
+      {
+        "name": "twoSum([2,7,11,15], 9) → [0,1]",
+        "code": "expect(twoSum([2, 7, 11, 15], 9)).toEqual([0, 1]);"
+      },
+      {
+        "name": "twoSum([3,2,4], 6) → [1,2]",
+        "code": "expect(twoSum([3, 2, 4], 6)).toEqual([1, 2]);"
+      },
+      {
+        "name": "duplicates: [3,3], 6 → [0,1]",
+        "code": "expect(twoSum([3, 3], 6)).toEqual([0, 1]);"
+      },
+      {
+        "name": "no pair → null",
+        "code": "expect(twoSum([1, 2, 3], 7)).toBeNull();\nexpect(twoSum([], 1)).toBeNull();"
+      },
+      {
+        "name": "negatives and zeros",
+        "code": "expect(twoSum([-3, 4, 3, 90], 0)).toEqual([0, 2]);\nexpect(twoSum([0, 4, 3, 0], 0)).toEqual([0, 3]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "For each number `x`, the partner you need is `target - x`. The question is how to find it fast.",
+        "Remember every number you've already passed, with its index, in a hash map.",
+        "One loop: compute `need = target - nums[i]`; if `need` is in the map return `[map.get(need), i]`, otherwise store `nums[i] → i`. Check **before** storing so you never pair an element with itself."
+      ],
+      "ar": [
+        "لكل رقم `x`، الشريك اللي محتاجه هو `target - x`. السؤال إزاي تلاقيه بسرعة.",
+        "افتكر كل رقم عدّيت عليه، ومعاه الـ index بتاعه، في hash map.",
+        "لفة واحدة: احسب `need = target - nums[i]`؛ لو `need` موجود في الـ map رجّع `[map.get(need), i]`، غير كده خزّن `nums[i] → i`. اتشيك **قبل** ما تخزن عشان متعملش زوج من العنصر ونفسه."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The map turns the inner search into an O(1) lookup, giving O(n) overall instead of the O(n²) double loop.",
+        "Checking before inserting handles duplicates (`[3, 3]`) correctly and prevents using the same element twice (`[3, 2, 4]` with target 6 must not return `[0, 0]`).",
+        "Using a plain object as the map works but mixes number keys into strings; `Map` is cleaner. Using `if (seen.get(need))` fails when the stored index is `0`.",
+        "**Follow-up:** if the array is sorted, solve it in O(1) extra space with two pointers. **Follow-up:** return all unique pairs, or solve 3Sum."
+      ],
+      "ar": [
+        "الـ map بتحوّل البحث الداخلي لـ lookup بـ O(1)، فالإجمالي O(n) بدل O(n²) بتاعة اللوبين جوه بعض.",
+        "إنك تشيك قبل ما تخزن بيحل الـ duplicates (`[3, 3]`) صح وبيمنع إنك تستخدم نفس العنصر مرتين (`[3, 2, 4]` مع target 6 مينفعش ترجع `[0, 0]`).",
+        "لو استخدمت object عادي كـ map هتشتغل بس الـ keys الرقمية بتتحول strings؛ الـ `Map` أنضف. واستخدام `if (seen.get(need))` بيبوظ لما الـ index المتخزن يكون `0`.",
+        "**سؤال متابعة:** لو الـ array مترتبة، حلها بـ O(1) مساحة زيادة بـ two pointers. **سؤال متابعة:** رجّع كل الأزواج المختلفة، أو حل 3Sum."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "js-ch26",
+    "track": "js",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Algorithms",
+      "en": "Algorithms"
+    },
+    "title": {
+      "ar": "مجموع الـ cart فيه كسر صغير غلط",
+      "en": "Cart total is off by a tiny fraction"
+    },
+    "prompt": {
+      "en": [
+        "`cartTotal(items)` takes `[{ price, qty }]` (prices in dollars with at most 2 decimals) and must return the exact total as a number, e.g. `0.3`, so it can be compared with the amount the payment provider charged.",
+        "Payments are being flagged as mismatched:",
+        "- cartTotal([{ price: 0.1, qty: 1 }, { price: 0.2, qty: 1 }]) → returns 0.30000000000000004 instead of 0.3",
+        "- cartTotal([{ price: 1.1, qty: 3 }]) → returns 3.3000000000000003 instead of 3.3",
+        "Find and fix the bug so totals are exact to the cent."
+      ],
+      "ar": [
+        "`cartTotal(items)` بتاخد `[{ price, qty }]` (الأسعار بالدولار وفيها رقمين عشريين بالكتير) ولازم ترجّع المجموع بالظبط كـ number، زي `0.3`، عشان يتقارن بالمبلغ اللي شركة الدفع سحبته.",
+        "عمليات الدفع بتتعلّم إنها مش متطابقة:",
+        "- cartTotal([{ price: 0.1, qty: 1 }, { price: 0.2, qty: 1 }]) → بترجّع 0.30000000000000004 بدل 0.3",
+        "- cartTotal([{ price: 1.1, qty: 3 }]) → بترجّع 3.3000000000000003 بدل 3.3",
+        "لاقي الـ bug وصلّحه عشان المجاميع تبقى مظبوطة لحد القرش."
+      ]
+    },
+    "starter": "function cartTotal(items) {\n  let total = 0;\n  for (const item of items) {\n    total += item.price * item.qty;\n  }\n  return total;\n}\n",
+    "solution": "function cartTotal(items) {\n  let cents = 0;\n  for (const item of items) {\n    cents += Math.round(item.price * 100) * item.qty; // fixed: do the math in integer cents\n  }\n  return cents / 100;\n}\n",
+    "tests": [
+      {
+        "name": "0.1 + 0.2 → 0.3",
+        "code": "expect(cartTotal([{ price: 0.1, qty: 1 }, { price: 0.2, qty: 1 }])).toBe(0.3);"
+      },
+      {
+        "name": "1.1 × 3 → 3.3",
+        "code": "expect(cartTotal([{ price: 1.1, qty: 3 }])).toBe(3.3);"
+      },
+      {
+        "name": "0.7 + 0.1 → 0.8",
+        "code": "expect(cartTotal([{ price: 0.7, qty: 1 }, { price: 0.1, qty: 1 }])).toBe(0.8);"
+      },
+      {
+        "name": "whole numbers",
+        "code": "expect(cartTotal([{ price: 5, qty: 2 }, { price: 3, qty: 1 }])).toBe(13);"
+      },
+      {
+        "name": "empty cart → 0",
+        "code": "expect(cartTotal([])).toBe(0);"
+      },
+      {
+        "name": "returns a number",
+        "code": "expect(typeof cartTotal([{ price: 0.1, qty: 3 }])).toBe('number');\nexpect(cartTotal([{ price: 0.1, qty: 3 }])).toBe(0.3);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The loop is fine — the problem is how `0.1` and `0.2` are stored in a JavaScript number.",
+        "Binary floating point can't represent most decimal fractions exactly, so small errors accumulate when you add them.",
+        "Convert each price to integer cents (`Math.round(price * 100)`), do all the arithmetic in integers, and divide by 100 once at the end."
+      ],
+      "ar": [
+        "اللوب سليم — المشكلة في إزاي `0.1` و `0.2` بيتخزنوا في الـ number بتاع JavaScript.",
+        "الـ binary floating point مش بيعرف يمثّل أغلب الكسور العشرية بالظبط، فبتتجمع أخطاء صغيرة لما تجمعهم.",
+        "حوّل كل سعر لـ cents صحيحة (`Math.round(price * 100)`)، واعمل كل الحسابات بأرقام صحيحة، واقسم على 100 مرة واحدة في الآخر."
+      ]
+    },
+    "explain": {
+      "en": [
+        "JavaScript numbers are IEEE-754 doubles. `0.1` is really `0.1000000000000000055…`, so `0.1 + 0.2` lands on `0.30000000000000004`. Integers up to 2^53 are exact, which is why working in cents fixes it.",
+        "`Math.round(price * 100)` absorbs the tiny representation error of each price (`1.1 * 100` is `110.00000000000001`) before summing.",
+        "`total.toFixed(2)` is a tempting fix but returns a **string** (`'0.30'`), which then breaks comparisons and further math. Rounding only the final sum hides the issue but can still drift on long carts.",
+        "**Follow-up:** how would you handle currencies with 0 or 3 decimal places, or percentages like tax? **Follow-up:** when would you store money as integer cents in the database, or use a decimal library / `BigInt`?"
+      ],
+      "ar": [
+        "الأرقام في JavaScript هي IEEE-754 doubles. الـ `0.1` في الحقيقة `0.1000000000000000055…`، فـ `0.1 + 0.2` بتطلع `0.30000000000000004`. والأرقام الصحيحة لحد 2^53 مظبوطة، وعشان كده الشغل بالـ cents بيحل المشكلة.",
+        "`Math.round(price * 100)` بيمتص الغلط الصغير في تمثيل كل سعر (`1.1 * 100` بتطلع `110.00000000000001`) قبل الجمع.",
+        "`total.toFixed(2)` حل مغري بس بيرجّع **string** (`'0.30'`)، وده بيبوظ المقارنات والحسابات اللي بعدها. وإنك تقرّب المجموع النهائي بس بيخبّي المشكلة بس ممكن يفضل يزحف مع carts طويلة.",
+        "**سؤال متابعة:** هتتعامل إزاي مع عملات فيها 0 أو 3 أرقام عشرية، أو نسب زي الضريبة؟ **سؤال متابعة:** امتى تخزن الفلوس كـ cents صحيحة في الـ database، أو تستخدم decimal library / `BigInt`؟"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(1)",
+      "en": "Time O(n), space O(1)"
+    },
+    "minutes": 6
+  }
+]

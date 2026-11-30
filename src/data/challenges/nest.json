@@ -1,0 +1,760 @@
+[
+  {
+    "id": "nest-ch01",
+    "track": "nest",
+    "kind": "code",
+    "level": "hard",
+    "lang": "ts",
+    "topic": {
+      "ar": "Dependency injection",
+      "en": "Dependency injection"
+    },
+    "title": {
+      "ar": "اعمل DI container صغير",
+      "en": "Build a tiny DI container"
+    },
+    "prompt": {
+      "ar": [
+        "قلب NestJS هو الـ IoC container: بتسجّل providers وهو بيبني الـ instances ويحقن الـ dependencies. اكتب class `Container` من غير decorators ولا reflect-metadata (الـ deps بتتكتب صريحة).",
+        "- `register(token: string, useClass, options?: { deps?: string[]; scope?: 'singleton' | 'transient' })`.",
+        "- `resolve<T>(token): T` → يبني `new useClass(...deps)` بعد ما يعمل resolve لكل dep بنفس الترتيب (recursively).",
+        "- `scope` الـ default هو `'singleton'`: instance واحدة بتتعمل أول مرة وبعد كده نفس الـ instance (وتتشارك بين كل اللي محتاجينها). `'transient'`: instance جديدة كل resolve.",
+        "- token مش متسجل (حتى لو dep) → `throw new Error('No provider for ' + token)`، مثلًا `No provider for Mailer`.",
+        "- dependency دائرية → `throw new Error('Circular dependency: A -> B -> A')` (المسار من أول token طلبناه)."
+      ],
+      "en": [
+        "The heart of NestJS is its IoC container: you register providers, it builds instances and injects dependencies. Write a class `Container` without decorators or reflect-metadata (deps are listed explicitly).",
+        "- `register(token: string, useClass, options?: { deps?: string[]; scope?: 'singleton' | 'transient' })`.",
+        "- `resolve<T>(token): T` → builds `new useClass(...deps)` after resolving each dep in order (recursively).",
+        "- Default `scope` is `'singleton'`: one instance created on first resolve and reused afterwards (shared by everyone who depends on it). `'transient'`: a new instance on every resolve.",
+        "- An unregistered token (even as a dep) → `throw new Error('No provider for ' + token)`, e.g. `No provider for Mailer`.",
+        "- A circular dependency → `throw new Error('Circular dependency: A -> B -> A')` (path starting from the first requested token)."
+      ]
+    },
+    "starter": "type Ctor<T = any> = new (...args: any[]) => T;\ntype Scope = 'singleton' | 'transient';\ninterface ProviderOptions {\n  deps?: string[];\n  scope?: Scope;\n}\n\nclass Container {\n  register(token: string, useClass: Ctor, options: ProviderOptions = {}): void {\n    // TODO\n  }\n\n  resolve<T = any>(token: string): T {\n    // TODO\n    return undefined as any;\n  }\n}\n",
+    "solution": "type Ctor<T = any> = new (...args: any[]) => T;\ntype Scope = 'singleton' | 'transient';\ninterface ProviderOptions {\n  deps?: string[];\n  scope?: Scope;\n}\ninterface Provider {\n  useClass: Ctor;\n  deps: string[];\n  scope: Scope;\n}\n\nclass Container {\n  private providers = new Map<string, Provider>();\n  private instances = new Map<string, unknown>();\n\n  register(token: string, useClass: Ctor, options: ProviderOptions = {}): void {\n    this.providers.set(token, { useClass, deps: options.deps ?? [], scope: options.scope ?? 'singleton' });\n  }\n\n  resolve<T = any>(token: string): T {\n    return this.build(token, []) as T;\n  }\n\n  private build(token: string, path: string[]): unknown {\n    if (path.includes(token)) {\n      throw new Error('Circular dependency: ' + [...path, token].join(' -> '));\n    }\n    const provider = this.providers.get(token);\n    if (!provider) throw new Error('No provider for ' + token);\n    if (provider.scope === 'singleton' && this.instances.has(token)) {\n      return this.instances.get(token);\n    }\n    const deps = provider.deps.map((dep) => this.build(dep, [...path, token]));\n    const instance = new provider.useClass(...deps);\n    if (provider.scope === 'singleton') this.instances.set(token, instance);\n    return instance;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "resolves a class without deps",
+        "code": "class Logger {}\nconst c = new Container();\nc.register('Logger', Logger);\nexpect(c.resolve('Logger')).toBeInstanceOf(Logger);"
+      },
+      {
+        "name": "injects deps in order (recursively)",
+        "code": "class Config { url = 'pg://db'; }\nclass Logger {}\nclass Db { constructor(config) { this.config = config; } }\nclass UsersRepo { constructor(db, logger) { this.db = db; this.logger = logger; } }\nconst c = new Container();\nc.register('Config', Config);\nc.register('Logger', Logger);\nc.register('Db', Db, { deps: ['Config'] });\nc.register('UsersRepo', UsersRepo, { deps: ['Db', 'Logger'] });\nconst repo = c.resolve('UsersRepo');\nexpect(repo.db.config.url).toBe('pg://db');\nexpect(repo.logger).toBeInstanceOf(Logger);"
+      },
+      {
+        "name": "singleton by default and shared between dependents",
+        "code": "class Logger {}\nclass A { constructor(l) { this.l = l; } }\nclass B { constructor(l) { this.l = l; } }\nconst c = new Container();\nc.register('Logger', Logger);\nc.register('A', A, { deps: ['Logger'] });\nc.register('B', B, { deps: ['Logger'] });\nexpect(c.resolve('A')).toBe(c.resolve('A'));\nexpect(c.resolve('A').l).toBe(c.resolve('B').l);"
+      },
+      {
+        "name": "transient → a new instance each time",
+        "code": "let created = 0;\nclass RequestCtx { constructor() { created++; } }\nconst c = new Container();\nc.register('RequestCtx', RequestCtx, { scope: 'transient' });\nexpect(c.resolve('RequestCtx')).not.toBe(c.resolve('RequestCtx'));\nexpect(created).toBe(2);"
+      },
+      {
+        "name": "unknown provider (also as a dep) throws",
+        "code": "class Users { constructor(m) {} }\nconst c = new Container();\nc.register('Users', Users, { deps: ['Mailer'] });\nexpect(() => c.resolve('Nope')).toThrow('No provider for Nope');\nexpect(() => c.resolve('Users')).toThrow('No provider for Mailer');"
+      },
+      {
+        "name": "circular dependency is detected with its path",
+        "code": "class A {}\nclass B {}\nclass C {}\nconst c = new Container();\nc.register('A', A, { deps: ['B'] });\nc.register('B', B, { deps: ['C'] });\nc.register('C', C, { deps: ['A'] });\nexpect(() => c.resolve('A')).toThrow('Circular dependency: A -> B -> C -> A');"
+      },
+      {
+        "name": "a diamond (shared dep) is not a cycle",
+        "code": "class D {}\nclass B { constructor(d) { this.d = d; } }\nclass C { constructor(d) { this.d = d; } }\nclass A { constructor(b, c) { this.b = b; this.c = c; } }\nconst c = new Container();\nc.register('D', D);\nc.register('B', B, { deps: ['D'] });\nc.register('C', C, { deps: ['D'] });\nc.register('A', A, { deps: ['B', 'C'] });\nconst a = c.resolve('A');\nexpect(a.b.d).toBe(a.c.d);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج Map للـ providers (الـ class والـ deps والـ scope) وMap تانية للـ singleton instances اللي اتبنت.",
+        "اعمل function داخلية `build(token, path)` بتعمل resolve للـ deps بـ recursion وبتباصي المسار اللي وصلت بيه.",
+        "لو الـ token موجود في `path` يبقى فيه cycle. ولو singleton ومتخزن رجّعه، غير كده ابنيه وخزّنه لو singleton."
+      ],
+      "en": [
+        "You need a Map of providers (class, deps, scope) and another Map of singleton instances already built.",
+        "Write an internal `build(token, path)` that resolves deps recursively and passes down the path it took.",
+        "If the token is already in `path`, it is a cycle. If it is a cached singleton return it; otherwise build it and cache it when singleton."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ container بيعمل حاجتين: يبني الـ graph بتاع الـ dependencies بـ recursion، ويدير الـ lifecycle (singleton vs transient). Nest بيعمل نفس الكلام بس بيقرا الـ deps من الـ constructor types عن طريق `emitDecoratorMetadata`.",
+        "اكتشاف الـ cycle بالـ `path` (اللي على الـ stack دلوقتي) مش بـ Set لكل اللي اتزار، عشان الـ diamond (A→B→D و A→C→D) مش cycle ومينفعش يترمي فيه error.",
+        "**الغلطة الشائعة:** إنك تعمل `new` في كل resolve فالـ singleton يبقى مش singleton، أو تتعامل مع الـ cycle بـ infinite recursion لحد `Maximum call stack size exceeded`.",
+        "في Nest الحل الرسمي للـ cycle هو `forwardRef(() => X)`، بس غالبًا الـ cycle علامة إن الـ design محتاج service تالتة.",
+        "**سؤال متابعة:** إيه الفرق بين `DEFAULT` و`REQUEST` و`TRANSIENT` scopes في Nest؟ وإيه اللي يحصل لـ singleton لو بيعتمد على provider نوعه REQUEST؟ (بيبقى request-scoped هو كمان — scope bubbling)."
+      ],
+      "en": [
+        "The container does two things: builds the dependency graph recursively and manages lifecycles (singleton vs transient). Nest does the same, but reads deps from constructor types via `emitDecoratorMetadata`.",
+        "Detect cycles with the current `path` (what is on the stack), not a global visited Set: a diamond (A→B→D and A→C→D) is not a cycle and must not throw.",
+        "**Common mistake:** calling `new` on every resolve so singletons are not singletons, or letting a cycle recurse until `Maximum call stack size exceeded`.",
+        "Nest's official escape hatch for cycles is `forwardRef(() => X)`, but a cycle usually signals that a third service should be extracted.",
+        "**Follow-up:** what are the `DEFAULT`, `REQUEST` and `TRANSIENT` scopes in Nest? What happens to a singleton that depends on a REQUEST-scoped provider? (it becomes request-scoped too — scope bubbling)."
+      ]
+    },
+    "complexity": {
+      "ar": "أول resolve الوقت O(V + E) لحجم الـ graph، وبعدها O(1) للـ singletons",
+      "en": "First resolve O(V + E) in graph size; O(1) for cached singletons afterwards"
+    },
+    "minutes": 28
+  },
+  {
+    "id": "nest-ch02",
+    "track": "nest",
+    "kind": "code",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Pipes",
+      "en": "Pipes"
+    },
+    "title": {
+      "ar": "ValidationPipe للـ DTO",
+      "en": "A ValidationPipe for DTOs"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `validate(dto, schema): string[]` بترجع array الـ errors (فاضية لو كله تمام)، و class `ValidationPipe` بتستخدمها، زي `class-validator` بس بـ schema عادي.",
+        "كل rule شكلها `{ type: 'string' | 'number' | 'boolean', required?, minLength?, maxLength?, min?, max?, pattern? }`. لف على الـ fields بترتيب الـ schema:",
+        "- القيمة `undefined` أو `null`: لو `required` → `'<field> is required'`، غير كده عدّي الـ field.",
+        "- النوع غلط (أو `NaN` لـ number) → `'<field> must be a <type>'` ومتكملش باقي الـ checks للـ field ده. خلي بالك: `'30'` مش number (مفيش auto-transform).",
+        "- بعدها بالترتيب: `'<field> must be at least <n> characters'`، `'<field> must be at most <n> characters'`، `'<field> must be >= <n>'`، `'<field> must be <= <n>'`، `'<field> has an invalid format'` (لو الـ `pattern` مش matching).",
+        "- في الآخر: أي field في الـ dto مش موجود في الـ schema → `'<field> should not exist'` (زي `forbidNonWhitelisted`، عشان محدش يبعت `isAdmin: true`).",
+        "- `new ValidationPipe(schema).transform(value)` → يرجّع `value` لو سليم، غير كده `throw new BadRequestException(errors)` (موجودة في الـ starter)."
+      ],
+      "en": [
+        "Write `validate(dto, schema): string[]` returning an array of errors (empty when valid) and a `ValidationPipe` class using it — like `class-validator`, but with a plain schema.",
+        "Each rule is `{ type: 'string' | 'number' | 'boolean', required?, minLength?, maxLength?, min?, max?, pattern? }`. Walk the fields in schema order:",
+        "- Value `undefined` or `null`: if `required` → `'<field> is required'`, otherwise skip the field.",
+        "- Wrong type (or `NaN` for number) → `'<field> must be a <type>'` and skip the remaining checks for that field. Note: `'30'` is not a number (no auto-transform).",
+        "- Then in order: `'<field> must be at least <n> characters'`, `'<field> must be at most <n> characters'`, `'<field> must be >= <n>'`, `'<field> must be <= <n>'`, `'<field> has an invalid format'` (when `pattern` does not match).",
+        "- Finally: any dto field not in the schema → `'<field> should not exist'` (like `forbidNonWhitelisted`, so nobody can send `isAdmin: true`).",
+        "- `new ValidationPipe(schema).transform(value)` → returns `value` when valid, otherwise `throw new BadRequestException(errors)` (provided in the starter)."
+      ]
+    },
+    "starter": "type Rule = {\n  type: 'string' | 'number' | 'boolean';\n  required?: boolean;\n  minLength?: number;\n  maxLength?: number;\n  min?: number;\n  max?: number;\n  pattern?: RegExp;\n};\ntype Schema = Record<string, Rule>;\n\nclass BadRequestException extends Error {\n  status = 400;\n  constructor(public errors: string[]) {\n    super('Bad Request');\n  }\n}\n\nfunction validate(dto: Record<string, unknown>, schema: Schema): string[] {\n  const errors: string[] = [];\n  // TODO\n  return errors;\n}\n\nclass ValidationPipe {\n  constructor(private schema: Schema) {}\n\n  transform(value: Record<string, unknown>) {\n    // TODO\n    return value;\n  }\n}\n",
+    "solution": "type Rule = {\n  type: 'string' | 'number' | 'boolean';\n  required?: boolean;\n  minLength?: number;\n  maxLength?: number;\n  min?: number;\n  max?: number;\n  pattern?: RegExp;\n};\ntype Schema = Record<string, Rule>;\n\nclass BadRequestException extends Error {\n  status = 400;\n  constructor(public errors: string[]) {\n    super('Bad Request');\n  }\n}\n\nfunction validate(dto: Record<string, unknown>, schema: Schema): string[] {\n  const errors: string[] = [];\n  for (const [field, rule] of Object.entries(schema)) {\n    const value = dto[field];\n    if (value === undefined || value === null) {\n      if (rule.required) errors.push(field + ' is required');\n      continue;\n    }\n    if (typeof value !== rule.type || (typeof value === 'number' && Number.isNaN(value))) {\n      errors.push(field + ' must be a ' + rule.type);\n      continue;\n    }\n    if (typeof value === 'string') {\n      if (rule.minLength !== undefined && value.length < rule.minLength) errors.push(field + ' must be at least ' + rule.minLength + ' characters');\n      if (rule.maxLength !== undefined && value.length > rule.maxLength) errors.push(field + ' must be at most ' + rule.maxLength + ' characters');\n    }\n    if (typeof value === 'number') {\n      if (rule.min !== undefined && value < rule.min) errors.push(field + ' must be >= ' + rule.min);\n      if (rule.max !== undefined && value > rule.max) errors.push(field + ' must be <= ' + rule.max);\n    }\n    if (rule.pattern && typeof value === 'string' && !rule.pattern.test(value)) {\n      errors.push(field + ' has an invalid format');\n    }\n  }\n  for (const field of Object.keys(dto)) {\n    if (!Object.prototype.hasOwnProperty.call(schema, field)) errors.push(field + ' should not exist');\n  }\n  return errors;\n}\n\nclass ValidationPipe {\n  constructor(private schema: Schema) {}\n\n  transform(value: Record<string, unknown>) {\n    const errors = validate(value, this.schema);\n    if (errors.length > 0) throw new BadRequestException(errors);\n    return value;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "valid dto → []",
+        "code": "const schema = { name: { type: 'string', required: true, minLength: 2 }, age: { type: 'number', min: 0 } };\nexpect(validate({ name: 'Mona', age: 30 }, schema)).toEqual([]);"
+      },
+      {
+        "name": "required vs optional missing fields",
+        "code": "const schema = { name: { type: 'string', required: true }, bio: { type: 'string' }, age: { type: 'number', required: true } };\nexpect(validate({ age: null }, schema)).toEqual(['name is required', 'age is required']);"
+      },
+      {
+        "name": "wrong type: '30' is not a number, NaN is not a number",
+        "code": "const schema = { age: { type: 'number', min: 0 }, active: { type: 'boolean' } };\nexpect(validate({ age: '30', active: 'yes' }, schema)).toEqual(['age must be a number', 'active must be a boolean']);\nexpect(validate({ age: NaN }, schema)).toEqual(['age must be a number']);"
+      },
+      {
+        "name": "string length and number range",
+        "code": "const schema = { name: { type: 'string', minLength: 2, maxLength: 5 }, age: { type: 'number', min: 0, max: 150 } };\nexpect(validate({ name: 'A', age: -1 }, schema)).toEqual(['name must be at least 2 characters', 'age must be >= 0']);\nexpect(validate({ name: 'Abdelrahman', age: 200 }, schema)).toEqual(['name must be at most 5 characters', 'age must be <= 150']);"
+      },
+      {
+        "name": "pattern mismatch",
+        "code": "const schema = { email: { type: 'string', required: true, pattern: /^[^@\\s]+@[^@\\s]+\\.[a-z]+$/ } };\nexpect(validate({ email: 'nope' }, schema)).toEqual(['email has an invalid format']);\nexpect(validate({ email: 'a@b.io' }, schema)).toEqual([]);"
+      },
+      {
+        "name": "unknown fields should not exist (whitelist)",
+        "code": "const schema = { name: { type: 'string', required: true } };\nexpect(validate({ name: 'Ali', isAdmin: true, role: 'root' }, schema)).toEqual(['isAdmin should not exist', 'role should not exist']);"
+      },
+      {
+        "name": "ValidationPipe returns the value or throws BadRequestException",
+        "code": "const pipe = new ValidationPipe({ name: { type: 'string', required: true } });\nconst ok = { name: 'Ali' };\nexpect(pipe.transform(ok)).toBe(ok);\nlet err;\ntry { pipe.transform({}); } catch (e) { err = e; }\nexpect(err).toBeInstanceOf(BadRequestException);\nexpect(err.errors).toEqual(['name is required']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "لف على `Object.entries(schema)`، ولكل field شوف الأول هل القيمة موجودة، بعدين النوع، بعدين باقي القواعد.",
+        "استخدم `continue` بعد error الـ required أو النوع عشان متطلعش errors ملهاش معنى (زي length لرقم). وخلي بالك إن `typeof NaN === 'number'`.",
+        "بعد الـ loop لف على `Object.keys(dto)` وأي key مش في الـ schema ضيف له `should not exist`. والـ pipe: لو `errors.length` → throw."
+      ],
+      "en": [
+        "Loop over `Object.entries(schema)`; for each field check presence first, then type, then the remaining rules.",
+        "Use `continue` after a required or type error so you do not emit meaningless errors (like length for a number). Remember `typeof NaN === 'number'`.",
+        "After the loop iterate `Object.keys(dto)` and flag any key missing from the schema. In the pipe: if `errors.length`, throw."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ pipe في Nest بيشتغل **قبل** الـ handler: يا إما يرجّع القيمة (ممكن متحوّلة) يا إما يرمي exception، فالـ controller بيستلم داتا موثوقة بس.",
+        "الترتيب مهم: presence ← type ← constraints. لو قيمة نوعها غلط مفيش معنى تقيس طولها، وده بيخلي رسايل الـ errors مفهومة للـ frontend.",
+        "**نقطة security:** الـ whitelist (`should not exist`) بيمنع الـ mass assignment: من غيره يوزر ممكن يبعت `isAdmin: true` والـ service تعمل spread للـ dto في الـ DB.",
+        "**الغلطة الشائعة:** `if (!value)` للـ required، فـ `0` و`''` و`false` يتحسبوا ناقصين. أو تفتكر إن `'30'` هيبقى number لوحده (في Nest ده محتاج `transform: true`).",
+        "**سؤال متابعة:** إيه الفرق بين `whitelist: true` و`forbidNonWhitelisted: true`؟ وإزاي تعمل validation لـ nested objects وarrays؟"
+      ],
+      "en": [
+        "A Nest pipe runs **before** the handler: it either returns the (possibly transformed) value or throws, so the controller only ever receives trusted data.",
+        "Order matters: presence → type → constraints. Measuring the length of a wrongly typed value makes no sense, and this keeps error messages useful to the frontend.",
+        "**Security point:** the whitelist (`should not exist`) prevents mass assignment; without it a user can send `isAdmin: true` and a service that spreads the dto into the DB will store it.",
+        "**Common mistake:** `if (!value)` for required, which treats `0`, `''` and `false` as missing; or assuming `'30'` becomes a number by itself (in Nest that needs `transform: true`).",
+        "**Follow-up:** what is the difference between `whitelist: true` and `forbidNonWhitelisted: true`? How do you validate nested objects and arrays?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(f) لعدد الـ fields (زائد تكلفة الـ regex)، والمساحة O(f)",
+      "en": "Time O(f) in the number of fields (plus regex cost), space O(f)"
+    },
+    "minutes": 18
+  },
+  {
+    "id": "nest-ch03",
+    "track": "nest",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Guards",
+      "en": "Guards"
+    },
+    "title": {
+      "ar": "RolesGuard",
+      "en": "RolesGuard"
+    },
+    "prompt": {
+      "ar": [
+        "الـ guard في Nest بيقرر الـ request يعدي للـ handler ولا لأ. اكتب class `RolesGuard` فيها `canActivate(ctx): boolean`.",
+        "- `ctx` شكله `{ user?: { id: number; roles?: string[] }, requiredRoles?: string[] }` (في Nest الـ roles بتيجي من metadata بـ `Reflector`).",
+        "- مفيش `requiredRoles` أو array فاضية → route عام → `true` حتى من غير user.",
+        "- فيه roles مطلوبة ومفيش `user` → `false`. والـ user من غير `roles` → `false` (من غير crash).",
+        "- `new RolesGuard()` (الـ default `mode: 'any'`) → `true` لو اليوزر عنده **أي** role من المطلوب.",
+        "- `new RolesGuard({ mode: 'all' })` → لازم يكون عنده **كل** الـ roles المطلوبة.",
+        "- مثال: user roles `['editor']` و required `['admin', 'editor']` → `true` في any و`false` في all."
+      ],
+      "en": [
+        "A Nest guard decides whether a request may reach the handler. Write a class `RolesGuard` with `canActivate(ctx): boolean`.",
+        "- `ctx` is `{ user?: { id: number; roles?: string[] }, requiredRoles?: string[] }` (in Nest the roles come from metadata via `Reflector`).",
+        "- No `requiredRoles` or an empty array → public route → `true` even without a user.",
+        "- Roles required but no `user` → `false`. A user without `roles` → `false` (without crashing).",
+        "- `new RolesGuard()` (default `mode: 'any'`) → `true` if the user has **any** of the required roles.",
+        "- `new RolesGuard({ mode: 'all' })` → the user must have **every** required role.",
+        "- Example: user roles `['editor']`, required `['admin', 'editor']` → `true` in any mode, `false` in all mode."
+      ]
+    },
+    "starter": "interface User {\n  id: number;\n  roles?: string[];\n}\ninterface GuardContext {\n  user?: User;\n  requiredRoles?: string[];\n}\n\nclass RolesGuard {\n  constructor(private options: { mode?: 'any' | 'all' } = {}) {}\n\n  canActivate(ctx: GuardContext): boolean {\n    // TODO\n    return true;\n  }\n}\n",
+    "solution": "interface User {\n  id: number;\n  roles?: string[];\n}\ninterface GuardContext {\n  user?: User;\n  requiredRoles?: string[];\n}\n\nclass RolesGuard {\n  constructor(private options: { mode?: 'any' | 'all' } = {}) {}\n\n  canActivate(ctx: GuardContext): boolean {\n    const required = ctx.requiredRoles ?? [];\n    if (required.length === 0) return true;\n    const roles = ctx.user?.roles;\n    if (!roles) return false;\n    return this.options.mode === 'all'\n      ? required.every((r) => roles.includes(r))\n      : required.some((r) => roles.includes(r));\n  }\n}\n",
+    "tests": [
+      {
+        "name": "no required roles → public route",
+        "code": "const g = new RolesGuard();\nexpect(g.canActivate({})).toBe(true);\nexpect(g.canActivate({ requiredRoles: [] })).toBe(true);"
+      },
+      {
+        "name": "roles required but no user → false",
+        "code": "expect(new RolesGuard().canActivate({ requiredRoles: ['admin'] })).toBe(false);"
+      },
+      {
+        "name": "user has one of the roles → true",
+        "code": "const ctx = { user: { id: 1, roles: ['editor'] }, requiredRoles: ['admin', 'editor'] };\nexpect(new RolesGuard().canActivate(ctx)).toBe(true);"
+      },
+      {
+        "name": "user has none of the roles → false",
+        "code": "const ctx = { user: { id: 1, roles: ['viewer'] }, requiredRoles: ['admin'] };\nexpect(new RolesGuard().canActivate(ctx)).toBe(false);"
+      },
+      {
+        "name": "user without roles → false (no crash)",
+        "code": "expect(new RolesGuard().canActivate({ user: { id: 2 }, requiredRoles: ['admin'] })).toBe(false);"
+      },
+      {
+        "name": "mode 'all' requires every role",
+        "code": "const g = new RolesGuard({ mode: 'all' });\nexpect(g.canActivate({ user: { id: 1, roles: ['editor'] }, requiredRoles: ['admin', 'editor'] })).toBe(false);\nexpect(g.canActivate({ user: { id: 1, roles: ['admin', 'editor', 'x'] }, requiredRoles: ['admin', 'editor'] })).toBe(true);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بالحالات السهلة: مفيش roles مطلوبة → true، مفيش user أو roles → false.",
+        "خلي بالك إن `ctx.user` ممكن يكون undefined و`roles` ممكن تكون undefined، فاستخدم `?.` و`??`.",
+        "في any استخدم `required.some(r => roles.includes(r))`، وفي all استخدم `every`."
+      ],
+      "en": [
+        "Start with the easy cases: no required roles → true; no user or roles → false.",
+        "`ctx.user` and `roles` may be undefined, so use `?.` and `??`.",
+        "For any use `required.some(r => roles.includes(r))`; for all use `every`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ guard بيرجّع boolean (أو Promise/Observable منه)، ولو `false` Nest بيرمي `ForbiddenException` (403) تلقائيًا.",
+        "ترتيب الـ checks مهم: الـ route العام يعدي قبل ما تدور على user، وإلا الـ endpoints العامة هتحتاج login.",
+        "**الغلطة الشائعة:** `ctx.user.roles.includes(...)` على طول، فأول request من غير user يعمل 500 بدل 403. أو الخلط بين any وall.",
+        "الانترفيور عايز يشوف إنك فاهم ترتيب التنفيذ في Nest: middleware ← guards ← interceptors (before) ← pipes ← handler ← interceptors (after) ← exception filters.",
+        "**سؤال متابعة:** إيه الفرق بين authentication guard (مين انت؟) وauthorization guard (مسموحلك؟)، وليه بيترتبوا بالشكل ده؟ وإزاي تعمل `@Public()` decorator يعدّي الـ global guard؟"
+      ],
+      "en": [
+        "A guard returns a boolean (or a Promise/Observable of one); on `false` Nest throws `ForbiddenException` (403) automatically.",
+        "Check order matters: public routes pass before looking for a user, otherwise public endpoints would require login.",
+        "**Common mistake:** `ctx.user.roles.includes(...)` directly, so the first anonymous request returns 500 instead of 403; or mixing up any/all.",
+        "The interviewer wants to see you know Nest's execution order: middleware → guards → interceptors (before) → pipes → handler → interceptors (after) → exception filters.",
+        "**Follow-up:** authentication guard (who are you?) vs authorization guard (are you allowed?) — why that order? How would you build a `@Public()` decorator that bypasses a global guard?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(r · u) لعدد الـ roles المطلوبة وroles اليوزر (أو O(r + u) بـ Set)",
+      "en": "Time O(r · u) for required vs user roles (O(r + u) with a Set)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "nest-ch04",
+    "track": "nest",
+    "kind": "code",
+    "level": "hard",
+    "lang": "ts",
+    "topic": {
+      "ar": "Interceptors",
+      "en": "Interceptors"
+    },
+    "title": {
+      "ar": "Interceptor pipeline",
+      "en": "Interceptor pipeline"
+    },
+    "prompt": {
+      "ar": [
+        "الـ interceptors في Nest بتلف حوالين الـ handler (onion): تعمل حاجة قبل، تنادي `next.handle()`، وتعدّل النتيجة بعد. هنعمل نسخة بـ Promises بدل RxJS.",
+        "- `interface Interceptor { intercept(ctx, next: { handle(): Promise<unknown> }): Promise<unknown> }`",
+        "- `runPipeline(interceptors, ctx, handler)` → بترجّع Promise. أول interceptor هو الأبعد (outermost). `next.handle()` بتشغّل اللي جوّاه، وفي الآخر `handler(ctx)`.",
+        "- الـ handler ممكن يرجّع قيمة عادية أو Promise أو يعمل throw sync → لازم كلهم يتحوّلوا لـ Promise (الـ throw يبقى rejection).",
+        "- interceptor ممكن **ميناديش** `next.handle()` (cache) أو يناديها **أكتر من مرة** (retry)، وكل نداء يشغّل الجزء اللي جوه من جديد.",
+        "- اكتب كمان `TransformInterceptor` اللي بتلف النتيجة في `{ data: result }`، و`TimeoutInterceptor(ms)` اللي بتعمل reject بـ `Error('Request Timeout')` لو الجزء اللي جوه أخد أكتر من `ms`."
+      ],
+      "en": [
+        "Nest interceptors wrap the handler (onion style): do something before, call `next.handle()`, and transform the result after. We will build a Promise-based version instead of RxJS.",
+        "- `interface Interceptor { intercept(ctx, next: { handle(): Promise<unknown> }): Promise<unknown> }`",
+        "- `runPipeline(interceptors, ctx, handler)` → returns a Promise. The first interceptor is the outermost. `next.handle()` runs the inner layers and finally `handler(ctx)`.",
+        "- The handler may return a plain value, a Promise, or throw synchronously → all must become a Promise (a throw becomes a rejection).",
+        "- An interceptor may **not** call `next.handle()` (caching) or call it **more than once** (retry); every call runs the inner part again.",
+        "- Also write `TransformInterceptor`, which wraps the result as `{ data: result }`, and `TimeoutInterceptor(ms)`, which rejects with `Error('Request Timeout')` if the inner part takes longer than `ms`."
+      ]
+    },
+    "starter": "type Ctx = Record<string, unknown>;\ninterface CallHandler {\n  handle(): Promise<unknown>;\n}\ninterface Interceptor {\n  intercept(ctx: Ctx, next: CallHandler): Promise<unknown>;\n}\n\nfunction runPipeline(interceptors: Interceptor[], ctx: Ctx, handler: (ctx: Ctx) => unknown): Promise<unknown> {\n  // TODO: chain the interceptors around the handler\n  return Promise.resolve(handler(ctx));\n}\n\nclass TransformInterceptor implements Interceptor {\n  intercept(ctx: Ctx, next: CallHandler): Promise<unknown> {\n    // TODO: wrap the result in { data }\n    return next.handle();\n  }\n}\n\nclass TimeoutInterceptor implements Interceptor {\n  constructor(private ms: number) {}\n\n  intercept(ctx: Ctx, next: CallHandler): Promise<unknown> {\n    // TODO: reject with Error('Request Timeout') after this.ms\n    return next.handle();\n  }\n}\n",
+    "solution": "type Ctx = Record<string, unknown>;\ninterface CallHandler {\n  handle(): Promise<unknown>;\n}\ninterface Interceptor {\n  intercept(ctx: Ctx, next: CallHandler): Promise<unknown>;\n}\n\nfunction runPipeline(interceptors: Interceptor[], ctx: Ctx, handler: (ctx: Ctx) => unknown): Promise<unknown> {\n  const call = (i: number): Promise<unknown> =>\n    new Promise((resolve) => {\n      if (i === interceptors.length) resolve(handler(ctx));\n      else resolve(interceptors[i].intercept(ctx, { handle: () => call(i + 1) }));\n    });\n  return call(0);\n}\n\nclass TransformInterceptor implements Interceptor {\n  async intercept(ctx: Ctx, next: CallHandler): Promise<unknown> {\n    return { data: await next.handle() };\n  }\n}\n\nclass TimeoutInterceptor implements Interceptor {\n  constructor(private ms: number) {}\n\n  intercept(ctx: Ctx, next: CallHandler): Promise<unknown> {\n    let timer: ReturnType<typeof setTimeout> | undefined;\n    const timeout = new Promise((_, reject) => {\n      timer = setTimeout(() => reject(new Error('Request Timeout')), this.ms);\n    });\n    return Promise.race([next.handle(), timeout]).finally(() => clearTimeout(timer));\n  }\n}\n",
+    "tests": [
+      {
+        "name": "no interceptors → handler result as a Promise",
+        "code": "const p = runPipeline([], {}, () => 42);\nexpect(p).toBeInstanceOf(Promise);\nexpect(await p).toBe(42);"
+      },
+      {
+        "name": "onion order: first interceptor is outermost",
+        "code": "const log = [];\nconst named = (n) => ({ async intercept(ctx, next) { log.push(n + ' before'); const r = await next.handle(); log.push(n + ' after'); return r; } });\nawait runPipeline([named('A'), named('B')], {}, () => { log.push('handler'); return 1; });\nexpect(log).toEqual(['A before', 'B before', 'handler', 'B after', 'A after']);"
+      },
+      {
+        "name": "TransformInterceptor wraps the result in { data }",
+        "code": "const r = await runPipeline([new TransformInterceptor()], {}, async () => ({ id: 1 }));\nexpect(r).toEqual({ data: { id: 1 } });"
+      },
+      {
+        "name": "a cache interceptor can short-circuit the handler",
+        "code": "let calls = 0;\nconst cache = { intercept: async (ctx, next) => (ctx.url === '/cached' ? 'from cache' : next.handle()) };\nexpect(await runPipeline([cache], { url: '/cached' }, () => { calls++; return 'fresh'; })).toBe('from cache');\nexpect(calls).toBe(0);\nexpect(await runPipeline([cache], { url: '/x' }, () => { calls++; return 'fresh'; })).toBe('fresh');"
+      },
+      {
+        "name": "calling next.handle() again re-runs the inner chain (retry)",
+        "code": "let calls = 0;\nconst retryOnce = { async intercept(ctx, next) { try { return await next.handle(); } catch { return next.handle(); } } };\nconst r = await runPipeline([retryOnce, new TransformInterceptor()], {}, () => { calls++; if (calls === 1) throw new Error('flaky'); return 'ok'; });\nexpect(r).toEqual({ data: 'ok' });\nexpect(calls).toBe(2);"
+      },
+      {
+        "name": "a sync throw in the handler becomes a rejection",
+        "code": "let p;\nexpect(() => { p = runPipeline([new TransformInterceptor()], {}, () => { throw new Error('handler failed'); }); }).not.toThrow();\nawait expect(p).rejects.toThrow('handler failed');"
+      },
+      {
+        "name": "TimeoutInterceptor rejects slow handlers only",
+        "code": "await expect(runPipeline([new TimeoutInterceptor(20)], {}, () => sleep(120).then(() => 'late'))).rejects.toThrow('Request Timeout');\nawait expect(runPipeline([new TimeoutInterceptor(100)], {}, async () => 'fast')).resolves.toBe('fast');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فكّر فيها recursion: الـ layer رقم `i` هي interceptor بياخد `next` بيشغّل layer رقم `i + 1`، والـ layer الأخيرة هي الـ handler.",
+        "`next` لازم يكون function بتبني الـ Promise **وقت النداء** (`handle: () => call(i + 1)`) مش Promise جاهزة، عشان الـ retry يشغّل من جديد والـ cache ميشغّلش خالص.",
+        "لف كل layer في `new Promise(resolve => resolve(...))` عشان الـ sync throw يبقى rejection. والـ timeout: `Promise.race` مع Promise بتعمل reject بعد `ms`، وامسح الـ timer في `finally`."
+      ],
+      "en": [
+        "Think recursively: layer `i` is an interceptor whose `next` runs layer `i + 1`; the last layer is the handler.",
+        "`next` must be a function that creates the Promise **when called** (`handle: () => call(i + 1)`), not a ready Promise, so retry re-runs and caching runs nothing.",
+        "Wrap each layer in `new Promise(resolve => resolve(...))` so a sync throw becomes a rejection. For the timeout: `Promise.race` against a Promise that rejects after `ms`, clearing the timer in `finally`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ pipeline ده نفس فكرة الـ onion في Koa وفي Nest: كل layer عندها `next` بتمثل كل اللي جوّاها، فتقدر تشتغل قبل وبعد وتغيّر النتيجة أو الـ error.",
+        "الـ laziness هي أهم نقطة: في Nest `next.handle()` بترجع Observable بارد (cold)، فالـ handler مش بيتنفّذ غير لما حد يعمل subscribe. ده اللي بيخلي `retry()` و`cache` ممكنين.",
+        "**الغلطة الشائعة:** تنادي الـ handler الأول وبعدين تعدّي النتيجة على الـ interceptors، فمفيش 'before' حقيقي ولا retry ولا short-circuit. أو تنسى `clearTimeout` فيفضل timer معلق بعد كل request.",
+        "خلي بالك إن الـ timeout مش بيلغي الشغل اللي جوه، بس بيرد بدري. الإلغاء الحقيقي محتاج `AbortController` أو `takeUntil` في RxJS.",
+        "**سؤال متابعة:** إمتى تستخدم interceptor بدل middleware أو exception filter؟ (interceptor عنده access للنتيجة وللـ ExecutionContext؛ مثال: logging للـ latency، caching، تحويل الـ response)."
+      ],
+      "en": [
+        "This pipeline is the same onion idea as Koa and Nest: each layer has a `next` representing everything inside it, so it can run before/after and transform the result or error.",
+        "Laziness is the key point: in Nest `next.handle()` returns a cold Observable, so the handler only runs on subscribe. That is what makes `retry()` and caching possible.",
+        "**Common mistake:** calling the handler first and then passing the result through the interceptors — no real 'before', no retry, no short-circuit. Or forgetting `clearTimeout`, leaving a dangling timer per request.",
+        "Note that the timeout does not cancel the inner work, it just responds early; real cancellation needs an `AbortController` or `takeUntil` in RxJS.",
+        "**Follow-up:** when would you use an interceptor rather than middleware or an exception filter? (interceptors see the result and the ExecutionContext; e.g. latency logging, caching, response mapping)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(k) لعدد الـ interceptors لكل request، والمساحة O(k) للـ call chain",
+      "en": "O(k) per request in the number of interceptors, O(k) space for the chain"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "nest-ch05",
+    "track": "nest",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Exceptions",
+      "en": "Exceptions"
+    },
+    "title": {
+      "ar": "HTTP exceptions و exception filter",
+      "en": "HTTP exceptions and an exception filter"
+    },
+    "prompt": {
+      "ar": [
+        "الـ starter فيه `HttpException(message, status)`. كمّل:",
+        "- `NotFoundException(message = 'Not Found')` → status `404`، و`BadRequestException(message = 'Bad Request')` → status `400`. الاتنين `extends HttpException`.",
+        "- `toResponse(err: unknown, path: string)` → الـ body اللي هيترجع للـ client: `{ statusCode, message, path }`.",
+        "- لو `err` هو `HttpException` (أو subclass) → استخدم الـ status والـ message بتوعه.",
+        "- أي حاجة تانية (Error عادي، string، أي حاجة اترمت) → `statusCode: 500` و`message: 'Internal server error'`. **ممنوع** تسرّب رسالة الـ error الأصلية (ممكن يكون فيها SQL أو أسرار).",
+        "- `toResponse(new NotFoundException('User 7 not found'), '/users/7')` → `{ statusCode: 404, message: 'User 7 not found', path: '/users/7' }`"
+      ],
+      "en": [
+        "The starter provides `HttpException(message, status)`. Complete:",
+        "- `NotFoundException(message = 'Not Found')` → status `404`, and `BadRequestException(message = 'Bad Request')` → status `400`. Both `extends HttpException`.",
+        "- `toResponse(err: unknown, path: string)` → the body sent to the client: `{ statusCode, message, path }`.",
+        "- If `err` is an `HttpException` (or subclass) → use its status and message.",
+        "- Anything else (a plain Error, a string, whatever was thrown) → `statusCode: 500` and `message: 'Internal server error'`. You must **not** leak the original message (it may contain SQL or secrets).",
+        "- `toResponse(new NotFoundException('User 7 not found'), '/users/7')` → `{ statusCode: 404, message: 'User 7 not found', path: '/users/7' }`"
+      ]
+    },
+    "starter": "class HttpException extends Error {\n  constructor(message: string, public status: number) {\n    super(message);\n    this.name = new.target.name;\n  }\n}\n\nclass NotFoundException extends HttpException {\n  // TODO: default message 'Not Found', status 404\n}\n\nclass BadRequestException extends HttpException {\n  // TODO: default message 'Bad Request', status 400\n}\n\ninterface ErrorBody {\n  statusCode: number;\n  message: string;\n  path: string;\n}\n\nfunction toResponse(err: unknown, path: string): ErrorBody {\n  // TODO\n  return { statusCode: 0, message: '', path };\n}\n",
+    "solution": "class HttpException extends Error {\n  constructor(message: string, public status: number) {\n    super(message);\n    this.name = new.target.name;\n  }\n}\n\nclass NotFoundException extends HttpException {\n  constructor(message = 'Not Found') {\n    super(message, 404);\n  }\n}\n\nclass BadRequestException extends HttpException {\n  constructor(message = 'Bad Request') {\n    super(message, 400);\n  }\n}\n\ninterface ErrorBody {\n  statusCode: number;\n  message: string;\n  path: string;\n}\n\nfunction toResponse(err: unknown, path: string): ErrorBody {\n  if (err instanceof HttpException) {\n    return { statusCode: err.status, message: err.message, path };\n  }\n  return { statusCode: 500, message: 'Internal server error', path };\n}\n",
+    "tests": [
+      {
+        "name": "NotFoundException → 404 with its message",
+        "code": "expect(toResponse(new NotFoundException('User 7 not found'), '/users/7')).toEqual({ statusCode: 404, message: 'User 7 not found', path: '/users/7' });"
+      },
+      {
+        "name": "default messages",
+        "code": "expect(new NotFoundException().message).toBe('Not Found');\nexpect(new NotFoundException().status).toBe(404);\nexpect(toResponse(new BadRequestException(), '/x')).toEqual({ statusCode: 400, message: 'Bad Request', path: '/x' });"
+      },
+      {
+        "name": "subclasses are HttpException and Error",
+        "code": "const e = new BadRequestException('bad id');\nexpect(e).toBeInstanceOf(HttpException);\nexpect(e).toBeInstanceOf(Error);\nexpect(e.name).toBe('BadRequestException');"
+      },
+      {
+        "name": "custom HttpException status is kept",
+        "code": "expect(toResponse(new HttpException(\"I'm a teapot\", 418), '/tea')).toEqual({ statusCode: 418, message: \"I'm a teapot\", path: '/tea' });"
+      },
+      {
+        "name": "unknown Error → 500 without leaking its message",
+        "code": "const r = toResponse(new Error('relation \"users\" does not exist: SELECT * FROM users'), '/users');\nexpect(r).toEqual({ statusCode: 500, message: 'Internal server error', path: '/users' });"
+      },
+      {
+        "name": "non-Error throw values → 500",
+        "code": "expect(toResponse('oops', '/a').statusCode).toBe(500);\nexpect(toResponse(undefined, '/a').statusCode).toBe(500);\nexpect(toResponse({ status: 404, message: 'fake' }, '/a').statusCode).toBe(500);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ subclasses محتاجة constructor بـ default parameter بينادي `super(message, status)`.",
+        "في `toResponse` استخدم `instanceof HttpException`، ده بيمسك أي subclass كمان.",
+        "أي حاجة مش HttpException رجّع لها 500 برسالة ثابتة. متعتمدش على إن الـ object فيه `status` (ممكن يكون object مزيف)."
+      ],
+      "en": [
+        "The subclasses need a constructor with a default parameter that calls `super(message, status)`.",
+        "In `toResponse` use `instanceof HttpException`; it also matches every subclass.",
+        "Anything that is not an HttpException gets a 500 with a fixed message. Do not trust an object just because it has a `status` field."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده بالظبط اللي بيعمله الـ built-in exception filter في Nest: `HttpException` بيترجم لـ status ورسالة، وأي حاجة تانية بتبقى 500 `Internal server error`.",
+        "الفصل ده مهم للـ security: الـ errors المتوقعة (404, 400) رسايلها مكتوبة للـ client، أما الـ unexpected errors فرسالتها للـ logs بس.",
+        "**الغلطة الشائعة:** `message: err.message` لأي error، فتطلّع stack أو SQL أو paths للـ client. أو تعمل check بـ `err.status` (duck typing) فأي object فيه status يعدّي.",
+        "`new.target.name` بيخلي الـ `name` يبقى اسم الـ subclass الحقيقية من غير ما تكتبه في كل class.",
+        "**سؤال متابعة:** إزاي تعمل custom `ExceptionFilter` بـ `@Catch(QueryFailedError)` يحوّل unique-constraint error لـ 409 Conflict؟ وفين تعمل log للـ 500s؟"
+      ],
+      "en": [
+        "This is exactly what Nest's built-in exception filter does: an `HttpException` maps to its status and message, anything else becomes 500 `Internal server error`.",
+        "The split matters for security: expected errors (404, 400) carry client-facing messages, unexpected errors belong in the logs only.",
+        "**Common mistake:** `message: err.message` for every error, leaking stacks, SQL or file paths to the client; or duck-typing on `err.status`, which lets any object through.",
+        "`new.target.name` makes `name` the real subclass name without repeating it in every class.",
+        "**Follow-up:** how would you write a custom `ExceptionFilter` with `@Catch(QueryFailedError)` that maps a unique-constraint error to 409 Conflict? Where do you log the 500s?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1)",
+      "en": "O(1)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "nest-ch06",
+    "track": "nest",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Services",
+      "en": "Services"
+    },
+    "title": {
+      "ar": "UsersService بـ in-memory repository",
+      "en": "UsersService with an in-memory repository"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `UsersService` زي اللي `nest g service users` بيطلّعها، بس بتخزّن في array في الـ memory. `NotFoundException` موجودة في الـ starter.",
+        "- `create(dto: { name, email }): User` → يدي `id` بيزيد من `1` (1, 2, 3…) ويرجّع اليوزر. الـ ids **متتعادش** حتى بعد الحذف.",
+        "- `findAll(): User[]` → يرجّع **نسخة** من الـ array (لو حد عمل push فيها، الـ service متتأثرش).",
+        "- `findOne(id): User` → لو مش موجود `throw new NotFoundException('User #' + id + ' not found')`.",
+        "- `update(id, dto: Partial<{ name, email }>): User` → يحدّث الـ fields الموجودة بس. أي field قيمته `undefined` يتجاهل، و`id` عمره ما يتغير.",
+        "- `remove(id): void` → يحذف، ولو مش موجود يرمي `NotFoundException`.",
+        "- كل instance من الـ service ليها الداتا بتاعتها."
+      ],
+      "en": [
+        "Write a `UsersService` like the one `nest g service users` scaffolds, storing data in an in-memory array. `NotFoundException` is in the starter.",
+        "- `create(dto: { name, email }): User` → assigns an incrementing `id` starting at `1` (1, 2, 3…) and returns the user. Ids are **never reused**, even after deletion.",
+        "- `findAll(): User[]` → returns a **copy** of the array (pushing into it must not affect the service).",
+        "- `findOne(id): User` → if missing, `throw new NotFoundException('User #' + id + ' not found')`.",
+        "- `update(id, dto: Partial<{ name, email }>): User` → updates only the provided fields. Fields that are `undefined` are ignored and `id` never changes.",
+        "- `remove(id): void` → deletes; throws `NotFoundException` if missing.",
+        "- Each service instance has its own data."
+      ]
+    },
+    "starter": "class NotFoundException extends Error {\n  status = 404;\n}\n\ninterface User {\n  id: number;\n  name: string;\n  email: string;\n}\ntype CreateUserDto = Omit<User, 'id'>;\ntype UpdateUserDto = Partial<CreateUserDto>;\n\nclass UsersService {\n  create(dto: CreateUserDto): User {\n    // TODO\n    return { id: 0, ...dto };\n  }\n\n  findAll(): User[] {\n    // TODO\n    return [];\n  }\n\n  findOne(id: number): User {\n    // TODO\n    throw new Error('not implemented');\n  }\n\n  update(id: number, dto: UpdateUserDto): User {\n    // TODO\n    throw new Error('not implemented');\n  }\n\n  remove(id: number): void {\n    // TODO\n  }\n}\n",
+    "solution": "class NotFoundException extends Error {\n  status = 404;\n}\n\ninterface User {\n  id: number;\n  name: string;\n  email: string;\n}\ntype CreateUserDto = Omit<User, 'id'>;\ntype UpdateUserDto = Partial<CreateUserDto>;\n\nclass UsersService {\n  private users: User[] = [];\n  private nextId = 1;\n\n  create(dto: CreateUserDto): User {\n    const user: User = { id: this.nextId++, name: dto.name, email: dto.email };\n    this.users.push(user);\n    return user;\n  }\n\n  findAll(): User[] {\n    return [...this.users];\n  }\n\n  findOne(id: number): User {\n    const user = this.users.find((u) => u.id === id);\n    if (!user) throw new NotFoundException('User #' + id + ' not found');\n    return user;\n  }\n\n  update(id: number, dto: UpdateUserDto): User {\n    const user = this.findOne(id);\n    if (dto.name !== undefined) user.name = dto.name;\n    if (dto.email !== undefined) user.email = dto.email;\n    return user;\n  }\n\n  remove(id: number): void {\n    const user = this.findOne(id);\n    this.users.splice(this.users.indexOf(user), 1);\n  }\n}\n",
+    "tests": [
+      {
+        "name": "create assigns incrementing ids",
+        "code": "const s = new UsersService();\nexpect(s.create({ name: 'Ali', email: 'ali@x.io' })).toEqual({ id: 1, name: 'Ali', email: 'ali@x.io' });\nexpect(s.create({ name: 'Mona', email: 'mona@x.io' }).id).toBe(2);\nexpect(s.findAll()).toHaveLength(2);"
+      },
+      {
+        "name": "findOne returns the user or throws NotFoundException",
+        "code": "const s = new UsersService();\ns.create({ name: 'Ali', email: 'a@x.io' });\nexpect(s.findOne(1).name).toBe('Ali');\nexpect(() => s.findOne(9)).toThrow(NotFoundException);\nexpect(() => s.findOne(9)).toThrow('User #9 not found');"
+      },
+      {
+        "name": "update merges only provided fields and keeps id",
+        "code": "const s = new UsersService();\ns.create({ name: 'Ali', email: 'a@x.io' });\nconst u = s.update(1, { email: 'new@x.io', name: undefined, id: 99 });\nexpect(u).toEqual({ id: 1, name: 'Ali', email: 'new@x.io' });\nexpect(s.findOne(1).email).toBe('new@x.io');\nexpect(() => s.update(5, { name: 'x' })).toThrow('User #5 not found');"
+      },
+      {
+        "name": "remove deletes, and missing ids throw",
+        "code": "const s = new UsersService();\ns.create({ name: 'Ali', email: 'a@x.io' });\ns.create({ name: 'Mona', email: 'm@x.io' });\ns.remove(1);\nexpect(s.findAll().map((u) => u.id)).toEqual([2]);\nexpect(() => s.findOne(1)).toThrow(NotFoundException);\nexpect(() => s.remove(1)).toThrow(NotFoundException);"
+      },
+      {
+        "name": "ids are not reused after delete",
+        "code": "const s = new UsersService();\ns.create({ name: 'A', email: 'a@x.io' });\ns.create({ name: 'B', email: 'b@x.io' });\ns.remove(2);\nexpect(s.create({ name: 'C', email: 'c@x.io' }).id).toBe(3);"
+      },
+      {
+        "name": "findAll returns a copy; instances are independent",
+        "code": "const s = new UsersService();\ns.create({ name: 'A', email: 'a@x.io' });\ns.findAll().push({ id: 50, name: 'hacker', email: 'h@x.io' });\nexpect(s.findAll()).toHaveLength(1);\nexpect(new UsersService().findAll()).toEqual([]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج private array للـ users وعداد `nextId` كـ fields في الـ class (مش variables برّه).",
+        "`findOne` هي اللي بترمي الـ NotFoundException، فخلي `update` و`remove` يستخدموها بدل ما تكرر الـ check.",
+        "في `update` غيّر بس `name` و`email` لو قيمتهم مش `undefined` (متعملش spread للـ dto كله). و`findAll` ترجّع `[...this.users]`."
+      ],
+      "en": [
+        "You need a private users array and a `nextId` counter as class fields (not outer variables).",
+        "`findOne` throws the NotFoundException, so have `update` and `remove` reuse it instead of repeating the check.",
+        "In `update` set only `name` and `email` when they are not `undefined` (do not spread the whole dto). `findAll` returns `[...this.users]`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ service في Nest هي المكان اللي فيه الـ business logic، والـ controller بيناديها بس. رمي `NotFoundException` من الـ service بيخلي Nest يرد 404 لوحده.",
+        "**الغلطة الشائعة 1:** `{ ...user, ...dto }` في الـ update: لو الـ dto فيه `id` هيغيّره، ولو فيه `name: undefined` هيمسح الاسم. اختار الـ fields المسموحة بس.",
+        "**الغلطة الشائعة 2:** `id = users.length + 1`: بعد حذف عنصر الـ ids بتتكرر وتلاقي اتنين بنفس الـ id. عداد منفصل (زي auto-increment) هو الصح.",
+        "رجوع نسخة من `findAll` بيحمي الـ state الداخلي (encapsulation)، والـ state كـ instance field بيخلي الـ tests مستقلة.",
+        "**سؤال متابعة:** إزاي تبدّل الـ array بـ repository حقيقي (TypeORM/Prisma) من غير ما تغيّر الـ controller؟ وإزاي تعمل mock للـ repository في unit test؟"
+      ],
+      "en": [
+        "In Nest the service holds business logic and the controller just calls it. Throwing `NotFoundException` from the service makes Nest respond 404 on its own.",
+        "**Common mistake 1:** `{ ...user, ...dto }` in update: a dto with `id` overwrites it, and `name: undefined` wipes the name. Pick the allowed fields.",
+        "**Common mistake 2:** `id = users.length + 1`: after a deletion ids repeat and two users share an id. A separate counter (like auto-increment) is correct.",
+        "Returning a copy from `findAll` protects internal state (encapsulation), and keeping state in instance fields keeps tests independent.",
+        "**Follow-up:** how do you swap the array for a real repository (TypeORM/Prisma) without touching the controller? How do you mock the repository in a unit test?"
+      ]
+    },
+    "complexity": {
+      "ar": "`create` O(1) والباقي O(n) (أو O(1) لو خزّنت في Map)",
+      "en": "`create` O(1), the rest O(n) (O(1) with a Map)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "nest-ch07",
+    "track": "nest",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Guards",
+      "en": "Guards"
+    },
+    "title": {
+      "ar": "Token منتهي بيعدّي من الـ guard",
+      "en": "Expired tokens pass the guard"
+    },
+    "prompt": {
+      "ar": [
+        "`handleRequest(guards, ctx, handler)` بتشغّل الـ guards بالترتيب، ولو أي واحد رفض ترمي `ForbiddenException`. الـ guard ممكن يرجّع `boolean` أو `Promise<boolean>`.",
+        "الـ guards الـ sync (زي `RolesGuard`) شغالة كويس. بس `AuthGuard` اللي بيسأل الـ session store (async) **عمره ما بيرفض**: tokens منتهية، وحتى requests من غير token خالص، بتوصل للـ handler.",
+        "صلّح المشكلة. لازم الـ guards تفضل تشتغل بالترتيب وتقف عند أول رفض."
+      ],
+      "en": [
+        "`handleRequest(guards, ctx, handler)` runs the guards in order and throws `ForbiddenException` if any one rejects. A guard may return a `boolean` or a `Promise<boolean>`.",
+        "Sync guards (like `RolesGuard`) work fine. But `AuthGuard`, which asks the async session store, **never rejects**: expired tokens, and even requests with no token at all, reach the handler.",
+        "Fix the problem. Guards must still run in order and stop at the first rejection."
+      ]
+    },
+    "starter": "class ForbiddenException extends Error {\n  status = 403;\n  constructor() {\n    super('Forbidden resource');\n  }\n}\n\ninterface Ctx {\n  token?: string;\n  user?: { roles: string[] };\n}\ninterface Guard {\n  canActivate(ctx: Ctx): boolean | Promise<boolean>;\n}\n\nclass AuthGuard implements Guard {\n  constructor(private sessions: { isValid(token: string): Promise<boolean> }) {}\n\n  async canActivate(ctx: Ctx): Promise<boolean> {\n    if (!ctx.token) return false;\n    return this.sessions.isValid(ctx.token);\n  }\n}\n\nasync function runGuards(guards: Guard[], ctx: Ctx): Promise<boolean> {\n  for (const guard of guards) {\n    const allowed = guard.canActivate(ctx);\n    if (!allowed) return false;\n  }\n  return true;\n}\n\nasync function handleRequest<T>(guards: Guard[], ctx: Ctx, handler: (ctx: Ctx) => T | Promise<T>): Promise<T> {\n  if (!(await runGuards(guards, ctx))) throw new ForbiddenException();\n  return handler(ctx);\n}\n",
+    "solution": "class ForbiddenException extends Error {\n  status = 403;\n  constructor() {\n    super('Forbidden resource');\n  }\n}\n\ninterface Ctx {\n  token?: string;\n  user?: { roles: string[] };\n}\ninterface Guard {\n  canActivate(ctx: Ctx): boolean | Promise<boolean>;\n}\n\nclass AuthGuard implements Guard {\n  constructor(private sessions: { isValid(token: string): Promise<boolean> }) {}\n\n  async canActivate(ctx: Ctx): Promise<boolean> {\n    if (!ctx.token) return false;\n    return this.sessions.isValid(ctx.token);\n  }\n}\n\nasync function runGuards(guards: Guard[], ctx: Ctx): Promise<boolean> {\n  for (const guard of guards) {\n    const allowed = await guard.canActivate(ctx); // fixed: a Promise is always truthy, await it\n    if (!allowed) return false;\n  }\n  return true;\n}\n\nasync function handleRequest<T>(guards: Guard[], ctx: Ctx, handler: (ctx: Ctx) => T | Promise<T>): Promise<T> {\n  if (!(await runGuards(guards, ctx))) throw new ForbiddenException();\n  return handler(ctx);\n}\n",
+    "tests": [
+      {
+        "name": "sync guards that allow → handler result",
+        "code": "const allow = { canActivate: () => true };\nexpect(await handleRequest([allow, allow], {}, () => 'ok')).toBe('ok');"
+      },
+      {
+        "name": "sync guard that denies → ForbiddenException",
+        "code": "const deny = { canActivate: () => false };\nawait expect(handleRequest([deny], {}, () => 'ok')).rejects.toThrow('Forbidden resource');"
+      },
+      {
+        "name": "AuthGuard with a valid token → allowed",
+        "code": "const sessions = { isValid: async (t) => { await sleep(5); return t === 'good'; } };\nexpect(await handleRequest([new AuthGuard(sessions)], { token: 'good' }, () => 'profile')).toBe('profile');"
+      },
+      {
+        "name": "AuthGuard with an expired token → forbidden",
+        "code": "const sessions = { isValid: async (t) => { await sleep(5); return t === 'good'; } };\nlet ran = false;\nawait expect(handleRequest([new AuthGuard(sessions)], { token: 'expired' }, () => { ran = true; })).rejects.toThrow(ForbiddenException);\nexpect(ran).toBe(false);"
+      },
+      {
+        "name": "AuthGuard without a token → forbidden",
+        "code": "const sessions = { isValid: async () => true };\nawait expect(handleRequest([new AuthGuard(sessions)], {}, () => 'secret')).rejects.toThrow('Forbidden resource');"
+      },
+      {
+        "name": "stops at the first rejecting guard",
+        "code": "let secondCalled = false;\nconst asyncDeny = { canActivate: async () => false };\nconst second = { canActivate: () => { secondCalled = true; return true; } };\nawait expect(handleRequest([asyncDeny, second], {}, () => 'x')).rejects.toThrow(ForbiddenException);\nexpect(secondCalled).toBe(false);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "إيه نوع القيمة اللي `AuthGuard.canActivate` بترجعها؟ وإيه قيمتها لو حطيتها في `if`؟",
+        "أي Promise (حتى لو هتعمل resolve بـ `false`) هي object، والـ objects دايمًا truthy. فـ `!allowed` دايمًا false.",
+        "استنى نتيجة الـ guard قبل ما تقيّمها. `await` على قيمة مش Promise بترجّعها زي ما هي، فالـ sync guards هتفضل شغالة."
+      ],
+      "en": [
+        "What type does `AuthGuard.canActivate` return? What is its truthiness inside an `if`?",
+        "Any Promise (even one resolving to `false`) is an object, and objects are always truthy, so `!allowed` is always false.",
+        "Wait for the guard's result before evaluating it. `await` on a non-Promise returns it unchanged, so sync guards keep working."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ bug إن `guard.canActivate(ctx)` بترجع Promise، والـ Promise object فهي truthy دايمًا. فالشرط `!allowed` عمره ما بيتحقق والـ guard عمليًا مش موجود.",
+        "الحل `await`: لو القيمة boolean عادية `await` بيرجعها زي ما هي، ولو Promise بيستنى نتيجتها. ده بالظبط اللي Nest بيعمله داخليًا مع الـ guards (وبيدعم Observable كمان).",
+        "الـ bug ده خطير لأنه **fail-open**: بدل ما الـ system يقفل لما حاجة تبوظ، بيفتح لأي حد. والـ tests اللي بتختبر الـ happy path بس مش هتكتشفه.",
+        "TypeScript ممكن يكتشفه: rule زي `@typescript-eslint/no-misused-promises` أو `strict-boolean-expressions` بتمنع استخدام Promise في شرط.",
+        "**سؤال متابعة:** لو عندك guards كتير مستقلة، ينفع تشغّلهم بالتوازي بـ `Promise.all`؟ وإيه العيب؟ (بتخسر الـ short-circuit وممكن تعمل DB calls مالهاش لازمة)."
+      ],
+      "en": [
+        "The bug: `guard.canActivate(ctx)` returns a Promise, and a Promise is an object, so it is always truthy. `!allowed` is never true and the guard is effectively disabled.",
+        "The fix is `await`: on a plain boolean it returns it unchanged, on a Promise it waits for the result. Nest does exactly this internally for guards (and also supports Observables).",
+        "This bug is dangerous because it **fails open**: instead of locking down when something goes wrong, it lets everyone in, and happy-path tests will not catch it.",
+        "TypeScript tooling can catch it: `@typescript-eslint/no-misused-promises` or `strict-boolean-expressions` forbid using a Promise in a condition.",
+        "**Follow-up:** with many independent guards, could you run them in parallel with `Promise.all`? What is the downside? (you lose short-circuiting and may make needless DB calls)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(g) لعدد الـ guards (sequential)",
+      "en": "O(g) in the number of guards (sequential)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "nest-ch08",
+    "track": "nest",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Services",
+      "en": "Services"
+    },
+    "title": {
+      "ar": "الكارت بيظهر فيه حاجات يوزر تاني",
+      "en": "A cart shows another user's items"
+    },
+    "prompt": {
+      "ar": [
+        "`CartService` معمولة request-scoped: كل request بياخد `new CartService()` جديدة، فالمفروض كل كارت يبدأ فاضي.",
+        "بس الـ QA لقوا إن يوزر جديد بيفتح الكارت يلاقي فيه منتجات يوزر تاني، و`clear()` مش بتفضّي الكارت فعلًا (`count()` بيفضل زي ما هو).",
+        "الغريب إن الـ `coupon` مش بيتنقل بين اليوزرز، المنتجات بس. صلّح الكود."
+      ],
+      "en": [
+        "`CartService` is request-scoped: each request gets a fresh `new CartService()`, so every cart should start empty.",
+        "But QA found that a new user opening their cart sees another user's products, and `clear()` does not actually empty the cart (`count()` stays the same).",
+        "Oddly, the `coupon` does not leak between users, only the items. Fix the code."
+      ]
+    },
+    "starter": "interface CartItem {\n  sku: string;\n  qty: number;\n}\ninterface Cart {\n  items: CartItem[];\n  coupon: string | null;\n}\n\nconst EMPTY_CART: Cart = { items: [], coupon: null };\n\nclass CartService {\n  private cart: Cart = { ...EMPTY_CART };\n\n  add(sku: string, qty = 1): void {\n    const existing = this.cart.items.find((i) => i.sku === sku);\n    if (existing) existing.qty += qty;\n    else this.cart.items.push({ sku, qty });\n  }\n\n  applyCoupon(code: string): void {\n    this.cart.coupon = code;\n  }\n\n  getCoupon(): string | null {\n    return this.cart.coupon;\n  }\n\n  getItems(): CartItem[] {\n    return this.cart.items.map((i) => ({ ...i }));\n  }\n\n  count(): number {\n    return this.cart.items.reduce((sum, i) => sum + i.qty, 0);\n  }\n\n  clear(): void {\n    this.cart = { ...EMPTY_CART };\n  }\n}\n",
+    "solution": "interface CartItem {\n  sku: string;\n  qty: number;\n}\ninterface Cart {\n  items: CartItem[];\n  coupon: string | null;\n}\n\nconst emptyCart = (): Cart => ({ items: [], coupon: null }); // fixed: a fresh items array every time\n\nclass CartService {\n  private cart: Cart = emptyCart();\n\n  add(sku: string, qty = 1): void {\n    const existing = this.cart.items.find((i) => i.sku === sku);\n    if (existing) existing.qty += qty;\n    else this.cart.items.push({ sku, qty });\n  }\n\n  applyCoupon(code: string): void {\n    this.cart.coupon = code;\n  }\n\n  getCoupon(): string | null {\n    return this.cart.coupon;\n  }\n\n  getItems(): CartItem[] {\n    return this.cart.items.map((i) => ({ ...i }));\n  }\n\n  count(): number {\n    return this.cart.items.reduce((sum, i) => sum + i.qty, 0);\n  }\n\n  clear(): void {\n    this.cart = emptyCart(); // fixed: no shared array\n  }\n}\n",
+    "tests": [
+      {
+        "name": "add and count in a single cart",
+        "code": "const c = new CartService();\nc.add('book');\nc.add('pen', 2);\nexpect(c.count()).toBe(3);"
+      },
+      {
+        "name": "adding the same sku increases qty",
+        "code": "const c = new CartService();\nc.add('pen');\nc.add('pen', 4);\nexpect(c.getItems()).toEqual([{ sku: 'pen', qty: 5 }]);"
+      },
+      {
+        "name": "two carts are independent",
+        "code": "const alice = new CartService();\nconst bob = new CartService();\nalice.add('laptop');\nexpect(bob.count()).toBe(0);\nexpect(bob.getItems()).toEqual([]);"
+      },
+      {
+        "name": "clear() empties the cart",
+        "code": "const c = new CartService();\nc.add('mug', 2);\nc.clear();\nexpect(c.count()).toBe(0);\nc.add('tea');\nexpect(c.getItems()).toEqual([{ sku: 'tea', qty: 1 }]);"
+      },
+      {
+        "name": "a cart cleared by one user does not affect a new one",
+        "code": "const a = new CartService();\na.add('x');\na.clear();\na.add('y');\nconst b = new CartService();\nexpect(b.count()).toBe(0);"
+      },
+      {
+        "name": "coupons are independent",
+        "code": "const a = new CartService();\nconst b = new CartService();\na.applyCoupon('SAVE10');\nexpect(b.getCoupon()).toBeNull();\nexpect(a.getCoupon()).toBe('SAVE10');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ليه الـ `coupon` مش بيتنقل والـ `items` بيتنقلوا؟ إيه الفرق بين نوعهم؟",
+        "الـ spread `{ ...EMPTY_CART }` بيعمل shallow copy: الـ `coupon` (primitive) بيتنسخ، لكن `items` reference لنفس الـ array الوحيدة اللي في `EMPTY_CART`.",
+        "بدل object ثابت، اعمل factory function بترجع cart جديد (بـ array جديدة) كل مرة، واستخدمها في الـ field initializer وفي `clear()`."
+      ],
+      "en": [
+        "Why does `coupon` not leak while `items` does? What is the difference between their types?",
+        "The spread `{ ...EMPTY_CART }` is a shallow copy: `coupon` (a primitive) is copied, but `items` still references the single array inside `EMPTY_CART`.",
+        "Instead of a constant object, use a factory function that returns a new cart (with a new array) every time, and use it both in the field initializer and in `clear()`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`{ ...EMPTY_CART }` بيعمل نسخة **shallow**: object جديد، بس الـ `items` جواه بتشاور على نفس الـ array. فكل `push` من أي instance بيعدّل الـ array المشتركة اللي في الـ module.",
+        "والـ `clear()` كان بيرجّع نفس الـ array المشتركة تاني، فعمره ما بيفضّي حاجة. الـ coupon نجا لأنه string (primitive) فبيتنسخ بالقيمة.",
+        "**ليه ده مهم في Nest:** الـ module-level constants والـ singleton providers عايشين طول عمر الـ process. أي state mutable فيهم بيتشارك بين كل الـ requests وكل اليوزرز (data leak حقيقي).",
+        "الحل factory function أو `structuredClone(DEFAULT)`، وممكن كمان `Object.freeze` على الـ defaults عشان أي mutation تبان بسرعة.",
+        "**سؤال متابعة:** إيه الفرق بين ده وPython's mutable default argument؟ وإمتى تستخدم `Scope.REQUEST` في Nest وإيه تكلفته على الـ performance؟"
+      ],
+      "en": [
+        "`{ ...EMPTY_CART }` is a **shallow** copy: a new object, but `items` inside it points to the same array. Every `push` from any instance mutates the shared module-level array.",
+        "`clear()` reassigned that same shared array, so it never emptied anything. The coupon survived because it is a string (a primitive), copied by value.",
+        "**Why it matters in Nest:** module-level constants and singleton providers live for the whole process; any mutable state in them is shared across every request and user (a real data leak).",
+        "Fix with a factory function or `structuredClone(DEFAULT)`; `Object.freeze` on defaults also makes accidental mutation fail fast.",
+        "**Follow-up:** how does this compare to Python's mutable default argument? When would you use `Scope.REQUEST` in Nest, and what does it cost in performance?"
+      ]
+    },
+    "complexity": {
+      "ar": "`add` الوقت O(n) لعدد المنتجات، والباقي O(n)",
+      "en": "`add` O(n) in the number of items; the rest O(n)"
+    },
+    "minutes": 10
+  }
+]

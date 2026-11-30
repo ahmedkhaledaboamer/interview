@@ -1,0 +1,584 @@
+[
+  {
+    "id": "rn-ch01",
+    "track": "rn",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Lists",
+      "en": "Lists"
+    },
+    "title": {
+      "ar": "دمج صفحات FlatList من غير تكرار",
+      "en": "Merge FlatList pages without duplicates"
+    },
+    "prompt": {
+      "ar": [
+        "شاشة feed بـ `FlatList` بتجيب صفحة جديدة في `onEndReached`. ساعات السيرفر بيرجّع عناصر موجودة قبل كده (لأن فيه بوست جديد اتضاف فوق فالـ offset اتزق). اكتب `mergePages(existing, incoming)`:",
+        "- كل عنصر ليه `id` مميز",
+        "- العنصر الجديد اللي الـ `id` بتاعه موجود **يستبدل** القديم في **نفس مكانه** (ممكن تكون الداتا اتحدثت، زي عدد اللايكات)",
+        "- العناصر الجديدة فعلًا تتضاف في الآخر بنفس ترتيبها، ولو `incoming` نفسه فيه تكرار يتعامل بنفس القاعدة",
+        "- ممنوع تعدّل أي array من الاتنين، ولازم الحل يكون O(n) مش O(n²)",
+        "- `mergePages([{ id: 1 }, { id: 2 }], [{ id: 2, likes: 5 }, { id: 3 }])` → `[{ id: 1 }, { id: 2, likes: 5 }, { id: 3 }]`"
+      ],
+      "en": [
+        "A feed screen with `FlatList` loads the next page in `onEndReached`. Sometimes the server returns items you already have (a new post at the top shifted the offset). Write `mergePages(existing, incoming)`:",
+        "- every item has a unique `id`",
+        "- an incoming item whose `id` already exists **replaces** the old one **in place** (data may have changed, e.g. like count)",
+        "- genuinely new items are appended in their order; duplicates inside `incoming` follow the same rule",
+        "- don't mutate either array, and keep it O(n), not O(n²)",
+        "- `mergePages([{ id: 1 }, { id: 2 }], [{ id: 2, likes: 5 }, { id: 3 }])` → `[{ id: 1 }, { id: 2, likes: 5 }, { id: 3 }]`"
+      ]
+    },
+    "starter": "function mergePages(existing, incoming) {\n  // TODO: dedupe by id\n  return existing;\n}\n",
+    "solution": "function mergePages(existing, incoming) {\n  const result = existing.slice();\n  const indexById = new Map(result.map((item, i) => [item.id, i]));\n  for (const item of incoming) {\n    if (indexById.has(item.id)) {\n      result[indexById.get(item.id)] = item;\n    } else {\n      indexById.set(item.id, result.length);\n      result.push(item);\n    }\n  }\n  return result;\n}\n",
+    "tests": [
+      {
+        "name": "appends new items",
+        "code": "expect(mergePages([{ id: 1 }], [{ id: 2 }, { id: 3 }])).toEqual([{ id: 1 }, { id: 2 }, { id: 3 }]);"
+      },
+      {
+        "name": "replaces duplicates in place",
+        "code": "expect(mergePages([{ id: 1 }, { id: 2 }], [{ id: 2, likes: 5 }, { id: 3 }])).toEqual([{ id: 1 }, { id: 2, likes: 5 }, { id: 3 }]);"
+      },
+      {
+        "name": "duplicates inside incoming",
+        "code": "expect(mergePages([], [{ id: 'a', v: 1 }, { id: 'b' }, { id: 'a', v: 2 }])).toEqual([{ id: 'a', v: 2 }, { id: 'b' }]);"
+      },
+      {
+        "name": "does not mutate inputs",
+        "code": "const existing = Object.freeze([{ id: 1 }]);\nconst incoming = Object.freeze([{ id: 1, x: 1 }, { id: 2 }]);\nconst out = mergePages(existing, incoming);\nexpect(out).not.toBe(existing);\nexpect(existing).toEqual([{ id: 1 }]);\nexpect(out).toHaveLength(2);"
+      },
+      {
+        "name": "empty pages",
+        "code": "expect(mergePages([], [])).toEqual([]);\nexpect(mergePages([{ id: 1 }], [])).toEqual([{ id: 1 }]);"
+      },
+      {
+        "name": "handles large pages quickly",
+        "code": "const a = Array.from({ length: 20000 }, (_, i) => ({ id: i }));\nconst b = Array.from({ length: 20000 }, (_, i) => ({ id: i + 10000 }));\nconst start = Date.now();\nconst out = mergePages(a, b);\nexpect(out).toHaveLength(30000);\nexpect(out[29999].id).toBe(29999);\nexpect(Date.now() - start).toBeLessThan(500);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بنسخة من `existing` عشان ماتعدلش الأصلي.",
+        "عشان تعرف بسرعة \"الـ id ده موجود؟ وفين؟\" استخدم `Map` من id → index بدل `findIndex` جوه loop.",
+        "لف على `incoming`: لو الـ id في الـ Map استبدل في الـ index ده، غير كده سجّل الـ index الجديد (`result.length`) واعمل push."
+      ],
+      "en": [
+        "Start from a copy of `existing` so you don't mutate it.",
+        "To answer \"does this id exist, and where?\" quickly, use a `Map` from id → index instead of `findIndex` inside a loop.",
+        "Loop over `incoming`: if the id is in the Map, replace at that index; otherwise record the new index (`result.length`) and push."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "التكرار في الـ pagination بالـ offset مشكلة حقيقية: لو حد نشر بوست جديد، الصفحة الجاية بتبدأ بعنصر انت شوفته. النتيجة: عنصرين بنفس الـ key وتحذير \"Encountered two children with the same key\" وصفوف بتترندر غلط.",
+        "الحل الساذج `[...existing, ...incoming.filter(i => !existing.some(e => e.id === i.id))]` شغال بس O(n²) — مع feed فيه آلاف العناصر ده بيعلّق الـ JS thread والـ scroll بيقطّع.",
+        "الاستبدال في نفس المكان (مش الحذف والإضافة في الآخر) بيحافظ على مكان الـ scroll ومايخليش العنصر ينط.",
+        "**سؤال متابعة:** ليه cursor-based pagination (`after=<lastId>`) أحسن من offset؟",
+        "**سؤال متابعة:** إيه props الـ FlatList اللي بتأثر على الأداء؟ (`keyExtractor`، `getItemLayout`، `windowSize`، `removeClippedSubviews`، و `React.memo` للـ row)."
+      ],
+      "en": [
+        "Duplicates with offset pagination are a real problem: if someone posts, the next page starts with an item you've seen. Result: two rows with the same key, the \"Encountered two children with the same key\" warning, and wrong rows rendering.",
+        "The naive `[...existing, ...incoming.filter(i => !existing.some(e => e.id === i.id))]` works but is O(n²) — with thousands of items it blocks the JS thread and scrolling janks.",
+        "Replacing in place (rather than removing and appending) keeps the scroll position stable so items don't jump.",
+        "**Follow-up:** why is cursor-based pagination (`after=<lastId>`) better than offsets?",
+        "**Follow-up:** which FlatList props matter for performance? (`keyExtractor`, `getItemLayout`, `windowSize`, `removeClippedSubviews`, and `React.memo` rows)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n + m) والمساحة O(n + m)",
+      "en": "Time O(n + m), space O(n + m)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "rn-ch02",
+    "track": "rn",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Navigation",
+      "en": "Navigation"
+    },
+    "title": {
+      "ar": "parse للـ deep links",
+      "en": "Deep link parser"
+    },
+    "prompt": {
+      "ar": [
+        "لما حد يفتح `myapp://product/42?ref=home` الأبلكيشن لازم يعرف يروح على أنهي شاشة. اكتب `parseDeepLink(url, config)` اللي بترجع `{ screen, params }` أو `null` (شبه `linking` في React Navigation).",
+        "`config` شكله `{ prefixes: ['myapp://', 'https://shop.example.com/'], screens: { 'product/:id': 'Product', ... } }`.",
+        "- لو الـ URL مش بيبدأ بأي prefix → `null`",
+        "- شيل الـ prefix والـ `#hash`، وافصل الـ path عن الـ query",
+        "- الـ path يتقارن segment بـ segment (تجاهل الـ slashes الزيادة)؛ `:name` بياخد segment كـ string بعد `decodeURIComponent`؛ الـ pattern `''` معناه path فاضي",
+        "- الـ query params تتضاف للـ params (decoded)، ولو فيه تعارض الـ path param هو اللي يكسب",
+        "- أول pattern يماتش بترتيب الـ object هو اللي يكسب؛ مفيش match → `null`",
+        "- `parseDeepLink('myapp://product/42?ref=home', config)` → `{ screen: 'Product', params: { id: '42', ref: 'home' } }`"
+      ],
+      "en": [
+        "When someone opens `myapp://product/42?ref=home`, the app must know which screen to show. Write `parseDeepLink(url, config)` returning `{ screen, params }` or `null` (like React Navigation's `linking`).",
+        "`config` looks like `{ prefixes: ['myapp://', 'https://shop.example.com/'], screens: { 'product/:id': 'Product', ... } }`.",
+        "- if the URL starts with none of the prefixes → `null`",
+        "- strip the prefix and any `#hash`, split path from query",
+        "- compare the path segment by segment (ignore extra slashes); `:name` captures a segment as a string after `decodeURIComponent`; pattern `''` means an empty path",
+        "- query params are added to params (decoded); on conflict the path param wins",
+        "- the first matching pattern in object order wins; no match → `null`",
+        "- `parseDeepLink('myapp://product/42?ref=home', config)` → `{ screen: 'Product', params: { id: '42', ref: 'home' } }`"
+      ]
+    },
+    "starter": "function parseDeepLink(url, config) {\n  // TODO: strip prefix, split path/query, match screens\n  return null;\n}\n",
+    "solution": "function parseDeepLink(url, config) {\n  const prefix = config.prefixes.find((p) => url.startsWith(p));\n  if (prefix === undefined) return null;\n  const rest = url.slice(prefix.length).split('#')[0];\n  const q = rest.indexOf('?');\n  const path = q === -1 ? rest : rest.slice(0, q);\n  const query = q === -1 ? '' : rest.slice(q + 1);\n  const segs = path.split('/').filter(Boolean);\n\n  for (const [pattern, screen] of Object.entries(config.screens)) {\n    const pSegs = pattern.split('/').filter(Boolean);\n    if (pSegs.length !== segs.length) continue;\n    const pathParams = {};\n    const ok = pSegs.every((p, i) => {\n      if (p.startsWith(':')) {\n        pathParams[p.slice(1)] = decodeURIComponent(segs[i]);\n        return true;\n      }\n      return p === segs[i];\n    });\n    if (ok) {\n      return { screen, params: { ...Object.fromEntries(new URLSearchParams(query)), ...pathParams } };\n    }\n  }\n  return null;\n}\n",
+    "tests": [
+      {
+        "name": "custom scheme with query",
+        "code": "const config = {\n  prefixes: ['myapp://', 'https://shop.example.com/'],\n  screens: {\n    '': 'Home',\n    'product/:id': 'Product',\n    'user/:userId/orders': 'Orders',\n    'search/:term': 'Search',\n  },\n};\nexpect(parseDeepLink('myapp://product/42?ref=home', config)).toEqual({ screen: 'Product', params: { id: '42', ref: 'home' } });"
+      },
+      {
+        "name": "universal link prefix",
+        "code": "const config = {\n  prefixes: ['myapp://', 'https://shop.example.com/'],\n  screens: {\n    '': 'Home',\n    'product/:id': 'Product',\n    'user/:userId/orders': 'Orders',\n    'search/:term': 'Search',\n  },\n};\nexpect(parseDeepLink('https://shop.example.com/user/7/orders', config)).toEqual({ screen: 'Orders', params: { userId: '7' } });"
+      },
+      {
+        "name": "empty path → Home",
+        "code": "const config = {\n  prefixes: ['myapp://', 'https://shop.example.com/'],\n  screens: {\n    '': 'Home',\n    'product/:id': 'Product',\n    'user/:userId/orders': 'Orders',\n    'search/:term': 'Search',\n  },\n};\n\nexpect(parseDeepLink('myapp://', config)).toEqual({ screen: 'Home', params: {} });\nexpect(parseDeepLink('https://shop.example.com/?utm=x', config)).toEqual({ screen: 'Home', params: { utm: 'x' } });"
+      },
+      {
+        "name": "trailing slash and hash ignored",
+        "code": "const config = {\n  prefixes: ['myapp://', 'https://shop.example.com/'],\n  screens: {\n    '': 'Home',\n    'product/:id': 'Product',\n    'user/:userId/orders': 'Orders',\n    'search/:term': 'Search',\n  },\n};\nexpect(parseDeepLink('myapp://product/42/#reviews', config)).toEqual({ screen: 'Product', params: { id: '42' } });"
+      },
+      {
+        "name": "decodes params",
+        "code": "const config = {\n  prefixes: ['myapp://', 'https://shop.example.com/'],\n  screens: {\n    '': 'Home',\n    'product/:id': 'Product',\n    'user/:userId/orders': 'Orders',\n    'search/:term': 'Search',\n  },\n};\nexpect(parseDeepLink('myapp://search/red%20shoes?sort=price%20asc', config)).toEqual({ screen: 'Search', params: { term: 'red shoes', sort: 'price asc' } });"
+      },
+      {
+        "name": "path param wins over query",
+        "code": "const config = {\n  prefixes: ['myapp://', 'https://shop.example.com/'],\n  screens: {\n    '': 'Home',\n    'product/:id': 'Product',\n    'user/:userId/orders': 'Orders',\n    'search/:term': 'Search',\n  },\n};\nexpect(parseDeepLink('myapp://product/42?id=99', config).params.id).toBe('42');"
+      },
+      {
+        "name": "unknown prefix or path → null",
+        "code": "const config = {\n  prefixes: ['myapp://', 'https://shop.example.com/'],\n  screens: {\n    '': 'Home',\n    'product/:id': 'Product',\n    'user/:userId/orders': 'Orders',\n    'search/:term': 'Search',\n  },\n};\n\nexpect(parseDeepLink('otherapp://product/42', config)).toBeNull();\nexpect(parseDeepLink('myapp://cart/1/2', config)).toBeNull();\nexpect(parseDeepLink('myapp://product', config)).toBeNull();"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "اشتغل على مراحل: لاقي الـ prefix → قص الـ hash → افصل عند أول `?`.",
+        "اعمل `split('/').filter(Boolean)` للـ path وللـ pattern، وقارن الطول الأول.",
+        "لكل segment: لو الـ pattern بيبدأ بـ `:` خزّن `decodeURIComponent(seg)`، غير كده لازم يساوي. وفي الآخر `{ ...Object.fromEntries(new URLSearchParams(query)), ...pathParams }`."
+      ],
+      "en": [
+        "Work in stages: find the prefix → drop the hash → split at the first `?`.",
+        "`split('/').filter(Boolean)` both the path and the pattern, and compare lengths first.",
+        "Per segment: if the pattern starts with `:`, store `decodeURIComponent(seg)`, otherwise they must be equal. Finally `{ ...Object.fromEntries(new URLSearchParams(query)), ...pathParams }`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده اللي React Navigation بيعمله لما تديله `linking={{ prefixes, config: { screens } }}`: يحوّل الـ URL لـ navigation state. فهمه بيساعدك تعمل debug لما deep link يفتح الشاشة الغلط.",
+        "الترتيب في الـ spread (`query` الأول وبعدين `pathParams`) هو اللي بيخلي الـ path يكسب — مهم أمنيًا عشان حد مايقدرش يغير الـ `id` بـ query.",
+        "خلي بالك إن الـ params دايمًا strings — لو الشاشة محتاجة رقم استخدم `parse: { id: Number }` في config React Navigation أو حوّل بنفسك.",
+        "**سؤال متابعة:** الفرق بين custom scheme و Universal Links / App Links؟ (الـ https محتاجة `apple-app-site-association` و `assetlinks.json`).",
+        "**سؤال متابعة:** إزاي تتعامل مع deep link لشاشة محتاجة login؟"
+      ],
+      "en": [
+        "This is what React Navigation does with `linking={{ prefixes, config: { screens } }}`: turn a URL into navigation state. Understanding it helps you debug a deep link opening the wrong screen.",
+        "Spread order (`query` first, then `pathParams`) makes the path win — a security point, so nobody can override `id` via the query string.",
+        "Params are always strings — if a screen needs a number, use `parse: { id: Number }` in React Navigation's config or convert yourself.",
+        "**Follow-up:** custom scheme vs Universal Links / App Links? (https links need `apple-app-site-association` and `assetlinks.json`).",
+        "**Follow-up:** how do you handle a deep link to a screen that requires login?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(r × s) (r = عدد الشاشات، s = عدد الـ segments)",
+      "en": "Time O(r × s) for r screens and s segments"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "rn-ch03",
+    "track": "rn",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Navigation",
+      "en": "Navigation"
+    },
+    "title": {
+      "ar": "reducer لـ navigation stack",
+      "en": "Navigation stack reducer"
+    },
+    "prompt": {
+      "ar": [
+        "الـ stack navigator في الحقيقة reducer على array من الشاشات. اكتب `navReducer(state, action)` حيث `state = { routes: [{ name, params }] }` (آخر واحد هو الشاشة الظاهرة).",
+        "- `{ type: 'push', name, params }` → ضيف شاشة جديدة دايمًا (`params` الافتراضي `{}`)",
+        "- `{ type: 'navigate', name, params }` → لو فيه شاشة بالاسم ده في الـ stack ارجع لآخر واحدة منها (شيل اللي فوقها) وادمج الـ params الجديدة فوق القديمة؛ لو مفيش اعمل push",
+        "- `{ type: 'pop', count }` (`count` الافتراضي 1) و `{ type: 'goBack' }` → شيل من فوق، بس **دايمًا يفضل شاشة واحدة على الأقل**",
+        "- `{ type: 'popToTop' }` → يفضل أول شاشة بس",
+        "- `{ type: 'reset', routes }` → استبدل الـ stack كله (أي route من غير params ياخد `{}`)",
+        "- لو مفيش تغيير (pop على شاشة واحدة، action مش معروف) رجّع **نفس** الـ `state`. وممنوع تعدّل الـ state القديم."
+      ],
+      "en": [
+        "A stack navigator is really a reducer over an array of screens. Write `navReducer(state, action)` where `state = { routes: [{ name, params }] }` (the last one is visible).",
+        "- `{ type: 'push', name, params }` → always add a new screen (`params` defaults to `{}`)",
+        "- `{ type: 'navigate', name, params }` → if a screen with that name is in the stack, go back to the last one (drop everything above) and merge the new params over its old ones; otherwise push",
+        "- `{ type: 'pop', count }` (`count` defaults to 1) and `{ type: 'goBack' }` → remove from the top, but **always keep at least one screen**",
+        "- `{ type: 'popToTop' }` → keep only the first screen",
+        "- `{ type: 'reset', routes }` → replace the whole stack (routes without params get `{}`)",
+        "- if nothing changes (pop on a single screen, unknown action) return the **same** `state`. Never mutate the old state."
+      ]
+    },
+    "starter": "function navReducer(state, action) {\n  // TODO: push / navigate / pop / goBack / popToTop / reset\n  return state;\n}\n",
+    "solution": "function navReducer(state, action) {\n  const { routes } = state;\n  switch (action.type) {\n    case 'push':\n      return { ...state, routes: [...routes, { name: action.name, params: action.params || {} }] };\n    case 'navigate': {\n      const i = routes.map((r) => r.name).lastIndexOf(action.name);\n      if (i === -1) return navReducer(state, { ...action, type: 'push' });\n      const target = { ...routes[i], params: { ...routes[i].params, ...action.params } };\n      return { ...state, routes: [...routes.slice(0, i), target] };\n    }\n    case 'pop':\n    case 'goBack': {\n      const count = action.type === 'pop' && action.count ? action.count : 1;\n      const keep = Math.max(1, routes.length - count);\n      return keep === routes.length ? state : { ...state, routes: routes.slice(0, keep) };\n    }\n    case 'popToTop':\n      return routes.length <= 1 ? state : { ...state, routes: routes.slice(0, 1) };\n    case 'reset':\n      return { ...state, routes: action.routes.map((r) => ({ name: r.name, params: r.params || {} })) };\n    default:\n      return state;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "push adds a screen",
+        "code": "const deepFreeze = (o) => { Object.values(o).forEach((v) => v && typeof v === 'object' && deepFreeze(v)); return Object.freeze(o); };\nconst home = () => deepFreeze({ routes: [{ name: 'Home', params: {} }] });\n\nconst s = navReducer(home(), { type: 'push', name: 'Product', params: { id: 1 } });\nexpect(s.routes).toEqual([{ name: 'Home', params: {} }, { name: 'Product', params: { id: 1 } }]);"
+      },
+      {
+        "name": "push same screen twice stacks it",
+        "code": "const deepFreeze = (o) => { Object.values(o).forEach((v) => v && typeof v === 'object' && deepFreeze(v)); return Object.freeze(o); };\nconst home = () => deepFreeze({ routes: [{ name: 'Home', params: {} }] });\n\nlet s = navReducer(home(), { type: 'push', name: 'Product', params: { id: 1 } });\ns = navReducer(s, { type: 'push', name: 'Product', params: { id: 2 } });\nexpect(s.routes.map((r) => r.params.id)).toEqual([undefined, 1, 2]);"
+      },
+      {
+        "name": "navigate to existing goes back and merges params",
+        "code": "const deepFreeze = (o) => { Object.values(o).forEach((v) => v && typeof v === 'object' && deepFreeze(v)); return Object.freeze(o); };\nconst home = () => deepFreeze({ routes: [{ name: 'Home', params: {} }] });\n\nconst start = deepFreeze({ routes: [\n  { name: 'Home', params: { tab: 'feed' } },\n  { name: 'Product', params: { id: 1 } },\n  { name: 'Cart', params: {} },\n] });\nconst s = navReducer(start, { type: 'navigate', name: 'Home', params: { refresh: true } });\nexpect(s.routes).toEqual([{ name: 'Home', params: { tab: 'feed', refresh: true } }]);\nexpect(start.routes).toHaveLength(3);"
+      },
+      {
+        "name": "navigate to new screen pushes",
+        "code": "const deepFreeze = (o) => { Object.values(o).forEach((v) => v && typeof v === 'object' && deepFreeze(v)); return Object.freeze(o); };\nconst home = () => deepFreeze({ routes: [{ name: 'Home', params: {} }] });\n\nconst s = navReducer(home(), { type: 'navigate', name: 'Settings' });\nexpect(s.routes.map((r) => r.name)).toEqual(['Home', 'Settings']);\nexpect(s.routes[1].params).toEqual({});"
+      },
+      {
+        "name": "pop with count never empties the stack",
+        "code": "const deepFreeze = (o) => { Object.values(o).forEach((v) => v && typeof v === 'object' && deepFreeze(v)); return Object.freeze(o); };\nconst home = () => deepFreeze({ routes: [{ name: 'Home', params: {} }] });\n\nlet s = home();\nfor (const n of ['A', 'B', 'C']) s = navReducer(s, { type: 'push', name: n });\nexpect(navReducer(s, { type: 'pop', count: 2 }).routes.map((r) => r.name)).toEqual(['Home', 'A']);\nexpect(navReducer(s, { type: 'pop', count: 10 }).routes.map((r) => r.name)).toEqual(['Home']);\nexpect(navReducer(s, { type: 'goBack' }).routes.map((r) => r.name)).toEqual(['Home', 'A', 'B']);"
+      },
+      {
+        "name": "no change → same reference",
+        "code": "const deepFreeze = (o) => { Object.values(o).forEach((v) => v && typeof v === 'object' && deepFreeze(v)); return Object.freeze(o); };\nconst home = () => deepFreeze({ routes: [{ name: 'Home', params: {} }] });\n\nconst s = home();\nexpect(navReducer(s, { type: 'pop' })).toBe(s);\nexpect(navReducer(s, { type: 'goBack' })).toBe(s);\nexpect(navReducer(s, { type: 'popToTop' })).toBe(s);\nexpect(navReducer(s, { type: 'unknown' })).toBe(s);"
+      },
+      {
+        "name": "popToTop and reset",
+        "code": "const deepFreeze = (o) => { Object.values(o).forEach((v) => v && typeof v === 'object' && deepFreeze(v)); return Object.freeze(o); };\nconst home = () => deepFreeze({ routes: [{ name: 'Home', params: {} }] });\n\nlet s = home();\ns = navReducer(s, { type: 'push', name: 'A' });\ns = navReducer(s, { type: 'push', name: 'B' });\nexpect(navReducer(s, { type: 'popToTop' }).routes).toEqual([{ name: 'Home', params: {} }]);\nexpect(navReducer(s, { type: 'reset', routes: [{ name: 'Login' }] }).routes).toEqual([{ name: 'Login', params: {} }]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "كل case يرجّع `{ ...state, routes: newArray }` — استخدم `slice` و spread بدل `push` و `splice`.",
+        "لـ `navigate` دوّر على **آخر** index بالاسم (`lastIndexOf` على الأسماء)، وبعدين `routes.slice(0, i)` + نسخة من الـ route فيها params مدموجة.",
+        "لـ pop: `keep = Math.max(1, routes.length - count)`؛ لو `keep === routes.length` رجّع `state` نفسه."
+      ],
+      "en": [
+        "Every case returns `{ ...state, routes: newArray }` — use `slice` and spread instead of `push` and `splice`.",
+        "For `navigate`, find the **last** index with that name (`lastIndexOf` over the names), then `routes.slice(0, i)` plus a copy of that route with merged params.",
+        "For pop: `keep = Math.max(1, routes.length - count)`; if `keep === routes.length` return `state` itself."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "React Navigation فعلًا مبني على reducers: كل navigator ليه router بياخد state و action ويرجّع state جديد. فهمه بيوضح الفرق بين `navigate` و `push`.",
+        "`navigate` لشاشة موجودة **مابيعملش نسخة تانية** — بيرجعلها. عشان كده لو عايز تفتح منتج تاني فوق منتج لازم `push`. ده سؤال انترفيو مشهور.",
+        "الحد الأدنى شاشة واحدة بيمنع stack فاضي (شاشة بيضا)؛ ورجوع نفس الـ state لما مفيش تغيير بيوفّر re-renders.",
+        "**سؤال متابعة:** إزاي تتعامل مع زرار الـ back في Android على أول شاشة؟ (`BackHandler` — الـ navigator بيسيب الحدث للنظام فيقفل الأبلكيشن).",
+        "**سؤال متابعة:** إمتى تستخدم `reset`؟ (بعد login/logout عشان المستخدم مايرجعش لشاشة الـ login بالـ back)."
+      ],
+      "en": [
+        "React Navigation is literally built on reducers: each navigator has a router that takes state and action and returns new state. Knowing this explains `navigate` vs `push`.",
+        "`navigate` to an existing screen **doesn't create a second copy** — it goes back to it. To open another product on top of a product you need `push`. A popular interview question.",
+        "Keeping at least one screen prevents an empty stack (blank screen); returning the same state when nothing changes avoids re-renders.",
+        "**Follow-up:** how is the Android back button handled on the first screen? (`BackHandler` — the navigator lets the OS handle it and the app closes).",
+        "**Follow-up:** when do you use `reset`? (after login/logout so the user can't go back to the login screen)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لكل action (n = عدد الشاشات)",
+      "en": "Time O(n) per action (n = stack size)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "rn-ch04",
+    "track": "rn",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Offline",
+      "en": "Offline"
+    },
+    "title": {
+      "ar": "queue للـ actions وقت الـ offline",
+      "en": "Offline action queue with retries"
+    },
+    "prompt": {
+      "ar": [
+        "تطبيق بيشتغل offline: لما المستخدم يعمل like أو يبعت رسالة من غير نت بنحط الـ action في queue، ولما النت يرجع (`NetInfo`) بنعمل flush. اكتب `createOfflineQueue({ send, maxRetries = 3 })` اللي بيرجّع:",
+        "- `enqueue(action)`",
+        "- `flush()` → Promise بيخلص لما الـ flush يقف",
+        "- `pending` (getter) → array بالـ actions اللي لسه مستنية بالترتيب، و `failed` (getter) → اللي اتشالوا بعد ما فشلوا كتير",
+        "القواعد:",
+        "- `send(action)` بترجع Promise. ابعت **واحد واحد بالترتيب** (مستني كل واحد يخلص)",
+        "- لو `send` فشل: زوّد عدد محاولات الـ action ده. لو وصل `maxRetries` انقله لـ `failed` وكمّل على اللي بعده. غير كده **اقف** (من غير ما تبعت اللي بعده عشان الترتيب) وخليه أول الـ queue للـ flush الجاي",
+        "- لو `flush()` اتنادى وفيه flush شغال رجّع **نفس الـ Promise** (مايتبعتش حاجة مرتين)",
+        "- الـ actions اللي تتضاف أثناء flush شغال تتبعت في نفس الـ flush"
+      ],
+      "en": [
+        "An offline-first app: when the user likes a post or sends a message without network, we queue the action and flush when connectivity returns (`NetInfo`). Write `createOfflineQueue({ send, maxRetries = 3 })` returning:",
+        "- `enqueue(action)`",
+        "- `flush()` → a Promise that resolves when flushing stops",
+        "- `pending` (getter) → array of waiting actions in order, and `failed` (getter) → actions dropped after too many failures",
+        "Rules:",
+        "- `send(action)` returns a Promise. Send **one at a time, in order** (await each)",
+        "- if `send` rejects: increment that action's attempts. If it reached `maxRetries`, move it to `failed` and continue with the next. Otherwise **stop** (don't send later ones, to preserve order) and keep it at the head for the next flush",
+        "- if `flush()` is called while a flush is running, return **the same Promise** (nothing is sent twice)",
+        "- actions enqueued during a running flush are sent in that same flush"
+      ]
+    },
+    "starter": "function createOfflineQueue({ send, maxRetries = 3 }) {\n  // TODO\n  return {\n    enqueue(action) {},\n    async flush() {},\n    get pending() { return []; },\n    get failed() { return []; },\n  };\n}\n",
+    "solution": "function createOfflineQueue({ send, maxRetries = 3 }) {\n  const queue = []; // { action, attempts }\n  const failed = [];\n  let running = null;\n\n  async function run() {\n    while (queue.length > 0) {\n      const entry = queue[0];\n      try {\n        await send(entry.action);\n        queue.shift();\n      } catch (err) {\n        entry.attempts++;\n        if (entry.attempts >= maxRetries) {\n          failed.push(entry.action);\n          queue.shift();\n        } else {\n          return; // keep order: retry this one first next time\n        }\n      }\n    }\n  }\n\n  return {\n    enqueue(action) {\n      queue.push({ action, attempts: 0 });\n    },\n    flush() {\n      if (!running) running = run().finally(() => { running = null; });\n      return running;\n    },\n    get pending() { return queue.map((e) => e.action); },\n    get failed() { return failed.slice(); },\n  };\n}\n",
+    "tests": [
+      {
+        "name": "sends in order and empties the queue",
+        "code": "const sent = [];\nconst q = createOfflineQueue({ send: async (a) => { sent.push(a); } });\nq.enqueue('a'); q.enqueue('b'); q.enqueue('c');\nexpect(q.pending).toEqual(['a', 'b', 'c']);\nawait q.flush();\nexpect(sent).toEqual(['a', 'b', 'c']);\nexpect(q.pending).toEqual([]);"
+      },
+      {
+        "name": "one at a time (awaits each send)",
+        "code": "let active = 0; let maxActive = 0;\nconst q = createOfflineQueue({ send: async () => { active++; maxActive = Math.max(maxActive, active); await sleep(5); active--; } });\nq.enqueue(1); q.enqueue(2); q.enqueue(3);\nawait q.flush();\nexpect(maxActive).toBe(1);"
+      },
+      {
+        "name": "failure stops the flush and keeps order",
+        "code": "const sent = [];\nlet failB = true;\nconst q = createOfflineQueue({ send: async (a) => {\n  if (a === 'b' && failB) { failB = false; throw new Error('offline'); }\n  sent.push(a);\n} });\nq.enqueue('a'); q.enqueue('b'); q.enqueue('c');\nawait q.flush();\nexpect(sent).toEqual(['a']);\nexpect(q.pending).toEqual(['b', 'c']);\nawait q.flush();\nexpect(sent).toEqual(['a', 'b', 'c']);"
+      },
+      {
+        "name": "drops to failed after maxRetries",
+        "code": "const sent = [];\nconst q = createOfflineQueue({ maxRetries: 2, send: async (a) => { if (a === 'bad') throw new Error('400'); sent.push(a); } });\nq.enqueue('bad'); q.enqueue('ok');\nawait q.flush();\nexpect(q.pending).toEqual(['bad', 'ok']);\nawait q.flush();\nexpect(q.failed).toEqual(['bad']);\nexpect(q.pending).toEqual([]);\nexpect(sent).toEqual(['ok']);"
+      },
+      {
+        "name": "concurrent flush returns the same promise",
+        "code": "let calls = 0;\nconst q = createOfflineQueue({ send: async () => { calls++; await sleep(10); } });\nq.enqueue(1); q.enqueue(2);\nconst p1 = q.flush();\nconst p2 = q.flush();\nexpect(p2).toBe(p1);\nawait p1;\nexpect(calls).toBe(2);"
+      },
+      {
+        "name": "actions enqueued during flush are sent",
+        "code": "const sent = [];\nconst q = createOfflineQueue({ send: async (a) => { await sleep(5); sent.push(a); } });\nq.enqueue('a');\nconst p = q.flush();\nq.enqueue('b');\nawait p;\nexpect(sent).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "flush on empty queue resolves",
+        "code": "const q = createOfflineQueue({ send: async () => {} });\nawait q.flush();\nexpect(q.pending).toEqual([]);\nexpect(q.failed).toEqual([]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن كل action في object `{ action, attempts }` في array، وخلي `failed` array تاني، و `running` بيمسك الـ Promise الحالي.",
+        "الـ flush الحقيقي: `while (queue.length)` → `await send(queue[0].action)`؛ نجح → `shift`؛ فشل → زوّد attempts وقرر: لـ `failed` وكمّل، ولا `return`.",
+        "عشان الـ dedupe: `flush() { if (!running) running = run().finally(() => running = null); return running; }`."
+      ],
+      "en": [
+        "Store each action as `{ action, attempts }` in an array, keep a separate `failed` array, and a `running` variable holding the current Promise.",
+        "The real flush: `while (queue.length)` → `await send(queue[0].action)`; success → `shift`; failure → increment attempts and decide: move to `failed` and continue, or `return`.",
+        "For dedupe: `flush() { if (!running) running = run().finally(() => running = null); return running; }`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الترتيب مهم في الـ offline sync: لو المستخدم عمل \"create todo\" وبعدين \"edit todo\"، بعت الـ edit الأول هيفشل أو يبوظ الداتا. عشان كده بنقف عند أول فشل بدل ما نتخطاه.",
+        "بس لو action فشل على طول (مثلًا 400 validation) هيعمل **poison message** ويقفل الـ queue للأبد — عشان كده الـ `maxRetries` والـ `failed` list (dead-letter queue).",
+        "مشاركة الـ Promise بتمنع إن حدثين `NetInfo` ورا بعض يعملوا flush مرتين ويبعتوا نفس الرسالة مرتين.",
+        "في التطبيق الحقيقي الـ queue لازم يتحفظ في `AsyncStorage` / MMKV عشان مايضيعش لو الأبلكيشن اتقفل، والـ actions لازم تبقى idempotent (client id) عشان retry بعد timeout مايعملش تكرار.",
+        "**سؤال متابعة:** إزاي تضيف exponential backoff بين المحاولات؟ وإزاي تعمل optimistic UI و rollback لو الـ action راح `failed`؟"
+      ],
+      "en": [
+        "Order matters in offline sync: if the user did \"create todo\" then \"edit todo\", sending the edit first fails or corrupts data. That's why we stop at the first failure instead of skipping it.",
+        "But an action that always fails (e.g. a 400 validation error) becomes a **poison message** that blocks the queue forever — hence `maxRetries` and the `failed` list (a dead-letter queue).",
+        "Sharing the Promise prevents two quick `NetInfo` events from flushing twice and sending the same message twice.",
+        "In a real app the queue must be persisted (`AsyncStorage` / MMKV) so it survives app restarts, and actions should be idempotent (client ids) so a retry after a timeout doesn't duplicate work.",
+        "**Follow-up:** how would you add exponential backoff between attempts, and how do you roll back optimistic UI when an action lands in `failed`?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل flush بـ O(n) نداء لـ send",
+      "en": "O(n) send calls per flush"
+    },
+    "minutes": 30
+  },
+  {
+    "id": "rn-ch05",
+    "track": "rn",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Lists",
+      "en": "Lists"
+    },
+    "title": {
+      "ar": "صفوف الشات بتتلخبط",
+      "en": "Chat rows get mixed up"
+    },
+    "prompt": {
+      "ar": [
+        "شاشة شات: `<FlatList data={messages} keyExtractor={keyExtractor} />`. رسايل السيرفر ليها `id` رقمي (ممكن يبدأ من `0`). الرسايل اللي المستخدم لسه باعتها (optimistic) مالهاش `id` لسه، ليها `clientId` بس.",
+        "الـ keys المطلوبة: `'msg-' + id` لرسايل السيرفر و `'tmp-' + clientId` للـ optimistic.",
+        "المشاكل:",
+        "- لما رسالة جديدة توصل وتتحط في أول القايمة (inverted list)، الرسالة اللي لسه بتتبعت تاخد الـ spinner بتاع صف تاني",
+        "- أول رسالة في المحادثة (id 0) بتتعامل كأنها لسه بتتبعت",
+        "- ساعات بيظهر تحذير `Encountered two children with the same key`"
+      ],
+      "en": [
+        "Chat screen: `<FlatList data={messages} keyExtractor={keyExtractor} />`. Server messages have a numeric `id` (it can start at `0`). Messages the user just sent (optimistic) have no `id` yet, only a `clientId`.",
+        "Expected keys: `'msg-' + id` for server messages and `'tmp-' + clientId` for optimistic ones.",
+        "Symptoms:",
+        "- when a new message arrives and is placed at the start (inverted list), the sending message's spinner jumps to another row",
+        "- the first message of the conversation (id 0) is treated as still sending",
+        "- sometimes the warning `Encountered two children with the same key` appears"
+      ]
+    },
+    "starter": "// <FlatList data={messages} keyExtractor={keyExtractor} renderItem={...} />\nfunction keyExtractor(item, index) {\n  return item.id ? 'msg-' + item.id : 'tmp-' + index;\n}\n\nfunction listKeys(messages) {\n  return messages.map(keyExtractor);\n}\n",
+    "solution": "// <FlatList data={messages} keyExtractor={keyExtractor} renderItem={...} />\nfunction keyExtractor(item, index) {\n  // fixed: check for null/undefined (id 0 is valid) and use clientId, never the index\n  return item.id != null ? 'msg-' + item.id : 'tmp-' + item.clientId;\n}\n\nfunction listKeys(messages) {\n  return messages.map(keyExtractor);\n}\n",
+    "tests": [
+      {
+        "name": "server messages use id",
+        "code": "expect(listKeys([{ id: 5 }, { id: 6 }])).toEqual(['msg-5', 'msg-6']);"
+      },
+      {
+        "name": "optimistic messages use clientId",
+        "code": "expect(listKeys([{ id: 5 }, { clientId: 'c-1' }])).toEqual(['msg-5', 'tmp-c-1']);"
+      },
+      {
+        "name": "id 0 is a server message",
+        "code": "expect(keyExtractor({ id: 0 }, 3)).toBe('msg-0');"
+      },
+      {
+        "name": "optimistic key is stable when a message is prepended",
+        "code": "const sending = { clientId: 'c-9', text: 'hi' };\nconst before = listKeys([sending, { id: 1 }]);\nconst after = listKeys([{ id: 2 }, sending, { id: 1 }]);\nexpect(after[1]).toBe(before[0]);"
+      },
+      {
+        "name": "keys are unique in a mixed list",
+        "code": "const keys = listKeys([{ clientId: 'a' }, { id: 0 }, { clientId: 'b' }, { id: 1 }]);\nexpect(new Set(keys).size).toBe(4);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "إيه اللي بيحصل في `item.id ? ... : ...` لما الـ id يبقى `0`؟",
+        "والجزء التاني: ليه الـ index وحش كـ key لما رسالة تتحط في الأول؟",
+        "استخدم `item.id != null` (أو `??`) والـ `clientId` بدل الـ index."
+      ],
+      "en": [
+        "What does `item.id ? ... : ...` do when the id is `0`?",
+        "And the other branch: why is the index a bad key when a message is inserted at the start?",
+        "Use `item.id != null` (or `??`) and `clientId` instead of the index."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**الباج الأول:** الـ truthy check بيعتبر `0` مش موجود — نفس الغلطة مع `''` و `false`. استخدم `!= null` أو `??` لما القيمة ممكن تبقى 0.",
+        "**الباج التاني:** الـ index بيتغير لما تضيف في الأول، فالـ key بيتنقل لعنصر تاني والـ FlatList (React) بيعيد استخدام الصف الغلط بالـ state بتاعه. وكمان `'tmp-1'` من index ممكن يتكرر مع رسالة تانية.",
+        "لما السيرفر يأكد الرسالة ويديها `id` الـ key هيتغير من `tmp-` لـ `msg-` فالصف يعمل remount؛ حل أحسن إن السيرفر يرجّع الـ `clientId` وتستخدمه كـ key على طول.",
+        "**سؤال متابعة:** إيه فايدة `getItemLayout` في الشات؟ وإزاي `inverted` بيأثر على `onEndReached`؟"
+      ],
+      "en": [
+        "**Bug 1:** the truthy check treats `0` as missing — the same trap as `''` and `false`. Use `!= null` or `??` when 0 is a valid value.",
+        "**Bug 2:** the index shifts when you insert at the start, so the key moves to a different item and FlatList (React) reuses the wrong row with its state. An index-based `'tmp-1'` can also collide with another row.",
+        "When the server confirms a message and assigns an `id`, the key changes from `tmp-` to `msg-` and the row remounts; a better design is to have the server echo `clientId` and always key by it.",
+        "**Follow-up:** what does `getItemLayout` buy you in a chat, and how does `inverted` affect `onEndReached`?"
+      ]
+    },
+    "complexity": {
+      "ar": "O(1) لكل عنصر",
+      "en": "O(1) per item"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "rn-ch06",
+    "track": "rn",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Styling",
+      "en": "Styling"
+    },
+    "title": {
+      "ar": "كل الزراير بقت باهتة على iOS",
+      "en": "All iOS buttons turn faded"
+    },
+    "prompt": {
+      "ar": [
+        "الزرار بيجمع styles من كذا مصدر: الـ base، والـ platform-specific (زي `Platform.select`)، والـ variant، والـ disabled. `flattenStyle` المفروض يشتغل زي `StyleSheet.flatten`: يقبل arrays متداخلة، يتجاهل القيم الـ falsy، **والأخير يكسب** — ومايعدلش أي style object.",
+        "المطلوب: الـ base الأول، وبعدين الـ platform يعدّل عليه (iOS: `borderRadius: 12`، Android: `borderRadius: 4` + `elevation`)، وبعدين الـ variant، وبعدين الـ disabled.",
+        "المشاكل:",
+        "- على iOS الزرار `borderRadius` بتاعه 8 مش 12، وعلى Android مش 4",
+        "- بعد ما زرار disabled واحد يترسم، **كل** الزراير اللي بعده على نفس المنصة تطلع باهتة (`opacity: 0.5`)"
+      ],
+      "en": [
+        "The button merges styles from several sources: base, platform-specific (like `Platform.select`), variant and disabled. `flattenStyle` should behave like `StyleSheet.flatten`: accept nested arrays, skip falsy values, **later entries win** — and never modify any style object.",
+        "Intended order: base first, then the platform overrides it (iOS: `borderRadius: 12`, Android: `borderRadius: 4` + `elevation`), then the variant, then disabled.",
+        "Symptoms:",
+        "- on iOS the button's `borderRadius` is 8, not 12; on Android it isn't 4 either",
+        "- after one disabled button renders, **every** later button on the same platform comes out faded (`opacity: 0.5`)"
+      ]
+    },
+    "starter": "const styles = {\n  button: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 8, backgroundColor: '#e5e7eb' },\n  primary: { backgroundColor: '#2563eb' },\n  disabled: { opacity: 0.5 },\n};\n\nconst platformStyles = {\n  ios: { borderRadius: 12, shadowOpacity: 0.15, shadowRadius: 6 },\n  android: { borderRadius: 4, elevation: 3 },\n  default: {},\n};\n\n// Like Platform.select\nfunction platformSelect(spec, os) {\n  return os in spec ? spec[os] : spec.default;\n}\n\n// Like StyleSheet.flatten: nested arrays, falsy entries skipped, later entries win\nfunction flattenStyle(style) {\n  if (!style) return {};\n  if (Array.isArray(style)) {\n    return style.reduce((acc, s) => Object.assign(acc, flattenStyle(s)));\n  }\n  return style;\n}\n\nfunction buttonStyle(os, { variant, disabled } = {}) {\n  const platform = platformSelect(platformStyles, os);\n  return flattenStyle([\n    platform,\n    styles.button,\n    variant === 'primary' && styles.primary,\n    disabled && styles.disabled,\n  ]);\n}\n",
+    "solution": "const styles = {\n  button: { paddingVertical: 12, paddingHorizontal: 16, borderRadius: 8, backgroundColor: '#e5e7eb' },\n  primary: { backgroundColor: '#2563eb' },\n  disabled: { opacity: 0.5 },\n};\n\nconst platformStyles = {\n  ios: { borderRadius: 12, shadowOpacity: 0.15, shadowRadius: 6 },\n  android: { borderRadius: 4, elevation: 3 },\n  default: {},\n};\n\n// Like Platform.select\nfunction platformSelect(spec, os) {\n  return os in spec ? spec[os] : spec.default;\n}\n\n// Like StyleSheet.flatten: nested arrays, falsy entries skipped, later entries win\nfunction flattenStyle(style) {\n  if (!style) return {};\n  if (Array.isArray(style)) {\n    return style.reduce((acc, s) => Object.assign(acc, flattenStyle(s)), {}); // fixed: fresh accumulator\n  }\n  return style;\n}\n\nfunction buttonStyle(os, { variant, disabled } = {}) {\n  const platform = platformSelect(platformStyles, os);\n  return flattenStyle([\n    styles.button, // fixed: base first so the platform overrides it\n    platform,\n    variant === 'primary' && styles.primary,\n    disabled && styles.disabled,\n  ]);\n}\n",
+    "tests": [
+      {
+        "name": "iOS gets its radius and shadow",
+        "code": "const s = buttonStyle('ios');\nexpect(s.borderRadius).toBe(12);\nexpect(s.shadowOpacity).toBe(0.15);\nexpect(s.paddingVertical).toBe(12);"
+      },
+      {
+        "name": "Android gets radius 4 and elevation",
+        "code": "const s = buttonStyle('android');\nexpect(s.borderRadius).toBe(4);\nexpect(s.elevation).toBe(3);"
+      },
+      {
+        "name": "unknown platform uses base",
+        "code": "expect(buttonStyle('web').borderRadius).toBe(8);"
+      },
+      {
+        "name": "primary overrides background",
+        "code": "expect(buttonStyle('ios', { variant: 'primary' }).backgroundColor).toBe('#2563eb');"
+      },
+      {
+        "name": "disabled does not leak into the next button",
+        "code": "expect(buttonStyle('ios', { disabled: true }).opacity).toBe(0.5);\nexpect(buttonStyle('ios').opacity).toBeUndefined();\nbuttonStyle('web', { disabled: true, variant: 'primary' });\nexpect(buttonStyle('web').opacity).toBeUndefined();\nexpect(buttonStyle('web').backgroundColor).toBe('#e5e7eb');"
+      },
+      {
+        "name": "shared style objects are not modified",
+        "code": "const before = JSON.stringify([styles, platformStyles]);\nbuttonStyle('android', { disabled: true, variant: 'primary' });\nbuttonStyle('ios', { disabled: true });\nexpect(JSON.stringify([styles, platformStyles])).toBe(before);"
+      },
+      {
+        "name": "flattenStyle handles nesting and falsy",
+        "code": "expect(flattenStyle([{ a: 1 }, [null, { b: 2 }, [false, { a: 3 }]]])).toEqual({ a: 3, b: 2 });"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "في `flattenStyle([...])`، \"الأخير يكسب\". مين الأخير بين `platform` و `styles.button`؟",
+        "`reduce` من غير قيمة مبدئية بيستخدم أول عنصر في الـ array كـ accumulator. و `Object.assign(acc, ...)` بيعدّل في `acc`.",
+        "حط الـ base قبل الـ platform، وادّي `reduce` قيمة مبدئية `{}`."
+      ],
+      "en": [
+        "In `flattenStyle([...])`, later entries win. Which comes later: `platform` or `styles.button`?",
+        "`reduce` without an initial value uses the first array element as the accumulator. And `Object.assign(acc, ...)` writes into `acc`.",
+        "Put the base before the platform, and give `reduce` an initial `{}`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**الباج الأول (الترتيب):** في RN الـ style arrays بتتطبق من الشمال لليمين والأخير يكسب. الـ base جه بعد الـ platform فمسح الـ `borderRadius` بتاعه. القاعدة: العام الأول، والخاص بعده.",
+        "**الباج التاني (mutation):** `reduce` من غير initial value خلّى `platformStyles.ios` نفسه هو الـ accumulator، فـ `Object.assign` كتب فيه `opacity: 0.5` والـ object ده مشترك بين كل الزراير — state عالمي اتسرب. باج صعب يتلاقى لأنه بيظهر بس بعد ترتيب render معين.",
+        "`StyleSheet.flatten` الحقيقي بيعمل object جديد دايمًا. ومعظم الوقت ماتحتاجوش أصلًا: ابعت الـ array مباشرة `style={[styles.button, platform, disabled && styles.disabled]}` والـ native side يدمجهم.",
+        "**سؤال متابعة:** إمتى تستخدم `Platform.select` وإمتى ملفات `Button.ios.tsx` / `Button.android.tsx`؟"
+      ],
+      "en": [
+        "**Bug 1 (order):** RN style arrays apply left to right and the last wins. The base came after the platform style and erased its `borderRadius`. Rule: general first, specific after.",
+        "**Bug 2 (mutation):** `reduce` without an initial value made `platformStyles.ios` itself the accumulator, so `Object.assign` wrote `opacity: 0.5` into an object shared by every button — leaked global state. Hard to find because it only shows after a certain render order.",
+        "The real `StyleSheet.flatten` always returns a new object. And most of the time you don't need it: pass the array directly, `style={[styles.button, platform, disabled && styles.disabled]}`, and the native side merges it.",
+        "**Follow-up:** when do you use `Platform.select` vs platform files like `Button.ios.tsx` / `Button.android.tsx`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(k) لعدد خصائص الـ styles",
+      "en": "Time O(k) in the number of style properties"
+    },
+    "minutes": 15
+  }
+]

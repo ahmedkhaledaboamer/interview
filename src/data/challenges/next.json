@@ -1,0 +1,590 @@
+[
+  {
+    "id": "next-ch01",
+    "track": "next",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Routing",
+      "en": "Routing"
+    },
+    "title": {
+      "ar": "اعمل matcher للـ routes بتاعة الملفات",
+      "en": "File-based route matcher"
+    },
+    "prompt": {
+      "ar": [
+        "في Next.js الـ App Router بيحوّل أسماء الفولدرات لـ routes. اكتب `matchRoute(pattern, pathname)` اللي بترجّع object الـ params لو الـ path ماتش، أو `null`.",
+        "أنواع الـ segments:",
+        "- static: `about` لازم يساوي الـ segment بالظبط",
+        "- dynamic: `[slug]` بياخد segment واحد كـ string",
+        "- catch-all: `[...parts]` بياخد **واحد أو أكتر** من الـ segments الباقية كـ array",
+        "- optional catch-all: `[[...parts]]` بياخد **صفر أو أكتر**؛ لو صفر المفتاح مايتحطش خالص",
+        "تجاهل الـ slash الأخير والـ query string (`?x=1`)، واعمل `decodeURIComponent` لكل segment.",
+        "- `matchRoute('/blog/[slug]', '/blog/hello')` → `{ slug: 'hello' }`",
+        "- `matchRoute('/shop/[...parts]', '/shop/men/shoes')` → `{ parts: ['men', 'shoes'] }`",
+        "- `matchRoute('/blog/[slug]', '/blog/a/b')` → `null`"
+      ],
+      "en": [
+        "Next.js's App Router turns folder names into routes. Write `matchRoute(pattern, pathname)` returning the params object when the path matches, or `null`.",
+        "Segment kinds:",
+        "- static: `about` must equal the segment exactly",
+        "- dynamic: `[slug]` captures one segment as a string",
+        "- catch-all: `[...parts]` captures **one or more** remaining segments as an array",
+        "- optional catch-all: `[[...parts]]` captures **zero or more**; with zero, the key is omitted",
+        "Ignore a trailing slash and the query string (`?x=1`), and `decodeURIComponent` each segment.",
+        "- `matchRoute('/blog/[slug]', '/blog/hello')` → `{ slug: 'hello' }`",
+        "- `matchRoute('/shop/[...parts]', '/shop/men/shoes')` → `{ parts: ['men', 'shoes'] }`",
+        "- `matchRoute('/blog/[slug]', '/blog/a/b')` → `null`"
+      ]
+    },
+    "starter": "function matchRoute(pattern, pathname) {\n  // TODO: compare segment by segment\n  return null;\n}\n",
+    "solution": "function matchRoute(pattern, pathname) {\n  const pSegs = pattern.split('/').filter(Boolean);\n  const uSegs = pathname.split('?')[0].split('/').filter(Boolean).map(decodeURIComponent);\n  const params = {};\n  for (let i = 0; i < pSegs.length; i++) {\n    const seg = pSegs[i];\n    const optional = seg.match(/^\\[\\[\\.\\.\\.(\\w+)\\]\\]$/);\n    const catchAll = seg.match(/^\\[\\.\\.\\.(\\w+)\\]$/);\n    if (optional || catchAll) {\n      const rest = uSegs.slice(i);\n      if (catchAll && rest.length === 0) return null;\n      if (rest.length > 0) params[(optional || catchAll)[1]] = rest;\n      return params;\n    }\n    if (i >= uSegs.length) return null;\n    const dynamic = seg.match(/^\\[(\\w+)\\]$/);\n    if (dynamic) params[dynamic[1]] = uSegs[i];\n    else if (seg !== uSegs[i]) return null;\n  }\n  return pSegs.length === uSegs.length ? params : null;\n}\n",
+    "tests": [
+      {
+        "name": "static match → {}",
+        "code": "expect(matchRoute('/about', '/about')).toEqual({});\nexpect(matchRoute('/about', '/contact')).toBeNull();\nexpect(matchRoute('/', '/')).toEqual({});"
+      },
+      {
+        "name": "dynamic segment",
+        "code": "expect(matchRoute('/blog/[slug]', '/blog/hello')).toEqual({ slug: 'hello' });\nexpect(matchRoute('/users/[id]/posts/[postId]', '/users/7/posts/42')).toEqual({ id: '7', postId: '42' });"
+      },
+      {
+        "name": "segment count must match",
+        "code": "expect(matchRoute('/blog/[slug]', '/blog/a/b')).toBeNull();\nexpect(matchRoute('/blog/[slug]', '/blog')).toBeNull();"
+      },
+      {
+        "name": "catch-all needs at least one segment",
+        "code": "expect(matchRoute('/shop/[...parts]', '/shop/men/shoes')).toEqual({ parts: ['men', 'shoes'] });\nexpect(matchRoute('/shop/[...parts]', '/shop')).toBeNull();"
+      },
+      {
+        "name": "optional catch-all",
+        "code": "expect(matchRoute('/docs/[[...path]]', '/docs')).toEqual({});\nexpect(matchRoute('/docs/[[...path]]', '/docs/a/b')).toEqual({ path: ['a', 'b'] });"
+      },
+      {
+        "name": "ignores trailing slash and query",
+        "code": "expect(matchRoute('/blog/[slug]', '/blog/hello/?ref=x')).toEqual({ slug: 'hello' });"
+      },
+      {
+        "name": "decodes segments",
+        "code": "expect(matchRoute('/search/[term]', '/search/red%20shoes')).toEqual({ term: 'red shoes' });"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "اعمل `split('/')` للاتنين وشيل الفاضي بـ `filter(Boolean)` — كده الـ slash الأخير بيختفي لوحده. وقص الـ query قبلها.",
+        "لف على segments الـ pattern: static قارن، `[x]` خزّن، catch-all خد `slice(i)` من الباقي وارجع على طول.",
+        "متنساش في الآخر تتأكد إن عدد الـ segments متساوي، وإن `[...x]` بيرفض لو الباقي فاضي و `[[...x]]` لأ."
+      ],
+      "en": [
+        "`split('/')` both and drop empties with `filter(Boolean)` — the trailing slash disappears on its own. Strip the query first.",
+        "Walk the pattern segments: compare static ones, store `[x]`, and for a catch-all take `slice(i)` of the rest and return immediately.",
+        "At the end check the segment counts are equal; `[...x]` rejects an empty rest while `[[...x]]` accepts it."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده اللي بيحصل فعلًا في الـ router: كل route بيتحول لـ pattern، والـ params اللي بتوصل لـ `page.tsx` (`params.slug`) هي ناتج الـ matching ده.",
+        "الفرق بين `[...x]` و `[[...x]]` سؤال انترفيو مشهور: الأول مابيمسكش الـ route الأب (`/shop`)، والتاني بيمسكه — مفيد لصفحة docs واحدة لكل المستويات.",
+        "الغلطة الشائعة: تحوّل الـ pattern لـ regex بـ string replace من غير ما تعمل escape، أو تنسى تقارن الطول فـ `/blog/a/b` يماتش `[slug]`.",
+        "**سؤال متابعة:** لو كذا route ماتشوا نفس الـ URL مين يكسب؟ (static ثم dynamic ثم catch-all).",
+        "**سؤال متابعة:** الـ params في Next 15 بقت Promise في الـ Server Components — ليه؟"
+      ],
+      "en": [
+        "This is what the router does: each route becomes a pattern, and the `params` your `page.tsx` receives (`params.slug`) come from this matching.",
+        "`[...x]` vs `[[...x]]` is a popular question: the first doesn't match the parent route (`/shop`), the second does — handy for one docs page at every depth.",
+        "Common mistakes: turning the pattern into a regex via string replace without escaping, or forgetting the length check so `/blog/a/b` matches `[slug]`.",
+        "**Follow-up:** if several routes match one URL, which wins? (static, then dynamic, then catch-all).",
+        "**Follow-up:** in Next 15, `params` became a Promise in Server Components — why?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(s) (s = عدد الـ segments)",
+      "en": "Time O(s) in the number of segments"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "next-ch02",
+    "track": "next",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Routing",
+      "en": "Routing"
+    },
+    "title": {
+      "ar": "parse و serialize للـ searchParams",
+      "en": "Parse and serialize searchParams"
+    },
+    "prompt": {
+      "ar": [
+        "صفحة منتجات بتحفظ الفلاتر في الـ URL (`?tag=a&tag=b&page=2`) عشان اللينك يتشير. اكتب دالتين:",
+        "`parseSearchParams(search)`: بتاخد string (بـ `?` أو من غيرها) وترجّع object. لو المفتاح متكرر القيمة تبقى array، غير كده string.",
+        "- `parseSearchParams('?tag=a&tag=b&page=2')` → `{ tag: ['a', 'b'], page: '2' }`",
+        "- `parseSearchParams('')` → `{}`",
+        "`toSearchString(params)`: العكس. الـ arrays بتتكرر كمفتاح، والأرقام تتحول string، وتتجاهل `undefined` و `null` و `''`. لو مفيش حاجة رجّع `''`، غير كده ابدأ بـ `?`. استخدم قواعد `URLSearchParams` في الـ encoding (المسافة تبقى `+`).",
+        "- `toSearchString({ tag: ['a', 'b'], page: 2, q: '' })` → `'?tag=a&tag=b&page=2'`"
+      ],
+      "en": [
+        "A products page keeps filters in the URL (`?tag=a&tag=b&page=2`) so links can be shared. Write two functions:",
+        "`parseSearchParams(search)`: takes a string (with or without `?`) and returns an object. Repeated keys become arrays, others stay strings.",
+        "- `parseSearchParams('?tag=a&tag=b&page=2')` → `{ tag: ['a', 'b'], page: '2' }`",
+        "- `parseSearchParams('')` → `{}`",
+        "`toSearchString(params)`: the reverse. Arrays repeat the key, numbers become strings, `undefined`, `null` and `''` are skipped. Return `''` when nothing is left, otherwise start with `?`. Encode like `URLSearchParams` (space → `+`).",
+        "- `toSearchString({ tag: ['a', 'b'], page: 2, q: '' })` → `'?tag=a&tag=b&page=2'`"
+      ]
+    },
+    "starter": "function parseSearchParams(search) {\n  // TODO\n  return {};\n}\n\nfunction toSearchString(params) {\n  // TODO\n  return '';\n}\n",
+    "solution": "function parseSearchParams(search) {\n  const result = {};\n  for (const [key, value] of new URLSearchParams(search)) {\n    if (Object.prototype.hasOwnProperty.call(result, key)) {\n      result[key] = [].concat(result[key], value);\n    } else {\n      result[key] = value;\n    }\n  }\n  return result;\n}\n\nfunction toSearchString(params) {\n  const sp = new URLSearchParams();\n  for (const [key, value] of Object.entries(params)) {\n    const values = Array.isArray(value) ? value : [value];\n    for (const v of values) {\n      if (v === undefined || v === null || v === '') continue;\n      sp.append(key, String(v));\n    }\n  }\n  const s = sp.toString();\n  return s ? '?' + s : '';\n}\n",
+    "tests": [
+      {
+        "name": "parse repeated keys into arrays",
+        "code": "expect(parseSearchParams('?tag=a&tag=b&page=2')).toEqual({ tag: ['a', 'b'], page: '2' });"
+      },
+      {
+        "name": "parse without ? and empty",
+        "code": "expect(parseSearchParams('q=shoes')).toEqual({ q: 'shoes' });\nexpect(parseSearchParams('')).toEqual({});"
+      },
+      {
+        "name": "parse decodes + and %20",
+        "code": "expect(parseSearchParams('?q=red+shoes&c=a%20b')).toEqual({ q: 'red shoes', c: 'a b' });"
+      },
+      {
+        "name": "serialize arrays and numbers",
+        "code": "expect(toSearchString({ tag: ['a', 'b'], page: 2 })).toBe('?tag=a&tag=b&page=2');"
+      },
+      {
+        "name": "serialize skips empty values",
+        "code": "expect(toSearchString({ q: '', sort: undefined, x: null, page: 1 })).toBe('?page=1');\nexpect(toSearchString({ q: '' })).toBe('');"
+      },
+      {
+        "name": "serialize encodes",
+        "code": "expect(toSearchString({ q: 'red shoes & bags' })).toBe('?q=red+shoes+%26+bags');"
+      },
+      {
+        "name": "round trip",
+        "code": "const params = { tag: ['x y', 'z'], page: '3' };\nexpect(parseSearchParams(toSearchString(params))).toEqual(params);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "`URLSearchParams` موجود في المتصفح وفي Next — بيعمل الـ parse والـ encoding بداله.",
+        "في الـ parse: لف على `for (const [k, v] of new URLSearchParams(search))`، ولو المفتاح موجود قبل كده حوّله لـ array.",
+        "في الـ serialize: حوّل كل قيمة لـ array (`Array.isArray(v) ? v : [v]`) واعمل `append` للي مش فاضي، وبعدين `toString()`."
+      ],
+      "en": [
+        "`URLSearchParams` exists in the browser and in Next — it does parsing and encoding for you.",
+        "Parse: loop `for (const [k, v] of new URLSearchParams(search))`; if the key already exists, turn it into an array.",
+        "Serialize: normalize each value to an array (`Array.isArray(v) ? v : [v]`), `append` the non-empty ones, then `toString()`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "حفظ الفلاتر في الـ URL بدل الـ state بيخلي الصفحة قابلة للمشاركة والـ back button يشتغل، وفي Next الـ Server Component بياخد `searchParams` ويعمل fetch على السيرفر.",
+        "الغلطة الشائعة: `search.split('&').map(p => p.split('='))` — بيبوّظ `+` و `%20` وأي `=` جوه القيمة. ودايمًا ابني الـ URL بـ `URLSearchParams` مش بـ string concatenation (encoding و injection).",
+        "تكرار المفتاح (`tag=a&tag=b`) هو الشكل القياسي للـ multi-select — `searchParams.getAll('tag')`.",
+        "**سؤال متابعة:** إزاي تحدّث الـ URL من Client Component من غير reload؟ (`useRouter().replace(pathname + toSearchString(...))` مع `useSearchParams`)."
+      ],
+      "en": [
+        "Keeping filters in the URL instead of state makes the page shareable and the back button work; in Next, a Server Component receives `searchParams` and fetches on the server.",
+        "Common mistake: `search.split('&').map(p => p.split('='))` — it breaks `+`, `%20` and any `=` inside values. Always build URLs with `URLSearchParams`, not string concatenation (encoding and injection).",
+        "Repeating a key (`tag=a&tag=b`) is the standard shape for multi-select — `searchParams.getAll('tag')`.",
+        "**Follow-up:** how do you update the URL from a Client Component without a reload? (`useRouter().replace(pathname + toSearchString(...))` with `useSearchParams`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لطول الـ query",
+      "en": "Time O(n) in the query length"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "next-ch03",
+    "track": "next",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Middleware",
+      "en": "Middleware"
+    },
+    "title": {
+      "ar": "middleware للـ auth",
+      "en": "Auth middleware decisions"
+    },
+    "prompt": {
+      "ar": [
+        "في `middleware.ts` بنحمي الصفحات. عشان نعمل test من غير Next، اكتب المنطق كـ pure function: `authMiddleware({ pathname, cookies })` بترجّع واحد من:",
+        "- `{ type: 'next' }` — كمّل عادي",
+        "- `{ type: 'redirect', location }`",
+        "- `{ type: 'response', status: 401 }` — للـ API",
+        "القواعد (الـ `PROTECTED` موجودة في الكود):",
+        "- المستخدم logged in لو `cookies.session` string مش فاضي",
+        "- الـ path محمي لو بيساوي prefix أو بيبدأ بـ `prefix + '/'` — يعني `/dashboard-public` **مش** محمي",
+        "- محمي ومش logged in: لو تحت `/api` رجّع 401، غير كده redirect لـ `'/login?from=' + encodeURIComponent(pathname)`",
+        "- logged in وفاتح `/login` → redirect لـ `/dashboard`",
+        "- `authMiddleware({ pathname: '/dashboard/billing', cookies: {} })` → `{ type: 'redirect', location: '/login?from=%2Fdashboard%2Fbilling' }`"
+      ],
+      "en": [
+        "Our `middleware.ts` protects pages. To test without Next, write the logic as a pure function: `authMiddleware({ pathname, cookies })` returning one of:",
+        "- `{ type: 'next' }` — continue",
+        "- `{ type: 'redirect', location }`",
+        "- `{ type: 'response', status: 401 }` — for APIs",
+        "Rules (`PROTECTED` is given):",
+        "- the user is logged in if `cookies.session` is a non-empty string",
+        "- a path is protected if it equals a prefix or starts with `prefix + '/'` — so `/dashboard-public` is **not** protected",
+        "- protected and logged out: under `/api` return 401, otherwise redirect to `'/login?from=' + encodeURIComponent(pathname)`",
+        "- logged in and visiting `/login` → redirect to `/dashboard`",
+        "- `authMiddleware({ pathname: '/dashboard/billing', cookies: {} })` → `{ type: 'redirect', location: '/login?from=%2Fdashboard%2Fbilling' }`"
+      ]
+    },
+    "starter": "const PROTECTED = ['/dashboard', '/settings', '/api/private'];\n\nfunction authMiddleware({ pathname, cookies = {} }) {\n  // TODO\n  return { type: 'next' };\n}\n",
+    "solution": "const PROTECTED = ['/dashboard', '/settings', '/api/private'];\n\nfunction isUnder(pathname, prefix) {\n  return pathname === prefix || pathname.startsWith(prefix + '/');\n}\n\nfunction authMiddleware({ pathname, cookies = {} }) {\n  const loggedIn = typeof cookies.session === 'string' && cookies.session.length > 0;\n  if (!loggedIn && PROTECTED.some((p) => isUnder(pathname, p))) {\n    if (isUnder(pathname, '/api')) return { type: 'response', status: 401 };\n    return { type: 'redirect', location: '/login?from=' + encodeURIComponent(pathname) };\n  }\n  if (loggedIn && pathname === '/login') return { type: 'redirect', location: '/dashboard' };\n  return { type: 'next' };\n}\n",
+    "tests": [
+      {
+        "name": "public page → next",
+        "code": "expect(authMiddleware({ pathname: '/', cookies: {} })).toEqual({ type: 'next' });"
+      },
+      {
+        "name": "protected without session → redirect with from",
+        "code": "expect(authMiddleware({ pathname: '/dashboard/billing', cookies: {} }))\n  .toEqual({ type: 'redirect', location: '/login?from=%2Fdashboard%2Fbilling' });\nexpect(authMiddleware({ pathname: '/settings', cookies: {} }).location).toBe('/login?from=%2Fsettings');"
+      },
+      {
+        "name": "protected with session → next",
+        "code": "expect(authMiddleware({ pathname: '/dashboard', cookies: { session: 'abc' } })).toEqual({ type: 'next' });"
+      },
+      {
+        "name": "prefix match is segment-aware",
+        "code": "expect(authMiddleware({ pathname: '/dashboard-public', cookies: {} })).toEqual({ type: 'next' });\nexpect(authMiddleware({ pathname: '/settingsx', cookies: {} })).toEqual({ type: 'next' });"
+      },
+      {
+        "name": "protected API → 401",
+        "code": "expect(authMiddleware({ pathname: '/api/private/orders', cookies: {} })).toEqual({ type: 'response', status: 401 });"
+      },
+      {
+        "name": "logged in visiting /login → dashboard",
+        "code": "expect(authMiddleware({ pathname: '/login', cookies: { session: 'abc' } })).toEqual({ type: 'redirect', location: '/dashboard' });\nexpect(authMiddleware({ pathname: '/login', cookies: {} })).toEqual({ type: 'next' });"
+      },
+      {
+        "name": "empty session cookie counts as logged out",
+        "code": "expect(authMiddleware({ pathname: '/dashboard', cookies: { session: '' } }).type).toBe('redirect');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بحساب `loggedIn` و `isProtected` كـ booleans، وبعدين رتّب الـ if's.",
+        "`startsWith('/dashboard')` لوحدها هتمسك `/dashboard-public`. اعمل helper: `p === prefix || p.startsWith(prefix + '/')`.",
+        "الترتيب: (محمي && مش logged in) → 401 لو `/api` وإلا redirect بـ `encodeURIComponent`؛ بعدين (logged in && `/login`) → `/dashboard`؛ غير كده next."
+      ],
+      "en": [
+        "Compute `loggedIn` and `isProtected` as booleans first, then order the ifs.",
+        "`startsWith('/dashboard')` alone also catches `/dashboard-public`. Use a helper: `p === prefix || p.startsWith(prefix + '/')`.",
+        "Order: (protected && logged out) → 401 under `/api`, else redirect with `encodeURIComponent`; then (logged in && `/login`) → `/dashboard`; otherwise next."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ middleware بيشتغل على الـ Edge قبل أي render، فهو مكان مناسب للـ redirect السريع. بس خلي بالك: ده **مش** طبقة الأمان الوحيدة — لازم تتأكد من الـ session تاني في الـ Server Actions والـ API نفسها.",
+        "فصل القرار في pure function بيخلي الـ `middleware.ts` نفسه سطرين (`NextResponse.redirect` / `NextResponse.next()`) والمنطق قابل للـ test.",
+        "الـ API بترجع 401 مش redirect، عشان `fetch` من الـ client مايستلمش صفحة HTML بتاعة login.",
+        "**سؤال متابعة:** إيه فايدة `config.matcher` في الـ middleware؟ (تقلل الـ paths اللي بيشتغل عليها زي `_next/static` والصور).",
+        "**سؤال متابعة:** ليه مش بتعمل query للداتابيز في الـ middleware؟ (Edge runtime، وكل request بيعدي عليه — استخدم JWT/session token خفيف)."
+      ],
+      "en": [
+        "Middleware runs at the Edge before any rendering, so it's the right place for fast redirects. But it is **not** your only security layer — re-check the session in Server Actions and API handlers.",
+        "Keeping the decision in a pure function leaves `middleware.ts` as two lines (`NextResponse.redirect` / `NextResponse.next()`) and makes the logic testable.",
+        "APIs get 401 instead of a redirect so a client `fetch` doesn't receive the login page's HTML.",
+        "**Follow-up:** what is `config.matcher` for? (limit which paths run middleware, e.g. skip `_next/static` and images).",
+        "**Follow-up:** why avoid database queries in middleware? (Edge runtime, runs on every request — use a lightweight JWT/session token)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(p) (p = عدد الـ prefixes)",
+      "en": "Time O(p) for p protected prefixes"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "next-ch04",
+    "track": "next",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Caching",
+      "en": "Caching"
+    },
+    "title": {
+      "ar": "cache بنظام ISR (stale-while-revalidate)",
+      "en": "ISR-style stale-while-revalidate cache"
+    },
+    "prompt": {
+      "ar": [
+        "ISR في Next بيرجّع الصفحة القديمة فورًا ويعمل regenerate في الخلفية. اكتب `createISRCache({ revalidate, now })` اللي بيرجّع `{ get(key, fetcher) }`، و `get` بترجع Promise.",
+        "`revalidate` بالثواني، و `now()` بترجع milliseconds (في الـ tests بنبعت ساعة وهمية).",
+        "- **miss**: استنى `fetcher()` وخزّن النتيجة مع وقت التوليد. لو طلبين لنفس الـ key جم مع بعض، `fetcher` يتنادى **مرة واحدة**",
+        "- **fresh** (العمر أقل من `revalidate * 1000`): رجّع المتخزن من غير fetch",
+        "- **stale** (العمر `>=` `revalidate * 1000`): رجّع القديم **فورًا**، وابدأ regeneration واحد في الخلفية (مش أكتر لو فيه واحد شغال). لما يخلص حدّث الـ entry",
+        "- لو الـ regeneration في الخلفية فشل: سيب القديم والـ get الجاي يحاول تاني",
+        "- لو الـ fetcher فشل في miss: الـ Promise يترفض ومايتخزنش حاجة"
+      ],
+      "en": [
+        "Next's ISR serves the old page immediately and regenerates in the background. Write `createISRCache({ revalidate, now })` returning `{ get(key, fetcher) }`, where `get` returns a Promise.",
+        "`revalidate` is in seconds; `now()` returns milliseconds (tests pass a fake clock).",
+        "- **miss**: await `fetcher()` and store the value with its generation time. Concurrent misses for the same key call `fetcher` **once**",
+        "- **fresh** (age below `revalidate * 1000`): return the cached value without fetching",
+        "- **stale** (age `>=` `revalidate * 1000`): return the old value **immediately** and start one background regeneration (no more while one is running). When it finishes, update the entry",
+        "- if the background regeneration fails, keep the stale value; the next `get` tries again",
+        "- if the fetcher fails on a miss, the Promise rejects and nothing is cached"
+      ]
+    },
+    "starter": "function createISRCache({ revalidate, now = () => Date.now() }) {\n  // TODO: entries + in-flight regenerations per key\n  return {\n    async get(key, fetcher) {\n      return fetcher();\n    },\n  };\n}\n",
+    "solution": "function createISRCache({ revalidate, now = () => Date.now() }) {\n  const entries = new Map();  // key -> { value, generatedAt }\n  const inflight = new Map(); // key -> Promise\n\n  function regenerate(key, fetcher) {\n    if (inflight.has(key)) return inflight.get(key);\n    const p = Promise.resolve()\n      .then(fetcher)\n      .then((value) => {\n        entries.set(key, { value, generatedAt: now() });\n        return value;\n      })\n      .finally(() => inflight.delete(key));\n    inflight.set(key, p);\n    return p;\n  }\n\n  return {\n    async get(key, fetcher) {\n      const entry = entries.get(key);\n      if (!entry) return regenerate(key, fetcher);\n      if (now() - entry.generatedAt >= revalidate * 1000) {\n        regenerate(key, fetcher).catch(() => {}); // background: keep serving stale on failure\n      }\n      return entry.value;\n    },\n  };\n}\n",
+    "tests": [
+      {
+        "name": "miss calls fetcher",
+        "code": "let t = 0;\nconst now = () => t;\n\nconst cache = createISRCache({ revalidate: 60, now });\nlet calls = 0;\nexpect(await cache.get('/', async () => { calls++; return 'v1'; })).toBe('v1');\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "fresh hit does not refetch",
+        "code": "let t = 0;\nconst now = () => t;\n\nconst cache = createISRCache({ revalidate: 60, now });\nlet calls = 0;\nconst f = async () => { calls++; return 'v' + calls; };\nawait cache.get('/', f);\nt = 59999;\nexpect(await cache.get('/', f)).toBe('v1');\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "concurrent misses share one fetch",
+        "code": "let t = 0;\nconst now = () => t;\n\nconst cache = createISRCache({ revalidate: 60, now });\nlet calls = 0;\nconst f = async () => { calls++; await sleep(20); return 'v'; };\nconst [a, b] = await Promise.all([cache.get('/', f), cache.get('/', f)]);\nexpect([a, b]).toEqual(['v', 'v']);\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "stale returns old value, regenerates in background",
+        "code": "let t = 0;\nconst now = () => t;\n\nconst cache = createISRCache({ revalidate: 60, now });\nlet calls = 0;\nconst f = async () => { calls++; return 'v' + calls; };\nawait cache.get('/', f);\nt = 60000;\nexpect(await cache.get('/', f)).toBe('v1');\nawait sleep(10);\nexpect(calls).toBe(2);\nexpect(await cache.get('/', f)).toBe('v2');"
+      },
+      {
+        "name": "only one background regeneration at a time",
+        "code": "let t = 0;\nconst now = () => t;\n\nconst cache = createISRCache({ revalidate: 1, now });\nlet calls = 0;\nconst f = async () => { calls++; await sleep(30); return 'v' + calls; };\nawait cache.get('/', f);\nt = 5000;\nawait Promise.all([cache.get('/', f), cache.get('/', f), cache.get('/', f)]);\nawait sleep(60);\nexpect(calls).toBe(2);"
+      },
+      {
+        "name": "failed regeneration keeps stale value",
+        "code": "let t = 0;\nconst now = () => t;\n\nconst cache = createISRCache({ revalidate: 1, now });\nlet fail = false;\nconst f = async () => { if (fail) throw new Error('down'); return 'ok'; };\nawait cache.get('/', f);\nfail = true;\nt = 2000;\nexpect(await cache.get('/', f)).toBe('ok');\nawait sleep(10);\nexpect(await cache.get('/', f)).toBe('ok');"
+      },
+      {
+        "name": "failed miss rejects and caches nothing",
+        "code": "let t = 0;\nconst now = () => t;\n\nconst cache = createISRCache({ revalidate: 60, now });\nawait expect(cache.get('/p', async () => { throw new Error('boom'); })).rejects.toThrow('boom');\nexpect(await cache.get('/p', async () => 'fine')).toBe('fine');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج Map للـ entries (`{ value, generatedAt }`) و Map تانية للـ Promises اللي شغالة دلوقتي لكل key.",
+        "اعمل function واحدة `regenerate(key, fetcher)`: لو فيه Promise شغال للـ key رجّعه، غير كده ابدأ واحد يخزّن النتيجة ويمسح نفسه من الـ inflight في `finally`.",
+        "في `get`: مفيش entry → `return regenerate(...)`. فيه و stale → نادي `regenerate(...).catch(() => {})` من غير await ورجّع القديم. fresh → رجّع القديم."
+      ],
+      "en": [
+        "You need one Map for entries (`{ value, generatedAt }`) and another for the in-flight Promise per key.",
+        "Write a single `regenerate(key, fetcher)`: if a Promise is in flight for the key return it, otherwise start one that stores the result and removes itself from in-flight in `finally`.",
+        "In `get`: no entry → `return regenerate(...)`. Stale → call `regenerate(...).catch(() => {})` without awaiting and return the old value. Fresh → return the old value."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده نفس فكرة `export const revalidate = 60` أو `fetch(url, { next: { revalidate: 60 } })`: أول زائر بعد الـ 60 ثانية بياخد النسخة القديمة بسرعة وبيـ trigger توليد جديد، والزائر اللي بعده ياخد الجديد.",
+        "الـ dedupe بالـ inflight Map بيمنع **cache stampede**: لو 1000 request جم مع بعض على صفحة stale، الـ backend يتضرب مرة واحدة بس.",
+        "الـ `.catch(() => {})` مهم: Promise مرفوض من غير handler بيعمل unhandled rejection. وسيب القديم عشان العطل في الـ API مايوقعش الموقع.",
+        "تمرير `now` كـ parameter (dependency injection) هو اللي خلى الـ test ممكن من غير ما نستنى دقيقة.",
+        "**سؤال متابعة:** الفرق بين time-based revalidation و on-demand (`revalidatePath` / `revalidateTag`)؟"
+      ],
+      "en": [
+        "This is the idea behind `export const revalidate = 60` or `fetch(url, { next: { revalidate: 60 } })`: the first visitor after 60 s gets the old page fast and triggers a rebuild; the next visitor gets the new one.",
+        "Deduping via the in-flight Map prevents a **cache stampede**: 1000 concurrent requests for a stale page hit the backend once.",
+        "The `.catch(() => {})` matters: a rejected Promise with no handler is an unhandled rejection. Keeping the stale value means an API outage doesn't take the site down.",
+        "Injecting `now` (dependency injection) is what makes this testable without waiting a minute.",
+        "**Follow-up:** time-based revalidation vs on-demand (`revalidatePath` / `revalidateTag`)?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل get بـ O(1) (من غير وقت الـ fetcher)",
+      "en": "O(1) per get, excluding fetcher time"
+    },
+    "minutes": 30
+  },
+  {
+    "id": "next-ch05",
+    "track": "next",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Routing",
+      "en": "Routing"
+    },
+    "title": {
+      "ar": "صفحة /blog/new بتفتح صفحة المقال",
+      "en": "/blog/new opens the article page"
+    },
+    "prompt": {
+      "ar": [
+        "الـ router الداخلي بتاعنا بيختار الملف اللي يعرض الـ URL لما أكتر من route ممكن يماتش. `matchPattern` **صح**. `resolveRoute` بيرتب الـ patterns من الأكثر تحديدًا للأقل وياخد أول واحد ماتش.",
+        "المفروض: static أهم من `[param]`، و `[param]` أهم من `[...catchAll]`.",
+        "المشاكل:",
+        "- `/blog/new` بيفتح `/blog/[slug]` بـ `slug: 'new'` بدل صفحة `/blog/new`",
+        "- `/docs/intro` بيروح لـ `/docs/[...path]` مع إن فيه `/docs/[id]`",
+        "- `/about` ساعات بيروح للـ catch-all `/[...all]`"
+      ],
+      "en": [
+        "Our internal router picks which file renders a URL when several routes could match. `matchPattern` is **correct**. `resolveRoute` sorts patterns from most to least specific and takes the first match.",
+        "Expected: static beats `[param]`, and `[param]` beats `[...catchAll]`.",
+        "Symptoms:",
+        "- `/blog/new` opens `/blog/[slug]` with `slug: 'new'` instead of the `/blog/new` page",
+        "- `/docs/intro` goes to `/docs/[...path]` although `/docs/[id]` exists",
+        "- `/about` sometimes ends up in the catch-all `/[...all]`"
+      ]
+    },
+    "starter": "function matchPattern(pattern, pathname) {\n  const p = pattern.split('/').filter(Boolean);\n  const u = pathname.split('/').filter(Boolean);\n  const params = {};\n  for (let i = 0; i < p.length; i++) {\n    if (p[i].startsWith('[...')) {\n      if (i >= u.length) return null;\n      params[p[i].slice(4, -1)] = u.slice(i);\n      return params;\n    }\n    if (i >= u.length) return null;\n    if (p[i].startsWith('[')) params[p[i].slice(1, -1)] = u[i];\n    else if (p[i] !== u[i]) return null;\n  }\n  return p.length === u.length ? params : null;\n}\n\n// Higher rank = more specific segment\nfunction segmentRank(segment) {\n  if (segment.startsWith('[')) return 1;    // dynamic: [id]\n  if (segment.startsWith('[...')) return 0; // catch-all: [...slug]\n  return 2;                                 // static: blog\n}\n\n// Sort comparator: most specific route first\nfunction compareRoutes(a, b) {\n  const sa = a.split('/').filter(Boolean);\n  const sb = b.split('/').filter(Boolean);\n  const len = Math.max(sa.length, sb.length);\n  for (let i = 0; i < len; i++) {\n    if (i >= sa.length) return 1;\n    if (i >= sb.length) return -1;\n    const diff = segmentRank(sa[i]) - segmentRank(sb[i]);\n    if (diff !== 0) return diff;\n  }\n  return 0;\n}\n\nfunction resolveRoute(patterns, pathname) {\n  const sorted = [...patterns].sort(compareRoutes);\n  for (const pattern of sorted) {\n    const params = matchPattern(pattern, pathname);\n    if (params) return { pattern, params };\n  }\n  return null;\n}\n",
+    "solution": "function matchPattern(pattern, pathname) {\n  const p = pattern.split('/').filter(Boolean);\n  const u = pathname.split('/').filter(Boolean);\n  const params = {};\n  for (let i = 0; i < p.length; i++) {\n    if (p[i].startsWith('[...')) {\n      if (i >= u.length) return null;\n      params[p[i].slice(4, -1)] = u.slice(i);\n      return params;\n    }\n    if (i >= u.length) return null;\n    if (p[i].startsWith('[')) params[p[i].slice(1, -1)] = u[i];\n    else if (p[i] !== u[i]) return null;\n  }\n  return p.length === u.length ? params : null;\n}\n\n// Higher rank = more specific segment\nfunction segmentRank(segment) {\n  if (segment.startsWith('[...')) return 0; // fixed: check catch-all before the generic '[' test\n  if (segment.startsWith('[')) return 1;    // dynamic: [id]\n  return 2;                                 // static: blog\n}\n\n// Sort comparator: most specific route first\nfunction compareRoutes(a, b) {\n  const sa = a.split('/').filter(Boolean);\n  const sb = b.split('/').filter(Boolean);\n  const len = Math.max(sa.length, sb.length);\n  for (let i = 0; i < len; i++) {\n    if (i >= sa.length) return 1;\n    if (i >= sb.length) return -1;\n    const diff = segmentRank(sb[i]) - segmentRank(sa[i]); // fixed: higher rank sorts first\n    if (diff !== 0) return diff;\n  }\n  return 0;\n}\n\nfunction resolveRoute(patterns, pathname) {\n  const sorted = [...patterns].sort(compareRoutes);\n  for (const pattern of sorted) {\n    const params = matchPattern(pattern, pathname);\n    if (params) return { pattern, params };\n  }\n  return null;\n}\n",
+    "tests": [
+      {
+        "name": "static beats dynamic",
+        "code": "expect(resolveRoute(['/blog/[slug]', '/blog/new'], '/blog/new')).toEqual({ pattern: '/blog/new', params: {} });"
+      },
+      {
+        "name": "dynamic still handles other slugs",
+        "code": "expect(resolveRoute(['/blog/[slug]', '/blog/new'], '/blog/hello')).toEqual({ pattern: '/blog/[slug]', params: { slug: 'hello' } });"
+      },
+      {
+        "name": "dynamic beats catch-all",
+        "code": "expect(resolveRoute(['/docs/[...path]', '/docs/[id]'], '/docs/intro').pattern).toBe('/docs/[id]');"
+      },
+      {
+        "name": "catch-all handles deeper paths",
+        "code": "expect(resolveRoute(['/docs/[...path]', '/docs/[id]'], '/docs/a/b')).toEqual({ pattern: '/docs/[...path]', params: { path: ['a', 'b'] } });"
+      },
+      {
+        "name": "static beats root catch-all",
+        "code": "expect(resolveRoute(['/[...all]', '/about'], '/about').pattern).toBe('/about');\nexpect(resolveRoute(['/[...all]', '/about'], '/x/y').pattern).toBe('/[...all]');"
+      },
+      {
+        "name": "no match → null, input not mutated",
+        "code": "const routes = ['/blog/[slug]', '/blog/new'];\nexpect(resolveRoute(routes, '/shop')).toBeNull();\nexpect(routes).toEqual(['/blog/[slug]', '/blog/new']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "جرّب بإيدك: `segmentRank('[...path]')` بترجع كام؟ وهل ده اللي الكومنت بيقوله؟",
+        "ترتيب الـ `if`s مهم: أي string بيبدأ بـ `[...` بيبدأ بـ `[` برضه.",
+        "وفي الـ comparator: `Array.sort` بيحط الأصغر الأول. لو عايز الـ rank الأعلى الأول يبقى `rank(b) - rank(a)`."
+      ],
+      "en": [
+        "Try it by hand: what does `segmentRank('[...path]')` return? Is that what the comment says?",
+        "Order of the `if`s matters: every string starting with `[...` also starts with `[`.",
+        "And in the comparator: `Array.sort` puts smaller first. To get the higher rank first you need `rank(b) - rank(a)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**الباج الأول:** الـ check العام (`[`) جه قبل الخاص (`[...`)، فالسطر التاني عمره ما بيتنفذ والـ catch-all بياخد نفس rank الـ dynamic — والترتيب بيبقى حسب ترتيب الملفات بالصدفة.",
+        "**الباج التاني:** الـ comparator بيرتب تصاعدي، فالأقل تحديدًا بييجي الأول. ده بيقلب كل حاجة.",
+        "Next.js بيعمل نفس الأولوية: static → dynamic → catch-all → optional catch-all، segment ورا segment. عشان كده `app/blog/new/page.tsx` بيكسب `app/blog/[slug]/page.tsx`.",
+        "**سؤال متابعة:** إيه الـ route groups `(marketing)` والـ parallel routes `@modal`؟ وهل بيأثروا على الـ URL؟"
+      ],
+      "en": [
+        "**Bug 1:** the general check (`[`) runs before the specific one (`[...`), so the second line is dead code and catch-alls get the same rank as dynamic segments — the winner then depends on file order by accident.",
+        "**Bug 2:** the comparator sorts ascending, so the least specific route comes first, flipping everything.",
+        "Next.js uses the same priority: static → dynamic → catch-all → optional catch-all, segment by segment. That's why `app/blog/new/page.tsx` wins over `app/blog/[slug]/page.tsx`.",
+        "**Follow-up:** what are route groups `(marketing)` and parallel routes `@modal`, and do they affect the URL?"
+      ]
+    },
+    "complexity": {
+      "ar": "الترتيب O(r log r × s) والـ match O(r × s)",
+      "en": "Sorting O(r log r × s), matching O(r × s)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "next-ch06",
+    "track": "next",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Caching",
+      "en": "Caching"
+    },
+    "title": {
+      "ar": "الـ cache مش بيمسك أي حاجة",
+      "en": "Page cache never hits"
+    },
+    "prompt": {
+      "ar": [
+        "ده cache بسيط للصفحات اللي بتترندر، شغال زي `export const revalidate = 60` في Next: الصفحة تفضل fresh لمدة `revalidate` **ثانية**، ولما عمرها يوصل `revalidate` ثانية بالظبط تبقى stale (`get` يرجّع `undefined`). `now()` بترجع milliseconds زي `Date.now()`.",
+        "المشاكل:",
+        "- الـ cache تقريبًا مابيمسكش أبدًا — بعد ثانية واحدة الصفحة بتتعمل render تاني",
+        "- في الـ tests، الصفحة لسه بتترجع عند عمر 60 ثانية بالظبط مع `revalidate: 60`"
+      ],
+      "en": [
+        "A simple cache for rendered pages, behaving like `export const revalidate = 60` in Next: a page stays fresh for `revalidate` **seconds**, and once its age reaches exactly `revalidate` seconds it is stale (`get` returns `undefined`). `now()` returns milliseconds like `Date.now()`.",
+        "Symptoms:",
+        "- the cache almost never hits — after one second the page is rendered again",
+        "- in tests, the page is still returned at exactly 60 s of age with `revalidate: 60`"
+      ]
+    },
+    "starter": "function createPageCache({ revalidate, now = () => Date.now() }) {\n  const pages = new Map();\n  return {\n    get(path) {\n      const entry = pages.get(path);\n      if (!entry) return undefined;\n      const age = now() - entry.storedAt;\n      if (age > revalidate) {\n        pages.delete(path);\n        return undefined;\n      }\n      return entry.html;\n    },\n    set(path, html) {\n      pages.set(path, { html, storedAt: now() });\n    },\n  };\n}\n",
+    "solution": "function createPageCache({ revalidate, now = () => Date.now() }) {\n  const pages = new Map();\n  return {\n    get(path) {\n      const entry = pages.get(path);\n      if (!entry) return undefined;\n      const age = now() - entry.storedAt;\n      if (age >= revalidate * 1000) { // fixed: seconds -> ms, and stale AT the limit\n        pages.delete(path);\n        return undefined;\n      }\n      return entry.html;\n    },\n    set(path, html) {\n      pages.set(path, { html, storedAt: now() });\n    },\n  };\n}\n",
+    "tests": [
+      {
+        "name": "hit right after set",
+        "code": "let t = 1000000;\nconst now = () => t;\n\nconst c = createPageCache({ revalidate: 60, now });\nc.set('/', '<h1>home</h1>');\nexpect(c.get('/')).toBe('<h1>home</h1>');"
+      },
+      {
+        "name": "still fresh after 30 s",
+        "code": "let t = 1000000;\nconst now = () => t;\n\nconst c = createPageCache({ revalidate: 60, now });\nc.set('/', 'html');\nt += 30000;\nexpect(c.get('/')).toBe('html');"
+      },
+      {
+        "name": "stale at exactly 60 s",
+        "code": "let t = 1000000;\nconst now = () => t;\n\nconst c = createPageCache({ revalidate: 60, now });\nc.set('/', 'html');\nt += 60000;\nexpect(c.get('/')).toBeUndefined();"
+      },
+      {
+        "name": "revalidate: 1 → fresh at 999 ms, stale at 1000 ms",
+        "code": "let t = 1000000;\nconst now = () => t;\n\nconst c = createPageCache({ revalidate: 1, now });\nc.set('/a', 'A');\nt += 999;\nexpect(c.get('/a')).toBe('A');\nt += 1;\nexpect(c.get('/a')).toBeUndefined();"
+      },
+      {
+        "name": "paths are independent",
+        "code": "let t = 1000000;\nconst now = () => t;\n\nconst c = createPageCache({ revalidate: 10, now });\nc.set('/a', 'A');\nt += 6000;\nc.set('/b', 'B');\nt += 5000;\nexpect(c.get('/a')).toBeUndefined();\nexpect(c.get('/b')).toBe('B');"
+      },
+      {
+        "name": "miss → undefined",
+        "code": "let t = 1000000;\nconst now = () => t;\nexpect(createPageCache({ revalidate: 60, now }).get('/x')).toBeUndefined();"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "بص على وحدات القياس: `age` بالـ ؟ و `revalidate` بالـ ؟",
+        "`now()` بيرجع milliseconds، يعني `revalidate: 60` معناها 60000.",
+        "وكمان المقارنة: \"لما العمر يوصل\" يعني `>=` مش `>`."
+      ],
+      "en": [
+        "Check the units: `age` is in…? `revalidate` is in…?",
+        "`now()` returns milliseconds, so `revalidate: 60` means 60000.",
+        "Also the comparison: \"once the age reaches\" means `>=`, not `>`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**الباج الأول:** خلط وحدات — مقارنة ms بثواني بتخلي الـ cache يعيش 60ms بدل 60 ثانية. مفيش error، بس الأداء بيقع والسيرفر بيعمل render كل request. من أشهر الباجات في الـ production.",
+        "**الباج التاني:** off-by-one في الحد (`>` بدل `>=`). صغير بس بيبان في الـ tests بالساعة الوهمية.",
+        "علاج دائم: سمّي المتغيرات بالوحدة (`revalidateSeconds`, `ageMs`) أو حوّل مرة واحدة في البداية.",
+        "**سؤال متابعة:** إزاي تعرف من الـ build output إن الصفحة static/ISR ولا dynamic؟ وإيه اللي بيخلّي صفحة تبقى dynamic (`cookies()`، `headers()`، `searchParams`)؟"
+      ],
+      "en": [
+        "**Bug 1:** mixed units — comparing ms to seconds makes entries live 60 ms instead of 60 s. No error, just a silent performance collapse where every request renders. A classic production bug.",
+        "**Bug 2:** an off-by-one at the boundary (`>` instead of `>=`). Small, but visible with a fake clock.",
+        "Lasting fix: put the unit in the name (`revalidateSeconds`, `ageMs`) or convert once up front.",
+        "**Follow-up:** how can you tell from the build output whether a page is static/ISR or dynamic, and what makes a page dynamic (`cookies()`, `headers()`, `searchParams`)?"
+      ]
+    },
+    "complexity": {
+      "ar": "O(1) لكل get/set",
+      "en": "O(1) per get/set"
+    },
+    "minutes": 10
+  }
+]

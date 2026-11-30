@@ -1,0 +1,804 @@
+[
+  {
+    "id": "oop-ch01",
+    "track": "oop",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Encapsulation",
+      "en": "Encapsulation"
+    },
+    "title": {
+      "ar": "BankAccount بـ encapsulation حقيقي",
+      "en": "BankAccount with real encapsulation"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب class `BankAccount`:",
+        "- `constructor(owner: string, initialBalance = 0)` — لو الرصيد الأولي سالب ارمي `Error('Invalid amount')`.",
+        "- `get balance(): number` — قراءة بس. الرصيد نفسه يتخزن في private field حقيقي (`#balance`) محدش يقدر يغيره من برة.",
+        "- `deposit(amount)` و `withdraw(amount)` — المبلغ لازم يبقى رقم finite أكبر من صفر، وإلا `Error('Invalid amount')`. السحب أكتر من الرصيد يرمي `Error('Insufficient funds')` والرصيد ميتغيرش.",
+        "- `transferTo(target: BankAccount, amount)` — يسحب من ده ويحط في التاني. لو السحب فشل، ولا حساب يتغير.",
+        "- new BankAccount('Ali', 100).withdraw(30) → balance = 70",
+        "- acc.balance = 1000000 → مفيش أي تأثير"
+      ],
+      "en": [
+        "Write a `BankAccount` class:",
+        "- `constructor(owner: string, initialBalance = 0)` — a negative initial balance throws `Error('Invalid amount')`.",
+        "- `get balance(): number` — read-only. Store the balance in a truly private field (`#balance`) that nothing outside can change.",
+        "- `deposit(amount)` and `withdraw(amount)` — the amount must be a finite number greater than zero, otherwise `Error('Invalid amount')`. Withdrawing more than the balance throws `Error('Insufficient funds')` and leaves the balance unchanged.",
+        "- `transferTo(target: BankAccount, amount)` — withdraws here and deposits there. If the withdrawal fails, neither account changes.",
+        "- new BankAccount('Ali', 100).withdraw(30) → balance = 70",
+        "- acc.balance = 1000000 → has no effect"
+      ]
+    },
+    "starter": "class BankAccount {\n  constructor(public readonly owner: string, initialBalance = 0) {\n    // TODO\n  }\n\n  get balance(): number {\n    return 0; // TODO\n  }\n\n  deposit(amount: number): void {\n    // TODO\n  }\n\n  withdraw(amount: number): void {\n    // TODO\n  }\n\n  transferTo(target: BankAccount, amount: number): void {\n    // TODO\n  }\n}\n",
+    "solution": "class BankAccount {\n  #balance: number;\n\n  constructor(public readonly owner: string, initialBalance = 0) {\n    if (!Number.isFinite(initialBalance) || initialBalance < 0) throw new Error('Invalid amount');\n    this.#balance = initialBalance;\n  }\n\n  get balance(): number {\n    return this.#balance;\n  }\n\n  static #validate(amount: number): void {\n    if (!Number.isFinite(amount) || amount <= 0) throw new Error('Invalid amount');\n  }\n\n  deposit(amount: number): void {\n    BankAccount.#validate(amount);\n    this.#balance += amount;\n  }\n\n  withdraw(amount: number): void {\n    BankAccount.#validate(amount);\n    if (amount > this.#balance) throw new Error('Insufficient funds');\n    this.#balance -= amount;\n  }\n\n  transferTo(target: BankAccount, amount: number): void {\n    this.withdraw(amount); // throws before anything changes\n    target.deposit(amount);\n  }\n}\n",
+    "tests": [
+      {
+        "name": "deposit and withdraw",
+        "code": "const acc = new BankAccount('Ali', 100);\nacc.deposit(50);\nacc.withdraw(30);\nexpect(acc.balance).toBe(120);\nexpect(acc.owner).toBe('Ali');"
+      },
+      {
+        "name": "invalid amounts throw",
+        "code": "const acc = new BankAccount('Ali', 100);\nexpect(() => acc.deposit(0)).toThrow('Invalid amount');\nexpect(() => acc.deposit(-5)).toThrow('Invalid amount');\nexpect(() => acc.withdraw(NaN)).toThrow('Invalid amount');\nexpect(acc.balance).toBe(100);"
+      },
+      {
+        "name": "overdraw throws, balance unchanged",
+        "code": "const acc = new BankAccount('Ali', 100);\nexpect(() => acc.withdraw(101)).toThrow('Insufficient funds');\nexpect(acc.balance).toBe(100);"
+      },
+      {
+        "name": "negative initial balance throws",
+        "code": "expect(() => new BankAccount('Bad', -1)).toThrow('Invalid amount');\nexpect(new BankAccount('Zero').balance).toBe(0);"
+      },
+      {
+        "name": "transferTo moves money",
+        "code": "const a = new BankAccount('A', 100);\nconst b = new BankAccount('B', 10);\na.transferTo(b, 40);\nexpect(a.balance).toBe(60);\nexpect(b.balance).toBe(50);"
+      },
+      {
+        "name": "failed transfer changes nothing",
+        "code": "const a = new BankAccount('A', 100);\nconst b = new BankAccount('B', 10);\nexpect(() => a.transferTo(b, 500)).toThrow('Insufficient funds');\nexpect(a.balance).toBe(100);\nexpect(b.balance).toBe(10);"
+      },
+      {
+        "name": "balance cannot be set from outside",
+        "code": "const acc = new BankAccount('Ali', 100);\ntry { acc.balance = 1000000; } catch (e) {}\nexpect(acc.balance).toBe(100);\nexpect(Object.keys(acc)).not.toContain('balance');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن الرصيد في `#balance` واعرضه بـ getter بس — من غير setter.",
+        "اعمل function صغيرة (private) تعمل validate للمبلغ واستخدمها في deposit و withdraw.",
+        "في `transferTo` اعمل `this.withdraw` الأول: لو رمت error، الـ deposit عمرها ما هتحصل."
+      ],
+      "en": [
+        "Keep the balance in `#balance` and expose only a getter — no setter.",
+        "Write a small private helper that validates the amount and use it in deposit and withdraw.",
+        "In `transferTo`, call `this.withdraw` first: if it throws, the deposit never happens."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Encapsulation** معناها إن الـ object هو الوحيد المسؤول عن الـ state بتاعه: محدش يقدر يحط رصيد سالب أو يغيره من برة، وكل تغيير بيعدي على قواعد (invariants).",
+        "`private balance` في TypeScript بيختفي بعد الـ compile — في الـ runtime أي حد يقدر يكتب `acc.balance = ...` أو `acc['balance']`. أما `#balance` فده private حقيقي على مستوى JavaScript.",
+        "getter من غير setter بيخلي القراءة سهلة والكتابة مستحيلة، وفي strict mode محاولة الكتابة بترمي `TypeError`.",
+        "الترتيب في `transferTo` مهم: validate/withdraw الأول ثم deposit، عشان العملية تبقى «كلها أو ولا حاجة».",
+        "**سؤال متابعة:** الفلوس بـ floating point مشكلة (`0.1 + 0.2`) — هتخزنها إزاي؟ (cents كـ integers أو `bigint`). وإزاي تضيف سجل transactions من غير ما تكشفه للتعديل؟"
+      ],
+      "en": [
+        "**Encapsulation** means the object alone owns its state: nobody can set a negative balance or change it from outside, and every change goes through rules (invariants).",
+        "TypeScript's `private balance` disappears after compilation — at runtime anyone can write `acc.balance = ...` or `acc['balance']`. `#balance` is real JavaScript privacy.",
+        "A getter without a setter makes reading easy and writing impossible; in strict mode an assignment throws a `TypeError`.",
+        "Order matters in `transferTo`: validate/withdraw first, then deposit, so the operation is all-or-nothing.",
+        "**Follow-up:** floating point is a problem for money (`0.1 + 0.2`) — how would you store it? (integer cents or `bigint`). How would you add a transaction history without exposing it to mutation?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل عملية O(1)",
+      "en": "Every operation is O(1)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "oop-ch02",
+    "track": "oop",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Polymorphism",
+      "en": "Polymorphism"
+    },
+    "title": {
+      "ar": "Shapes: abstract class و polymorphism",
+      "en": "Shapes: abstract class and polymorphism"
+    },
+    "prompt": {
+      "ar": [
+        "الـ starter فيه `abstract class Shape` فيها `name` و `area()` و `perimeter()` abstract، و `describe()` جاهزة بترجع `'<name>: area=<area بـ رقمين عشريين>'`.",
+        "كمّل الآتي:",
+        "- `Circle(radius)` و `Rectangle(width, height)` و `Square(side)` — و `Square` لازم تـ extend `Rectangle`.",
+        "- أي بُعد مش رقم finite أكبر من صفر يرمي `Error('Invalid dimension')`.",
+        "- `totalArea(shapes: Shape[]): number` و `largest(shapes: Shape[]): Shape | undefined` (ترجع نفس الـ object، و `undefined` للـ array الفاضية).",
+        "- new Square(2).describe() → 'Square: area=4.00'",
+        "- new Circle(1).area() → 3.14159…"
+      ],
+      "en": [
+        "The starter has an `abstract class Shape` with abstract `name`, `area()` and `perimeter()`, and a ready `describe()` that returns `'<name>: area=<area with 2 decimals>'`.",
+        "Complete:",
+        "- `Circle(radius)`, `Rectangle(width, height)` and `Square(side)` — `Square` must extend `Rectangle`.",
+        "- Any dimension that isn't a finite number greater than zero throws `Error('Invalid dimension')`.",
+        "- `totalArea(shapes: Shape[]): number` and `largest(shapes: Shape[]): Shape | undefined` (returns the same object, `undefined` for an empty array).",
+        "- new Square(2).describe() → 'Square: area=4.00'",
+        "- new Circle(1).area() → 3.14159…"
+      ]
+    },
+    "starter": "abstract class Shape {\n  abstract readonly name: string;\n  abstract area(): number;\n  abstract perimeter(): number;\n\n  describe(): string {\n    return this.name + ': area=' + this.area().toFixed(2);\n  }\n}\n\nclass Circle extends Shape {\n  readonly name: string = 'Circle';\n  constructor(readonly radius: number) {\n    super();\n    // TODO: validate\n  }\n  area(): number { return 0; /* TODO */ }\n  perimeter(): number { return 0; /* TODO */ }\n}\n\nclass Rectangle extends Shape {\n  readonly name: string = 'Rectangle';\n  constructor(readonly width: number, readonly height: number) {\n    super();\n    // TODO: validate\n  }\n  area(): number { return 0; /* TODO */ }\n  perimeter(): number { return 0; /* TODO */ }\n}\n\n// TODO: class Square extends Rectangle\n\nfunction totalArea(shapes: Shape[]): number {\n  return 0; // TODO\n}\n\nfunction largest(shapes: Shape[]): Shape | undefined {\n  return undefined; // TODO\n}\n",
+    "solution": "abstract class Shape {\n  abstract readonly name: string;\n  abstract area(): number;\n  abstract perimeter(): number;\n\n  describe(): string {\n    return this.name + ': area=' + this.area().toFixed(2);\n  }\n}\n\nfunction checkDimension(...values: number[]): void {\n  for (const v of values) {\n    if (!Number.isFinite(v) || v <= 0) throw new Error('Invalid dimension');\n  }\n}\n\nclass Circle extends Shape {\n  readonly name: string = 'Circle';\n  constructor(readonly radius: number) {\n    super();\n    checkDimension(radius);\n  }\n  area(): number { return Math.PI * this.radius ** 2; }\n  perimeter(): number { return 2 * Math.PI * this.radius; }\n}\n\nclass Rectangle extends Shape {\n  readonly name: string = 'Rectangle';\n  constructor(readonly width: number, readonly height: number) {\n    super();\n    checkDimension(width, height);\n  }\n  area(): number { return this.width * this.height; }\n  perimeter(): number { return 2 * (this.width + this.height); }\n}\n\nclass Square extends Rectangle {\n  readonly name: string = 'Square';\n  constructor(side: number) {\n    super(side, side); // a square is a rectangle with equal sides\n  }\n}\n\nfunction totalArea(shapes: Shape[]): number {\n  return shapes.reduce((sum, s) => sum + s.area(), 0); // polymorphic call\n}\n\nfunction largest(shapes: Shape[]): Shape | undefined {\n  let best: Shape | undefined;\n  for (const s of shapes) if (!best || s.area() > best.area()) best = s;\n  return best;\n}\n",
+    "tests": [
+      {
+        "name": "Circle area and perimeter",
+        "code": "const c = new Circle(2);\nexpect(c.area()).toBeCloseTo(12.566, 3);\nexpect(c.perimeter()).toBeCloseTo(12.566, 3);"
+      },
+      {
+        "name": "Rectangle area and perimeter",
+        "code": "const r = new Rectangle(3, 4);\nexpect(r.area()).toBe(12);\nexpect(r.perimeter()).toBe(14);"
+      },
+      {
+        "name": "Square extends Rectangle",
+        "code": "const s = new Square(3);\nexpect(s).toBeInstanceOf(Rectangle);\nexpect(s).toBeInstanceOf(Shape);\nexpect(s.area()).toBe(9);\nexpect(s.perimeter()).toBe(12);"
+      },
+      {
+        "name": "describe() is polymorphic",
+        "code": "expect(new Square(2).describe()).toBe('Square: area=4.00');\nexpect(new Rectangle(2, 3).describe()).toBe('Rectangle: area=6.00');\nexpect(new Circle(1).describe()).toBe('Circle: area=3.14');"
+      },
+      {
+        "name": "totalArea of mixed shapes",
+        "code": "expect(totalArea([new Rectangle(2, 3), new Square(2), new Circle(1)])).toBeCloseTo(13.1416, 3);\nexpect(totalArea([])).toBe(0);"
+      },
+      {
+        "name": "invalid dimensions throw",
+        "code": "expect(() => new Circle(0)).toThrow('Invalid dimension');\nexpect(() => new Rectangle(2, -1)).toThrow('Invalid dimension');\nexpect(() => new Square(NaN)).toThrow('Invalid dimension');"
+      },
+      {
+        "name": "largest returns the same object",
+        "code": "const big = new Rectangle(10, 10);\nexpect(largest([new Circle(1), big, new Square(3)])).toBe(big);\nexpect(largest([])).toBeUndefined();"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "كل subclass بتعرف ازاي تحسب مساحتها — و `describe` و `totalArea` بينادوا `area()` من غير ما يعرفوا نوع الشكل.",
+        "Circle: `Math.PI * r ** 2` و `2 * Math.PI * r`. Rectangle: `w * h` و `2 * (w + h)`.",
+        "`Square` constructor بياخد `side` وبينادي `super(side, side)`، وبيـ override الـ `name` بس."
+      ],
+      "en": [
+        "Each subclass knows its own area — `describe` and `totalArea` just call `area()` without knowing the concrete type.",
+        "Circle: `Math.PI * r ** 2` and `2 * Math.PI * r`. Rectangle: `w * h` and `2 * (w + h)`.",
+        "The `Square` constructor takes `side`, calls `super(side, side)`, and only overrides `name`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Abstraction:** `Shape` بتحدد «إيه» اللي كل شكل لازم يعمله (contract) من غير «إزاي». الـ `abstract` بيمنع `new Shape()` وبيجبر كل subclass تنفذ الـ methods.",
+        "**Polymorphism:** `totalArea` بتنادي `s.area()` على أي `Shape` — كل object بيرد بالـ implementation بتاعته. لو ضفت `Triangle` بكرة، `totalArea` مش هتتغير (Open/Closed).",
+        "الغلطة الشائعة: `if (s instanceof Circle) ... else if (s instanceof Rectangle) ...` جوه `totalArea` — ده عكس الـ polymorphism وكل شكل جديد يحتاج تعديل.",
+        "`describe()` مكتوبة مرة واحدة في الـ base class وبتستخدم `this.name` و `this.area()` اللي الـ subclass بتوفرهم — ده اسمه **Template Method**.",
+        "**سؤال متابعة:** لو `Rectangle` فيها `setWidth()`، هل `Square extends Rectangle` لسه صح؟ (مشكلة Liskov Substitution الشهيرة)."
+      ],
+      "en": [
+        "**Abstraction:** `Shape` defines *what* every shape must do (a contract), not *how*. `abstract` prevents `new Shape()` and forces subclasses to implement the methods.",
+        "**Polymorphism:** `totalArea` calls `s.area()` on any `Shape` and each object answers with its own implementation. Add a `Triangle` tomorrow and `totalArea` doesn't change (Open/Closed).",
+        "Common mistake: `if (s instanceof Circle) ... else if (s instanceof Rectangle) ...` inside `totalArea` — the opposite of polymorphism; every new shape needs an edit.",
+        "`describe()` is written once in the base class using `this.name` and `this.area()` supplied by subclasses — the **Template Method** idea.",
+        "**Follow-up:** if `Rectangle` had a `setWidth()`, is `Square extends Rectangle` still correct? (the classic Liskov Substitution problem)."
+      ]
+    },
+    "complexity": {
+      "ar": "totalArea و largest بـ O(n)",
+      "en": "totalArea and largest are O(n)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "oop-ch03",
+    "track": "oop",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Design patterns",
+      "en": "Design patterns"
+    },
+    "title": {
+      "ar": "Strategy و Factory لحساب الشحن",
+      "en": "Strategy and Factory for shipping costs"
+    },
+    "prompt": {
+      "ar": [
+        "`interface ShippingStrategy { readonly id: string; cost(weightKg: number): number }`",
+        "اعمل 3 strategies:",
+        "- `StandardShipping` (id `'standard'`): `5 + 1.5 × الوزن`",
+        "- `ExpressShipping` (id `'express'`): `12 + 3 × الوزن`",
+        "- `PickupShipping` (id `'pickup'`): دايماً `0`",
+        "- `createShipping(type: string): ShippingStrategy` — factory بترجع الـ strategy المناسبة، ولأي type تاني ترمي `Error('Unknown shipping type: <type>')`.",
+        "- `ShippingCalculator` — `constructor(strategy)` و `setStrategy(strategy)` و `quote(weightKg)` اللي بترجع التكلفة مقربة لرقمين عشريين، وترمي `Error('Invalid weight')` لو الوزن مش رقم finite أكبر من صفر.",
+        "الـ calculator لازم يشتغل مع أي object فيه `cost()` — حتى strategy جديدة اتعملت برة الكود بتاعك.",
+        "- new ShippingCalculator(new StandardShipping()).quote(2.3) → 8.45"
+      ],
+      "en": [
+        "`interface ShippingStrategy { readonly id: string; cost(weightKg: number): number }`",
+        "Build 3 strategies:",
+        "- `StandardShipping` (id `'standard'`): `5 + 1.5 × weight`",
+        "- `ExpressShipping` (id `'express'`): `12 + 3 × weight`",
+        "- `PickupShipping` (id `'pickup'`): always `0`",
+        "- `createShipping(type: string): ShippingStrategy` — a factory returning the matching strategy; any other type throws `Error('Unknown shipping type: <type>')`.",
+        "- `ShippingCalculator` — `constructor(strategy)`, `setStrategy(strategy)` and `quote(weightKg)`, which returns the cost rounded to 2 decimals and throws `Error('Invalid weight')` unless the weight is a finite number greater than zero.",
+        "The calculator must work with any object that has `cost()` — even a strategy written outside your code.",
+        "- new ShippingCalculator(new StandardShipping()).quote(2.3) → 8.45"
+      ]
+    },
+    "starter": "interface ShippingStrategy {\n  readonly id: string;\n  cost(weightKg: number): number;\n}\n\nclass StandardShipping implements ShippingStrategy {\n  readonly id = 'standard';\n  cost(weightKg: number): number { return 0; /* TODO */ }\n}\n\nclass ExpressShipping implements ShippingStrategy {\n  readonly id = 'express';\n  cost(weightKg: number): number { return 0; /* TODO */ }\n}\n\nclass PickupShipping implements ShippingStrategy {\n  readonly id = 'pickup';\n  cost(): number { return 0; }\n}\n\nfunction createShipping(type: string): ShippingStrategy {\n  // TODO\n  return new StandardShipping();\n}\n\nclass ShippingCalculator {\n  constructor(private strategy: ShippingStrategy) {}\n\n  setStrategy(strategy: ShippingStrategy): void {\n    // TODO\n  }\n\n  quote(weightKg: number): number {\n    return 0; // TODO\n  }\n}\n",
+    "solution": "interface ShippingStrategy {\n  readonly id: string;\n  cost(weightKg: number): number;\n}\n\nclass StandardShipping implements ShippingStrategy {\n  readonly id = 'standard';\n  cost(weightKg: number): number { return 5 + 1.5 * weightKg; }\n}\n\nclass ExpressShipping implements ShippingStrategy {\n  readonly id = 'express';\n  cost(weightKg: number): number { return 12 + 3 * weightKg; }\n}\n\nclass PickupShipping implements ShippingStrategy {\n  readonly id = 'pickup';\n  cost(): number { return 0; }\n}\n\nconst SHIPPING_FACTORIES: Record<string, () => ShippingStrategy> = {\n  standard: () => new StandardShipping(),\n  express: () => new ExpressShipping(),\n  pickup: () => new PickupShipping(),\n};\n\nfunction createShipping(type: string): ShippingStrategy {\n  const make = Object.hasOwn(SHIPPING_FACTORIES, type) ? SHIPPING_FACTORIES[type] : undefined;\n  if (!make) throw new Error('Unknown shipping type: ' + type);\n  return make();\n}\n\nclass ShippingCalculator {\n  constructor(private strategy: ShippingStrategy) {}\n\n  setStrategy(strategy: ShippingStrategy): void {\n    this.strategy = strategy;\n  }\n\n  quote(weightKg: number): number {\n    if (!Number.isFinite(weightKg) || weightKg <= 0) throw new Error('Invalid weight');\n    return Math.round(this.strategy.cost(weightKg) * 100) / 100; // delegate to the current strategy\n  }\n}\n",
+    "tests": [
+      {
+        "name": "standard: quote(2) → 8",
+        "code": "expect(new ShippingCalculator(new StandardShipping()).quote(2)).toBe(8);"
+      },
+      {
+        "name": "express: quote(2) → 18",
+        "code": "expect(new ShippingCalculator(new ExpressShipping()).quote(2)).toBe(18);"
+      },
+      {
+        "name": "rounds to 2 decimals: quote(2.3) → 8.45",
+        "code": "expect(new ShippingCalculator(new StandardShipping()).quote(2.3)).toBe(8.45);"
+      },
+      {
+        "name": "setStrategy switches at runtime",
+        "code": "const calc = new ShippingCalculator(new StandardShipping());\nexpect(calc.quote(1)).toBe(6.5);\ncalc.setStrategy(new PickupShipping());\nexpect(calc.quote(1)).toBe(0);\ncalc.setStrategy(new ExpressShipping());\nexpect(calc.quote(1)).toBe(15);"
+      },
+      {
+        "name": "works with a custom strategy object",
+        "code": "const drone = { id: 'drone', cost: (kg) => kg * 10 };\nexpect(new ShippingCalculator(drone).quote(2.5)).toBe(25);"
+      },
+      {
+        "name": "createShipping factory",
+        "code": "expect(createShipping('express')).toBeInstanceOf(ExpressShipping);\nexpect(createShipping('pickup').id).toBe('pickup');\nexpect(createShipping('standard').cost(2)).toBe(8);\nexpect(() => createShipping('teleport')).toThrow('Unknown shipping type: teleport');"
+      },
+      {
+        "name": "invalid weight throws",
+        "code": "const calc = new ShippingCalculator(new StandardShipping());\nexpect(() => calc.quote(0)).toThrow('Invalid weight');\nexpect(() => calc.quote(-2)).toThrow('Invalid weight');\nexpect(() => calc.quote(Infinity)).toThrow('Invalid weight');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ calculator مش لازم يعرف أي حاجة عن أنواع الشحن — هو بس بينادي `this.strategy.cost(weight)`.",
+        "الـ factory ممكن تبقى `switch` أو object بيربط كل type بـ function بتعمل الـ instance.",
+        "التقريب: `Math.round(x * 100) / 100`. وخلي بالك `'toString'` مش type صالح — استخدم `Object.hasOwn` لو اخترت object."
+      ],
+      "en": [
+        "The calculator shouldn't know anything about shipping types — it just calls `this.strategy.cost(weight)`.",
+        "The factory can be a `switch` or an object mapping each type to a function that creates the instance.",
+        "Rounding: `Math.round(x * 100) / 100`. Note that `'toString'` isn't a valid type — use `Object.hasOwn` if you use a lookup object."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Strategy** بيفصل «إزاي نحسب» عن «مين بيحسب»: الـ calculator بيعتمد على interface (`ShippingStrategy`) مش على classes معينة — ده **Dependency Inversion**.",
+        "إضافة طريقة شحن جديدة = class جديدة من غير ما تلمس الـ calculator — ده **Open/Closed**. وعشان TypeScript structural، أي object شكله مطابق ينفع (زي الـ drone في التست).",
+        "**Factory** بيجمع منطق «أعمل أنهي object» في مكان واحد، فباقي الكود يطلب `createShipping(userChoice)` من غير `if/else` متكررة.",
+        "الغلطة الشائعة: `quote()` فيها `if (type === 'express') ... else if ...` — كل نوع جديد يعدل الـ function ويكبر احتمالية الـ bugs.",
+        "**سؤال متابعة:** إيه الفرق بين Strategy و State pattern؟ وإزاي تخلي الـ factory تقبل strategies جديدة من plugins (registry)؟"
+      ],
+      "en": [
+        "**Strategy** separates *how to compute* from *who computes*: the calculator depends on an interface (`ShippingStrategy`), not concrete classes — that's **Dependency Inversion**.",
+        "A new shipping method is a new class with no change to the calculator — **Open/Closed**. Since TypeScript is structural, any object of the right shape works (like the drone in the tests).",
+        "**Factory** puts 'which object do I create' in one place, so the rest of the code calls `createShipping(userChoice)` without repeated `if/else`.",
+        "Common mistake: `quote()` containing `if (type === 'express') ... else if ...` — every new type edits that function and invites bugs.",
+        "**Follow-up:** what is the difference between the Strategy and State patterns? How would you let plugins register new strategies with the factory (a registry)?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل عملية O(1)",
+      "en": "Every operation is O(1)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "oop-ch04",
+    "track": "oop",
+    "kind": "code",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Design patterns",
+      "en": "Design patterns"
+    },
+    "title": {
+      "ar": "Singleton للـ config",
+      "en": "A Singleton config"
+    },
+    "prompt": {
+      "ar": [
+        "اعمل class `AppConfig` تبقى Singleton:",
+        "- `AppConfig.getInstance()` ترجع **نفس** الـ instance كل مرة، وتعملها lazy أول مرة بس.",
+        "- `new AppConfig()` من برة لازم ترمي `Error('Use AppConfig.getInstance()')` — الـ `private constructor` بتاع TypeScript لوحده مش كفاية وقت التشغيل.",
+        "- القيم الافتراضية: `env = 'development'` و `debug = false`.",
+        "- `get(key, fallback?)` ترجع القيمة لو الـ key موجود (حتى لو `0` أو `false`)، وإلا الـ fallback.",
+        "- `set(key, value)` ترجع `this` عشان الـ chaining.",
+        "- `AppConfig.resetForTests()` تمسح الـ instance فالـ `getInstance()` الجاية تعمل واحدة جديدة بالـ defaults.",
+        "- AppConfig.getInstance() === AppConfig.getInstance() → true"
+      ],
+      "en": [
+        "Make `AppConfig` a Singleton:",
+        "- `AppConfig.getInstance()` returns the **same** instance every time, creating it lazily on first use.",
+        "- `new AppConfig()` from outside must throw `Error('Use AppConfig.getInstance()')` — TypeScript's `private constructor` alone doesn't protect at runtime.",
+        "- Defaults: `env = 'development'` and `debug = false`.",
+        "- `get(key, fallback?)` returns the stored value if the key exists (even `0` or `false`), otherwise the fallback.",
+        "- `set(key, value)` returns `this` for chaining.",
+        "- `AppConfig.resetForTests()` drops the instance so the next `getInstance()` creates a fresh one with defaults.",
+        "- AppConfig.getInstance() === AppConfig.getInstance() → true"
+      ]
+    },
+    "starter": "class AppConfig {\n  // TODO: hold one shared instance and block direct construction\n\n  constructor() {}\n\n  static getInstance(): AppConfig {\n    throw new Error('Not implemented');\n  }\n\n  get<T = unknown>(key: string, fallback?: T): T | undefined {\n    throw new Error('Not implemented');\n  }\n\n  set(key: string, value: unknown): this {\n    throw new Error('Not implemented');\n  }\n\n  static resetForTests(): void {\n    // TODO\n  }\n}\n",
+    "solution": "class AppConfig {\n  static #instance: AppConfig | null = null;\n  static #constructing = false;\n  #values = new Map<string, unknown>([\n    ['env', 'development'],\n    ['debug', false],\n  ]);\n\n  private constructor() {\n    // runtime guard: 'private' only exists at compile time\n    if (!AppConfig.#constructing) throw new Error('Use AppConfig.getInstance()');\n  }\n\n  static getInstance(): AppConfig {\n    if (!AppConfig.#instance) {\n      AppConfig.#constructing = true;\n      try {\n        AppConfig.#instance = new AppConfig();\n      } finally {\n        AppConfig.#constructing = false;\n      }\n    }\n    return AppConfig.#instance;\n  }\n\n  get<T = unknown>(key: string, fallback?: T): T | undefined {\n    return this.#values.has(key) ? (this.#values.get(key) as T) : fallback;\n  }\n\n  set(key: string, value: unknown): this {\n    this.#values.set(key, value);\n    return this;\n  }\n\n  static resetForTests(): void {\n    AppConfig.#instance = null;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "getInstance returns the same object",
+        "code": "AppConfig.resetForTests();\nexpect(AppConfig.getInstance()).toBe(AppConfig.getInstance());"
+      },
+      {
+        "name": "state is shared through every reference",
+        "code": "AppConfig.resetForTests();\nconst a = AppConfig.getInstance();\na.set('apiUrl', 'https://api.test');\nexpect(AppConfig.getInstance().get('apiUrl')).toBe('https://api.test');"
+      },
+      {
+        "name": "defaults",
+        "code": "AppConfig.resetForTests();\nconst c = AppConfig.getInstance();\nexpect(c.get('env')).toBe('development');\nexpect(c.get('debug')).toBe(false);"
+      },
+      {
+        "name": "get: fallback only for missing keys",
+        "code": "AppConfig.resetForTests();\nconst c = AppConfig.getInstance();\nc.set('retries', 0);\nexpect(c.get('retries', 3)).toBe(0);\nexpect(c.get('debug', true)).toBe(false);\nexpect(c.get('missing', 'dflt')).toBe('dflt');\nexpect(c.get('missing')).toBeUndefined();"
+      },
+      {
+        "name": "new AppConfig() throws",
+        "code": "AppConfig.resetForTests();\nexpect(() => new AppConfig()).toThrow('Use AppConfig.getInstance()');"
+      },
+      {
+        "name": "set returns this (chaining)",
+        "code": "AppConfig.resetForTests();\nconst c = AppConfig.getInstance();\nexpect(c.set('a', 1).set('b', 2)).toBe(c);\nexpect(c.get('b')).toBe(2);"
+      },
+      {
+        "name": "resetForTests gives a fresh instance",
+        "code": "AppConfig.resetForTests();\nconst first = AppConfig.getInstance();\nfirst.set('env', 'production');\nAppConfig.resetForTests();\nconst second = AppConfig.getInstance();\nexpect(second).not.toBe(first);\nexpect(second.get('env')).toBe('development');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج static field يشيل الـ instance، و `getInstance` تعملها لو مش موجودة بس.",
+        "عشان تمنع `new` من برة وقت التشغيل: static flag تخليه `true` جوه `getInstance` بس، والـ constructor يرمي لو الـ flag مش `true`.",
+        "خزّن القيم في `Map` واستخدم `has(key)` لاختيار الـ fallback — مش `value ?? fallback` ولا `||`."
+      ],
+      "en": [
+        "You need a static field for the instance; `getInstance` creates it only when missing.",
+        "To block `new` at runtime: a static flag set to `true` only inside `getInstance`; the constructor throws when it isn't set.",
+        "Store values in a `Map` and use `has(key)` to decide on the fallback — not `value ?? fallback` or `||`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ **Singleton** بيضمن instance واحدة ونقطة وصول عامة ليها — مفيد لحاجات زي config أو connection pool.",
+        "`private constructor` في TypeScript بيمنع `new` في الـ compile بس؛ الكود JavaScript الناتج مفيهوش أي حماية، عشان كده الـ flag ده runtime guard. و `#instance` بيمنع حد يبدل الـ instance من برة.",
+        "`try/finally` بيرجع الـ flag لـ `false` حتى لو الـ constructor رمى، فمفيش ثغرة تفضل مفتوحة.",
+        "الـ interviewer غالباً هيسألك عن **عيوب** الـ Singleton: global state مخفي، صعب في الـ testing (عشان كده `resetForTests`)، وبيربط الكود ببعضه. البديل الأحسن غالباً Dependency Injection بـ instance واحدة.",
+        "في JavaScript، الـ ES module نفسه singleton — `export const config = new Config()` بيكفي في حالات كتير.",
+        "**سؤال متابعة:** إيه اللي يحصل للـ Singleton لو الكود اتحمل مرتين (bundle duplication أو micro-frontends)؟"
+      ],
+      "en": [
+        "A **Singleton** guarantees one instance and a global access point — useful for config or a connection pool.",
+        "TypeScript's `private constructor` only blocks `new` at compile time; the emitted JavaScript has no protection, so the flag is a runtime guard. `#instance` stops outsiders from swapping the instance.",
+        "`try/finally` resets the flag even if the constructor throws, so no gap stays open.",
+        "Interviewers usually ask about the **downsides**: hidden global state, hard to test (hence `resetForTests`), tight coupling. Dependency Injection with a single instance is often better.",
+        "In JavaScript an ES module is already a singleton — `export const config = new Config()` is enough in many cases.",
+        "**Follow-up:** what happens to a Singleton if the code is loaded twice (duplicated bundles or micro-frontends)?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل عملية O(1)",
+      "en": "Every operation is O(1)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "oop-ch05",
+    "track": "oop",
+    "kind": "code",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "SOLID",
+      "en": "SOLID"
+    },
+    "title": {
+      "ar": "Composition بدل inheritance: البط",
+      "en": "Composition over inheritance: ducks"
+    },
+    "prompt": {
+      "ar": [
+        "بدل ما نعمل `RubberDuck extends Duck` ونـ override `fly()` عشان ترمي error، هنركّب السلوك:",
+        "`interface FlyBehavior { fly(): string }` و `interface QuackBehavior { quack(): string }`",
+        "- `FlyWithWings` → `'Flying with wings'`، `NoFly` → `'Cannot fly'`",
+        "- `Quack` → `'Quack!'`، `Squeak` → `'Squeak'`، `MuteQuack` → `'...'`",
+        "- `class Duck { constructor(name, flyBehavior, quackBehavior) }` فيها `performFly()` و `performQuack()` بترجع `'<name>: <النتيجة>'`، و `setFlyBehavior(b)` و `setQuackBehavior(b)` لتغيير السلوك وقت التشغيل.",
+        "- `createDuck(kind)`: `'mallard'` (wings + quack)، `'rubber'` (no fly + squeak)، `'decoy'` (no fly + mute)، وغير كده `Error('Unknown duck: <kind>')`. الاسم = الـ kind بأول حرف capital (`'Mallard'`).",
+        "- createDuck('rubber').performQuack() → 'Rubber: Squeak'"
+      ],
+      "en": [
+        "Instead of `RubberDuck extends Duck` overriding `fly()` to throw, we compose behaviours:",
+        "`interface FlyBehavior { fly(): string }` and `interface QuackBehavior { quack(): string }`",
+        "- `FlyWithWings` → `'Flying with wings'`, `NoFly` → `'Cannot fly'`",
+        "- `Quack` → `'Quack!'`, `Squeak` → `'Squeak'`, `MuteQuack` → `'...'`",
+        "- `class Duck { constructor(name, flyBehavior, quackBehavior) }` with `performFly()` and `performQuack()` returning `'<name>: <result>'`, plus `setFlyBehavior(b)` and `setQuackBehavior(b)` to swap behaviour at runtime.",
+        "- `createDuck(kind)`: `'mallard'` (wings + quack), `'rubber'` (no fly + squeak), `'decoy'` (no fly + mute); anything else throws `Error('Unknown duck: <kind>')`. The name is the kind capitalised (`'Mallard'`).",
+        "- createDuck('rubber').performQuack() → 'Rubber: Squeak'"
+      ]
+    },
+    "starter": "interface FlyBehavior { fly(): string }\ninterface QuackBehavior { quack(): string }\n\n// TODO: FlyWithWings, NoFly, Quack, Squeak, MuteQuack\n\nclass Duck {\n  constructor(readonly name: string, flyBehavior: FlyBehavior, quackBehavior: QuackBehavior) {\n    // TODO\n  }\n\n  performFly(): string {\n    return ''; // TODO\n  }\n\n  performQuack(): string {\n    return ''; // TODO\n  }\n\n  setFlyBehavior(behavior: FlyBehavior): void {\n    // TODO\n  }\n\n  setQuackBehavior(behavior: QuackBehavior): void {\n    // TODO\n  }\n}\n\nfunction createDuck(kind: string): Duck {\n  throw new Error('Not implemented');\n}\n",
+    "solution": "interface FlyBehavior { fly(): string }\ninterface QuackBehavior { quack(): string }\n\nclass FlyWithWings implements FlyBehavior { fly() { return 'Flying with wings'; } }\nclass NoFly implements FlyBehavior { fly() { return 'Cannot fly'; } }\nclass Quack implements QuackBehavior { quack() { return 'Quack!'; } }\nclass Squeak implements QuackBehavior { quack() { return 'Squeak'; } }\nclass MuteQuack implements QuackBehavior { quack() { return '...'; } }\n\nclass Duck {\n  constructor(\n    readonly name: string,\n    private flyBehavior: FlyBehavior, // has-a, not is-a\n    private quackBehavior: QuackBehavior,\n  ) {}\n\n  performFly(): string {\n    return this.name + ': ' + this.flyBehavior.fly();\n  }\n\n  performQuack(): string {\n    return this.name + ': ' + this.quackBehavior.quack();\n  }\n\n  setFlyBehavior(behavior: FlyBehavior): void {\n    this.flyBehavior = behavior;\n  }\n\n  setQuackBehavior(behavior: QuackBehavior): void {\n    this.quackBehavior = behavior;\n  }\n}\n\nfunction createDuck(kind: string): Duck {\n  const name = kind.charAt(0).toUpperCase() + kind.slice(1);\n  switch (kind) {\n    case 'mallard': return new Duck(name, new FlyWithWings(), new Quack());\n    case 'rubber': return new Duck(name, new NoFly(), new Squeak());\n    case 'decoy': return new Duck(name, new NoFly(), new MuteQuack());\n    default: throw new Error('Unknown duck: ' + kind);\n  }\n}\n",
+    "tests": [
+      {
+        "name": "mallard flies and quacks",
+        "code": "const d = createDuck('mallard');\nexpect(d.performFly()).toBe('Mallard: Flying with wings');\nexpect(d.performQuack()).toBe('Mallard: Quack!');"
+      },
+      {
+        "name": "rubber duck squeaks and can't fly",
+        "code": "const d = createDuck('rubber');\nexpect(d.performFly()).toBe('Rubber: Cannot fly');\nexpect(d.performQuack()).toBe('Rubber: Squeak');"
+      },
+      {
+        "name": "decoy is silent",
+        "code": "expect(createDuck('decoy').performQuack()).toBe('Decoy: ...');"
+      },
+      {
+        "name": "behaviour classes work on their own",
+        "code": "expect(new FlyWithWings().fly()).toBe('Flying with wings');\nexpect(new MuteQuack().quack()).toBe('...');\nconst d = new Duck('Custom', new NoFly(), new Squeak());\nexpect(d.performQuack()).toBe('Custom: Squeak');"
+      },
+      {
+        "name": "swap behaviour at runtime",
+        "code": "const d = createDuck('decoy');\nd.setFlyBehavior({ fly: () => 'Rocket powered!' });\nd.setQuackBehavior(new Quack());\nexpect(d.performFly()).toBe('Decoy: Rocket powered!');\nexpect(d.performQuack()).toBe('Decoy: Quack!');"
+      },
+      {
+        "name": "ducks don't share behaviour state",
+        "code": "const a = createDuck('rubber');\nconst b = createDuck('rubber');\na.setFlyBehavior(new FlyWithWings());\nexpect(a.performFly()).toBe('Rubber: Flying with wings');\nexpect(b.performFly()).toBe('Rubber: Cannot fly');"
+      },
+      {
+        "name": "unknown kind throws",
+        "code": "expect(() => createDuck('robot')).toThrow('Unknown duck: robot');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ `Duck` مش محتاجة subclasses خالص — هي «عندها» fly behavior و quack behavior.",
+        "خزّن الـ behaviors في fields، و `performFly` تنادي `this.flyBehavior.fly()` وتلزق الاسم قبلها.",
+        "الـ setters بتبدل الـ field بس. و `createDuck` بـ `switch` بتختار التركيبة المناسبة."
+      ],
+      "en": [
+        "`Duck` needs no subclasses at all — it *has* a fly behaviour and a quack behaviour.",
+        "Store the behaviours in fields; `performFly` calls `this.flyBehavior.fly()` and prefixes the name.",
+        "The setters just replace the field. `createDuck` uses a `switch` to pick the right combination."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "مع inheritance، كل نوع بط جديد بيورث `fly()` حتى لو مبيطيرش، فتلاقي نفسك بتعمل override يرمي error — ده بيكسر **Liskov**: أي كود بيستخدم `Duck` ممكن يقع فجأة.",
+        "مع **composition** كل سلوك بقى object لوحده: البطة «عندها» طريقة طيران بدل ما «تكون» نوع معين. والتركيبات بتتعمل من غير ما الـ classes تنفجر (3 × 2 بدل 6 subclasses).",
+        "تغيير السلوك وقت التشغيل (`setFlyBehavior`) مستحيل بالـ inheritance — هنا مجرد تبديل field. ده هو نفسه Strategy pattern.",
+        "الـ `Duck` بتعتمد على interfaces صغيرة (`FlyBehavior` و `QuackBehavior`) — ده **Interface Segregation** و **Dependency Inversion**.",
+        "**سؤال متابعة:** إمتى الـ inheritance يبقى هو الاختيار الصح؟ (علاقة is-a حقيقية وثابتة، ومشاركة implementation مش بس interface)."
+      ],
+      "en": [
+        "With inheritance every new duck type inherits `fly()` even if it can't fly, so you override it to throw — breaking **Liskov**: any code using a `Duck` may crash unexpectedly.",
+        "With **composition** each behaviour is its own object: a duck *has* a way of flying instead of *being* a specific type. Combinations don't explode into classes (3 × 2 instead of 6 subclasses).",
+        "Swapping behaviour at runtime (`setFlyBehavior`) is impossible with inheritance — here it's just replacing a field. It is the Strategy pattern again.",
+        "`Duck` depends on small interfaces (`FlyBehavior`, `QuackBehavior`) — **Interface Segregation** and **Dependency Inversion**.",
+        "**Follow-up:** when is inheritance the right choice? (a real, stable is-a relationship that shares implementation, not just an interface)."
+      ]
+    },
+    "complexity": {
+      "ar": "كل عملية O(1)",
+      "en": "Every operation is O(1)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "oop-ch06",
+    "track": "oop",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Inheritance",
+      "en": "Inheritance"
+    },
+    "title": {
+      "ar": "مرتب المدير بيطلع غلط",
+      "en": "The manager's pay is wrong"
+    },
+    "prompt": {
+      "ar": [
+        "`Employee` بيقبض `baseSalary`. و `Manager extends Employee` المفروض يقبض المرتب الأساسي **زائد** `bonusPerReport` عن كل موظف تحته.",
+        "و `toJSON()` بتاعة أي موظف بترجع `{ name, pay }`، والمدير لازم يزود عليها `reports` (عدد الموظفين تحته).",
+        "المشاكل:",
+        "- مدير مرتبه 5000 ومفيش حد تحته بيقبض 0، ومع موظفين اتنين بيقبض 1000 بس. فـ `payroll()` بتطلع أقل من الحقيقي.",
+        "- `JSON.stringify(manager)` بيطلع `{\"reports\":2}` بس — الاسم والمرتب مش موجودين.",
+        "- new Manager('Omar', 5000) مع 2 reports → monthlyPay() = 6000"
+      ],
+      "en": [
+        "`Employee` earns `baseSalary`. `Manager extends Employee` should earn the base salary **plus** `bonusPerReport` for each direct report.",
+        "Every employee's `toJSON()` returns `{ name, pay }`, and a manager should add `reports` (the number of direct reports).",
+        "Problems:",
+        "- A manager with a 5000 base and no reports gets 0, and with two reports gets only 1000, so `payroll()` comes out too low.",
+        "- `JSON.stringify(manager)` prints only `{\"reports\":2}` — name and pay are missing.",
+        "- new Manager('Omar', 5000) with 2 reports → monthlyPay() = 6000"
+      ]
+    },
+    "starter": "class Employee {\n  constructor(readonly name: string, protected baseSalary: number) {}\n\n  monthlyPay(): number {\n    return this.baseSalary;\n  }\n\n  describe(): string {\n    return this.name + ' earns ' + this.monthlyPay();\n  }\n\n  toJSON(): Record<string, unknown> {\n    return { name: this.name, pay: this.monthlyPay() };\n  }\n}\n\nclass Manager extends Employee {\n  #reports: Employee[] = [];\n\n  constructor(name: string, baseSalary: number, private bonusPerReport = 500) {\n    super(name, baseSalary);\n  }\n\n  addReport(employee: Employee): void {\n    this.#reports.push(employee);\n  }\n\n  monthlyPay(): number {\n    return this.#reports.length * this.bonusPerReport;\n  }\n\n  toJSON(): Record<string, unknown> {\n    return { reports: this.#reports.length };\n  }\n}\n\nfunction payroll(staff: Employee[]): number {\n  return staff.reduce((sum, e) => sum + e.monthlyPay(), 0);\n}\n",
+    "solution": "class Employee {\n  constructor(readonly name: string, protected baseSalary: number) {}\n\n  monthlyPay(): number {\n    return this.baseSalary;\n  }\n\n  describe(): string {\n    return this.name + ' earns ' + this.monthlyPay();\n  }\n\n  toJSON(): Record<string, unknown> {\n    return { name: this.name, pay: this.monthlyPay() };\n  }\n}\n\nclass Manager extends Employee {\n  #reports: Employee[] = [];\n\n  constructor(name: string, baseSalary: number, private bonusPerReport = 500) {\n    super(name, baseSalary);\n  }\n\n  addReport(employee: Employee): void {\n    this.#reports.push(employee);\n  }\n\n  monthlyPay(): number {\n    return super.monthlyPay() + this.#reports.length * this.bonusPerReport; // fixed: extend the parent's pay, don't replace it\n  }\n\n  toJSON(): Record<string, unknown> {\n    return { ...super.toJSON(), reports: this.#reports.length }; // fixed: keep the parent's fields\n  }\n}\n\nfunction payroll(staff: Employee[]): number {\n  return staff.reduce((sum, e) => sum + e.monthlyPay(), 0);\n}\n",
+    "tests": [
+      {
+        "name": "employee pay and describe",
+        "code": "const e = new Employee('Sara', 3000);\nexpect(e.monthlyPay()).toBe(3000);\nexpect(e.describe()).toBe('Sara earns 3000');"
+      },
+      {
+        "name": "manager with no reports earns the base",
+        "code": "expect(new Manager('Omar', 5000).monthlyPay()).toBe(5000);"
+      },
+      {
+        "name": "manager with 2 reports → 6000",
+        "code": "const m = new Manager('Omar', 5000);\nm.addReport(new Employee('Sara', 3000));\nm.addReport(new Employee('Ali', 2500));\nexpect(m.monthlyPay()).toBe(6000);"
+      },
+      {
+        "name": "custom bonusPerReport",
+        "code": "const m = new Manager('Hoda', 4000, 1000);\nm.addReport(new Employee('X', 1));\nexpect(m.monthlyPay()).toBe(5000);"
+      },
+      {
+        "name": "describe uses the overridden pay",
+        "code": "const m = new Manager('Omar', 5000);\nm.addReport(new Employee('Sara', 3000));\nexpect(m.describe()).toBe('Omar earns 5500');"
+      },
+      {
+        "name": "payroll of a team",
+        "code": "const sara = new Employee('Sara', 3000);\nconst ali = new Employee('Ali', 2500);\nconst m = new Manager('Omar', 5000);\nm.addReport(sara);\nm.addReport(ali);\nexpect(payroll([sara, ali, m])).toBe(11500);"
+      },
+      {
+        "name": "JSON includes parent fields",
+        "code": "const m = new Manager('Omar', 5000);\nm.addReport(new Employee('Sara', 3000));\nm.addReport(new Employee('Ali', 2500));\nexpect(JSON.parse(JSON.stringify(m))).toEqual({ name: 'Omar', pay: 6000, reports: 2 });\nexpect(JSON.parse(JSON.stringify(new Employee('Sara', 3000)))).toEqual({ name: 'Sara', pay: 3000 });"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ bugين في الـ methods اللي `Manager` عاملها override.",
+        "الـ override بيـ **استبدل** الـ method بتاعة الأب بالكامل — لو عايز «زيادة» على سلوك الأب لازم تناديه بنفسك.",
+        "استخدم `super.monthlyPay()` و `super.toJSON()` جوه الـ overrides وزود عليهم."
+      ],
+      "en": [
+        "Both bugs are in the methods `Manager` overrides.",
+        "An override **replaces** the parent's method entirely — if you want to add to the parent's behaviour you must call it yourself.",
+        "Use `super.monthlyPay()` and `super.toJSON()` inside the overrides and build on them."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ override مش بيورث سلوك الأب تلقائياً — الـ method الجديدة بتحل محل القديمة. لو المقصود «الأب + حاجة»، لازم `super.method()`.",
+        "`describe()` في `Employee` بتنادي `this.monthlyPay()` — وعشان الـ dynamic dispatch، مع `Manager` بتتنادي نسخة المدير. فالـ bug بيتسرب لأماكن مكتبتهاش انت (`describe` و `payroll`).",
+        "نسيان `super` في `toJSON` بيخلي الـ subclass تكسر الـ contract بتاع الأب (كل موظف ليه `name` و `pay`) — ودي مخالفة لـ **Liskov Substitution**: الكود اللي بيقرا `json.pay` هيلاقي `undefined`.",
+        "ونفس الفكرة مع الـ constructor: في TypeScript لازم `super(...)` قبل أي `this`، وإلا `ReferenceError`.",
+        "**سؤال متابعة:** إمتى يبقى أحسن تمنع الـ override خالص وتستخدم Template Method (الأب ينادي hook زي `bonus()` الـ subclass تعرّفه)؟"
+      ],
+      "en": [
+        "An override doesn't inherit the parent's behaviour — the new method replaces the old one. If you mean 'parent + something', call `super.method()`.",
+        "`Employee.describe()` calls `this.monthlyPay()`, and thanks to dynamic dispatch a `Manager` uses its own version — so the bug leaks into code you didn't write (`describe`, `payroll`).",
+        "Forgetting `super` in `toJSON` makes the subclass break the parent's contract (every employee has `name` and `pay`) — a **Liskov Substitution** violation: code reading `json.pay` gets `undefined`.",
+        "The same applies to constructors: in TypeScript `super(...)` must run before any `this`, otherwise it's a `ReferenceError`.",
+        "**Follow-up:** when is it better to forbid overriding and use a Template Method (the parent calls a hook like `bonus()` that subclasses define)?"
+      ]
+    },
+    "complexity": {
+      "ar": "monthlyPay بـ O(1) و payroll بـ O(n)",
+      "en": "monthlyPay O(1), payroll O(n)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "oop-ch07",
+    "track": "oop",
+    "kind": "code",
+    "level": "hard",
+    "lang": "ts",
+    "topic": {
+      "ar": "Design patterns",
+      "en": "Design patterns"
+    },
+    "title": {
+      "ar": "Builder لـ SQL query (immutable)",
+      "en": "An immutable SQL query Builder"
+    },
+    "prompt": {
+      "ar": [
+        "اعمل `QueryBuilder` بـ fluent API بيبني SELECT query مع parameters (عشان نتجنب SQL injection):",
+        "- `from(table)`، `select(...columns)` (الـ default `*`)، `where(column, op, value)` حيث `op` واحد من `= != > < >= <=`، `orderBy(column, dir = 'ASC')`، `limit(n)`.",
+        "- `build(): { sql: string; params: unknown[] }` — القيم بتتحط كـ `$1, $2…` بالترتيب، والـ where المتعددة بتتربط بـ `AND`، والـ orderBy المتعددة بفاصلة.",
+        "- `where(col, '=', null)` → `col IS NULL` و `'!='` مع null → `col IS NOT NULL` (من غير parameter). أي op تاني مع `null` يرمي `Error('Invalid null comparison')`.",
+        "- `limit(n)` لازم integer أكبر من صفر وإلا `Error('Invalid limit')`. و `build()` من غير `from` ترمي `Error('Table is required')`.",
+        "- **Immutable:** كل method بترجع builder **جديد** ومتغيرش القديم — عشان تقدر تبني queries مختلفة من base واحدة.",
+        "- new QueryBuilder().from('users').build() → { sql: 'SELECT * FROM users', params: [] }",
+        "- …select('id', 'name').from('users').where('age', '>=', 18).orderBy('name').limit(10) → 'SELECT id, name FROM users WHERE age >= $1 ORDER BY name ASC LIMIT 10' و params [18]"
+      ],
+      "en": [
+        "Build a `QueryBuilder` with a fluent API that produces a parameterised SELECT (to avoid SQL injection):",
+        "- `from(table)`, `select(...columns)` (default `*`), `where(column, op, value)` with `op` one of `= != > < >= <=`, `orderBy(column, dir = 'ASC')`, `limit(n)`.",
+        "- `build(): { sql: string; params: unknown[] }` — values become `$1, $2…` in order, multiple wheres are joined with `AND`, multiple orderBys with commas.",
+        "- `where(col, '=', null)` → `col IS NULL`, and `'!='` with null → `col IS NOT NULL` (no parameter). Any other op with `null` throws `Error('Invalid null comparison')`.",
+        "- `limit(n)` must be a positive integer, otherwise `Error('Invalid limit')`. `build()` without `from` throws `Error('Table is required')`.",
+        "- **Immutable:** every method returns a **new** builder and leaves the old one untouched, so different queries can grow from one base.",
+        "- new QueryBuilder().from('users').build() → { sql: 'SELECT * FROM users', params: [] }",
+        "- …select('id', 'name').from('users').where('age', '>=', 18).orderBy('name').limit(10) → 'SELECT id, name FROM users WHERE age >= $1 ORDER BY name ASC LIMIT 10' with params [18]"
+      ]
+    },
+    "starter": "type Op = '=' | '!=' | '>' | '<' | '>=' | '<=';\ntype Value = string | number | boolean | null;\n\nclass QueryBuilder {\n  from(table: string): QueryBuilder {\n    return this; // TODO\n  }\n\n  select(...columns: string[]): QueryBuilder {\n    return this; // TODO\n  }\n\n  where(column: string, op: Op, value: Value): QueryBuilder {\n    return this; // TODO\n  }\n\n  orderBy(column: string, dir: 'ASC' | 'DESC' = 'ASC'): QueryBuilder {\n    return this; // TODO\n  }\n\n  limit(n: number): QueryBuilder {\n    return this; // TODO\n  }\n\n  build(): { sql: string; params: unknown[] } {\n    throw new Error('Not implemented');\n  }\n}\n",
+    "solution": "type Op = '=' | '!=' | '>' | '<' | '>=' | '<=';\ntype Value = string | number | boolean | null;\n\ninterface QueryState {\n  readonly table?: string;\n  readonly columns: readonly string[];\n  readonly wheres: readonly { column: string; op: Op; value: Value }[];\n  readonly orders: readonly string[];\n  readonly limit?: number;\n}\n\nclass QueryBuilder {\n  readonly #state: QueryState;\n\n  constructor(state: QueryState = { columns: [], wheres: [], orders: [] }) {\n    this.#state = state;\n  }\n\n  // every step returns a new builder: the current one is never mutated\n  #with(patch: Partial<QueryState>): QueryBuilder {\n    return new QueryBuilder({ ...this.#state, ...patch });\n  }\n\n  from(table: string): QueryBuilder {\n    return this.#with({ table });\n  }\n\n  select(...columns: string[]): QueryBuilder {\n    return this.#with({ columns: [...this.#state.columns, ...columns] });\n  }\n\n  where(column: string, op: Op, value: Value): QueryBuilder {\n    if (value === null && op !== '=' && op !== '!=') throw new Error('Invalid null comparison');\n    return this.#with({ wheres: [...this.#state.wheres, { column, op, value }] });\n  }\n\n  orderBy(column: string, dir: 'ASC' | 'DESC' = 'ASC'): QueryBuilder {\n    return this.#with({ orders: [...this.#state.orders, column + ' ' + dir] });\n  }\n\n  limit(n: number): QueryBuilder {\n    if (!Number.isInteger(n) || n <= 0) throw new Error('Invalid limit');\n    return this.#with({ limit: n });\n  }\n\n  build(): { sql: string; params: unknown[] } {\n    const { table, columns, wheres, orders, limit } = this.#state;\n    if (!table) throw new Error('Table is required');\n    const params: unknown[] = [];\n    let sql = 'SELECT ' + (columns.length ? columns.join(', ') : '*') + ' FROM ' + table;\n    if (wheres.length) {\n      const conditions = wheres.map(({ column, op, value }) => {\n        if (value === null) return column + (op === '=' ? ' IS NULL' : ' IS NOT NULL');\n        params.push(value);\n        return column + ' ' + op + ' $' + params.length;\n      });\n      sql += ' WHERE ' + conditions.join(' AND ');\n    }\n    if (orders.length) sql += ' ORDER BY ' + orders.join(', ');\n    if (limit !== undefined) sql += ' LIMIT ' + limit;\n    return { sql, params };\n  }\n}\n",
+    "tests": [
+      {
+        "name": "minimal query",
+        "code": "expect(new QueryBuilder().from('users').build()).toEqual({ sql: 'SELECT * FROM users', params: [] });"
+      },
+      {
+        "name": "full query with params",
+        "code": "const q = new QueryBuilder()\n  .select('id', 'name')\n  .from('users')\n  .where('age', '>=', 18)\n  .where('active', '=', true)\n  .orderBy('name')\n  .limit(10)\n  .build();\nexpect(q.sql).toBe('SELECT id, name FROM users WHERE age >= $1 AND active = $2 ORDER BY name ASC LIMIT 10');\nexpect(q.params).toEqual([18, true]);"
+      },
+      {
+        "name": "null → IS NULL / IS NOT NULL",
+        "code": "const q = new QueryBuilder().from('posts').where('deleted_at', '=', null).where('views', '>', 5).where('author_id', '!=', null).build();\nexpect(q.sql).toBe('SELECT * FROM posts WHERE deleted_at IS NULL AND views > $1 AND author_id IS NOT NULL');\nexpect(q.params).toEqual([5]);\nexpect(() => new QueryBuilder().from('posts').where('x', '>', null)).toThrow('Invalid null comparison');"
+      },
+      {
+        "name": "multiple orderBy",
+        "code": "const q = new QueryBuilder().from('t').orderBy('a').orderBy('b', 'DESC').build();\nexpect(q.sql).toBe('SELECT * FROM t ORDER BY a ASC, b DESC');"
+      },
+      {
+        "name": "immutable: base query is reusable",
+        "code": "const base = new QueryBuilder().from('users').where('active', '=', true);\nconst admins = base.where('role', '=', 'admin');\nconst recent = base.orderBy('created_at', 'DESC').limit(5);\nexpect(base.build()).toEqual({ sql: 'SELECT * FROM users WHERE active = $1', params: [true] });\nexpect(admins.build()).toEqual({ sql: 'SELECT * FROM users WHERE active = $1 AND role = $2', params: [true, 'admin'] });\nexpect(recent.build().sql).toBe('SELECT * FROM users WHERE active = $1 ORDER BY created_at DESC LIMIT 5');\nexpect(admins).not.toBe(base);"
+      },
+      {
+        "name": "build without from throws",
+        "code": "expect(() => new QueryBuilder().select('id').build()).toThrow('Table is required');"
+      },
+      {
+        "name": "invalid limit throws",
+        "code": "const b = new QueryBuilder().from('t');\nexpect(() => b.limit(0)).toThrow('Invalid limit');\nexpect(() => b.limit(2.5)).toThrow('Invalid limit');\nexpect(b.limit(3).build().sql).toBe('SELECT * FROM t LIMIT 3');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن كل حاجة في state object (table, columns, wheres, orders, limit)، و `build()` بس هي اللي تحوله لـ string.",
+        "عشان الـ immutability: كل method تعمل `new QueryBuilder({ ...state, التغيير })` بـ arrays جديدة (`[...old, x]`) — متعملش `push` على array الـ state.",
+        "في `build()` اعمل `params` فاضية، ولكل where مش null اعمل `params.push(value)` واستخدم `'$' + params.length` كـ placeholder."
+      ],
+      "en": [
+        "Keep everything in a state object (table, columns, wheres, orders, limit); only `build()` turns it into a string.",
+        "For immutability, every method does `new QueryBuilder({ ...state, change })` with new arrays (`[...old, x]`) — never `push` onto the state arrays.",
+        "In `build()` start with empty `params`; for each non-null where `params.push(value)` and use `'$' + params.length` as the placeholder."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Builder** بيفصل «تجميع الأجزاء» عن «إنتاج الناتج»: الـ methods بتسجل النية بس، و `build()` هي اللي بتعمل validate وبتطلع الـ SQL — فالترتيب اللي بتنادي بيه (`select` قبل أو بعد `from`) مش فارق.",
+        "الـ fluent API بييجي من إن كل method بترجع builder. لو رجعت `this` بعد ما تعدل الـ state، الكود `const admins = base.where(...)` كان هيعدل `base` نفسها — bug مشهور مع الـ builders المشتركة.",
+        "الـ immutability هنا بتتعمل بـ copy-on-write: نسخة shallow من الـ state و arrays جديدة. الكلفة بسيطة لأن الـ query صغيرة.",
+        "الـ placeholders (`$1`) بدل ما تلزق القيم في الـ string هي أهم نقطة أمان — بتمنع **SQL injection**. والـ `null` محتاج `IS NULL` لأن `col = NULL` في SQL دايماً unknown.",
+        "**سؤال متابعة:** إزاي تمنع injection في أسماء الأعمدة نفسها (مش القيم)؟ وإزاي تخلي TypeScript يمنع `build()` لو `from()` متنادتش (type-state builder)؟"
+      ],
+      "en": [
+        "**Builder** separates assembling parts from producing the result: methods only record intent and `build()` validates and renders the SQL — so call order (`select` before or after `from`) doesn't matter.",
+        "The fluent API comes from every method returning a builder. If you mutated state and returned `this`, `const admins = base.where(...)` would also change `base` — a classic bug with shared builders.",
+        "Immutability is done with copy-on-write: a shallow copy of the state and new arrays. The cost is trivial because queries are small.",
+        "Placeholders (`$1`) instead of concatenating values are the key safety point — they prevent **SQL injection**. `null` needs `IS NULL` because `col = NULL` is always unknown in SQL.",
+        "**Follow-up:** how would you guard against injection in column names (not values)? How could TypeScript forbid `build()` until `from()` was called (a type-state builder)?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل خطوة O(k) للنسخ، و build بـ O(k) حيث k حجم الـ query",
+      "en": "Each step O(k) to copy, build O(k), where k is the query size"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "oop-ch08",
+    "track": "oop",
+    "kind": "bug",
+    "level": "hard",
+    "lang": "ts",
+    "topic": {
+      "ar": "Encapsulation",
+      "en": "Encapsulation"
+    },
+    "title": {
+      "ar": "العربيات بتشارك نفس الحاجات",
+      "en": "Shopping carts leak items into each other"
+    },
+    "prompt": {
+      "ar": [
+        "`ShoppingCart` بتاخد options اختيارية (`currency` و `items` مبدئية) وفيها `add(sku, price, qty)` و `total()` و getter اسمه `items`.",
+        "شكاوى المستخدمين:",
+        "- عميل جديد بيفتح الموقع يلاقي في الـ cart بتاعته حاجات عميل تاني.",
+        "- لما بنعمل cart من `items` محفوظة (draft)، الـ draft الأصلي بيتغير لما المستخدم يضيف حاجات.",
+        "- كود في الـ UI عمل `cart.items.push(...)` و `cart.items[0].qty = 99` والـ total اتغير من غير ما يعدي على `add`.",
+        "المطلوب: كل cart تبقى مستقلة تماماً، متعدلش أي حاجة اتبعتتلها، ومحدش من برة يقدر يغير الـ state بتاعها غير بـ `add`."
+      ],
+      "en": [
+        "`ShoppingCart` takes optional options (`currency` and initial `items`) and has `add(sku, price, qty)`, `total()` and an `items` getter.",
+        "User complaints:",
+        "- A new customer opens the site and finds another customer's products in their cart.",
+        "- When we build a cart from saved `items` (a draft), the original draft changes as the user adds products.",
+        "- UI code did `cart.items.push(...)` and `cart.items[0].qty = 99`, and the total changed without going through `add`.",
+        "Required: every cart is fully independent, never modifies what it was given, and nothing outside can change its state except through `add`."
+      ]
+    },
+    "starter": "interface CartItem { sku: string; price: number; qty: number }\ninterface CartOptions { currency: string; items: CartItem[] }\n\nconst DEFAULT_OPTIONS: CartOptions = { currency: 'EGP', items: [] };\n\nclass ShoppingCart {\n  readonly currency: string;\n  #items: CartItem[];\n\n  constructor(options: Partial<CartOptions> = {}) {\n    const merged = { ...DEFAULT_OPTIONS, ...options };\n    this.currency = merged.currency;\n    this.#items = merged.items;\n  }\n\n  add(sku: string, price: number, qty = 1): void {\n    const existing = this.#items.find((i) => i.sku === sku);\n    if (existing) existing.qty += qty;\n    else this.#items.push({ sku, price, qty });\n  }\n\n  get items(): CartItem[] {\n    return this.#items;\n  }\n\n  total(): number {\n    return this.#items.reduce((sum, i) => sum + i.price * i.qty, 0);\n  }\n}\n",
+    "solution": "interface CartItem { sku: string; price: number; qty: number }\ninterface CartOptions { currency: string; items: CartItem[] }\n\nconst DEFAULT_OPTIONS: CartOptions = { currency: 'EGP', items: [] };\n\nclass ShoppingCart {\n  readonly currency: string;\n  #items: CartItem[];\n\n  constructor(options: Partial<CartOptions> = {}) {\n    const merged = { ...DEFAULT_OPTIONS, ...options };\n    this.currency = merged.currency;\n    this.#items = merged.items.map((i) => ({ ...i })); // fixed: own copy, never share the default or caller's array/objects\n  }\n\n  add(sku: string, price: number, qty = 1): void {\n    const existing = this.#items.find((i) => i.sku === sku);\n    if (existing) existing.qty += qty;\n    else this.#items.push({ sku, price, qty });\n  }\n\n  get items(): CartItem[] {\n    return this.#items.map((i) => ({ ...i })); // fixed: hand out copies, not the internal state\n  }\n\n  total(): number {\n    return this.#items.reduce((sum, i) => sum + i.price * i.qty, 0);\n  }\n}\n",
+    "tests": [
+      {
+        "name": "add and total",
+        "code": "const c = new ShoppingCart({ items: [] });\nc.add('A', 10, 2);\nc.add('B', 5);\nexpect(c.total()).toBe(25);\nexpect(c.currency).toBe('EGP');"
+      },
+      {
+        "name": "same sku merges quantity",
+        "code": "const c = new ShoppingCart({ items: [] });\nc.add('A', 10);\nc.add('A', 10, 3);\nexpect(c.items).toEqual([{ sku: 'A', price: 10, qty: 4 }]);"
+      },
+      {
+        "name": "default carts are independent",
+        "code": "const a = new ShoppingCart();\nconst b = new ShoppingCart();\na.add('A', 10);\nexpect(a.items).toHaveLength(1);\nexpect(b.items).toHaveLength(0);\nexpect(new ShoppingCart().total()).toBe(0);"
+      },
+      {
+        "name": "does not mutate the caller's items",
+        "code": "const draft = [{ sku: 'A', price: 10, qty: 1 }];\nconst c = new ShoppingCart({ currency: 'USD', items: draft });\nc.add('A', 10, 2);\nc.add('B', 3);\nexpect(draft).toEqual([{ sku: 'A', price: 10, qty: 1 }]);\nexpect(c.total()).toBe(33);"
+      },
+      {
+        "name": "two carts from the same draft stay separate",
+        "code": "const draft = [{ sku: 'A', price: 10, qty: 1 }];\nconst c1 = new ShoppingCart({ items: draft });\nconst c2 = new ShoppingCart({ items: draft });\nc1.add('A', 10);\nexpect(c1.total()).toBe(20);\nexpect(c2.total()).toBe(10);"
+      },
+      {
+        "name": "items getter can't change the cart",
+        "code": "const c = new ShoppingCart({ items: [] });\nc.add('A', 10);\nc.items.push({ sku: 'HACK', price: 1000, qty: 1 });\nc.items[0].qty = 99;\nexpect(c.total()).toBe(10);\nexpect(c.items).toHaveLength(1);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فيه bugين: واحد في الـ constructor وواحد في الـ getter. الاتنين ليهم علاقة بالـ references.",
+        "الـ spread `{ ...DEFAULT_OPTIONS, ...options }` بيعمل shallow copy — الـ array `items` نفسها لسه هي هي (الـ default أو بتاعة الـ caller)، ونفس الكلام للـ objects اللي جواها.",
+        "اعمل copy للـ items وانت داخل (`items.map(i => ({ ...i }))`) ورجّع copy وانت خارج من الـ getter."
+      ],
+      "en": [
+        "There are two bugs: one in the constructor, one in the getter. Both are about references.",
+        "The spread `{ ...DEFAULT_OPTIONS, ...options }` is a shallow copy — the `items` array is still the same one (the default or the caller's), and so are the objects inside it.",
+        "Copy the items on the way in (`items.map(i => ({ ...i }))`) and return a copy on the way out of the getter."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Bug 1:** كل cart معمولة بالـ defaults بتشاور على نفس `DEFAULT_OPTIONS.items` — array واحدة في الـ module كله. أول `push` بيلوث كل الـ carts الجاية. ده نفس فكرة `static` field أو mutable default argument في Python.",
+        "ولما الـ caller يبعت `items`، الـ cart بتخزن الـ reference بتاعته، و `existing.qty += qty` بيعدل objects الـ draft نفسها. الحل **defensive copy** وانت داخل — copy للـ array وللـ objects (لأن الـ objects نفسها بتتعدل).",
+        "**Bug 2:** الـ `#items` private، بس الـ getter بيرجع الـ reference نفسها، فالـ private ملوش لازمة — ده **encapsulation leak**. ارجع copy (أو `ReadonlyArray<Readonly<CartItem>>` مع `Object.freeze` لو عايز تتجنب الـ copy).",
+        "الـ interviewer بيدور على فهمك إن `#` و `private` بيحموا الـ field بس مش الـ object اللي بيشاور عليه، وإن الـ shallow copy مش كفاية مع nested data.",
+        "**سؤال متابعة:** إمتى تستخدم `structuredClone` بدل الـ spread؟ وإزاي الـ immutable data (زي في Redux) بتشيل المشكلة دي من أساسها؟"
+      ],
+      "en": [
+        "**Bug 1:** every cart built with defaults points at the same `DEFAULT_OPTIONS.items` — one array for the whole module. The first `push` pollutes every future cart. It's the same trap as a shared `static` field or Python's mutable default argument.",
+        "When the caller passes `items`, the cart stores their reference, and `existing.qty += qty` mutates the draft's own objects. The fix is a **defensive copy** on the way in — copy both the array and the objects (since the objects get mutated).",
+        "**Bug 2:** `#items` is private, but the getter returns the reference itself, so the privacy is meaningless — an **encapsulation leak**. Return a copy (or a `ReadonlyArray<Readonly<CartItem>>` with `Object.freeze` if you want to avoid copying).",
+        "The interviewer is checking that you know `#`/`private` protect the field, not the object it points to, and that a shallow copy isn't enough for nested data.",
+        "**Follow-up:** when would you use `structuredClone` instead of spreads? How does immutable data (as in Redux) remove this class of bug entirely?"
+      ]
+    },
+    "complexity": {
+      "ar": "الـ constructor والـ getter بـ O(n)، و add بـ O(n)",
+      "en": "Constructor and getter O(n), add O(n)"
+    },
+    "minutes": 18
+  }
+]

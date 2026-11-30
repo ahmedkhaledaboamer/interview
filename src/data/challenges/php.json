@@ -1,0 +1,1134 @@
+[
+  {
+    "id": "php-ch01",
+    "track": "php",
+    "kind": "code",
+    "level": "easy",
+    "lang": "php",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "مجموع أسعار المنتجات الـ active",
+      "en": "Total of active cart items"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `activeTotal(array $items): float` اللي بترجع إجمالي قيمة المنتجات الـ **active** بس في الـ cart.",
+        "كل item عبارة عن array شكلها `['name' => 'Pen', 'price' => 2.5, 'qty' => 4, 'active' => true]`، وقيمته = `price * qty`. أي item الـ `active` بتاعه `false` تتجاهله.",
+        "حاول تحلها بالثلاثي `array_filter` ← `array_map` ← `array_reduce` من غير `foreach`. الناتج لازم يكون **float** ومتقرّب لرقمين عشريين بـ `round()`.",
+        "- منتجين active قيمتهم 10.0 و 24.5 ← `34.5`",
+        "- `[]` أو مفيش ولا item active ← `0.0` (float مش `0`)",
+        "- أسعار `0.1 × 3` + `0.2 × 1` ← `0.5` (مش `0.5000000000000001`)"
+      ],
+      "en": [
+        "Write `activeTotal(array $items): float` that returns the total value of the **active** items in a cart.",
+        "Each item looks like `['name' => 'Pen', 'price' => 2.5, 'qty' => 4, 'active' => true]` and is worth `price * qty`. Ignore items whose `active` is `false`.",
+        "Try to solve it with the trio `array_filter` → `array_map` → `array_reduce` (no `foreach`). Return a **float** rounded to 2 decimals with `round()`.",
+        "- two active items worth 10.0 and 24.5 → `34.5`",
+        "- `[]` or no active items → `0.0` (a float, not `0`)",
+        "- prices `0.1 × 3` + `0.2 × 1` → `0.5` (not `0.5000000000000001`)"
+      ]
+    },
+    "starter": "<?php\n\nfunction activeTotal(array $items): float\n{\n    // TODO: keep the active items, map each to price * qty, then reduce to a sum\n}\n",
+    "solution": "<?php\n\nfunction activeTotal(array $items): float\n{\n    $active = array_filter($items, fn(array $item): bool => $item['active']);\n    $lines = array_map(fn(array $item) => $item['price'] * $item['qty'], $active);\n    $total = array_reduce($lines, fn(float $sum, $line): float => $sum + $line, 0.0);\n\n    return round($total, 2);\n}\n",
+    "tests": [
+      {
+        "name": "two active items → 34.5",
+        "code": "$items = [\n    ['name' => 'Pen', 'price' => 2.5, 'qty' => 4, 'active' => true],\n    ['name' => 'Book', 'price' => 12.25, 'qty' => 2, 'active' => true],\n];\nassert_eq(activeTotal($items), 34.5);"
+      },
+      {
+        "name": "inactive items are ignored",
+        "code": "$items = [\n    ['name' => 'Pen', 'price' => 2.5, 'qty' => 4, 'active' => true],\n    ['name' => 'Lamp', 'price' => 99.99, 'qty' => 1, 'active' => false],\n];\nassert_eq(activeTotal($items), 10.0);"
+      },
+      {
+        "name": "[] → 0.0",
+        "code": "assert_eq(activeTotal([]), 0.0);"
+      },
+      {
+        "name": "no active items → 0.0",
+        "code": "$items = [['name' => 'Lamp', 'price' => 50, 'qty' => 2, 'active' => false]];\nassert_eq(activeTotal($items), 0.0);"
+      },
+      {
+        "name": "int prices still return a float",
+        "code": "$items = [['name' => 'Mug', 'price' => 5, 'qty' => 3, 'active' => true]];\nassert_eq(activeTotal($items), 15.0);"
+      },
+      {
+        "name": "result is rounded to 2 decimals",
+        "code": "$items = [\n    ['name' => 'Gum', 'price' => 0.1, 'qty' => 3, 'active' => true],\n    ['name' => 'Candy', 'price' => 0.2, 'qty' => 1, 'active' => true],\n];\nassert_eq(activeTotal($items), 0.5);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "قسّمها لـ 3 خطوات: فلتر، حوّل، اجمع.",
+        "`array_filter` بـ callback بترجع `$item['active']`، وبعدين `array_map` تحوّل كل item لـ `price * qty`.",
+        "`array_reduce($lines, fn($sum, $x) => $sum + $x, 0.0)` — ابدأ من `0.0` عشان النتيجة تبقى float — وبعدين `round(..., 2)`."
+      ],
+      "en": [
+        "Split it into three steps: keep, transform, combine.",
+        "`array_filter` with a callback returning `$item['active']`, then `array_map` to turn each item into `price * qty`.",
+        "`array_reduce($lines, fn($sum, $x) => $sum + $x, 0.0)` — start from `0.0` so the result is a float — then `round(..., 2)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ pipeline ده بيفصل كل مسؤولية لوحدها: `array_filter` بيختار، `array_map` بيحوّل، و`array_reduce` بيجمّع. ده نفس فكرة Collections في Laravel.",
+        "خلي بالك إن `array_filter` **بيحافظ على الـ keys**، فالـ array الناتجة ممكن تبقى `[0 => ..., 2 => ...]`. هنا مش فارقة لأننا بنجمع، بس لو هترجعها كـ list استخدم `array_values`.",
+        "قيمة البداية `0.0` في `array_reduce` مهمة: من غيرها الـ initial بيبقى `null`، ومع `[]` هيرجع `null`. والـ `round` بيحل مشكلة الـ floating point زي `0.1 * 3`.",
+        "الـ interviewer عايز يشوف إنك عارف الـ higher-order functions في PHP وترتيب الـ arguments الغريب بتاعها (`array_map($fn, $arr)` بس `array_filter($arr, $fn)`).",
+        "**سؤال متابعة:** ليه مش بنخزن الفلوس كـ float في الـ production؟ (الأحسن integers بالقروش أو `bcmath`)."
+      ],
+      "en": [
+        "The pipeline gives each step one job: `array_filter` selects, `array_map` transforms, `array_reduce` aggregates — the same idea behind Laravel Collections.",
+        "Note that `array_filter` **preserves keys**, so you may get `[0 => ..., 2 => ...]`. It doesn't matter for a sum, but use `array_values` if you return a list.",
+        "The `0.0` initial value matters: without it the carry starts as `null` and an empty cart returns `null`. `round` hides floating-point noise like `0.1 * 3`.",
+        "The interviewer is checking that you know PHP's higher-order functions and their inconsistent argument order (`array_map($fn, $arr)` vs `array_filter($arr, $fn)`).",
+        "**Follow-up:** why shouldn't real money be stored as floats? (Use integer cents or `bcmath`.)"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "php-ch02",
+    "track": "php",
+    "kind": "code",
+    "level": "easy",
+    "lang": "php",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "اعمل groupBy بـ key",
+      "en": "Group rows by a key"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `groupBy(array $rows, string $key): array` اللي بتجمّع الـ rows حسب قيمة `$key`.",
+        "الناتج array الـ keys بتاعتها هي القيم، وكل value هي list بالـ rows دي **بنفس ترتيبها الأصلي**. ترتيب الـ groups = ترتيب أول ظهور لكل قيمة.",
+        "أي row مفيهاش الـ key ده خالص اتجاهلها.",
+        "- `groupBy([['n' => 'Ali', 'role' => 'dev'], ['n' => 'Mona', 'role' => 'qa'], ['n' => 'Omar', 'role' => 'dev']], 'role')` ← `['dev' => [Ali, Omar], 'qa' => [Mona]]`",
+        "- `groupBy([], 'role')` ← `[]`",
+        "- لو القيم أرقام زي `2024` هتبقى keys من نوع int."
+      ],
+      "en": [
+        "Write `groupBy(array $rows, string $key): array` that groups rows by the value of `$key`.",
+        "The result's keys are those values; each value is a list of the matching rows **in their original order**. Groups appear in order of first occurrence.",
+        "Rows that don't have the key at all are skipped.",
+        "- `groupBy([['n' => 'Ali', 'role' => 'dev'], ['n' => 'Mona', 'role' => 'qa'], ['n' => 'Omar', 'role' => 'dev']], 'role')` → `['dev' => [Ali, Omar], 'qa' => [Mona]]`",
+        "- `groupBy([], 'role')` → `[]`",
+        "- numeric values like `2024` become int keys."
+      ]
+    },
+    "starter": "<?php\n\nfunction groupBy(array $rows, string $key): array\n{\n    // TODO\n    return [];\n}\n",
+    "solution": "<?php\n\nfunction groupBy(array $rows, string $key): array\n{\n    $groups = [];\n    foreach ($rows as $row) {\n        if (!array_key_exists($key, $row)) {\n            continue;\n        }\n        $groups[$row[$key]][] = $row;\n    }\n\n    return $groups;\n}\n",
+    "tests": [
+      {
+        "name": "groups by role",
+        "code": "$rows = [\n    ['name' => 'Ali', 'role' => 'dev'],\n    ['name' => 'Mona', 'role' => 'qa'],\n    ['name' => 'Omar', 'role' => 'dev'],\n];\nassert_eq(groupBy($rows, 'role'), [\n    'dev' => [['name' => 'Ali', 'role' => 'dev'], ['name' => 'Omar', 'role' => 'dev']],\n    'qa' => [['name' => 'Mona', 'role' => 'qa']],\n]);"
+      },
+      {
+        "name": "groups keep first-seen order",
+        "code": "$rows = [\n    ['name' => 'Mona', 'role' => 'qa'],\n    ['name' => 'Ali', 'role' => 'dev'],\n    ['name' => 'Sara', 'role' => 'qa'],\n];\nassert_eq(array_keys(groupBy($rows, 'role')), ['qa', 'dev']);"
+      },
+      {
+        "name": "numeric values become int keys",
+        "code": "$rows = [\n    ['title' => 'A', 'year' => 2024],\n    ['title' => 'B', 'year' => 2023],\n    ['title' => 'C', 'year' => 2024],\n];\n$g = groupBy($rows, 'year');\nassert_eq(array_keys($g), [2024, 2023]);\nassert_eq(array_column($g[2024], 'title'), ['A', 'C']);"
+      },
+      {
+        "name": "rows without the key are skipped",
+        "code": "$rows = [\n    ['name' => 'Ali', 'role' => 'dev'],\n    ['name' => 'Ghost'],\n];\nassert_eq(groupBy($rows, 'role'), ['dev' => [['name' => 'Ali', 'role' => 'dev']]]);"
+      },
+      {
+        "name": "[] → []",
+        "code": "assert_eq(groupBy([], 'role'), []);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "لفة واحدة على الـ rows كفاية.",
+        "في PHP تقدر تكتب `$groups[$value][] = $row;` وهي هتعمل الـ group لو مش موجود.",
+        "قبل ما تضيف، اتأكد إن الـ key موجود بـ `array_key_exists` (مش `isset` لو عايز تقبل قيم `null`)."
+      ],
+      "en": [
+        "A single pass over the rows is enough.",
+        "In PHP `$groups[$value][] = $row;` creates the group on the fly if it doesn't exist yet.",
+        "Before appending, check the key with `array_key_exists` (not `isset`, if you want to accept `null` values)."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ auto-vivification في PHP (`$a[$k][] = $x`) بتخلي الـ grouping سطر واحد: لو `$a[$k]` مش موجودة بتتعمل array فاضية الأول.",
+        "الـ arrays في PHP **ordered maps**، فترتيب الـ groups هو ترتيب أول إدخال — ودي حاجة مضمونة في اللغة مش صدفة.",
+        "خلي بالك: string زي `'2024'` لما تستخدمه كـ key بيتحول لـ int `2024` أوتوماتيك. ده مصدر bugs لما تقارن بـ `===` بعدين.",
+        "الغلط الشائع إنك تعمل `isset($groups[$k])` وتعمل الـ array بإيدك في كل مرة، أو تستخدم `array_filter` لكل قيمة فتبقى O(n·k).",
+        "**سؤال متابعة:** إزاي تعملها بـ `array_reduce`؟ وإزاي تخلي الـ key يبقى callback بدل string (زي `groupBy` في Laravel)؟"
+      ],
+      "en": [
+        "PHP auto-vivification (`$a[$k][] = $x`) makes grouping a one-liner: a missing `$a[$k]` is created as an empty array first.",
+        "PHP arrays are **ordered maps**, so group order is insertion order — guaranteed by the language, not luck.",
+        "Watch out: a string like `'2024'` used as a key is silently cast to int `2024`, a common source of `===` bugs later.",
+        "The usual weaker answer re-scans the input with `array_filter` per distinct value (O(n·k)) or juggles `isset` checks by hand.",
+        "**Follow-up:** write it with `array_reduce`, or accept a callback instead of a key name (like Laravel's `groupBy`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "php-ch03",
+    "track": "php",
+    "kind": "code",
+    "level": "easy",
+    "lang": "php",
+    "topic": {
+      "ar": "Algorithms",
+      "en": "Algorithms"
+    },
+    "title": {
+      "ar": "Two Sum في O(n)",
+      "en": "Two Sum in O(n)"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `twoSum(array $nums, int $target): array` اللي بترجع indexes رقمين مجموعهم `$target` على شكل `[i, j]` بحيث `i < j`.",
+        "لو فيه أكتر من حل رجّع الزوج اللي الـ `j` بتاعه أصغر حاجة. لو مفيش حل رجّع `[]`. مينفعش تستخدم نفس العنصر مرتين.",
+        "المطلوب O(n) باستخدام array كـ hash map، مش nested loops.",
+        "- `twoSum([2, 7, 11, 15], 9)` ← `[0, 1]`",
+        "- `twoSum([3, 2, 4], 6)` ← `[1, 2]` (مش `[0, 0]`)",
+        "- `twoSum([1, 2, 3], 100)` ← `[]`"
+      ],
+      "en": [
+        "Write `twoSum(array $nums, int $target): array` that returns the indexes `[i, j]` (with `i < j`) of two numbers adding up to `$target`.",
+        "If several pairs exist, return the one with the smallest `j`. If none exists return `[]`. You may not use the same element twice.",
+        "Aim for O(n) using an array as a hash map, not nested loops.",
+        "- `twoSum([2, 7, 11, 15], 9)` → `[0, 1]`",
+        "- `twoSum([3, 2, 4], 6)` → `[1, 2]` (not `[0, 0]`)",
+        "- `twoSum([1, 2, 3], 100)` → `[]`"
+      ]
+    },
+    "starter": "<?php\n\nfunction twoSum(array $nums, int $target): array\n{\n    // TODO\n    return [];\n}\n",
+    "solution": "<?php\n\nfunction twoSum(array $nums, int $target): array\n{\n    $seen = []; // value => first index where we saw it\n    foreach ($nums as $j => $num) {\n        $need = $target - $num;\n        if (isset($seen[$need])) {\n            return [$seen[$need], $j];\n        }\n        if (!isset($seen[$num])) {\n            $seen[$num] = $j;\n        }\n    }\n\n    return [];\n}\n",
+    "tests": [
+      {
+        "name": "[2,7,11,15], 9 → [0, 1]",
+        "code": "assert_eq(twoSum([2, 7, 11, 15], 9), [0, 1]);"
+      },
+      {
+        "name": "does not reuse the same element",
+        "code": "assert_eq(twoSum([3, 2, 4], 6), [1, 2]);"
+      },
+      {
+        "name": "duplicates: [3,3], 6 → [0, 1]",
+        "code": "assert_eq(twoSum([3, 3], 6), [0, 1]);"
+      },
+      {
+        "name": "negative numbers",
+        "code": "assert_eq(twoSum([-1, -2, -3, -4, -5], -8), [2, 4]);"
+      },
+      {
+        "name": "zeros: [0,4,3,0], 0 → [0, 3]",
+        "code": "assert_eq(twoSum([0, 4, 3, 0], 0), [0, 3]);"
+      },
+      {
+        "name": "no pair → []",
+        "code": "assert_eq(twoSum([1, 2, 3], 100), []);\nassert_eq(twoSum([], 5), []);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "لكل رقم، إنت عارف بالظبط الرقم التاني اللي محتاجه: `$target - $num`.",
+        "خزّن الأرقام اللي شفتها في array: الـ key هو الرقم والـ value هو الـ index بتاعه.",
+        "قبل ما تخزّن الرقم الحالي، اسأل: هل `$target - $num` موجود في `$seen`؟ لو أيوه رجّع `[$seen[$need], $j]`."
+      ],
+      "en": [
+        "For each number you know exactly which partner you need: `$target - $num`.",
+        "Remember numbers you've already seen in an array: key = the number, value = its index.",
+        "Before storing the current number, check whether `$target - $num` is already in `$seen`; if so return `[$seen[$need], $j]`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الفكرة إنك بتبدّل الوقت بالمساحة: بدل ما تدوّر على الشريك في كل الـ array (O(n²))، بتسأل الـ hash map في O(1).",
+        "ترتيب الخطوتين مهم: **تشيّك الأول وبعدين تخزّن**. لو خزّنت الأول، `[3, 2, 4]` مع 6 هيلاقي الـ 3 نفسها ويرجع `[0, 0]`.",
+        "`isset` أسرع من `array_key_exists` وهنا آمن لأن الـ values indexes (عمرها ما هتبقى `null`). ولاحظ إن `isset($seen[$need])` مع index `0` بيرجع true — مش بنقارن الـ value نفسها بـ truthiness.",
+        "الـ interviewer بيختبر إنك تعرف تطلع من الـ brute force لـ hash map وتشرح الـ trade-off.",
+        "**سؤال متابعة:** لو الـ array متترتبة، تقدر تعملها في O(1) مساحة؟ (two pointers)."
+      ],
+      "en": [
+        "You trade space for time: instead of scanning the whole array for a partner (O(n²)) you ask a hash map in O(1).",
+        "The order of the two steps matters: **check first, then store**. Storing first makes `[3, 2, 4]` with 6 match the 3 with itself and return `[0, 0]`.",
+        "`isset` is faster than `array_key_exists` and safe here because the values are indexes (never `null`). Note we test key existence, not the truthiness of index `0`.",
+        "The interviewer wants to see you move from brute force to a hash map and explain the trade-off.",
+        "**Follow-up:** if the array is sorted, can you do it in O(1) extra space? (two pointers)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "php-ch04",
+    "track": "php",
+    "kind": "code",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Strings",
+      "en": "Strings"
+    },
+    "title": {
+      "ar": "اعمل slug للـ URL",
+      "en": "Build a URL slug"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `slugify(string $text, string $sep = '-'): string` اللي بتحوّل عنوان لـ slug ينفع يتحط في URL.",
+        "القواعد بالترتيب:",
+        "- حوّل لـ lowercase.",
+        "- امسح الـ apostrophe `'` خالص (`Don't` ← `dont`).",
+        "- أي مجموعة متتالية من الحروف اللي مش `a-z` أو `0-9` (مسافات، رموز، أو حروف non-ASCII) تتحول لـ `$sep` **واحد**.",
+        "- شيل الـ `$sep` من الأول والآخر.",
+        "أمثلة:",
+        "- `slugify('  PHP 8.2 -- Release Notes!! ')` ← `'php-8-2-release-notes'`",
+        "- `slugify('Laravel & Vue', '_')` ← `'laravel_vue'`",
+        "- `slugify('---')` ← `''`",
+        "مفيش `mbstring`، فاستخدم `strtolower` و `preg_replace` بس."
+      ],
+      "en": [
+        "Write `slugify(string $text, string $sep = '-'): string` that turns a title into a URL-safe slug.",
+        "Rules, in order:",
+        "- lowercase it;",
+        "- remove apostrophes `'` entirely (`Don't` → `dont`);",
+        "- every run of characters that are not `a-z` or `0-9` (spaces, symbols, non-ASCII bytes) becomes **one** `$sep`;",
+        "- trim `$sep` from both ends.",
+        "Examples:",
+        "- `slugify('  PHP 8.2 -- Release Notes!! ')` → `'php-8-2-release-notes'`",
+        "- `slugify('Laravel & Vue', '_')` → `'laravel_vue'`",
+        "- `slugify('---')` → `''`",
+        "There is no `mbstring`; stick to `strtolower` and `preg_replace`."
+      ]
+    },
+    "starter": "<?php\n\nfunction slugify(string $text, string $sep = '-'): string\n{\n    // TODO\n    return $text;\n}\n",
+    "solution": "<?php\n\nfunction slugify(string $text, string $sep = '-'): string\n{\n    $text = strtolower($text);\n    $text = str_replace(\"'\", '', $text);\n    $text = preg_replace('/[^a-z0-9]+/', $sep, $text);\n\n    return trim($text, $sep);\n}\n",
+    "tests": [
+      {
+        "name": "'Hello World' → 'hello-world'",
+        "code": "assert_eq(slugify('Hello World'), 'hello-world');"
+      },
+      {
+        "name": "collapses symbols and trims",
+        "code": "assert_eq(slugify('  PHP 8.2 -- Release Notes!! '), 'php-8-2-release-notes');"
+      },
+      {
+        "name": "apostrophes are removed",
+        "code": "assert_eq(slugify(\"Don't Stop\"), 'dont-stop');"
+      },
+      {
+        "name": "custom separator",
+        "code": "assert_eq(slugify('Laravel & Vue', '_'), 'laravel_vue');"
+      },
+      {
+        "name": "only symbols → empty string",
+        "code": "assert_eq(slugify('---'), '');\nassert_eq(slugify(''), '');"
+      },
+      {
+        "name": "non-ASCII bytes act as separators",
+        "code": "assert_eq(slugify('Café au lait'), 'caf-au-lait');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الترتيب مهم: lowercase الأول، وبعدين امسح الـ apostrophe قبل ما تستبدل الرموز.",
+        "regex واحد يمسك **مجموعة** من الحروف الممنوعة: `/[^a-z0-9]+/` — الـ `+` هي اللي بتخلي `--` و `!! ` يبقوا separator واحد.",
+        "في الآخر `trim($text, $sep)` — التاني في `trim` هو list من الحروف اللي تتشال."
+      ],
+      "en": [
+        "Order matters: lowercase first, and drop apostrophes before replacing symbols.",
+        "A single regex can match a **run** of forbidden characters: `/[^a-z0-9]+/` — the `+` turns `--` or `!! ` into one separator.",
+        "Finish with `trim($text, $sep)` — `trim`'s second argument is a list of characters to strip."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "بعد `strtolower` كل الحروف المسموحة بقت `a-z0-9`، فـ negated character class واحدة `[^a-z0-9]+` بتغطي المسافات والرموز والـ UTF-8 bytes كلهم.",
+        "الحل الغلط الشائع: `str_replace(' ', '-', ...)` — بيسيب الرموز ويطلع `php-8.2----release`. أو regex من غير `+` فتطلع dashes كتير ورا بعض.",
+        "خلي بالك إن `strtolower` شغالة على الـ bytes: `é` بتفضل زي ما هي (وده سبب إنها بتتحول لـ separator). في Laravel `Str::slug` بتعمل transliteration الأول (`é` ← `e`).",
+        "الـ interviewer بيشوف معرفتك بالـ regex والـ edge cases (نص فاضي، رموز بس، مسافات في الأطراف).",
+        "**سؤال متابعة:** إزاي تضمن إن الـ slug unique في الـ database؟ (تضيف `-2`, `-3`… لو موجود)."
+      ],
+      "en": [
+        "After `strtolower`, every allowed char is in `a-z0-9`, so one negated class `[^a-z0-9]+` covers spaces, symbols and UTF-8 bytes alike.",
+        "Common wrong answer: `str_replace(' ', '-', ...)` keeps symbols and yields `php-8.2----release`; a regex without `+` leaves runs of dashes.",
+        "`strtolower` is byte-based: `é` is untouched (which is why it becomes a separator). Laravel's `Str::slug` transliterates first (`é` → `e`).",
+        "The interviewer is looking at regex fluency and edge cases (empty input, symbols only, padding).",
+        "**Follow-up:** how do you keep slugs unique in the database? (append `-2`, `-3`… on collision)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "php-ch05",
+    "track": "php",
+    "kind": "code",
+    "level": "easy",
+    "lang": "php",
+    "topic": {
+      "ar": "OOP",
+      "en": "OOP"
+    },
+    "title": {
+      "ar": "Stack class بـ exceptions",
+      "en": "Stack class with exceptions"
+    },
+    "prompt": {
+      "ar": [
+        "كمّل class اسمها `Stack` (LIFO) فيها:",
+        "- `push(mixed $value): void`",
+        "- `pop(): mixed` — بتشيل وترجع آخر عنصر.",
+        "- `peek(): mixed` — بترجع آخر عنصر من غير ما تشيله.",
+        "- `isEmpty(): bool` و `size(): int`.",
+        "لو عملت `pop()` أو `peek()` والـ stack فاضي لازم ترمي `UnderflowException` برسالة `'Stack is empty'` (مش ترجع `null` — لأن `null` ممكن تكون قيمة متخزنة فعلاً).",
+        "- push 1, 2, 3 ثم `pop()` ← `3`",
+        "- `(new Stack())->pop()` ← `UnderflowException`"
+      ],
+      "en": [
+        "Complete a class `Stack` (LIFO) with:",
+        "- `push(mixed $value): void`",
+        "- `pop(): mixed` — removes and returns the top element;",
+        "- `peek(): mixed` — returns the top element without removing it;",
+        "- `isEmpty(): bool` and `size(): int`.",
+        "Calling `pop()` or `peek()` on an empty stack must throw `UnderflowException` with message `'Stack is empty'` (don't return `null` — `null` may be a legitimately stored value).",
+        "- push 1, 2, 3 then `pop()` → `3`",
+        "- `(new Stack())->pop()` → `UnderflowException`"
+      ]
+    },
+    "starter": "<?php\n\nclass Stack\n{\n    private array $items = [];\n\n    public function push(mixed $value): void\n    {\n        // TODO\n    }\n\n    public function pop(): mixed\n    {\n        // TODO: throw UnderflowException('Stack is empty') when empty\n        throw new LogicException('Not implemented');\n    }\n\n    public function peek(): mixed\n    {\n        // TODO\n        throw new LogicException('Not implemented');\n    }\n\n    public function isEmpty(): bool\n    {\n        // TODO\n        return true;\n    }\n\n    public function size(): int\n    {\n        // TODO\n        return 0;\n    }\n}\n",
+    "solution": "<?php\n\nclass Stack\n{\n    private array $items = [];\n\n    public function push(mixed $value): void\n    {\n        $this->items[] = $value;\n    }\n\n    public function pop(): mixed\n    {\n        $this->assertNotEmpty();\n        return array_pop($this->items);\n    }\n\n    public function peek(): mixed\n    {\n        $this->assertNotEmpty();\n        return $this->items[array_key_last($this->items)];\n    }\n\n    public function isEmpty(): bool\n    {\n        return $this->items === [];\n    }\n\n    public function size(): int\n    {\n        return count($this->items);\n    }\n\n    private function assertNotEmpty(): void\n    {\n        if ($this->isEmpty()) {\n            throw new UnderflowException('Stack is empty');\n        }\n    }\n}\n",
+    "tests": [
+      {
+        "name": "pop returns items in LIFO order",
+        "code": "$s = new Stack();\n$s->push(1);\n$s->push(2);\n$s->push(3);\nassert_eq($s->pop(), 3);\nassert_eq($s->pop(), 2);\nassert_eq($s->size(), 1);"
+      },
+      {
+        "name": "peek does not remove",
+        "code": "$s = new Stack();\n$s->push('a');\n$s->push('b');\nassert_eq($s->peek(), 'b');\nassert_eq($s->peek(), 'b');\nassert_eq($s->size(), 2);"
+      },
+      {
+        "name": "pop on empty throws UnderflowException",
+        "code": "assert_throws(UnderflowException::class, fn() => (new Stack())->pop());"
+      },
+      {
+        "name": "peek on empty throws with message",
+        "code": "try {\n    (new Stack())->peek();\n    assert_true(false, 'expected an exception');\n} catch (UnderflowException $e) {\n    assert_eq($e->getMessage(), 'Stack is empty');\n}"
+      },
+      {
+        "name": "drain then pop again throws",
+        "code": "$s = new Stack();\n$s->push(10);\nassert_eq($s->isEmpty(), false);\nassert_eq($s->pop(), 10);\nassert_eq($s->isEmpty(), true);\nassert_throws(UnderflowException::class, fn() => $s->pop());"
+      },
+      {
+        "name": "null is a valid stored value",
+        "code": "$s = new Stack();\n$s->push(null);\nassert_eq($s->size(), 1);\nassert_eq($s->pop(), null);\nassert_eq($s->isEmpty(), true);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "array عادية بـ `[]` للإضافة و `array_pop` للشيل كفاية جداً.",
+        "متعتمدش على قيمة `array_pop` عشان تعرف إن الـ stack فاضي — `null` ممكن تكون قيمة حقيقية. شيّك على العدد/الفضاوة الأول.",
+        "اعمل private method زي `assertNotEmpty()` بترمي `new UnderflowException('Stack is empty')` واستدعيها في `pop` و `peek`. لـ `peek` استخدم `array_key_last`."
+      ],
+      "en": [
+        "A plain array with `[]` to append and `array_pop` to remove is all you need.",
+        "Don't rely on `array_pop`'s return value to detect emptiness — `null` might be a real value. Check emptiness first.",
+        "Add a private `assertNotEmpty()` that throws `new UnderflowException('Stack is empty')`, call it from `pop` and `peek`; use `array_key_last` for `peek`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`array_pop` و `$items[] = ...` الاتنين O(1) amortized، فالـ array في PHP بتشتغل stack ممتاز.",
+        "النقطة الأساسية هنا هي الـ **error signaling**: `array_pop` على array فاضية بترجع `null` بهدوء، وده بيخبّي bugs. الـ exception بتخلي الغلط واضح وقت حصوله.",
+        "`UnderflowException` من الـ SPL exceptions (وهي `RuntimeException`)، واختيار exception class مناسب بدل `Exception` عام حاجة الـ interviewer بيحب يشوفها.",
+        "استخراج الـ check في private method بيمنع التكرار وبيخلي الـ public API نضيفة.",
+        "**سؤال متابعة:** إزاي تعملها generic-ish؟ (PHPDoc `@template T`) — أو تعمل `Queue` بنفس الـ API باستخدام `SplQueue`."
+      ],
+      "en": [
+        "`array_pop` and `$items[] = ...` are both amortised O(1), so a PHP array is a fine stack.",
+        "The real point is **error signalling**: `array_pop` on an empty array quietly returns `null`, which hides bugs. An exception makes the misuse explicit.",
+        "`UnderflowException` is one of the SPL exceptions (a `RuntimeException`); picking a meaningful exception class over a bare `Exception` is what interviewers like to see.",
+        "Extracting the check into a private method avoids duplication and keeps the public API clean.",
+        "**Follow-up:** how would you type it generically (PHPDoc `@template T`)? Or build a `Queue` with the same API using `SplQueue`."
+      ]
+    },
+    "complexity": {
+      "ar": "كل العمليات O(1)",
+      "en": "All operations O(1)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "php-ch06",
+    "track": "php",
+    "kind": "code",
+    "level": "hard",
+    "lang": "php",
+    "topic": {
+      "ar": "OOP",
+      "en": "OOP"
+    },
+    "title": {
+      "ar": "Payment gateways: interface و abstract و trait و factory",
+      "en": "Payment gateways: interface, abstract class, trait, factory"
+    },
+    "prompt": {
+      "ar": [
+        "الـ interface `PaymentGateway` موجودة في الكود. كمّل الباقي:",
+        "- trait `RecordsCharges`: فيها `private array $charges = []`، و `protected function record(int $amount): void`، و `public function history(): array` بترجع list المبالغ اللي اتسجلت.",
+        "- abstract class `BaseGateway implements PaymentGateway` بتستخدم الـ trait. فيها `final public function charge(int $amountCents): array` (template method) و `abstract protected function fee(int $amountCents): int`.",
+        "- `charge` ترمي `InvalidArgumentException` لو المبلغ `<= 0` (ومتسجلش حاجة)، غير كده تسجل المبلغ وترجع `['gateway' => name(), 'amount' => ..., 'fee' => ..., 'net' => amount - fee]` بالترتيب ده.",
+        "- `StripeGateway`: الاسم `'stripe'` والـ fee = `30 + intdiv($amount * 29, 1000)`. `PaypalGateway`: الاسم `'paypal'` والـ fee = `49 + intdiv($amount * 34, 1000)`.",
+        "- `GatewayFactory::make(string $name): PaymentGateway` — static factory بتقبل الاسم case-insensitive وترجع object **جديد** كل مرة، وترمي `InvalidArgumentException` لأي اسم مش معروف.",
+        "- `(new StripeGateway())->charge(10000)` ← `['gateway' => 'stripe', 'amount' => 10000, 'fee' => 320, 'net' => 9680]`"
+      ],
+      "en": [
+        "The `PaymentGateway` interface is given. Build the rest:",
+        "- trait `RecordsCharges`: a `private array $charges = []`, `protected function record(int $amount): void`, and `public function history(): array` returning the list of recorded amounts.",
+        "- abstract class `BaseGateway implements PaymentGateway` that uses the trait, with `final public function charge(int $amountCents): array` (a template method) and `abstract protected function fee(int $amountCents): int`.",
+        "- `charge` throws `InvalidArgumentException` if the amount is `<= 0` (recording nothing); otherwise it records the amount and returns `['gateway' => name(), 'amount' => ..., 'fee' => ..., 'net' => amount - fee]` in that key order.",
+        "- `StripeGateway`: name `'stripe'`, fee = `30 + intdiv($amount * 29, 1000)`. `PaypalGateway`: name `'paypal'`, fee = `49 + intdiv($amount * 34, 1000)`.",
+        "- `GatewayFactory::make(string $name): PaymentGateway` — a static factory, case-insensitive, returning a **new** object each call and throwing `InvalidArgumentException` for unknown names.",
+        "- `(new StripeGateway())->charge(10000)` → `['gateway' => 'stripe', 'amount' => 10000, 'fee' => 320, 'net' => 9680]`"
+      ]
+    },
+    "starter": "<?php\n\ninterface PaymentGateway\n{\n    public function name(): string;\n\n    public function charge(int $amountCents): array;\n}\n\ntrait RecordsCharges\n{\n    private array $charges = [];\n\n    protected function record(int $amount): void\n    {\n        // TODO\n    }\n\n    public function history(): array\n    {\n        // TODO\n        return [];\n    }\n}\n\nabstract class BaseGateway implements PaymentGateway\n{\n    use RecordsCharges;\n\n    final public function charge(int $amountCents): array\n    {\n        // TODO: validate, compute fee, record, return the breakdown\n        throw new LogicException('Not implemented');\n    }\n\n    abstract protected function fee(int $amountCents): int;\n}\n\nclass StripeGateway extends BaseGateway\n{\n    public function name(): string\n    {\n        return 'stripe';\n    }\n\n    protected function fee(int $amountCents): int\n    {\n        // TODO\n        return 0;\n    }\n}\n\nclass PaypalGateway extends BaseGateway\n{\n    public function name(): string\n    {\n        return 'paypal';\n    }\n\n    protected function fee(int $amountCents): int\n    {\n        // TODO\n        return 0;\n    }\n}\n\nfinal class GatewayFactory\n{\n    public static function make(string $name): PaymentGateway\n    {\n        // TODO\n        throw new LogicException('Not implemented');\n    }\n}\n",
+    "solution": "<?php\n\ninterface PaymentGateway\n{\n    public function name(): string;\n\n    public function charge(int $amountCents): array;\n}\n\ntrait RecordsCharges\n{\n    private array $charges = [];\n\n    protected function record(int $amount): void\n    {\n        $this->charges[] = $amount;\n    }\n\n    public function history(): array\n    {\n        return $this->charges;\n    }\n}\n\nabstract class BaseGateway implements PaymentGateway\n{\n    use RecordsCharges;\n\n    final public function charge(int $amountCents): array\n    {\n        if ($amountCents <= 0) {\n            throw new InvalidArgumentException('Amount must be positive');\n        }\n\n        $fee = $this->fee($amountCents);\n        $this->record($amountCents);\n\n        return [\n            'gateway' => $this->name(),\n            'amount' => $amountCents,\n            'fee' => $fee,\n            'net' => $amountCents - $fee,\n        ];\n    }\n\n    abstract protected function fee(int $amountCents): int;\n}\n\nclass StripeGateway extends BaseGateway\n{\n    public function name(): string\n    {\n        return 'stripe';\n    }\n\n    protected function fee(int $amountCents): int\n    {\n        return 30 + intdiv($amountCents * 29, 1000);\n    }\n}\n\nclass PaypalGateway extends BaseGateway\n{\n    public function name(): string\n    {\n        return 'paypal';\n    }\n\n    protected function fee(int $amountCents): int\n    {\n        return 49 + intdiv($amountCents * 34, 1000);\n    }\n}\n\nfinal class GatewayFactory\n{\n    public static function make(string $name): PaymentGateway\n    {\n        return match (strtolower($name)) {\n            'stripe' => new StripeGateway(),\n            'paypal' => new PaypalGateway(),\n            default => throw new InvalidArgumentException(\"Unknown gateway: {$name}\"),\n        };\n    }\n}\n",
+    "tests": [
+      {
+        "name": "Stripe charge returns the breakdown",
+        "code": "assert_eq((new StripeGateway())->charge(10000), ['gateway' => 'stripe', 'amount' => 10000, 'fee' => 320, 'net' => 9680]);"
+      },
+      {
+        "name": "PayPal fee rounds down with intdiv",
+        "code": "assert_eq((new PaypalGateway())->charge(999), ['gateway' => 'paypal', 'amount' => 999, 'fee' => 82, 'net' => 917]);"
+      },
+      {
+        "name": "class hierarchy is wired correctly",
+        "code": "assert_true(new StripeGateway() instanceof PaymentGateway, 'StripeGateway must implement PaymentGateway');\nassert_true(new PaypalGateway() instanceof BaseGateway, 'PaypalGateway must extend BaseGateway');\nassert_true((new ReflectionClass(BaseGateway::class))->isAbstract(), 'BaseGateway must be abstract');\nassert_true(in_array('RecordsCharges', class_uses(BaseGateway::class), true), 'BaseGateway must use RecordsCharges');"
+      },
+      {
+        "name": "non-positive amounts throw",
+        "code": "assert_throws(InvalidArgumentException::class, fn() => (new StripeGateway())->charge(0));\nassert_throws(InvalidArgumentException::class, fn() => (new PaypalGateway())->charge(-5));"
+      },
+      {
+        "name": "history is per instance and skips failures",
+        "code": "$a = new StripeGateway();\n$b = new PaypalGateway();\n$a->charge(100);\n$a->charge(250);\n$b->charge(500);\ntry {\n    $a->charge(0);\n} catch (InvalidArgumentException $e) {\n}\nassert_eq($a->history(), [100, 250]);\nassert_eq($b->history(), [500]);"
+      },
+      {
+        "name": "factory builds gateways by name",
+        "code": "assert_true(GatewayFactory::make('stripe') instanceof StripeGateway, 'stripe → StripeGateway');\nassert_true(GatewayFactory::make('PayPal') instanceof PaypalGateway, 'PayPal → PaypalGateway');\nassert_true(GatewayFactory::make('stripe') !== GatewayFactory::make('stripe'), 'expected a new instance per call');"
+      },
+      {
+        "name": "factory rejects unknown names",
+        "code": "assert_throws(InvalidArgumentException::class, fn() => GatewayFactory::make('bitcoin'));"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بالـ trait والـ abstract class — الـ concrete classes بعد كده مجرد formula للـ fee.",
+        "`charge` هي template method: الـ validation والتسجيل وشكل الـ response ثابتين في الـ base، والجزء المتغيّر بس (`fee`) هو اللي abstract.",
+        "في الـ factory استخدم `match (strtolower($name))` مع `default => throw new InvalidArgumentException(...)` — `throw` بقت expression من PHP 8."
+      ],
+      "en": [
+        "Start with the trait and the abstract class — the concrete classes are then just a fee formula.",
+        "`charge` is a template method: validation, recording and the response shape live in the base; only the varying part (`fee`) is abstract.",
+        "In the factory use `match (strtolower($name))` with `default => throw new InvalidArgumentException(...)` — `throw` is an expression since PHP 8."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ **interface** بيحدد الـ contract (أي gateway لازم يعمل `charge` و `name`)، والـ **abstract class** بيشيل الكود المشترك، والـ **trait** بيضيف قدرة (تسجيل العمليات) ممكن تتعاد في classes ملهاش نفس الأب.",
+        "`final` على `charge` بيمنع أي subclass يكسر الـ flow (مثلاً ينسى الـ validation) — ده Template Method pattern بالظبط.",
+        "الـ private property جوه trait بتبقى ملك الـ class اللي استخدمته، فكل instance ليه `$charges` منفصلة — عشان كده الـ history مش بتختلط بين `$a` و `$b`.",
+        "الـ static factory بيخلّي الكود اللي بيستخدم الـ gateways يعتمد على الـ interface بس (`PaymentGateway`) مش على الـ concrete classes — ده Dependency Inversion.",
+        "الغلط الشائع: تحط `if ($this instanceof StripeGateway)` جوه الـ base class بدل الـ polymorphism، أو تحسب الفلوس بـ float.",
+        "**سؤال متابعة:** إيه الفرق بين interface و abstract class و trait؟ وإمتى تستخدم كل واحد؟ وإزاي Laravel بيعمل ده بالـ service container بدل الـ factory؟"
+      ],
+      "en": [
+        "The **interface** defines the contract (every gateway can `charge` and has a `name`), the **abstract class** holds shared code, and the **trait** adds a reusable capability (recording charges) that unrelated classes could also use.",
+        "`final` on `charge` stops subclasses from breaking the flow (e.g. skipping validation) — the classic Template Method pattern.",
+        "A private property declared in a trait belongs to the using class, so each instance has its own `$charges` — that's why `$a` and `$b` histories don't mix.",
+        "The static factory lets callers depend only on `PaymentGateway`, not the concrete classes — Dependency Inversion in practice.",
+        "Common mistakes: `if ($this instanceof StripeGateway)` inside the base instead of polymorphism, or computing money with floats.",
+        "**Follow-up:** interface vs abstract class vs trait — when do you use each? How would Laravel's service container replace this factory?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل عملية O(1)",
+      "en": "Each call O(1)"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "php-ch07",
+    "track": "php",
+    "kind": "code",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Functions",
+      "en": "Functions"
+    },
+    "title": {
+      "ar": "Flatten لـ array بعمق محدد",
+      "en": "Flatten an array to a given depth"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `flatten(array $items, int $depth = PHP_INT_MAX): array` بشكل recursive.",
+        "بتفك الـ arrays المتداخلة لحد `$depth` مستوى، وأي عنصر مش array بيتحط زي ما هو. الناتج دايماً **list** (keys من 0)، والـ string keys بتتشال.",
+        "- `flatten([1, [2, [3, [4]]]])` ← `[1, 2, 3, 4]`",
+        "- `flatten([1, [2, [3, [4]]]], 1)` ← `[1, 2, [3, [4]]]`",
+        "- `flatten(['a' => 1, 'b' => ['c' => 2]])` ← `[1, 2]`",
+        "- `$depth = 0` ← نفس العناصر كـ list من غير فك. والـ arrays الفاضية الداخلية بتختفي لما تتفك."
+      ],
+      "en": [
+        "Write a recursive `flatten(array $items, int $depth = PHP_INT_MAX): array`.",
+        "It unpacks nested arrays up to `$depth` levels; non-array values are kept as is. The result is always a **list** (keys from 0) — string keys are dropped.",
+        "- `flatten([1, [2, [3, [4]]]])` → `[1, 2, 3, 4]`",
+        "- `flatten([1, [2, [3, [4]]]], 1)` → `[1, 2, [3, [4]]]`",
+        "- `flatten(['a' => 1, 'b' => ['c' => 2]])` → `[1, 2]`",
+        "- `$depth = 0` → the same elements as a list, nothing unpacked. Empty inner arrays vanish once unpacked."
+      ]
+    },
+    "starter": "<?php\n\nfunction flatten(array $items, int $depth = PHP_INT_MAX): array\n{\n    // TODO\n    return $items;\n}\n",
+    "solution": "<?php\n\nfunction flatten(array $items, int $depth = PHP_INT_MAX): array\n{\n    $result = [];\n    foreach ($items as $item) {\n        if (is_array($item) && $depth > 0) {\n            foreach (flatten($item, $depth - 1) as $inner) {\n                $result[] = $inner;\n            }\n        } else {\n            $result[] = $item;\n        }\n    }\n\n    return $result;\n}\n",
+    "tests": [
+      {
+        "name": "fully flattens by default",
+        "code": "assert_eq(flatten([1, [2, [3, [4]]]]), [1, 2, 3, 4]);"
+      },
+      {
+        "name": "depth 1 unpacks one level",
+        "code": "assert_eq(flatten([1, [2, [3, [4]]]], 1), [1, 2, [3, [4]]]);"
+      },
+      {
+        "name": "depth 2 unpacks two levels",
+        "code": "assert_eq(flatten([1, [2, [3, [4]]]], 2), [1, 2, 3, [4]]);"
+      },
+      {
+        "name": "string keys are dropped",
+        "code": "assert_eq(flatten(['a' => 1, 'b' => ['c' => 2, 'd' => 3]]), [1, 2, 3]);"
+      },
+      {
+        "name": "depth 0 returns a list without unpacking",
+        "code": "assert_eq(flatten(['x' => [1], 'y' => 2], 0), [[1], 2]);"
+      },
+      {
+        "name": "empty inner arrays vanish",
+        "code": "assert_eq(flatten([1, [], [2, []]]), [1, 2]);\nassert_eq(flatten([]), []);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "لفّ على العناصر: لو العنصر array **وفاضل عمق** انزل فيه، غير كده ضيفه زي ما هو.",
+        "الـ recursive call بيبقى `flatten($item, $depth - 1)` — والـ base case إن `$depth` يوصل 0.",
+        "ضيف بـ `$result[] = ...` عشان الناتج يبقى list. متستخدمش `array_merge` مع الـ keys الأصلية ولا `+`."
+      ],
+      "en": [
+        "Loop over the elements: if an element is an array **and depth remains**, descend; otherwise append it as is.",
+        "The recursive call is `flatten($item, $depth - 1)` — the base case is `$depth` reaching 0.",
+        "Append with `$result[] = ...` so the output is a list. Don't carry the original keys or use `+`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "كل مستوى recursion بيقلل الـ `$depth` بواحد، فلما يوصل 0 بنوقف الفك ونحط الـ array زي ما هي — ده بيدينا تحكم كامل في العمق.",
+        "`$result[] = $x` بيضمن keys متسلسلة من 0. لو استخدمت `$result + flatten(...)` هتخسر عناصر لأن `+` بيحتفظ بالـ keys الموجودة في الشمال.",
+        "حل بديل: `array_walk_recursive($items, function ($v) use (&$out) { $out[] = $v; })` — بس ده بيفك لآخر عمق دايماً ومينفعش مع `$depth`.",
+        "الـ interviewer بيختبر الـ recursion (base case + progress) والفهم إن PHP arrays بالـ value فمفيش mutation للـ input.",
+        "**سؤال متابعة:** اعملها iterative بـ stack عشان تتجنب الـ stack overflow في nesting عميق جداً، أو كـ generator بـ `yield from`."
+      ],
+      "en": [
+        "Each recursion level decrements `$depth`; at 0 we stop unpacking and keep the array as is — full control over depth.",
+        "`$result[] = $x` guarantees sequential keys. `$result + flatten(...)` would lose elements because `+` keeps the left-hand keys.",
+        "Alternative: `array_walk_recursive($items, function ($v) use (&$out) { $out[] = $v; })` — but it always goes all the way down, so it can't honour `$depth`.",
+        "The interviewer checks recursion basics (base case + progress) and that you know arrays are passed by value, so the input is never mutated.",
+        "**Follow-up:** make it iterative with an explicit stack to avoid deep recursion, or lazy as a generator with `yield from`."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لكل العناصر والمساحة O(n)",
+      "en": "Time O(n) over all elements, space O(n)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "php-ch08",
+    "track": "php",
+    "kind": "code",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Algorithms",
+      "en": "Algorithms"
+    },
+    "title": {
+      "ar": "ترتيب users بأكتر من key",
+      "en": "Sort users by multiple keys"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `sortUsers(array $users): array` بترجع الـ users مترتبين كده:",
+        "- بالـ `role` تصاعدي (أبجدي).",
+        "- لو نفس الـ role: بالـ `age` **تنازلي** (الأكبر الأول).",
+        "- لو نفس الـ role والـ age: بالـ `name` تصاعدي.",
+        "استخدم `usort` مع الـ spaceship operator `<=>`. الناتج لازم يكون list (keys من 0) حتى لو الـ input كان ليه string keys.",
+        "- `[Sara dev 30, Adam admin 25, Omar dev 35, Ali dev 30, Zed admin 40]` ← أسماء: `['Zed', 'Adam', 'Omar', 'Ali', 'Sara']`"
+      ],
+      "en": [
+        "Write `sortUsers(array $users): array` that returns users ordered by:",
+        "- `role` ascending (alphabetical);",
+        "- then `age` **descending** (oldest first);",
+        "- then `name` ascending.",
+        "Use `usort` with the spaceship operator `<=>`. The result must be a list (keys from 0) even if the input had string keys.",
+        "- `[Sara dev 30, Adam admin 25, Omar dev 35, Ali dev 30, Zed admin 40]` → names `['Zed', 'Adam', 'Omar', 'Ali', 'Sara']`"
+      ]
+    },
+    "starter": "<?php\n\n/**\n * @param array<array{name: string, role: string, age: int}> $users\n */\nfunction sortUsers(array $users): array\n{\n    // TODO: usort with <=>\n    return $users;\n}\n",
+    "solution": "<?php\n\n/**\n * @param array<array{name: string, role: string, age: int}> $users\n */\nfunction sortUsers(array $users): array\n{\n    usort($users, fn(array $a, array $b): int =>\n        [$a['role'], $b['age'], $a['name']] <=> [$b['role'], $a['age'], $b['name']]\n    );\n\n    return $users;\n}\n",
+    "tests": [
+      {
+        "name": "full ordering",
+        "code": "$users = [\n    ['name' => 'Sara', 'role' => 'dev', 'age' => 30],\n    ['name' => 'Adam', 'role' => 'admin', 'age' => 25],\n    ['name' => 'Omar', 'role' => 'dev', 'age' => 35],\n    ['name' => 'Ali', 'role' => 'dev', 'age' => 30],\n    ['name' => 'Zed', 'role' => 'admin', 'age' => 40],\n];\nassert_eq(array_column(sortUsers($users), 'name'), ['Zed', 'Adam', 'Omar', 'Ali', 'Sara']);"
+      },
+      {
+        "name": "role ascending comes first",
+        "code": "$users = [\n    ['name' => 'A', 'role' => 'qa', 'age' => 50],\n    ['name' => 'B', 'role' => 'admin', 'age' => 20],\n    ['name' => 'C', 'role' => 'dev', 'age' => 30],\n];\nassert_eq(array_column(sortUsers($users), 'role'), ['admin', 'dev', 'qa']);"
+      },
+      {
+        "name": "age descending within a role",
+        "code": "$users = [\n    ['name' => 'Young', 'role' => 'dev', 'age' => 22],\n    ['name' => 'Old', 'role' => 'dev', 'age' => 61],\n    ['name' => 'Mid', 'role' => 'dev', 'age' => 40],\n];\nassert_eq(array_column(sortUsers($users), 'name'), ['Old', 'Mid', 'Young']);"
+      },
+      {
+        "name": "name breaks ties",
+        "code": "$users = [\n    ['name' => 'Mona', 'role' => 'qa', 'age' => 30],\n    ['name' => 'Hana', 'role' => 'qa', 'age' => 30],\n    ['name' => 'Laila', 'role' => 'qa', 'age' => 30],\n];\nassert_eq(array_column(sortUsers($users), 'name'), ['Hana', 'Laila', 'Mona']);"
+      },
+      {
+        "name": "result is a list",
+        "code": "$users = [\n    'u2' => ['name' => 'B', 'role' => 'dev', 'age' => 30],\n    'u1' => ['name' => 'A', 'role' => 'dev', 'age' => 30],\n];\n$sorted = sortUsers($users);\nassert_eq(array_keys($sorted), [0, 1]);\nassert_eq($sorted[0]['name'], 'A');"
+      },
+      {
+        "name": "[] → []",
+        "code": "assert_eq(sortUsers([]), []);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "`usort` بتاخد comparator بيرجع رقم سالب/صفر/موجب — والـ `<=>` بيرجع بالظبط -1/0/1.",
+        "الـ `<=>` بيقارن arrays عنصر عنصر بالترتيب، فتقدر تقارن `[role, age, name]` مرة واحدة.",
+        "عشان الـ age يبقى تنازلي بدّل مكانه بس: `[$a['role'], $b['age'], $a['name']] <=> [$b['role'], $a['age'], $b['name']]`."
+      ],
+      "en": [
+        "`usort` takes a comparator returning negative/zero/positive — `<=>` returns exactly -1/0/1.",
+        "`<=>` compares arrays element by element, so you can compare `[role, age, name]` in one shot.",
+        "To make age descending, just swap the sides for that slot: `[$a['role'], $b['age'], $a['name']] <=> [$b['role'], $a['age'], $b['name']]`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "مقارنة arrays بـ `<=>` بتمشي على العناصر بالترتيب وأول اختلاف بيحسم — يعني multi-key sort في سطر واحد.",
+        "التبديل بين `$a` و `$b` في خانة الـ age بس بيعكس الاتجاه في المفتاح ده من غير ما يأثر على الباقي.",
+        "`usort` بيعيد ترقيم الـ keys (عشان كده الناتج list)، ومن PHP 8.0 الـ sort بقى **stable**. ولاحظ إن الـ array اتبعتت بالـ value فالـ input الأصلي متغيرش.",
+        "الغلط الشائع: `return $a['age'] - $b['age']` (ممكن يعمل overflow أو يرجع float)، أو تعمل 3 sorts ورا بعض وتعتمد على الـ stability بالترتيب الغلط.",
+        "**سؤال متابعة:** إمتى تستخدم `uasort` بدل `usort`؟ (لو عايز تحافظ على الـ keys). وإزاي تعملها بـ `array_multisort`؟"
+      ],
+      "en": [
+        "Comparing arrays with `<=>` walks the elements in order and the first difference decides — a multi-key sort in one line.",
+        "Swapping `$a` and `$b` only in the age slot reverses that key's direction without touching the others.",
+        "`usort` re-indexes keys (hence the list) and since PHP 8.0 sorting is **stable**. The array was passed by value, so the caller's input is untouched.",
+        "Common mistakes: `return $a['age'] - $b['age']` (can overflow or return a float), or chaining three sorts in the wrong order relying on stability.",
+        "**Follow-up:** when would you use `uasort` instead (to keep keys)? How would you do it with `array_multisort`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n log n) والمساحة O(n)",
+      "en": "Time O(n log n), space O(n)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "php-ch09",
+    "track": "php",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Gotchas",
+      "en": "Gotchas"
+    },
+    "title": {
+      "ar": "آخر سعر بيتكرر بعد الخصم",
+      "en": "Last price duplicated after discount"
+    },
+    "prompt": {
+      "ar": [
+        "`applyDiscount(array $prices, float $percent): array` المفروض تخصم النسبة من كل سعر وترجع `['prices' => [...], 'labels' => [...]]` حيث الـ labels هي الأسعار بعد الخصم متنسقة بـ `number_format($p, 2)`.",
+        "الـ QA لاحظوا إن **آخر سعر** في الناتج بيطلع غلط: بيبقى نسخة من السعر اللي قبله، في الـ `prices` وفي الـ `labels`.",
+        "- `applyDiscount([100, 50, 20], 10)` المتوقع `prices = [90.0, 45.0, 18.0]` بس بيطلع `[90.0, 45.0, 45.0]`",
+        "لاقي الـ bug وصلّحه بأقل تعديل."
+      ],
+      "en": [
+        "`applyDiscount(array $prices, float $percent): array` should take the discount off every price and return `['prices' => [...], 'labels' => [...]]`, where labels are the discounted prices formatted with `number_format($p, 2)`.",
+        "QA noticed the **last price** comes out wrong: it is a copy of the one before it, in both `prices` and `labels`.",
+        "- `applyDiscount([100, 50, 20], 10)` should give `prices = [90.0, 45.0, 18.0]` but returns `[90.0, 45.0, 45.0]`",
+        "Find the bug and fix it with a minimal change."
+      ]
+    },
+    "starter": "<?php\n\nfunction applyDiscount(array $prices, float $percent): array\n{\n    foreach ($prices as &$price) {\n        $price = round($price * (1 - $percent / 100), 2);\n    }\n\n    $labels = [];\n    foreach ($prices as $price) {\n        $labels[] = number_format($price, 2);\n    }\n\n    return ['prices' => $prices, 'labels' => $labels];\n}\n",
+    "solution": "<?php\n\nfunction applyDiscount(array $prices, float $percent): array\n{\n    foreach ($prices as &$price) {\n        $price = round($price * (1 - $percent / 100), 2);\n    }\n    unset($price); // break the reference left over from the by-reference loop\n\n    $labels = [];\n    foreach ($prices as $price) {\n        $labels[] = number_format($price, 2);\n    }\n\n    return ['prices' => $prices, 'labels' => $labels];\n}\n",
+    "tests": [
+      {
+        "name": "[100, 50, 20] with 10%",
+        "code": "assert_eq(applyDiscount([100, 50, 20], 10), [\n    'prices' => [90.0, 45.0, 18.0],\n    'labels' => ['90.00', '45.00', '18.00'],\n]);"
+      },
+      {
+        "name": "two prices with 50%",
+        "code": "assert_eq(applyDiscount([10, 20], 50), ['prices' => [5.0, 10.0], 'labels' => ['5.00', '10.00']]);"
+      },
+      {
+        "name": "single price",
+        "code": "assert_eq(applyDiscount([80], 25), ['prices' => [60.0], 'labels' => ['60.00']]);"
+      },
+      {
+        "name": "0% keeps the values",
+        "code": "assert_eq(applyDiscount([19.99, 5, 1500], 0), [\n    'prices' => [19.99, 5.0, 1500.0],\n    'labels' => ['19.99', '5.00', '1,500.00'],\n]);"
+      },
+      {
+        "name": "empty list",
+        "code": "assert_eq(applyDiscount([], 10), ['prices' => [], 'labels' => []]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "المشكلة مش في المعادلة — الأسعار بتبقى صح بعد الـ loop الأولى. ركّز في اللي بيحصل بعدها.",
+        "بعد `foreach ($prices as &$price)` المتغير `$price` لسه **reference** على آخر عنصر في الـ array.",
+        "الـ loop التانية بتكتب في `$price` كل لفة… يعني بتكتب في آخر عنصر. لازم تكسر الـ reference قبلها."
+      ],
+      "en": [
+        "The formula is fine — prices are correct right after the first loop. Look at what happens next.",
+        "After `foreach ($prices as &$price)`, `$price` is still a **reference** to the last array element.",
+        "The second loop assigns to `$price` on every iteration… i.e. it writes into the last element. Break the reference first."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `foreach` بالـ reference بيخلي `$price` alias لكل عنصر، وبعد ما الـ loop تخلص الـ alias بيفضل مربوط بآخر عنصر.",
+        "في الـ loop التانية (بالـ value) كل لفة بتعمل `$price = $prices[i]` — بس `$price` هو نفسه `$prices[2]`، فآخر عنصر بيتكتب عليه كل مرة، ولما نوصله بنلاقي قيمة العنصر اللي قبله.",
+        "الحل: `unset($price)` بعد الـ loop الأولى مباشرة — ده بيفك الـ reference من غير ما يمسح العنصر. أو تتجنب الـ reference خالص بـ `array_map`.",
+        "ده gotcha مشهور جداً ومكتوب في الـ PHP manual كـ warning؛ الـ interviewer عايز يعرف إنك فاهم الـ references مش بس حافظ الـ syntax.",
+        "**سؤال متابعة:** ليه `unset($price)` مبيمسحش العنصر من الـ array؟ وإيه الفرق بين reference في PHP و pointer؟"
+      ],
+      "en": [
+        "A by-reference `foreach` makes `$price` an alias of each element, and after the loop the alias stays bound to the last element.",
+        "In the second (by-value) loop each iteration does `$price = $prices[i]` — but `$price` *is* `$prices[2]`, so the last slot is overwritten every time and ends up holding the previous element's value.",
+        "Fix: `unset($price)` right after the first loop — it unbinds the reference without removing the element. Or avoid references altogether with `array_map`.",
+        "This is a famous gotcha with a warning in the PHP manual; the interviewer wants to see you understand references, not just their syntax.",
+        "**Follow-up:** why doesn't `unset($price)` delete the array element? How is a PHP reference different from a pointer?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "php-ch10",
+    "track": "php",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Gotchas",
+      "en": "Gotchas"
+    },
+    "title": {
+      "ar": "كود غلط بيتقبل كأنه صح",
+      "en": "Wrong codes accepted as correct"
+    },
+    "prompt": {
+      "ar": [
+        "عندنا function بتتأكد من كود الـ OTP وfunction بتدوّر على order بالـ reference بتاعه.",
+        "فيه reports غريبة:",
+        "- المستخدم كتب `'1e3'` والكود الصح `'1000'` — واتقبل!",
+        "- و `' 1000'` (بمسافة في الأول) برضه اتقبل.",
+        "- البحث عن order رقم `'00123'` بيرجع order تاني الـ ref بتاعه `'123'`.",
+        "صلّح الـ functions الاتنين بحيث المقارنة تبقى exact."
+      ],
+      "en": [
+        "One function verifies an OTP code, another looks up an order by its reference.",
+        "Strange reports came in:",
+        "- a user typed `'1e3'` while the real code is `'1000'` — and it was accepted!",
+        "- `' 1000'` (leading space) was accepted too.",
+        "- searching for order `'00123'` returns a different order whose ref is `'123'`.",
+        "Fix both functions so the comparison is exact."
+      ]
+    },
+    "starter": "<?php\n\nfunction verifyCode(string $input, string $expected): bool\n{\n    return $input == $expected;\n}\n\nfunction findOrder(array $orders, string $ref): ?array\n{\n    foreach ($orders as $order) {\n        if ($order['ref'] == $ref) {\n            return $order;\n        }\n    }\n\n    return null;\n}\n",
+    "solution": "<?php\n\nfunction verifyCode(string $input, string $expected): bool\n{\n    return hash_equals($expected, $input); // strict + timing-safe instead of loose ==\n}\n\nfunction findOrder(array $orders, string $ref): ?array\n{\n    foreach ($orders as $order) {\n        if ($order['ref'] === $ref) { // === : no numeric-string juggling\n            return $order;\n        }\n    }\n\n    return null;\n}\n",
+    "tests": [
+      {
+        "name": "exact code is accepted",
+        "code": "assert_eq(verifyCode('1000', '1000'), true);\nassert_eq(verifyCode('abc', 'abc'), true);\nassert_eq(verifyCode('abc', 'abd'), false);"
+      },
+      {
+        "name": "'1e3' is not '1000'",
+        "code": "assert_eq(verifyCode('1e3', '1000'), false);"
+      },
+      {
+        "name": "leading space / decimal forms are rejected",
+        "code": "assert_eq(verifyCode(' 1000', '1000'), false);\nassert_eq(verifyCode('1000.0', '1000'), false);"
+      },
+      {
+        "name": "finds '00123', not '123'",
+        "code": "$orders = [['ref' => '123', 'total' => 10], ['ref' => '00123', 'total' => 20]];\nassert_eq(findOrder($orders, '00123'), ['ref' => '00123', 'total' => 20]);"
+      },
+      {
+        "name": "numeric look-alikes do not match",
+        "code": "$orders = [['ref' => '123', 'total' => 10]];\nassert_eq(findOrder($orders, '123.0'), null);\nassert_eq(findOrder($orders, '999'), null);\nassert_eq(findOrder($orders, '123'), ['ref' => '123', 'total' => 10]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الاتنين strings… فليه `'1e3'` بقت تساوي `'1000'`؟ فكّر في الـ `==`.",
+        "لما الطرفين **numeric strings**، الـ `==` بيقارنهم كأرقام: `'1e3'` = 1000.0 و `' 1000'` = 1000 و `'00123'` = 123.",
+        "استخدم `===` — ولمقارنة كود سري استخدم `hash_equals($known, $user)` عشان تبقى كمان timing-safe."
+      ],
+      "en": [
+        "Both sides are strings… so why does `'1e3'` equal `'1000'`? Think about `==`.",
+        "When both operands are **numeric strings**, `==` compares them as numbers: `'1e3'` is 1000.0, `' 1000'` is 1000, `'00123'` is 123.",
+        "Use `===` — and for secret codes use `hash_equals($known, $user)`, which is also timing-safe."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ loose comparison في PHP بيعمل type juggling: لو الطرفين numeric strings بيتحولوا لأرقام قبل المقارنة، فـ `'1e3' == '1000'` و `'0123' == '123'` و `'1000.0' == '1000'` كلهم `true`.",
+        "من PHP 8 اتصلّح جزء من المشكلة: `'abc' == 0` بقت `false` (زمان كانت `true`)، لكن مقارنة numeric string بـ numeric string لسه بتتحوّل لأرقام.",
+        "`===` بيقارن النوع والقيمة من غير أي تحويل. ولأكواد الـ OTP والـ tokens، `hash_equals` بتاخد نفس الوقت مهما كان مكان الاختلاف فبتمنع timing attacks.",
+        "نفس المشكلة موجودة في `in_array` و `array_search` من غير الـ argument التالت `true` — الـ interviewer ممكن يسألك عليها.",
+        "**سؤال متابعة:** إيه ناتج `null == false` و `'0' == false` و `[] == false`؟ وإمتى الـ `==` ممكن يبقى مقبول؟"
+      ],
+      "en": [
+        "PHP's loose comparison juggles types: when both sides are numeric strings they are compared as numbers, so `'1e3' == '1000'`, `'0123' == '123'` and `'1000.0' == '1000'` are all `true`.",
+        "PHP 8 fixed part of this — `'abc' == 0` is now `false` (it used to be `true`) — but numeric-string vs numeric-string still converts to numbers.",
+        "`===` compares type and value with no conversion. For OTPs and tokens, `hash_equals` runs in constant time regardless of where the strings differ, preventing timing attacks.",
+        "The same trap hides in `in_array` and `array_search` without their strict third argument — a likely next question.",
+        "**Follow-up:** what are `null == false`, `'0' == false` and `[] == false`? When is `==` acceptable?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) للبحث",
+      "en": "Time O(n) for the lookup"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "php-ch11",
+    "track": "php",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "php",
+    "topic": {
+      "ar": "Strings",
+      "en": "Strings"
+    },
+    "title": {
+      "ar": "strpos والـ 0 اللي بقى false",
+      "en": "strpos and the 0 that became false"
+    },
+    "prompt": {
+      "ar": [
+        "الـ spam filter بيستخدم `hasForbiddenWord(string $text, array $words): bool` (case-insensitive)، والـ redirect guard بيستخدم `isSecureUrl(string $url): bool` اللي المفروض ترجع `true` بس لو الـ URL **بيبدأ** بـ `https://`.",
+        "المشاكل:",
+        "- `hasForbiddenWord('Spam offer inside', ['spam'])` بترجع `false`، مع إن `'buy cheap pills'` مع `['cheap']` بترجع `true` صح.",
+        "- `isSecureUrl('ftp://example.com')` بترجع `true`!",
+        "صلّح الاتنين."
+      ],
+      "en": [
+        "The spam filter uses `hasForbiddenWord(string $text, array $words): bool` (case-insensitive), and the redirect guard uses `isSecureUrl(string $url): bool`, which should return `true` only when the URL **starts** with `https://`.",
+        "Problems:",
+        "- `hasForbiddenWord('Spam offer inside', ['spam'])` returns `false`, while `'buy cheap pills'` with `['cheap']` correctly returns `true`.",
+        "- `isSecureUrl('ftp://example.com')` returns `true`!",
+        "Fix both."
+      ]
+    },
+    "starter": "<?php\n\nfunction hasForbiddenWord(string $text, array $words): bool\n{\n    foreach ($words as $word) {\n        if (strpos(strtolower($text), strtolower($word))) {\n            return true;\n        }\n    }\n\n    return false;\n}\n\nfunction isSecureUrl(string $url): bool\n{\n    return strpos($url, 'https://') == 0;\n}\n",
+    "solution": "<?php\n\nfunction hasForbiddenWord(string $text, array $words): bool\n{\n    foreach ($words as $word) {\n        if (strpos(strtolower($text), strtolower($word)) !== false) { // position 0 is a match too\n            return true;\n        }\n    }\n\n    return false;\n}\n\nfunction isSecureUrl(string $url): bool\n{\n    return strpos($url, 'https://') === 0; // false == 0 is true, so use ===\n}\n",
+    "tests": [
+      {
+        "name": "word in the middle is found",
+        "code": "assert_eq(hasForbiddenWord('buy cheap pills', ['cheap']), true);"
+      },
+      {
+        "name": "word at position 0 is found",
+        "code": "assert_eq(hasForbiddenWord('Spam offer inside', ['spam']), true);\nassert_eq(hasForbiddenWord('FREE money', ['nope', 'free']), true);"
+      },
+      {
+        "name": "clean text → false",
+        "code": "assert_eq(hasForbiddenWord('hello world', ['spam']), false);\nassert_eq(hasForbiddenWord('', ['spam']), false);"
+      },
+      {
+        "name": "https URL is secure",
+        "code": "assert_eq(isSecureUrl('https://example.com'), true);"
+      },
+      {
+        "name": "non-https URL is not secure",
+        "code": "assert_eq(isSecureUrl('ftp://example.com'), false);\nassert_eq(isSecureUrl('http://example.com'), false);"
+      },
+      {
+        "name": "https later in the string is not enough",
+        "code": "assert_eq(isSecureUrl('javascript:alert(1)//https://x.io'), false);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "إيه اللي `strpos` بترجعه لما الكلمة تبقى في أول النص؟ وإيه اللي بترجعه لما متلاقيهاش؟",
+        "`0` و `false` الاتنين falsy، و `false == 0` في PHP بـ `true`.",
+        "قارن بـ `!== false` في الأولى و `=== 0` في التانية (أو استخدم `str_contains` / `str_starts_with` من PHP 8)."
+      ],
+      "en": [
+        "What does `strpos` return when the word is at the very start? And when it isn't found at all?",
+        "`0` and `false` are both falsy, and `false == 0` is `true` in PHP.",
+        "Compare with `!== false` in the first and `=== 0` in the second (or use PHP 8's `str_contains` / `str_starts_with`)."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`strpos` بترجع **الـ position** (int) أو `false`. لما الكلمة في الأول الـ position = `0`، و `if (0)` بتعتبرها false — فالـ match بيضيع.",
+        "في `isSecureUrl` العكس: لما مفيش match بترجع `false`، و `false == 0` بـ `true` بسبب الـ loose comparison، فأي URL بيعدي. ده ممكن يبقى open-redirect حقيقي.",
+        "الحل `!== false` و `=== 0`، والأوضح في PHP 8: `str_contains()` و `str_starts_with()` بيرجعوا bool مباشرة.",
+        "الـ PHP manual نفسه حاطط warning أحمر على `strpos` عشان المشكلة دي — والـ interviewer بيحب يشوف إنك أخدت بالك منها.",
+        "**سؤال متابعة:** ليه `hasForbiddenWord` لسه ممكن تعمل false positive (`'class'` فيها `'ass'`)؟ إزاي تعمل word-boundary match بـ `preg_match('/\\bword\\b/i')`؟"
+      ],
+      "en": [
+        "`strpos` returns the **position** (int) or `false`. When the word is at the start the position is `0`, and `if (0)` is falsy — the match is lost.",
+        "`isSecureUrl` fails the other way: no match returns `false`, and `false == 0` is `true` under loose comparison, so every URL passes — a real open-redirect risk.",
+        "Fix with `!== false` and `=== 0`; clearer still in PHP 8: `str_contains()` and `str_starts_with()` return a bool directly.",
+        "The PHP manual carries a big warning on `strpos` for exactly this; interviewers like to see you spot it.",
+        "**Follow-up:** why can `hasForbiddenWord` still give false positives (`'class'` contains `'ass'`)? How would you match whole words with `preg_match('/\\bword\\b/i')`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n·m)",
+      "en": "Time O(n·m)"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "php-ch12",
+    "track": "php",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "php",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "الـ IDs ضاعت بعد الـ merge",
+      "en": "IDs lost after merging"
+    },
+    "prompt": {
+      "ar": [
+        "`indexById(array $first, array $second): array` بتدمج قائمتين users الـ keys بتاعتهم هي الـ **id**. لو نفس الـ id موجود في الاتنين، اللي في `$second` يكسب. الترتيب: ترتيب `$first` والـ ids الجديدة تتضاف في الآخر.",
+        "`withDefaults(array $options): array` بتكمّل الـ options اللي المستخدم مبعتهاش من الـ defaults — لكن اللي المستخدم بعته لازم يفضل زي ما هو.",
+        "المشاكل:",
+        "- `indexById([101 => 'Ali', 205 => 'Mona'], [310 => 'Omar'])` بترجع `[0 => 'Ali', 1 => 'Mona', 2 => 'Omar']` — الـ ids راحت.",
+        "- `withDefaults(['timeout' => 5])` بترجع `timeout = 30` — اختيار المستخدم اتجاهل.",
+        "صلّحهم."
+      ],
+      "en": [
+        "`indexById(array $first, array $second): array` merges two user lists keyed by **id**. If an id exists in both, `$second` wins. Order: `$first`'s order, with new ids appended at the end.",
+        "`withDefaults(array $options): array` fills in options the user didn't pass from the defaults — whatever the user passed must be kept.",
+        "Problems:",
+        "- `indexById([101 => 'Ali', 205 => 'Mona'], [310 => 'Omar'])` returns `[0 => 'Ali', 1 => 'Mona', 2 => 'Omar']` — the ids are gone.",
+        "- `withDefaults(['timeout' => 5])` returns `timeout = 30` — the user's choice is ignored.",
+        "Fix them."
+      ]
+    },
+    "starter": "<?php\n\nfunction indexById(array $first, array $second): array\n{\n    return array_merge($first, $second);\n}\n\nfunction withDefaults(array $options): array\n{\n    $defaults = ['timeout' => 30, 'retries' => 3, 'debug' => false];\n\n    return array_merge($options, $defaults);\n}\n",
+    "solution": "<?php\n\nfunction indexById(array $first, array $second): array\n{\n    return array_replace($first, $second); // keeps int keys; array_merge renumbers them\n}\n\nfunction withDefaults(array $options): array\n{\n    $defaults = ['timeout' => 30, 'retries' => 3, 'debug' => false];\n\n    return $options + $defaults; // + keeps the left side's values, only fills missing keys\n}\n",
+    "tests": [
+      {
+        "name": "ids are kept as keys",
+        "code": "assert_eq(indexById([101 => 'Ali', 205 => 'Mona'], [310 => 'Omar']), [101 => 'Ali', 205 => 'Mona', 310 => 'Omar']);"
+      },
+      {
+        "name": "second list wins on duplicate id, order kept",
+        "code": "assert_eq(indexById([101 => 'Ali', 205 => 'Mona'], [205 => 'Mona K.', 7 => 'Zed']), [101 => 'Ali', 205 => 'Mona K.', 7 => 'Zed']);"
+      },
+      {
+        "name": "empty lists",
+        "code": "assert_eq(indexById([], [5 => 'X']), [5 => 'X']);\nassert_eq(indexById([], []), []);"
+      },
+      {
+        "name": "user options win over defaults",
+        "code": "$o = withDefaults(['timeout' => 5]);\nassert_eq($o['timeout'], 5);\nassert_eq($o['retries'], 3);\nassert_eq($o['debug'], false);"
+      },
+      {
+        "name": "falsy user values are kept too",
+        "code": "$o = withDefaults(['retries' => 0, 'debug' => true]);\nassert_eq($o['retries'], 0);\nassert_eq($o['debug'], true);\nassert_eq($o['timeout'], 30);\nassert_eq(count($o), 3);"
+      },
+      {
+        "name": "no options → all defaults",
+        "code": "$o = withDefaults([]);\nassert_eq([$o['timeout'], $o['retries'], $o['debug']], [30, 3, false]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "`array_merge` بتتعامل مع الـ int keys والـ string keys بشكل مختلف خالص.",
+        "مع الـ int keys بتعيد الترقيم من 0، ومع الـ string keys **التانية بتكسب**. والـ `+` عكسها: بيحافظ على الـ keys و**الشمال بيكسب**.",
+        "للأولى: function بتحافظ على الـ keys والتانية تكسب = `array_replace`. للتانية: `$options + $defaults`."
+      ],
+      "en": [
+        "`array_merge` treats int keys and string keys very differently.",
+        "With int keys it renumbers from 0; with string keys the **later array wins**. `+` is the opposite: it keeps keys and the **left side wins**.",
+        "First: keep keys and let the second win = `array_replace`. Second: `$options + $defaults`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`array_merge` بتعامل الـ int keys كـ list فبتعيد ترقيمها — كارثة لما الـ keys تكون IDs. أما الـ string keys فبتستبدلها، والقيمة الأخيرة تكسب.",
+        "الـ `+` (union) بيحافظ على كل الـ keys (int أو string) ولو key موجود في الشمال بيتجاهل اليمين. عشان كده `$options + $defaults` هي الطريقة الـ idiomatic للـ defaults.",
+        "`array_replace($a, $b)` بتحافظ على الـ keys و`$b` تكسب، والـ keys الجديدة تتضاف في الآخر — بالظبط الـ semantics المطلوبة للـ ids.",
+        "خلي بالك: `$second + $first` كانت هتحافظ على الـ ids بس الترتيب هيتغير (الـ ids بتاعة `$second` الأول).",
+        "**سؤال متابعة:** إيه الفرق بين `array_merge` و `array_merge_recursive` و `array_replace_recursive` في config متداخل؟"
+      ],
+      "en": [
+        "`array_merge` treats int keys as a list and renumbers them — a disaster when keys are IDs. String keys are overwritten, last one wins.",
+        "The `+` union keeps every key (int or string) and ignores the right side when the left already has the key — so `$options + $defaults` is the idiomatic defaults pattern.",
+        "`array_replace($a, $b)` keeps keys, lets `$b` win, and appends new keys at the end — exactly the semantics needed for ids.",
+        "Note: `$second + $first` would keep the ids but change the order (`$second`'s ids first).",
+        "**Follow-up:** how do `array_merge_recursive` and `array_replace_recursive` differ on nested config?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n + m)",
+      "en": "Time O(n + m)"
+    },
+    "minutes": 8
+  }
+]

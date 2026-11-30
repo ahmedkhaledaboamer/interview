@@ -7,6 +7,7 @@ import QuizPanel from '../components/QuizPanel.jsx';
 import StudyPanel from '../components/StudyPanel.jsx';
 import { btn } from '../components/buttonStyles.js';
 import { useApp } from '../hooks/useApp.jsx';
+import { hasChallenges } from '../challenges/data.js';
 import { hasCourse } from '../utils/learn.js';
 import { getTrack } from '../utils/quiz.js';
 
@@ -118,11 +119,12 @@ export default function TrackPage() {
         </div>
       </header>
 
+      <div className="mt-8 mb-8 flex flex-wrap items-center gap-3">
       <div
         role="tablist"
         aria-label={pick(track.name)}
         onKeyDown={onTabKey}
-        className="mt-8 mb-8 inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-card p-1"
+        className="inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-card p-1"
       >
         {TABS.map((name) => {
           const active = tab === name;
@@ -148,6 +150,13 @@ export default function TrackPage() {
             </button>
           );
         })}
+      </div>
+      {hasChallenges(track.id) && (
+        <Link to={`/challenges?track=${track.id}`} className={btn('ghost', 'sm')}>
+          <Icon name="edit" className="size-4" />
+          {t('ch.trackLink')}
+        </Link>
+      )}
       </div>
 
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>

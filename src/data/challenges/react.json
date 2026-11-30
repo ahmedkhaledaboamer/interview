@@ -1,0 +1,964 @@
+[
+  {
+    "id": "react-ch01",
+    "track": "react",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Reducers",
+      "en": "Reducers"
+    },
+    "title": {
+      "ar": "reducer لسلة المشتريات",
+      "en": "Shopping cart reducer"
+    },
+    "prompt": {
+      "ar": [
+        "ده الـ reducer اللي ورا كومبوننت `<Cart />` واللي بيتستخدم كده: `useReducer(cartReducer, { items: [] })`. اكتب `cartReducer(state, action)`.",
+        "كل item في السلة شكله `{ id, name, price, qty }`. الـ actions المطلوبة:",
+        "- `{ type: 'add', item }` → لو الـ id موجود زوّد `qty` بواحد، لو مش موجود ضيفه في الآخر بـ `qty: 1`",
+        "- `{ type: 'remove', id }` → شيل الـ item",
+        "- `{ type: 'setQty', id, qty }` → غيّر الكمية، ولو `qty <= 0` شيل الـ item",
+        "- أي action تاني → رجّع نفس الـ `state` بالظبط (نفس الـ reference)",
+        "أهم شرط: **ممنوع تعدّل الـ state القديم** (الـ tests بتعمله `Object.freeze`)، ولازم تحافظ على أي مفاتيح تانية في الـ state زي `coupon`."
+      ],
+      "en": [
+        "This is the reducer behind a `<Cart />` component, used as `useReducer(cartReducer, { items: [] })`. Write `cartReducer(state, action)`.",
+        "Each cart item looks like `{ id, name, price, qty }`. Actions:",
+        "- `{ type: 'add', item }` → if the id exists, increase its `qty` by 1; otherwise append it with `qty: 1`",
+        "- `{ type: 'remove', id }` → remove the item",
+        "- `{ type: 'setQty', id, qty }` → set the quantity; if `qty <= 0`, remove the item",
+        "- any other action → return the exact same `state` object",
+        "Most important: **never mutate the previous state** (tests freeze it), and keep any other keys on the state such as `coupon`."
+      ]
+    },
+    "starter": "// Reducer behind <Cart />: useReducer(cartReducer, { items: [] })\nfunction cartReducer(state, action) {\n  // TODO: handle 'add', 'remove' and 'setQty' without mutating state\n  return state;\n}\n",
+    "solution": "function cartReducer(state, action) {\n  switch (action.type) {\n    case 'add': {\n      const { item } = action;\n      const exists = state.items.some((i) => i.id === item.id);\n      const items = exists\n        ? state.items.map((i) => (i.id === item.id ? { ...i, qty: i.qty + 1 } : i))\n        : [...state.items, { ...item, qty: 1 }];\n      return { ...state, items };\n    }\n    case 'remove':\n      return { ...state, items: state.items.filter((i) => i.id !== action.id) };\n    case 'setQty':\n      if (action.qty <= 0) {\n        return { ...state, items: state.items.filter((i) => i.id !== action.id) };\n      }\n      return {\n        ...state,\n        items: state.items.map((i) => (i.id === action.id ? { ...i, qty: action.qty } : i)),\n      };\n    default:\n      return state;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "add new item → qty 1",
+        "code": "const s = cartReducer({ items: [] }, { type: 'add', item: { id: 1, name: 'Pen', price: 5 } });\nexpect(s.items).toEqual([{ id: 1, name: 'Pen', price: 5, qty: 1 }]);"
+      },
+      {
+        "name": "add existing item → qty + 1",
+        "code": "const s1 = cartReducer({ items: [] }, { type: 'add', item: { id: 1, name: 'Pen', price: 5 } });\nconst s2 = cartReducer(s1, { type: 'add', item: { id: 1, name: 'Pen', price: 5 } });\nexpect(s2.items).toHaveLength(1);\nexpect(s2.items[0].qty).toBe(2);"
+      },
+      {
+        "name": "does not mutate previous state",
+        "code": "const item = Object.freeze({ id: 1, name: 'Pen', price: 5, qty: 1 });\nconst prev = Object.freeze({ items: Object.freeze([item]) });\nconst next = cartReducer(prev, { type: 'add', item: { id: 1, name: 'Pen', price: 5 } });\nexpect(next).not.toBe(prev);\nexpect(next.items).not.toBe(prev.items);\nexpect(prev.items[0].qty).toBe(1);\nexpect(next.items[0].qty).toBe(2);"
+      },
+      {
+        "name": "remove item",
+        "code": "const s = cartReducer({ items: [{ id: 1, qty: 1 }, { id: 2, qty: 3 }] }, { type: 'remove', id: 1 });\nexpect(s.items).toEqual([{ id: 2, qty: 3 }]);"
+      },
+      {
+        "name": "setQty updates, setQty 0 removes",
+        "code": "const start = Object.freeze({ items: Object.freeze([Object.freeze({ id: 1, qty: 1 }), Object.freeze({ id: 2, qty: 1 })]) });\nconst s1 = cartReducer(start, { type: 'setQty', id: 2, qty: 4 });\nexpect(s1.items).toEqual([{ id: 1, qty: 1 }, { id: 2, qty: 4 }]);\nconst s2 = cartReducer(s1, { type: 'setQty', id: 1, qty: 0 });\nexpect(s2.items).toEqual([{ id: 2, qty: 4 }]);"
+      },
+      {
+        "name": "keeps other state keys (coupon)",
+        "code": "const s = cartReducer({ items: [], coupon: 'SAVE10' }, { type: 'add', item: { id: 7, price: 1 } });\nexpect(s.coupon).toBe('SAVE10');\nexpect(s.items[0].qty).toBe(1);"
+      },
+      {
+        "name": "unknown action → same reference",
+        "code": "const prev = { items: [] };\nexpect(cartReducer(prev, { type: 'nope' })).toBe(prev);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بـ `switch (action.type)` وكل case يرجّع object جديد.",
+        "الـ `map` و `filter` و الـ spread `{ ...state }` بيرجعوا نسخ جديدة من غير ما يلمسوا القديم.",
+        "في `add`: اسأل الأول `some(i => i.id === item.id)`؛ لو آه `map` وزوّد `qty` في نسخة جديدة `{ ...i, qty: i.qty + 1 }`، لو لأ `[...state.items, { ...item, qty: 1 }]`."
+      ],
+      "en": [
+        "Start with `switch (action.type)` and make every case return a new object.",
+        "`map`, `filter` and spread `{ ...state }` all produce new copies without touching the old ones.",
+        "For `add`: check `some(i => i.id === item.id)`; if true, `map` and return `{ ...i, qty: i.qty + 1 }` for the match, otherwise `[...state.items, { ...item, qty: 1 }]`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "React بيقارن الـ state القديم بالجديد بـ `Object.is`. لو رجّعت نفس الـ reference بعد ما عدّلت جواه، React هيفتكر إن مفيش تغيير ومش هيعمل re-render.",
+        "الغلطة المشهورة: `state.items.push(...)` أو `item.qty++` وبعدين `return { ...state }` — ده spread سطحي، والـ array والـ item لسه نفس الـ objects القديمة فاتعدّلوا.",
+        "الـ default بيرجّع نفس الـ state عشان React يقدر يعمل bail-out ومايعملش render على الفاضي.",
+        "**سؤال متابعة:** إزاي تحسب الـ total؟ (selector زي `items.reduce((s, i) => s + i.price * i.qty, 0)` بدل ما تخزنه في الـ state).",
+        "**سؤال متابعة:** إمتى تستخدم Immer؟ لما الـ state يبقى nested قوي والـ spread يبقى مرهق."
+      ],
+      "en": [
+        "React compares old and new state with `Object.is`. If you mutate and return the same reference, React thinks nothing changed and skips the re-render.",
+        "The classic mistake is `state.items.push(...)` or `item.qty++` followed by `return { ...state }` — a shallow spread still shares the mutated array and items.",
+        "The default branch returns the same state so React can bail out of a useless render.",
+        "**Follow-up:** how would you compute the total? (a derived selector such as `items.reduce((s, i) => s + i.price * i.qty, 0)`, not stored state).",
+        "**Follow-up:** when would you reach for Immer? When state is deeply nested and manual spreading gets error-prone."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لكل action (n = عدد الـ items)",
+      "en": "Time O(n) per action (n = number of items)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "react-ch02",
+    "track": "react",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Performance",
+      "en": "Performance"
+    },
+    "title": {
+      "ar": "اكتب shallowEqual اللي بيستخدمه React.memo",
+      "en": "Implement shallowEqual (used by React.memo)"
+    },
+    "prompt": {
+      "ar": [
+        "`React.memo` و `PureComponent` بيقرروا يعملوا re-render ولا لأ عن طريق مقارنة سطحية للـ props. اكتب `shallowEqual(a, b)` اللي بترجع `true` أو `false`.",
+        "القواعد:",
+        "- لو `Object.is(a, b)` → `true`",
+        "- لو واحد منهم مش object (أو `null`) → `false`",
+        "- لازم نفس عدد المفاتيح، وكل مفتاح في `a` يكون موجود فعلًا في `b` وقيمته `Object.is` قيمته (يعني `NaN` تساوي `NaN`)",
+        "- المقارنة مستوى واحد بس: objects جوه بـ references مختلفة تعتبر مختلفة",
+        "- `shallowEqual({ a: 1 }, { a: 1 })` → `true`",
+        "- `shallowEqual({ s: { x: 1 } }, { s: { x: 1 } })` → `false`",
+        "- `shallowEqual({ a: undefined }, { b: undefined })` → `false`"
+      ],
+      "en": [
+        "`React.memo` and `PureComponent` decide whether to re-render by shallowly comparing props. Write `shallowEqual(a, b)` returning `true` or `false`.",
+        "Rules:",
+        "- if `Object.is(a, b)` → `true`",
+        "- if either is not an object (or is `null`) → `false`",
+        "- same number of keys, every key of `a` must exist on `b` and the values must be `Object.is`-equal (so `NaN` equals `NaN`)",
+        "- only one level deep: nested objects with different references are different",
+        "- `shallowEqual({ a: 1 }, { a: 1 })` → `true`",
+        "- `shallowEqual({ s: { x: 1 } }, { s: { x: 1 } })` → `false`",
+        "- `shallowEqual({ a: undefined }, { b: undefined })` → `false`"
+      ]
+    },
+    "starter": "function shallowEqual(a, b) {\n  // TODO: compare one level deep using Object.is\n  return false;\n}\n",
+    "solution": "function shallowEqual(a, b) {\n  if (Object.is(a, b)) return true;\n  if (typeof a !== 'object' || a === null || typeof b !== 'object' || b === null) return false;\n  const keysA = Object.keys(a);\n  const keysB = Object.keys(b);\n  if (keysA.length !== keysB.length) return false;\n  for (const key of keysA) {\n    if (!Object.prototype.hasOwnProperty.call(b, key) || !Object.is(a[key], b[key])) return false;\n  }\n  return true;\n}\n",
+    "tests": [
+      {
+        "name": "same reference → true",
+        "code": "const p = { a: 1 }; expect(shallowEqual(p, p)).toBe(true);"
+      },
+      {
+        "name": "equal flat props → true",
+        "code": "expect(shallowEqual({ a: 1, b: 'x' }, { b: 'x', a: 1 })).toBe(true);"
+      },
+      {
+        "name": "different value → false",
+        "code": "expect(shallowEqual({ a: 1 }, { a: 2 })).toBe(false);"
+      },
+      {
+        "name": "different key count → false",
+        "code": "expect(shallowEqual({ a: 1 }, { a: 1, b: 2 })).toBe(false); expect(shallowEqual({ a: 1, b: 2 }, { a: 1 })).toBe(false);"
+      },
+      {
+        "name": "nested objects compared by reference",
+        "code": "const style = { color: 'red' };\nexpect(shallowEqual({ style }, { style })).toBe(true);\nexpect(shallowEqual({ style }, { style: { color: 'red' } })).toBe(false);"
+      },
+      {
+        "name": "NaN equal, missing key with undefined → false",
+        "code": "expect(shallowEqual({ n: NaN }, { n: NaN })).toBe(true);\nexpect(shallowEqual({ a: undefined }, { b: undefined })).toBe(false);"
+      },
+      {
+        "name": "null / primitives",
+        "code": "expect(shallowEqual(null, {})).toBe(false);\nexpect(shallowEqual({}, null)).toBe(false);\nexpect(shallowEqual(1, 1)).toBe(true);\nexpect(shallowEqual(1, '1')).toBe(false);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بالحالات السريعة: نفس الـ reference، أو واحد فيهم مش object.",
+        "قارن `Object.keys` للاتنين في الطول الأول، وبعدين لف على مفاتيح `a`.",
+        "لكل مفتاح: اتأكد إنه موجود في `b` بـ `hasOwnProperty` (مش بس إن قيمته `undefined`) وإن `Object.is(a[k], b[k])`."
+      ],
+      "en": [
+        "Handle the fast paths first: same reference, or either side not an object.",
+        "Compare the lengths of both `Object.keys` arrays, then loop over the keys of `a`.",
+        "For each key, check it really exists on `b` with `hasOwnProperty` (not just that the value is `undefined`) and that `Object.is(a[k], b[k])`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده بالظبط اللي React بيعمله جوه `React.memo`: مستوى واحد بس، عشان الـ deep compare غالي وممكن يبقى أبطأ من الـ render نفسه.",
+        "عشان كده لو بتبعت `style={{ color: 'red' }}` أو `onClick={() => ...}` جديدة كل render، الـ memo مش هيفيد خالص — كل مرة reference جديد. هنا ييجي دور `useMemo` و `useCallback`.",
+        "`Object.is` أدق من `===` في حالتين: `NaN` و `+0/-0`. وفحص `hasOwnProperty` بيمنع إن `{ a: undefined }` تتساوى مع `{ b: undefined }`.",
+        "**سؤال متابعة:** امتى تكتب custom comparator تاني argument لـ `React.memo`؟ ومخاطره إيه (ممكن تخفي تحديثات حقيقية)؟"
+      ],
+      "en": [
+        "This is exactly what React does inside `React.memo`: one level only, because a deep compare is expensive and can cost more than the render itself.",
+        "That is why passing `style={{ color: 'red' }}` or `onClick={() => ...}` inline defeats memo — a new reference every render. That's where `useMemo` and `useCallback` come in.",
+        "`Object.is` differs from `===` for `NaN` and `+0/-0`. The `hasOwnProperty` check prevents `{ a: undefined }` from equalling `{ b: undefined }`.",
+        "**Follow-up:** when would you pass a custom comparator as the second argument to `React.memo`, and what's the risk (hiding real updates)?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(k) والمساحة O(k) (k = عدد المفاتيح)",
+      "en": "Time O(k), space O(k) (k = number of keys)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "react-ch03",
+    "track": "react",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Forms",
+      "en": "Forms"
+    },
+    "title": {
+      "ar": "validation لفورم التسجيل",
+      "en": "Signup form validation"
+    },
+    "prompt": {
+      "ar": [
+        "فورم التسجيل بيعرض الأخطاء تحت كل input من object اسمه `errors`. اكتب `validateSignup(values)` اللي بتاخد `{ email, password, confirmPassword }` وترجع object فيه الأخطاء بس (مفتاح لكل field غلط). لو كله تمام رجّع `{}`.",
+        "الرسائل لازم تكون بالظبط كده:",
+        "- `email`: لو فاضي أو مسافات بس → `'Email is required'`، لو مش شكل `x@y.z` (بعد trim) → `'Email is invalid'`",
+        "- `password`: لو فاضي → `'Password is required'`، لو أقل من 8 حروف → `'Password must be at least 8 characters'`",
+        "- `confirmPassword`: لو مختلف عن `password` → `'Passwords do not match'`",
+        "- `validateSignup({ email: 'a@b.co', password: '12345678', confirmPassword: '12345678' })` → `{}`",
+        "- `validateSignup({ email: '', password: '', confirmPassword: '' })` → `{ email: 'Email is required', password: 'Password is required' }`"
+      ],
+      "en": [
+        "A signup form shows an error under each input from an `errors` object. Write `validateSignup(values)` that takes `{ email, password, confirmPassword }` and returns only the errors (one key per invalid field). Return `{}` when everything is valid.",
+        "Messages must be exactly:",
+        "- `email`: empty or whitespace → `'Email is required'`; not shaped like `x@y.z` (after trimming) → `'Email is invalid'`",
+        "- `password`: empty → `'Password is required'`; shorter than 8 chars → `'Password must be at least 8 characters'`",
+        "- `confirmPassword`: different from `password` → `'Passwords do not match'`",
+        "- `validateSignup({ email: 'a@b.co', password: '12345678', confirmPassword: '12345678' })` → `{}`",
+        "- `validateSignup({ email: '', password: '', confirmPassword: '' })` → `{ email: 'Email is required', password: 'Password is required' }`"
+      ]
+    },
+    "starter": "function validateSignup(values) {\n  const errors = {};\n  // TODO: fill errors.email / errors.password / errors.confirmPassword\n  return errors;\n}\n",
+    "solution": "const EMAIL_RE = /^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/;\n\nfunction validateSignup(values) {\n  const errors = {};\n  const email = (values.email || '').trim();\n  const password = values.password || '';\n  if (!email) errors.email = 'Email is required';\n  else if (!EMAIL_RE.test(email)) errors.email = 'Email is invalid';\n  if (!password) errors.password = 'Password is required';\n  else if (password.length < 8) errors.password = 'Password must be at least 8 characters';\n  if ((values.confirmPassword || '') !== password) errors.confirmPassword = 'Passwords do not match';\n  return errors;\n}\n",
+    "tests": [
+      {
+        "name": "valid values → {}",
+        "code": "expect(validateSignup({ email: 'a@b.co', password: '12345678', confirmPassword: '12345678' })).toEqual({});"
+      },
+      {
+        "name": "all empty → required errors",
+        "code": "expect(validateSignup({ email: '', password: '', confirmPassword: '' })).toEqual({ email: 'Email is required', password: 'Password is required' });"
+      },
+      {
+        "name": "whitespace email → required",
+        "code": "expect(validateSignup({ email: '   ', password: '12345678', confirmPassword: '12345678' })).toEqual({ email: 'Email is required' });"
+      },
+      {
+        "name": "invalid email",
+        "code": "expect(validateSignup({ email: 'ahmed@', password: '12345678', confirmPassword: '12345678' }).email).toBe('Email is invalid');\nexpect(validateSignup({ email: 'ahmed@mail', password: '12345678', confirmPassword: '12345678' }).email).toBe('Email is invalid');"
+      },
+      {
+        "name": "email is trimmed",
+        "code": "expect(validateSignup({ email: '  a@b.co ', password: '12345678', confirmPassword: '12345678' })).toEqual({});"
+      },
+      {
+        "name": "short password",
+        "code": "expect(validateSignup({ email: 'a@b.co', password: '1234567', confirmPassword: '1234567' })).toEqual({ password: 'Password must be at least 8 characters' });"
+      },
+      {
+        "name": "passwords do not match",
+        "code": "expect(validateSignup({ email: 'a@b.co', password: '12345678', confirmPassword: '12345679' })).toEqual({ confirmPassword: 'Passwords do not match' });"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بـ `errors = {}` وضيف مفتاح بس لما تلاقي غلط — كده الفورم الصح يرجّع `{}` لوحده.",
+        "اعمل `trim()` للإيميل الأول، واستخدم `if / else if` عشان كل field ياخد رسالة واحدة بس.",
+        "للإيميل regex بسيط كفاية: `/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/`."
+      ],
+      "en": [
+        "Start with `errors = {}` and only add a key when you find a problem — a valid form then naturally returns `{}`.",
+        "`trim()` the email first, and use `if / else if` so each field gets at most one message.",
+        "A simple regex is enough for email: `/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "فصل الـ validation في pure function برّه الكومبوننت بيخليها سهلة في الـ test وتقدر تستخدمها في الـ client والـ server الاتنين.",
+        "الكومبوننت بيعمل `const errors = validateSignup(values)` وبيعطّل زرار الـ submit لو `Object.keys(errors).length > 0` — من غير ما تخزن الأخطاء في state منفصل (derived state).",
+        "الغلطة الشائعة: ترجّع رسالتين لنفس الـ field، أو تنسى الـ trim فـ `' a@b.co '` يتقال عليه invalid.",
+        "**سؤال متابعة:** إزاي تعرض الخطأ بس بعد ما المستخدم يسيب الـ field (`touched` / `onBlur`)؟",
+        "**سؤال متابعة:** controlled ولا uncontrolled inputs؟ وإمتى تستخدم مكتبة زي React Hook Form أو Zod؟"
+      ],
+      "en": [
+        "Keeping validation as a pure function outside the component makes it trivial to test and reusable on client and server.",
+        "The component does `const errors = validateSignup(values)` and disables submit when `Object.keys(errors).length > 0` — no separate errors state needed (derived state).",
+        "Common mistakes: returning two messages for one field, or forgetting to trim so `' a@b.co '` is flagged invalid.",
+        "**Follow-up:** how would you show an error only after the user leaves the field (`touched` / `onBlur`)?",
+        "**Follow-up:** controlled vs uncontrolled inputs, and when would you use React Hook Form or Zod?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لطول النصوص",
+      "en": "Time O(n) in the input lengths"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "react-ch04",
+    "track": "react",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "State",
+      "en": "State"
+    },
+    "title": {
+      "ar": "تحديث nested state من غير mutation",
+      "en": "Immutable nested update (setIn)"
+    },
+    "prompt": {
+      "ar": [
+        "في state متداخل زي `{ user: { address: { city } } }` تحديث حاجة جوه بالـ spread بيبقى مرهق. اكتب helper اسمه `setIn(obj, path, value)` يرجّع نسخة جديدة فيها القيمة الجديدة في المسار `path` (array من المفاتيح).",
+        "الشروط:",
+        "- ممنوع تعدّل `obj` الأصلي",
+        "- اعمل نسخ بس على طول المسار؛ أي فرع تاني يفضل **نفس الـ reference** (structural sharing — ده اللي بيخلي `React.memo` يشتغل)",
+        "- لو حاجة في الـ array: انسخها كـ array (`slice`) مش object",
+        "- لو حاجة في النص مش موجودة اعملها: object، أو array لو المفتاح اللي بعدها رقم",
+        "- لو القيمة الجديدة `Object.is` القديمة رجّع `obj` نفسه من غير نسخ",
+        "- لو `path` فاضي رجّع `value`",
+        "- `setIn({ a: { b: 1 } }, ['a', 'b'], 2)` → `{ a: { b: 2 } }`",
+        "- `setIn({}, ['tags', 0], 'x')` → `{ tags: ['x'] }`"
+      ],
+      "en": [
+        "Updating deeply nested state like `{ user: { address: { city } } }` with spreads gets painful. Write a helper `setIn(obj, path, value)` that returns a new object with `value` placed at `path` (an array of keys).",
+        "Rules:",
+        "- never mutate `obj`",
+        "- copy only along the path; every other branch keeps **the same reference** (structural sharing — what makes `React.memo` effective)",
+        "- copy arrays as arrays (`slice`), not as objects",
+        "- create missing containers: an object, or an array if the next key is a number",
+        "- if the new value is `Object.is`-equal to the current one, return `obj` itself (no copy)",
+        "- if `path` is empty, return `value`",
+        "- `setIn({ a: { b: 1 } }, ['a', 'b'], 2)` → `{ a: { b: 2 } }`",
+        "- `setIn({}, ['tags', 0], 'x')` → `{ tags: ['x'] }`"
+      ]
+    },
+    "starter": "function setIn(obj, path, value) {\n  // TODO: copy along the path, share everything else\n  return obj;\n}\n",
+    "solution": "function setIn(obj, path, value) {\n  if (path.length === 0) return value;\n  const [key, ...rest] = path;\n  const current = obj[key];\n  const next = rest.length === 0\n    ? value\n    : setIn(current ?? (typeof rest[0] === 'number' ? [] : {}), rest, value);\n  if (Object.is(current, next)) return obj; // nothing changed: keep the reference\n  const copy = Array.isArray(obj) ? obj.slice() : { ...obj };\n  copy[key] = next;\n  return copy;\n}\n",
+    "tests": [
+      {
+        "name": "sets a nested value",
+        "code": "expect(setIn({ a: { b: 1 } }, ['a', 'b'], 2)).toEqual({ a: { b: 2 } });"
+      },
+      {
+        "name": "does not mutate the original",
+        "code": "const state = Object.freeze({ a: Object.freeze({ b: 1 }) });\nconst next = setIn(state, ['a', 'b'], 2);\nexpect(state.a.b).toBe(1);\nexpect(next).not.toBe(state);\nexpect(next.a).not.toBe(state.a);"
+      },
+      {
+        "name": "untouched branches keep their reference",
+        "code": "const state = { user: { name: 'A', address: { city: 'Cairo' } }, settings: { dark: true } };\nconst next = setIn(state, ['user', 'address', 'city'], 'Giza');\nexpect(next.user.address.city).toBe('Giza');\nexpect(next.settings).toBe(state.settings);\nexpect(next.user).not.toBe(state.user);"
+      },
+      {
+        "name": "arrays stay arrays",
+        "code": "const a0 = { done: false };\nconst state = { list: [a0, { done: false }] };\nconst next = setIn(state, ['list', 1, 'done'], true);\nexpect(Array.isArray(next.list)).toBe(true);\nexpect(next.list[0]).toBe(a0);\nexpect(next.list[1].done).toBe(true);\nexpect(state.list[1].done).toBe(false);"
+      },
+      {
+        "name": "creates missing objects / arrays",
+        "code": "expect(setIn({}, ['user', 'tags', 0], 'x')).toEqual({ user: { tags: ['x'] } });\nexpect(Array.isArray(setIn({}, ['tags', 0], 'x').tags)).toBe(true);"
+      },
+      {
+        "name": "same value → same reference",
+        "code": "const state = { a: { b: 1 }, c: 2 };\nexpect(setIn(state, ['a', 'b'], 1)).toBe(state);"
+      },
+      {
+        "name": "empty path returns value",
+        "code": "expect(setIn({ a: 1 }, [], 5)).toBe(5);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فكّر فيها recursion: خد أول مفتاح، وحدّث الباقي جوه الابن.",
+        "بعد ما الابن يرجع، انسخ المستوى الحالي بس (`{ ...obj }` أو `obj.slice()`) وحط الابن الجديد مكانه.",
+        "لو الابن اللي رجع هو هو القديم (`Object.is`) رجّع `obj` زي ما هو. ولو الابن مش موجود ابدأ بـ `[]` لو المفتاح الجاي رقم و `{}` غير كده."
+      ],
+      "en": [
+        "Think recursively: take the first key, update the rest inside that child.",
+        "After the child comes back, copy only the current level (`{ ...obj }` or `obj.slice()`) and put the new child in place.",
+        "If the returned child is `Object.is` the old one, return `obj` unchanged. If the child is missing, start from `[]` when the next key is a number, else `{}`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الفكرة اسمها **structural sharing**: بتنسخ بس الـ objects اللي على المسار، وكل الباقي مشترك. ده رخيص (O(depth)) وبيخلي أي كومبوننت بياخد فرع متغيرش يعمل bail-out بالـ memo.",
+        "الحل الغلط الشائع: `JSON.parse(JSON.stringify(state))` — بيكسر كل الـ references (كل حاجة تعمل re-render)، وبيضيّع `Date` و `undefined` و functions.",
+        "الغلطة التانية: نسخ array بـ `{ ...arr }` فيتحول لـ object بمفاتيح '0','1'.",
+        "**سؤال متابعة:** Immer بيعمل نفس الكلام إزاي؟ (Proxy بيسجّل التعديلات على draft ويطلع نسخة بنفس الـ structural sharing)."
+      ],
+      "en": [
+        "This is **structural sharing**: copy only the objects on the path and share the rest. It's cheap (O(depth)) and lets every component receiving an unchanged branch bail out via memo.",
+        "The common wrong answer is `JSON.parse(JSON.stringify(state))` — it breaks every reference (everything re-renders) and drops `Date`, `undefined` and functions.",
+        "Another bug: copying an array with `{ ...arr }`, turning it into an object with keys '0', '1'.",
+        "**Follow-up:** how does Immer do the same thing? (a Proxy records writes on a draft and produces a copy with the same structural sharing)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(d × w) حيث d عمق المسار و w حجم كل مستوى منسوخ",
+      "en": "Time O(d × w): path depth times the size of each copied level"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "react-ch05",
+    "track": "react",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "State",
+      "en": "State"
+    },
+    "title": {
+      "ar": "اعمل createStore زي Redux",
+      "en": "Build a Redux-like createStore"
+    },
+    "prompt": {
+      "ar": [
+        "سؤال كلاسيكي: اكتب `createStore(reducer, preloadedState)` اللي بيرجّع `{ getState, dispatch, subscribe }` — ده قلب Redux، و `useSelector` بيتعمله subscribe عليه.",
+        "- عند الإنشاء اعمل `dispatch({ type: '@@INIT' })` عشان الـ reducer يحط الـ default state لو `preloadedState` مش موجود",
+        "- `dispatch(action)`: لو مفيش `type` string ارمي `Error('Actions must have a type')`. شغّل الـ reducer، خزّن النتيجة، نادي كل الـ listeners، ورجّع الـ action",
+        "- لو الـ reducer نفسه عمل dispatch ارمي `Error('Reducers may not dispatch actions')`",
+        "- `subscribe(listener)` بيرجّع `unsubscribe`، ولو اتنادت مرتين متعملش مشاكل",
+        "- **snapshot**: لو listener عمل subscribe أو unsubscribe وهو شغال، التغيير ده يأثر من الـ dispatch الجاي بس (اللي اتشال يتنادى المرة دي، واللي اتضاف مايتناداش المرة دي)"
+      ],
+      "en": [
+        "A classic: write `createStore(reducer, preloadedState)` returning `{ getState, dispatch, subscribe }` — the core of Redux that `useSelector` subscribes to.",
+        "- on creation, `dispatch({ type: '@@INIT' })` so the reducer can supply its default state when `preloadedState` is undefined",
+        "- `dispatch(action)`: if there is no string `type`, throw `Error('Actions must have a type')`. Run the reducer, store the result, call every listener, return the action",
+        "- if the reducer itself dispatches, throw `Error('Reducers may not dispatch actions')`",
+        "- `subscribe(listener)` returns `unsubscribe`; calling it twice must be harmless",
+        "- **snapshot**: subscribing/unsubscribing from inside a listener takes effect on the next dispatch (a just-removed listener is still called this time, a just-added one is not)"
+      ]
+    },
+    "starter": "function createStore(reducer, preloadedState) {\n  // TODO: keep state and listeners in a closure\n  return {\n    getState() {},\n    dispatch(action) {},\n    subscribe(listener) { return () => {}; },\n  };\n}\n",
+    "solution": "function createStore(reducer, preloadedState) {\n  let state = preloadedState;\n  let listeners = [];\n  let isDispatching = false;\n\n  function getState() {\n    return state;\n  }\n\n  function subscribe(listener) {\n    let subscribed = true;\n    listeners = [...listeners, listener]; // new array: running dispatch keeps its snapshot\n    return function unsubscribe() {\n      if (!subscribed) return;\n      subscribed = false;\n      listeners = listeners.filter((l) => l !== listener);\n    };\n  }\n\n  function dispatch(action) {\n    if (!action || typeof action.type !== 'string') throw new Error('Actions must have a type');\n    if (isDispatching) throw new Error('Reducers may not dispatch actions');\n    try {\n      isDispatching = true;\n      state = reducer(state, action);\n    } finally {\n      isDispatching = false;\n    }\n    const snapshot = listeners;\n    snapshot.forEach((listener) => listener());\n    return action;\n  }\n\n  dispatch({ type: '@@INIT' });\n  return { getState, dispatch, subscribe };\n}\n",
+    "tests": [
+      {
+        "name": "initial state from reducer default",
+        "code": "function counter(state = { count: 0 }, action) {\n  if (action.type === 'inc') return { count: state.count + 1 };\n  return state;\n}\n\nexpect(createStore(counter).getState()).toEqual({ count: 0 });\nexpect(createStore(counter, { count: 5 }).getState()).toEqual({ count: 5 });"
+      },
+      {
+        "name": "dispatch updates state and returns the action",
+        "code": "function counter(state = { count: 0 }, action) {\n  if (action.type === 'inc') return { count: state.count + 1 };\n  return state;\n}\n\nconst store = createStore(counter);\nconst action = { type: 'inc' };\nexpect(store.dispatch(action)).toBe(action);\nstore.dispatch({ type: 'inc' });\nexpect(store.getState().count).toBe(2);"
+      },
+      {
+        "name": "listeners called after each dispatch",
+        "code": "function counter(state = { count: 0 }, action) {\n  if (action.type === 'inc') return { count: state.count + 1 };\n  return state;\n}\n\nconst store = createStore(counter);\nconst seen = [];\nstore.subscribe(() => seen.push(store.getState().count));\nstore.dispatch({ type: 'inc' });\nstore.dispatch({ type: 'inc' });\nexpect(seen).toEqual([1, 2]);"
+      },
+      {
+        "name": "unsubscribe stops notifications (twice is safe)",
+        "code": "function counter(state = { count: 0 }, action) {\n  if (action.type === 'inc') return { count: state.count + 1 };\n  return state;\n}\n\nconst store = createStore(counter);\nlet calls = 0;\nconst un = store.subscribe(() => calls++);\nconst other = store.subscribe(() => {});\nstore.dispatch({ type: 'inc' });\nun(); un();\nstore.dispatch({ type: 'inc' });\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "snapshot: unsubscribe during dispatch",
+        "code": "function counter(state = { count: 0 }, action) {\n  if (action.type === 'inc') return { count: state.count + 1 };\n  return state;\n}\n\nconst store = createStore(counter);\nconst log = [];\nlet unB;\nstore.subscribe(() => { log.push('a'); unB(); });\nunB = store.subscribe(() => log.push('b'));\nstore.dispatch({ type: 'inc' });\nstore.dispatch({ type: 'inc' });\nexpect(log).toEqual(['a', 'b', 'a']);"
+      },
+      {
+        "name": "snapshot: subscribe during dispatch",
+        "code": "function counter(state = { count: 0 }, action) {\n  if (action.type === 'inc') return { count: state.count + 1 };\n  return state;\n}\n\nconst store = createStore(counter);\nconst log = [];\nlet added = false;\nstore.subscribe(() => {\n  log.push('a');\n  if (!added) { added = true; store.subscribe(() => log.push('late')); }\n});\nstore.dispatch({ type: 'inc' });\nexpect(log).toEqual(['a']);\nstore.dispatch({ type: 'inc' });\nexpect(log).toEqual(['a', 'a', 'late']);"
+      },
+      {
+        "name": "invalid action and dispatch inside reducer throw",
+        "code": "function counter(state = { count: 0 }, action) {\n  if (action.type === 'inc') return { count: state.count + 1 };\n  return state;\n}\n\nconst store = createStore(counter);\nexpect(() => store.dispatch({})).toThrow('Actions must have a type');\nlet s2;\ns2 = createStore((state = 0, action) => {\n  if (action.type === 'bad') s2.dispatch({ type: 'inc' });\n  return state;\n});\nexpect(() => s2.dispatch({ type: 'bad' })).toThrow('Reducers may not dispatch actions');\nexpect(s2.getState()).toBe(0);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "كل حاجة تتخزن في closure: `state` و `listeners` و flag اسمه `isDispatching`.",
+        "عشان الـ snapshot يشتغل ببساطة، متعدلش الـ array بتاع الـ listeners in-place — اعمل array جديد في كل subscribe/unsubscribe، والـ dispatch يلف على النسخة اللي مسكها.",
+        "في `dispatch`: validate → `isDispatching = true` جوه `try/finally` → `state = reducer(state, action)` → خد `const snapshot = listeners` ونادي عليهم → `return action`. ومتنساش `@@INIT` في الآخر."
+      ],
+      "en": [
+        "Everything lives in a closure: `state`, `listeners`, and an `isDispatching` flag.",
+        "For an easy snapshot, never mutate the listeners array in place — build a new array on every subscribe/unsubscribe, and let dispatch iterate the array it grabbed.",
+        "In `dispatch`: validate → set `isDispatching` inside `try/finally` → `state = reducer(state, action)` → `const snapshot = listeners`, call them → `return action`. Don't forget `@@INIT` at the end."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ store مجرد closure: الـ state مقفول جواه ومحدش يقدر يغيره غير عن طريق `dispatch` → reducer. ده اللي بيخلي التغييرات predictable وسهلة في الـ debugging.",
+        "الـ snapshot مهم عشان لو listener شال نفسه أو غيره أثناء اللفة، الـ `forEach` على array بيتعدّل ممكن يفوّت listener. Redux الحقيقي بيعمل `nextListeners` / `currentListeners` لنفس السبب.",
+        "منع الـ dispatch جوه الـ reducer بيحافظ على إن الـ reducer pure — side effects مكانها middleware (thunk / saga).",
+        "**سؤال متابعة:** `useSelector` بيعمل re-render إمتى؟ (بيعمل subscribe ويقارن نتيجة الـ selector بـ `===` بعد كل dispatch، ودلوقتي مبني على `useSyncExternalStore`).",
+        "**سؤال متابعة:** إزاي تضيف middleware زي `applyMiddleware` (بتلف `dispatch`)؟"
+      ],
+      "en": [
+        "The store is just a closure: state is private and can only change through `dispatch` → reducer, which makes updates predictable and debuggable.",
+        "The snapshot matters because if a listener removes itself or another during iteration, a `forEach` over a mutating array can skip one. Real Redux keeps `currentListeners` / `nextListeners` for exactly this reason.",
+        "Forbidding dispatch inside a reducer keeps reducers pure — side effects belong in middleware (thunks, sagas).",
+        "**Follow-up:** when does `useSelector` re-render? (it subscribes and compares the selector result with `===` after every dispatch; it's built on `useSyncExternalStore`).",
+        "**Follow-up:** how would you add middleware like `applyMiddleware` (wrapping `dispatch`)?"
+      ]
+    },
+    "complexity": {
+      "ar": "dispatch بياخد O(L) (L = عدد الـ listeners)، و subscribe بياخد O(L)",
+      "en": "dispatch O(L) for L listeners; subscribe/unsubscribe O(L)"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "react-ch06",
+    "track": "react",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Hooks",
+      "en": "Hooks"
+    },
+    "title": {
+      "ar": "اعمل useState بنفسك (قواعد الـ hooks)",
+      "en": "Build a mini useState (rules of hooks)"
+    },
+    "prompt": {
+      "ar": [
+        "React بيعرف كل `useState` بترتيب النداء مش باسمه. هنعمل نموذج صغير يوضح ده. اكتب `createRenderer(Component)` اللي بيرجّع object فيه:",
+        "- `render()`: يشغّل `Component({ useState })`، يخزّن اللي رجع في `output`، يزوّد `renderCount`، ويرجّع الـ output",
+        "- `output` و `renderCount` (يبدأ من 0)",
+        "`useState(initial)`:",
+        "- أول render بس: القيمة المبدئية هي `initial`، ولو function نادي عليها مرة واحدة (lazy initializer)",
+        "- بيرجّع `[value, setState]`، و `setState` لازم يبقى **نفس الـ function** في كل render",
+        "- `setState(next)` يقبل قيمة أو updater `prev => next` (بياخد آخر قيمة)، ولو القيمة الجديدة `Object.is` القديمة **ميعملش render**، غير كده يعمل `render()` على طول (sync)",
+        "- لو render استخدم عدد hooks مختلف عن أول render ارمي Error رسالته فيها كلمة `hooks` (ده اللي بيحصل لو حطيت hook جوه `if`)"
+      ],
+      "en": [
+        "React identifies each `useState` by call order, not by name. Let's build a tiny model of that. Write `createRenderer(Component)` returning an object with:",
+        "- `render()`: runs `Component({ useState })`, stores the result in `output`, increments `renderCount`, returns the output",
+        "- `output` and `renderCount` (starts at 0)",
+        "`useState(initial)`:",
+        "- on the first render only, the value is `initial`; if it's a function, call it once (lazy initializer)",
+        "- returns `[value, setState]`; `setState` must be **the same function** on every render",
+        "- `setState(next)` accepts a value or an updater `prev => next` (applied to the latest value). If the new value is `Object.is` the old one, **don't render**; otherwise call `render()` immediately (sync)",
+        "- if a render calls a different number of hooks than the first render, throw an Error whose message contains `hooks` (what happens when a hook sits inside an `if`)"
+      ]
+    },
+    "starter": "function createRenderer(Component) {\n  // TODO: keep hook state in an array indexed by call order\n  return {\n    output: undefined,\n    renderCount: 0,\n    render() {},\n  };\n}\n",
+    "solution": "function createRenderer(Component) {\n  const hooks = [];\n  let index = 0;\n  let mounted = false;\n  const renderer = { output: undefined, renderCount: 0, render };\n\n  function useState(initial) {\n    const i = index++;\n    if (i >= hooks.length) {\n      if (mounted) throw new Error('Rendered more hooks than during the previous render');\n      const hook = { value: typeof initial === 'function' ? initial() : initial };\n      hook.setState = (next) => {\n        const value = typeof next === 'function' ? next(hook.value) : next;\n        if (Object.is(value, hook.value)) return; // bail out\n        hook.value = value;\n        render();\n      };\n      hooks.push(hook);\n    }\n    return [hooks[i].value, hooks[i].setState];\n  }\n\n  function render() {\n    index = 0;\n    const output = Component({ useState });\n    if (mounted && index !== hooks.length) {\n      throw new Error('Rendered fewer hooks than expected');\n    }\n    mounted = true;\n    renderer.output = output;\n    renderer.renderCount++;\n    return output;\n  }\n\n  return renderer;\n}\n",
+    "tests": [
+      {
+        "name": "first render returns output",
+        "code": "const r = createRenderer(({ useState }) => { const [n] = useState(0); return 'n=' + n; });\nexpect(r.render()).toBe('n=0');\nexpect(r.output).toBe('n=0');\nexpect(r.renderCount).toBe(1);"
+      },
+      {
+        "name": "setState re-renders with new value",
+        "code": "let api;\nconst r = createRenderer(({ useState }) => { const [n, setN] = useState(0); api = { n, setN }; return 'n=' + n; });\nr.render();\napi.setN(5);\nexpect(r.output).toBe('n=5');\nexpect(r.renderCount).toBe(2);"
+      },
+      {
+        "name": "two states are independent (call order)",
+        "code": "let api;\nconst r = createRenderer(({ useState }) => {\n  const [name, setName] = useState('Ali');\n  const [age, setAge] = useState(20);\n  api = { setName, setAge };\n  return name + ':' + age;\n});\nr.render();\napi.setAge(21);\napi.setName('Mona');\nexpect(r.output).toBe('Mona:21');"
+      },
+      {
+        "name": "functional updater uses latest value",
+        "code": "let api;\nconst r = createRenderer(({ useState }) => { const [n, setN] = useState(0); api = { setN }; return n; });\nr.render();\nconst set = api.setN;\nset((c) => c + 1); set((c) => c + 1); set((c) => c + 1);\nexpect(r.output).toBe(3);"
+      },
+      {
+        "name": "lazy initializer runs once",
+        "code": "let calls = 0; let api;\nconst r = createRenderer(({ useState }) => { const [n, setN] = useState(() => { calls++; return 10; }); api = { setN }; return n; });\nr.render(); api.setN(11); r.render();\nexpect(calls).toBe(1);\nexpect(r.output).toBe(11);"
+      },
+      {
+        "name": "same value → no re-render, stable setter",
+        "code": "const setters = [];\nconst r = createRenderer(({ useState }) => { const [n, setN] = useState(1); setters.push(setN); return n; });\nr.render();\nsetters[0](1);\nexpect(r.renderCount).toBe(1);\nsetters[0](2);\nexpect(r.renderCount).toBe(2);\nexpect(setters[1]).toBe(setters[0]);"
+      },
+      {
+        "name": "hook inside a condition throws",
+        "code": "let api;\nconst r = createRenderer(({ useState }) => {\n  const [n, setN] = useState(0);\n  api = { setN };\n  if (n > 0) useState('extra');\n  return n;\n});\nr.render();\nexpect(() => api.setN(1)).toThrow('hooks');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن الـ hooks في array جوه الـ closure، وخلي فيه `index` بيرجع لـ 0 في أول كل render.",
+        "كل نداء لـ `useState` ياخد `index++`. لو الخانة دي فاضية يبقى أول render: اعمل `{ value, setState }` مرة واحدة واحفظه — كده الـ setter ثابت.",
+        "الـ setter: احسب القيمة (function ولا لأ) على `hook.value`، لو `Object.is` رجّع، غير كده خزّن ونادي `render()`. وفي آخر `render` قارن `index` بـ `hooks.length`."
+      ],
+      "en": [
+        "Store hooks in an array inside the closure, with an `index` reset to 0 at the start of every render.",
+        "Each `useState` call takes `index++`. If that slot is empty, it's the first render: create `{ value, setState }` once and keep it — that makes the setter stable.",
+        "Setter: compute the value (function or not) from `hook.value`; return if `Object.is`, else store and call `render()`. At the end of `render`, compare `index` with `hooks.length`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده بالظبط سبب **قواعد الـ hooks**: React مايعرفش أسماء الـ state، هو بيعرف بس \"الـ hook رقم 0، رقم 1...\". لو hook اتنادى جوه `if` الترتيب بيتلخبط وكل state ياخد قيمة غيره.",
+        "الـ functional updater بياخد آخر قيمة متخزنة، مش القيمة اللي اتمسكت في الـ render (stale closure). عشان كده `set(c => c + 1)` ثلاث مرات = 3.",
+        "الـ bail-out بـ `Object.is` هو اللي بيمنع render لما تعمل `setState` بنفس القيمة — وده سبب إن الـ mutation مابيعملش re-render.",
+        "React الحقيقي بيعمل batching ومش بيعمل render sync، والـ hooks متخزنة كـ linked list على الـ Fiber — بس الفكرة نفسها.",
+        "**سؤال متابعة:** ليه الـ hooks مينفعش تتنادى من function عادية برّه الكومبوننت؟ وإزاي `useEffect` بيتخزن بنفس الطريقة؟"
+      ],
+      "en": [
+        "This is why the **rules of hooks** exist: React doesn't know state names, only \"hook #0, hook #1…\". Call a hook inside an `if` and the order shifts, so state gets attached to the wrong hook.",
+        "The functional updater reads the latest stored value, not the one captured during render (stale closure) — so `set(c => c + 1)` three times gives 3.",
+        "The `Object.is` bail-out is what prevents a render when you set the same value — and why mutating state doesn't trigger a re-render.",
+        "Real React batches updates instead of rendering synchronously and stores hooks as a linked list on the Fiber — but the idea is the same.",
+        "**Follow-up:** why can't hooks be called from regular functions outside components? How would `useEffect` be stored in the same structure?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل نداء useState بـ O(1)",
+      "en": "O(1) per useState call"
+    },
+    "minutes": 30
+  },
+  {
+    "id": "react-ch07",
+    "track": "react",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Reducers",
+      "en": "Reducers"
+    },
+    "title": {
+      "ar": "الـ todo مش بيظهر بعد الإضافة",
+      "en": "New todo does not show up"
+    },
+    "prompt": {
+      "ar": [
+        "الـ reducer ده ورا `<TodoApp />` (`useReducer`). وفيه زرار Undo بيحتفظ بـ array من الـ states القديمة.",
+        "المشاكل اللي المستخدمين بيشتكوا منها:",
+        "- بعد ما تضيف todo الشاشة مابتتحدثش لحد ما يحصل أي render تاني",
+        "- بعد ما تعمل toggle لـ todo وتدوس Undo، الـ todo بيفضل متعلّم عليه — الـ snapshot القديم نفسه اتغير",
+        "صلّح الـ reducer. `visibleTodos` شغالة صح."
+      ],
+      "en": [
+        "This reducer powers `<TodoApp />` (`useReducer`). An Undo button keeps an array of previous states.",
+        "Users report:",
+        "- after adding a todo, the screen doesn't update until some other render happens",
+        "- after toggling a todo and pressing Undo, the todo stays checked — the old snapshot itself changed",
+        "Fix the reducer. `visibleTodos` is fine."
+      ]
+    },
+    "starter": "function todosReducer(state, action) {\n  switch (action.type) {\n    case 'add':\n      state.todos.push({ id: action.id, text: action.text, done: false });\n      return state;\n    case 'toggle':\n      return {\n        ...state,\n        todos: state.todos.map((t) => {\n          if (t.id === action.id) t.done = !t.done;\n          return t;\n        }),\n      };\n    case 'setFilter':\n      return { ...state, filter: action.filter };\n    default:\n      return state;\n  }\n}\n\nfunction visibleTodos(state) {\n  if (state.filter === 'active') return state.todos.filter((t) => !t.done);\n  if (state.filter === 'done') return state.todos.filter((t) => t.done);\n  return state.todos;\n}\n",
+    "solution": "function todosReducer(state, action) {\n  switch (action.type) {\n    case 'add':\n      // fixed: new array + new state object instead of push + same reference\n      return { ...state, todos: [...state.todos, { id: action.id, text: action.text, done: false }] };\n    case 'toggle':\n      return {\n        ...state,\n        // fixed: copy the toggled todo instead of mutating it\n        todos: state.todos.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t)),\n      };\n    case 'setFilter':\n      return { ...state, filter: action.filter };\n    default:\n      return state;\n  }\n}\n\nfunction visibleTodos(state) {\n  if (state.filter === 'active') return state.todos.filter((t) => !t.done);\n  if (state.filter === 'done') return state.todos.filter((t) => t.done);\n  return state.todos;\n}\n",
+    "tests": [
+      {
+        "name": "add returns a new state object",
+        "code": "const prev = { todos: [], filter: 'all' };\nconst next = todosReducer(prev, { type: 'add', id: 1, text: 'Buy milk' });\nexpect(next).not.toBe(prev);\nexpect(next.todos).toEqual([{ id: 1, text: 'Buy milk', done: false }]);"
+      },
+      {
+        "name": "add leaves previous snapshot unchanged",
+        "code": "const prev = { todos: [], filter: 'all' };\ntodosReducer(prev, { type: 'add', id: 1, text: 'Buy milk' });\nexpect(prev.todos).toHaveLength(0);"
+      },
+      {
+        "name": "toggle flips done",
+        "code": "const s = todosReducer({ todos: [{ id: 1, text: 'a', done: false }], filter: 'all' }, { type: 'toggle', id: 1 });\nexpect(s.todos[0].done).toBe(true);"
+      },
+      {
+        "name": "toggle keeps previous snapshot (undo works)",
+        "code": "const prev = { todos: [{ id: 1, text: 'a', done: false }], filter: 'all' };\nconst next = todosReducer(prev, { type: 'toggle', id: 1 });\nexpect(prev.todos[0].done).toBe(false);\nexpect(next.todos[0]).not.toBe(prev.todos[0]);"
+      },
+      {
+        "name": "toggle keeps other todos by reference",
+        "code": "const other = { id: 2, text: 'b', done: false };\nconst next = todosReducer({ todos: [{ id: 1, text: 'a', done: false }, other], filter: 'all' }, { type: 'toggle', id: 1 });\nexpect(next.todos[1]).toBe(other);"
+      },
+      {
+        "name": "filters still work",
+        "code": "let s = { todos: [], filter: 'all' };\ns = todosReducer(s, { type: 'add', id: 1, text: 'a' });\ns = todosReducer(s, { type: 'add', id: 2, text: 'b' });\ns = todosReducer(s, { type: 'toggle', id: 2 });\ns = todosReducer(s, { type: 'setFilter', filter: 'active' });\nexpect(visibleTodos(s).map((t) => t.id)).toEqual([1]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "React بيقارن الـ state القديم بالجديد بـ `Object.is`. إيه اللي بيرجع من `add`؟",
+        "في `toggle` الـ `{ ...state }` و `map` بيعملوا array جديد، بس الـ todo نفسه لسه نفس الـ object.",
+        "استخدم `[...state.todos, newTodo]` بدل `push`، و `{ ...t, done: !t.done }` بدل `t.done = ...`."
+      ],
+      "en": [
+        "React compares old and new state with `Object.is`. What does `add` return?",
+        "In `toggle`, `{ ...state }` and `map` create a new array, but the todo object inside is still the same one.",
+        "Use `[...state.todos, newTodo]` instead of `push`, and `{ ...t, done: !t.done }` instead of `t.done = ...`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**الباج الأول:** `push` + `return state` — نفس الـ reference، فـ React بيعمل bail-out ومابيعملش render.",
+        "**الباج التاني أخبث:** الـ state الجديد reference جديد فالـ render بيحصل، بس الـ todo القديم اتعدّل in-place، فالـ snapshot اللي في الـ undo history اتغيّر معاه. الـ spread سطحي — مش بيحميك من mutation جوه.",
+        "القاعدة: كل حاجة على مسار التغيير لازم تتنسخ، وكل حاجة تانية تفضل زي ما هي (عشان `React.memo` على الصفوف اللي متغيرتش).",
+        "**سؤال متابعة:** إزاي تمسك الغلطة دي بدري؟ (`Object.freeze` في الـ development، أو Redux Toolkit بيعمل check للـ mutation، أو Immer)."
+      ],
+      "en": [
+        "**Bug 1:** `push` + `return state` — same reference, so React bails out and never re-renders.",
+        "**Bug 2 is sneakier:** the new state is a new reference so a render happens, but the old todo is mutated in place, so the snapshot stored in the undo history changes too. A spread is shallow — it doesn't protect nested objects.",
+        "Rule: copy everything on the path of the change and keep everything else as-is (so `React.memo` rows that didn't change can skip rendering).",
+        "**Follow-up:** how do you catch this early? (`Object.freeze` in development, Redux Toolkit's mutation check, or Immer)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لكل action",
+      "en": "Time O(n) per action"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "react-ch08",
+    "track": "react",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Hooks",
+      "en": "Hooks"
+    },
+    "title": {
+      "ar": "العداد بيزيد واحد بس بدل تلاتة",
+      "en": "Counter goes up by 1 instead of 3"
+    },
+    "prompt": {
+      "ar": [
+        "ده نموذج صغير لـ React: `createBatchedState` بيمثّل `useState` مع batching — الـ updates بتتحط في queue وتتطبق لما تنادي `flush()` (زي آخر الـ event handler). الجزء ده **صح ماتغيروش**.",
+        "`makeHandlers(store)` بيمثّل الـ handlers اللي جوه الكومبوننت؛ بيتعمل مرة في كل render.",
+        "المشاكل:",
+        "- زرار \"+3\" (`incrementThree`) بيزوّد العداد 1 بس",
+        "- لما `addLater` تتنادى مرتين ورا بعض، تحديث واحد بس اللي بيفضل",
+        "- لو الـ handlers اتعملت قبل تحديث تاني، بتكتب فوق القيمة الجديدة بقيمة قديمة",
+        "صلّح `makeHandlers`."
+      ],
+      "en": [
+        "This is a tiny model of React: `createBatchedState` stands for `useState` with batching — updates are queued and applied on `flush()` (like the end of an event handler). That part is **correct, don't change it**.",
+        "`makeHandlers(store)` represents the handlers defined inside the component; it is created once per render.",
+        "Symptoms:",
+        "- the \"+3\" button (`incrementThree`) only adds 1",
+        "- calling `addLater` twice in a row keeps only one of the updates",
+        "- if the handlers were created before another update, they overwrite the newer value with an old one",
+        "Fix `makeHandlers`."
+      ]
+    },
+    "starter": "// Model of useState with batching: updates are queued and applied on flush().\nfunction createBatchedState(initial) {\n  let state = initial;\n  let queue = [];\n  return {\n    get value() { return state; },\n    setState(update) { queue.push(update); },\n    flush() {\n      for (const update of queue) state = typeof update === 'function' ? update(state) : update;\n      queue = [];\n    },\n  };\n}\n\n// Handlers created during a render\nfunction makeHandlers(store) {\n  const count = store.value; // value seen by this render\n  return {\n    incrementThree() {\n      store.setState(count + 1);\n      store.setState(count + 1);\n      store.setState(count + 1);\n    },\n    addLater(n) {\n      return Promise.resolve().then(() => store.setState(count + n));\n    },\n  };\n}\n",
+    "solution": "// Model of useState with batching: updates are queued and applied on flush().\nfunction createBatchedState(initial) {\n  let state = initial;\n  let queue = [];\n  return {\n    get value() { return state; },\n    setState(update) { queue.push(update); },\n    flush() {\n      for (const update of queue) state = typeof update === 'function' ? update(state) : update;\n      queue = [];\n    },\n  };\n}\n\n// Handlers created during a render\nfunction makeHandlers(store) {\n  return {\n    incrementThree() {\n      // fixed: functional updaters read the latest queued value, not the captured one\n      store.setState((c) => c + 1);\n      store.setState((c) => c + 1);\n      store.setState((c) => c + 1);\n    },\n    addLater(n) {\n      return Promise.resolve().then(() => store.setState((c) => c + n)); // fixed\n    },\n  };\n}\n",
+    "tests": [
+      {
+        "name": "+3 from 0 → 3",
+        "code": "const store = createBatchedState(0);\nmakeHandlers(store).incrementThree();\nstore.flush();\nexpect(store.value).toBe(3);"
+      },
+      {
+        "name": "+3 from 5 → 8",
+        "code": "const store = createBatchedState(5);\nmakeHandlers(store).incrementThree();\nstore.flush();\nexpect(store.value).toBe(8);"
+      },
+      {
+        "name": "two async addLater calls both apply",
+        "code": "const store = createBatchedState(0);\nconst h = makeHandlers(store);\nawait Promise.all([h.addLater(2), h.addLater(3)]);\nstore.flush();\nexpect(store.value).toBe(5);"
+      },
+      {
+        "name": "handlers from an old render do not overwrite newer state",
+        "code": "const store = createBatchedState(0);\nconst h = makeHandlers(store);\nstore.setState(100);\nstore.flush();\nh.incrementThree();\nstore.flush();\nexpect(store.value).toBe(103);"
+      },
+      {
+        "name": "mixing sync and async updates",
+        "code": "const store = createBatchedState(0);\nconst h = makeHandlers(store);\nh.incrementThree();\nawait h.addLater(10);\nstore.flush();\nexpect(store.value).toBe(13);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "`count` بيتقري مرة واحدة لما الـ handlers اتعملت. كل `setState` بيشوف نفس الرقم.",
+        "`setState(count + 1)` تلات مرات = تلات مرات \"خليه 1\". إيه اللي `createBatchedState` بيعمله لو الـ update function؟",
+        "استخدم الـ functional updater: `setState(c => c + 1)` — بيتطبق على آخر قيمة في الـ queue."
+      ],
+      "en": [
+        "`count` is read once, when the handlers are created. Every `setState` sees the same number.",
+        "`setState(count + 1)` three times means \"set it to 1\" three times. What does `createBatchedState` do when the update is a function?",
+        "Use the functional updater: `setState(c => c + 1)` — it's applied to the latest queued value."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده الـ **stale closure** الكلاسيكي: الـ handler اتعمل في render معين وماسك `count` بتاع الـ render ده. React مابيغيرش المتغير ده — بيعمل render جديد فيه `count` جديد.",
+        "مع الـ batching، التلات updates بيتطبقوا مع بعض: `0+1`, `0+1`, `0+1` → 1. الـ updater function بيتسلسل: `0→1→2→3`.",
+        "نفس المشكلة بتظهر في `setTimeout` و `setInterval` و الـ Promises جوه `useEffect` — الـ callback بيشوف القيمة القديمة.",
+        "**سؤال متابعة:** حل تاني غير الـ updater؟ (`useRef` بتحدثه كل render، أو تحط القيمة في dependency array للـ effect).",
+        "**سؤال متابعة:** إيه اللي اتغير في React 18 بخصوص الـ automatic batching جوه الـ Promises و timeouts؟"
+      ],
+      "en": [
+        "This is the classic **stale closure**: each handler was created during one render and holds that render's `count`. React doesn't mutate that variable — it renders again with a new `count`.",
+        "With batching all three updates apply together: `0+1`, `0+1`, `0+1` → 1. Updater functions chain: `0→1→2→3`.",
+        "The same bug shows up in `setTimeout`, `setInterval` and Promises inside `useEffect` — the callback sees an old value.",
+        "**Follow-up:** another fix besides the updater? (a `useRef` updated every render, or adding the value to an effect's dependency array).",
+        "**Follow-up:** what changed in React 18 regarding automatic batching inside Promises and timeouts?"
+      ]
+    },
+    "complexity": {
+      "ar": "O(1) لكل تحديث",
+      "en": "O(1) per update"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "react-ch09",
+    "track": "react",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Performance",
+      "en": "Performance"
+    },
+    "title": {
+      "ar": "الترتيب مش بيتغير لما تغير الـ sort",
+      "en": "Sort dropdown does nothing"
+    },
+    "prompt": {
+      "ar": [
+        "`createMemoCache()` بيمثّل `useMemo` لمكان نداء واحد: بيرجع القيمة المتخزنة لو كل الـ deps `Object.is` القديمة. ده **صح**.",
+        "`renderProductList(useMemo, props)` هو جسم كومبوننت `<ProductList products query sortBy />`: بيفلتر بالاسم وبيرتب بـ `sortBy` (`'name'` أو `'price'`) وبيرجع أسماء المنتجات.",
+        "المشكلة: لما المستخدم يكتب في البحث كل حاجة تمام، لكن لما يغير الـ sort من الـ dropdown القائمة مابتتغيرش — لحد ما يكتب حرف جديد في البحث.",
+        "صلّح الباج من غير ما تبوّظ الـ memoization (لو الـ props هي هي، الحسبة متتعملش تاني)."
+      ],
+      "en": [
+        "`createMemoCache()` models `useMemo` for one call site: it returns the cached value if every dep is `Object.is` the previous one. This part is **correct**.",
+        "`renderProductList(useMemo, props)` is the body of `<ProductList products query sortBy />`: it filters by name, sorts by `sortBy` (`'name'` or `'price'`) and returns product names.",
+        "Bug: typing in the search box works, but changing the sort dropdown does nothing — until the user types another character.",
+        "Fix it without breaking memoization (same props must not recompute)."
+      ]
+    },
+    "starter": "// Models useMemo for a single call site\nfunction createMemoCache() {\n  let prevDeps;\n  let prevValue;\n  return function useMemo(factory, deps) {\n    if (prevDeps && deps.length === prevDeps.length && deps.every((d, i) => Object.is(d, prevDeps[i]))) {\n      return prevValue;\n    }\n    prevDeps = deps;\n    prevValue = factory();\n    return prevValue;\n  };\n}\n\n// Body of <ProductList products query sortBy />\nfunction renderProductList(useMemo, { products, query, sortBy }) {\n  const visible = useMemo(() => {\n    const q = query.toLowerCase();\n    return products\n      .filter((p) => p.name.toLowerCase().includes(q))\n      .sort((a, b) => (a[sortBy] < b[sortBy] ? -1 : a[sortBy] > b[sortBy] ? 1 : 0));\n  }, [products, query]);\n  return visible.map((p) => p.name);\n}\n",
+    "solution": "// Models useMemo for a single call site\nfunction createMemoCache() {\n  let prevDeps;\n  let prevValue;\n  return function useMemo(factory, deps) {\n    if (prevDeps && deps.length === prevDeps.length && deps.every((d, i) => Object.is(d, prevDeps[i]))) {\n      return prevValue;\n    }\n    prevDeps = deps;\n    prevValue = factory();\n    return prevValue;\n  };\n}\n\n// Body of <ProductList products query sortBy />\nfunction renderProductList(useMemo, { products, query, sortBy }) {\n  const visible = useMemo(() => {\n    const q = query.toLowerCase();\n    return products\n      .filter((p) => p.name.toLowerCase().includes(q))\n      .sort((a, b) => (a[sortBy] < b[sortBy] ? -1 : a[sortBy] > b[sortBy] ? 1 : 0));\n  }, [products, query, sortBy]); // fixed: sortBy is used inside, so it must be a dependency\n  return visible.map((p) => p.name);\n}\n",
+    "tests": [
+      {
+        "name": "filters by query",
+        "code": "const products = [\n  { name: 'Mouse', price: 30 },\n  { name: 'Keyboard', price: 50 },\n  { name: 'Monitor', price: 200 },\n  { name: 'Cable', price: 5 },\n];\n\nconst useMemo = createMemoCache();\nexpect(renderProductList(useMemo, { products, query: 'mo', sortBy: 'name' })).toEqual(['Monitor', 'Mouse']);"
+      },
+      {
+        "name": "sorts by price",
+        "code": "const products = [\n  { name: 'Mouse', price: 30 },\n  { name: 'Keyboard', price: 50 },\n  { name: 'Monitor', price: 200 },\n  { name: 'Cable', price: 5 },\n];\n\nconst useMemo = createMemoCache();\nexpect(renderProductList(useMemo, { products, query: '', sortBy: 'price' })).toEqual(['Cable', 'Mouse', 'Keyboard', 'Monitor']);"
+      },
+      {
+        "name": "changing sortBy re-sorts",
+        "code": "const products = [\n  { name: 'Mouse', price: 30 },\n  { name: 'Keyboard', price: 50 },\n  { name: 'Monitor', price: 200 },\n  { name: 'Cable', price: 5 },\n];\n\nconst useMemo = createMemoCache();\nrenderProductList(useMemo, { products, query: '', sortBy: 'name' });\nexpect(renderProductList(useMemo, { products, query: '', sortBy: 'price' })).toEqual(['Cable', 'Mouse', 'Keyboard', 'Monitor']);"
+      },
+      {
+        "name": "same props → no recompute",
+        "code": "const products = [\n  { name: 'Mouse', price: 30 },\n  { name: 'Keyboard', price: 50 },\n  { name: 'Monitor', price: 200 },\n  { name: 'Cable', price: 5 },\n];\n\nconst memo = createMemoCache();\nlet calls = 0;\nconst useMemo = (f, d) => memo(() => { calls++; return f(); }, d);\nrenderProductList(useMemo, { products, query: 'o', sortBy: 'price' });\nrenderProductList(useMemo, { products, query: 'o', sortBy: 'price' });\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "new products array recomputes",
+        "code": "const products = [\n  { name: 'Mouse', price: 30 },\n  { name: 'Keyboard', price: 50 },\n  { name: 'Monitor', price: 200 },\n  { name: 'Cable', price: 5 },\n];\n\nconst useMemo = createMemoCache();\nrenderProductList(useMemo, { products, query: '', sortBy: 'name' });\nconst more = [...products, { name: 'Adapter', price: 9 }];\nexpect(renderProductList(useMemo, { products: more, query: '', sortBy: 'name' })[0]).toBe('Adapter');"
+      },
+      {
+        "name": "does not mutate products prop",
+        "code": "const products = [\n  { name: 'Mouse', price: 30 },\n  { name: 'Keyboard', price: 50 },\n  { name: 'Monitor', price: 200 },\n  { name: 'Cable', price: 5 },\n];\n\nconst useMemo = createMemoCache();\nrenderProductList(useMemo, { products, query: '', sortBy: 'price' });\nexpect(products.map((p) => p.name)).toEqual(['Mouse', 'Keyboard', 'Monitor', 'Cable']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ cache بيتعمل invalidate بس لما واحدة من الـ deps تتغير. إيه المتغيرات اللي الـ factory بيستخدمها؟",
+        "قارن المتغيرات اللي جوه الـ callback بالـ dependency array.",
+        "`sortBy` مستخدم جوه بس مش موجود في `[products, query]`."
+      ],
+      "en": [
+        "The cache only invalidates when one of the deps changes. Which variables does the factory read?",
+        "Compare the variables used inside the callback with the dependency array.",
+        "`sortBy` is used inside but missing from `[products, query]`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "قاعدة `useMemo` / `useCallback` / `useEffect`: **أي قيمة من الـ render بتستخدمها جوه لازم تبقى في الـ deps**. غير كده الـ callback بيفضل شايف قيمة قديمة (stale) لحد ما dep تانية تتغير بالصدفة.",
+        "ده اللي قاعدة ESLint `react-hooks/exhaustive-deps` بتمسكه — ماتعملش لها disable عشان \"توقف الـ loop\"، دور على السبب.",
+        "خلي بالك إن الـ `sort` بيعدّل الـ array — هنا آمن لأن `filter` رجّع array جديد. لو شلت الـ filter لازم `[...products].sort(...)` أو `toSorted`.",
+        "**سؤال متابعة:** إمتى `useMemo` مايستاهلش؟ (حسبة رخيصة؛ الـ memo نفسه ليه تكلفة. والـ React Compiler بيعمل ده أوتوماتيك)."
+      ],
+      "en": [
+        "Rule for `useMemo` / `useCallback` / `useEffect`: **every render value read inside must be in the deps**. Otherwise the callback keeps a stale value until some other dep happens to change.",
+        "This is what the ESLint rule `react-hooks/exhaustive-deps` catches — don't disable it to \"stop a loop\"; find the cause.",
+        "Note `sort` mutates — it's safe here because `filter` returned a new array. Without the filter you'd need `[...products].sort(...)` or `toSorted`.",
+        "**Follow-up:** when is `useMemo` not worth it? (cheap computations; memo itself has a cost. The React Compiler can memoize automatically)."
+      ]
+    },
+    "complexity": {
+      "ar": "الحسبة O(n log n) وتتعمل بس لما الـ deps تتغير",
+      "en": "O(n log n), only when deps change"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "react-ch10",
+    "track": "react",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Rendering",
+      "en": "Rendering"
+    },
+    "title": {
+      "ar": "النص بيتنقل لصف غلط بعد الحذف",
+      "en": "Typed text jumps to the wrong row after delete"
+    },
+    "prompt": {
+      "ar": [
+        "ده نموذج مبسط لطريقة React في الـ reconciliation للقوايم: `reconcile` بيدور على الـ instance القديم بنفس الـ `key` ويحتفظ بالـ local state بتاعه (النص اللي المستخدم بيكتبه في الـ input، في `state.draft`)؛ لو مالقاش بيعمل mount جديد. الـ reconciler **صح**.",
+        "كل todo ليه `id` ثابت ومميز. `rowKey` هو اللي `<TodoList>` بيبعته كـ `key` لكل `<TodoRow>`.",
+        "المشكلة: المستخدم بيكتب في صف \"b\"، وبعدين يمسح أول todo — النص اللي كتبه يتنقل لصف \"c\". ولما todo جديد يتضاف فوق، بياخد النص بتاع اللي كان أول.",
+        "صلّح الباج."
+      ],
+      "en": [
+        "This is a simplified model of how React reconciles lists: `reconcile` looks up the previous instance with the same `key` and keeps its local state (what the user typed in the row's input, `state.draft`); otherwise it mounts a new one. The reconciler is **correct**.",
+        "Every todo has a stable, unique `id`. `rowKey` is what `<TodoList>` passes as `key` to each `<TodoRow>`.",
+        "Bug: the user types into row \"b\", then deletes the first todo — the typed text moves to row \"c\". When a new todo is added at the top, it inherits the first row's text.",
+        "Fix it."
+      ]
+    },
+    "starter": "// Simplified list reconciliation: an instance keeps its local state while its key survives.\nfunction reconcile(prevInstances, nextItems, getKey) {\n  const byKey = new Map(prevInstances.map((inst) => [inst.key, inst]));\n  return nextItems.map((item, index) => {\n    const key = getKey(item, index);\n    const existing = byKey.get(key);\n    if (existing) return { key, item, state: existing.state }; // update: keep local state\n    return { key, item, state: { draft: item.text } };         // mount: fresh local state\n  });\n}\n\n// <TodoList> uses this as the key of each <TodoRow>\nfunction rowKey(todo, index) {\n  return index;\n}\n\nfunction renderTodoList(prevInstances, todos) {\n  return reconcile(prevInstances, todos, rowKey);\n}\n",
+    "solution": "// Simplified list reconciliation: an instance keeps its local state while its key survives.\nfunction reconcile(prevInstances, nextItems, getKey) {\n  const byKey = new Map(prevInstances.map((inst) => [inst.key, inst]));\n  return nextItems.map((item, index) => {\n    const key = getKey(item, index);\n    const existing = byKey.get(key);\n    if (existing) return { key, item, state: existing.state }; // update: keep local state\n    return { key, item, state: { draft: item.text } };         // mount: fresh local state\n  });\n}\n\n// <TodoList> uses this as the key of each <TodoRow>\nfunction rowKey(todo, index) {\n  return todo.id; // fixed: a stable identity, not the position\n}\n\nfunction renderTodoList(prevInstances, todos) {\n  return reconcile(prevInstances, todos, rowKey);\n}\n",
+    "tests": [
+      {
+        "name": "first render mounts every row",
+        "code": "const a = { id: 'a', text: 'A' };\nconst b = { id: 'b', text: 'B' };\nconst c = { id: 'c', text: 'C' };\n\nconst rows = renderTodoList([], [a, b, c]);\nexpect(rows.map((r) => r.state.draft)).toEqual(['A', 'B', 'C']);"
+      },
+      {
+        "name": "deleting first row keeps typed text on its row",
+        "code": "const a = { id: 'a', text: 'A' };\nconst b = { id: 'b', text: 'B' };\nconst c = { id: 'c', text: 'C' };\n\nconst rows = renderTodoList([], [a, b, c]);\nrows[1].state = { draft: 'B edited' };\nconst next = renderTodoList(rows, [b, c]);\nexpect(next[0].item.id).toBe('b');\nexpect(next[0].state.draft).toBe('B edited');\nexpect(next[1].state.draft).toBe('C');"
+      },
+      {
+        "name": "prepending mounts fresh state for the new row",
+        "code": "const a = { id: 'a', text: 'A' };\nconst b = { id: 'b', text: 'B' };\nconst c = { id: 'c', text: 'C' };\n\nconst rows = renderTodoList([], [a, b]);\nrows[0].state = { draft: 'A edited' };\nconst z = { id: 'z', text: 'Z' };\nconst next = renderTodoList(rows, [z, a, b]);\nexpect(next[0].state.draft).toBe('Z');\nexpect(next[1].state.draft).toBe('A edited');"
+      },
+      {
+        "name": "reordering moves state with the item",
+        "code": "const a = { id: 'a', text: 'A' };\nconst b = { id: 'b', text: 'B' };\nconst c = { id: 'c', text: 'C' };\n\nconst rows = renderTodoList([], [a, b, c]);\nrows[2].state = { draft: 'C edited' };\nconst next = renderTodoList(rows, [c, a, b]);\nexpect(next[0].state.draft).toBe('C edited');\nexpect(next[1].state.draft).toBe('A');"
+      },
+      {
+        "name": "keys are unique and stable",
+        "code": "const a = { id: 'a', text: 'A' };\nconst b = { id: 'b', text: 'B' };\nconst c = { id: 'c', text: 'C' };\n\nconst r1 = renderTodoList([], [a, b, c]);\nconst r2 = renderTodoList(r1, [c, b]);\nexpect(r2.map((r) => r.key)).toEqual([r1[2].key, r1[1].key]);\nexpect(new Set(r1.map((r) => r.key)).size).toBe(3);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ `key` هو اللي React بيستخدمه عشان يعرف \"ده نفس الكومبوننت اللي كان قبل كده\". إيه اللي بيحصل للـ index لما تمسح أول عنصر؟",
+        "بعد الحذف، الـ todo \"c\" بقى في index 1 — والـ instance اللي كان index 1 هو بتاع \"b\".",
+        "الـ key لازم يكون حاجة ثابتة مع العنصر نفسه مش مع مكانه: `todo.id`."
+      ],
+      "en": [
+        "The `key` is how React decides \"this is the same component as before\". What happens to indices when you delete the first item?",
+        "After the delete, todo \"c\" sits at index 1 — and the instance that had key 1 belonged to \"b\".",
+        "The key must follow the item, not its position: `todo.id`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "React بيربط الـ state (والـ DOM) بالـ key. لو الـ key هو الـ index، أي حذف أو إضافة في النص أو الأول بيخلي كل الصفوف بعده تاخد state بتاع الصف اللي كان في المكان ده — والـ props بس هي اللي بتتغير.",
+        "عشان كده الباج بيظهر بس مع **local state** (input غير controlled، checkbox، animation، focus). لو كل حاجة جاية من الـ props ممكن ماتلاحظش غير إن الأداء أسوأ (كل الصفوف بتتحدث).",
+        "الـ index مقبول بس لو القايمة static ومش هتتعاد ترتيبها ولا يتحذف منها.",
+        "**سؤال متابعة:** ليه `key={Math.random()}` أسوأ؟ (كل render remount لكل صف وضياع الـ state والـ focus).",
+        "**سؤال متابعة:** إزاي تستخدم `key` عشان تعمل reset لكومبوننت قصدًا (مثلًا `<Form key={userId} />`)؟"
+      ],
+      "en": [
+        "React attaches state (and DOM nodes) to the key. With index keys, inserting or deleting at the start/middle shifts every later row onto another row's state — only the props change.",
+        "That's why the bug only shows with **local state** (uncontrolled inputs, checkboxes, animations, focus). If everything comes from props you may only notice worse performance (every row updates).",
+        "Index keys are acceptable only for static lists that never reorder, insert or delete.",
+        "**Follow-up:** why is `key={Math.random()}` even worse? (every render remounts every row, losing state and focus).",
+        "**Follow-up:** how do you use `key` to reset a component on purpose (e.g. `<Form key={userId} />`)?"
+      ]
+    },
+    "complexity": {
+      "ar": "الـ reconcile بـ O(n) باستخدام Map",
+      "en": "Reconcile is O(n) with a Map"
+    },
+    "minutes": 15
+  }
+]

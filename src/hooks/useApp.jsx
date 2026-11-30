@@ -37,6 +37,10 @@ export function AppProvider({ children }) {
   // Spaced-repetition queue: { [key]: { box, due, misses, added, kind, trackId } }
   const [reviewQueue, setReviewQueue] = useLocalStorage('ip.review', EMPTY_OBJ);
   const [reviewStats, setReviewStats] = useLocalStorage('ip.reviewStats', { mastered: 0, streak: 0, lastDay: null });
+  // Coding challenges: { [id]: { attempts, solved, solvedAt, seconds, hints, sawSolution, lastRun } }
+  const [challenges, setChallenges] = useLocalStorage('ip.challenges', EMPTY_OBJ);
+  // Study plan settings and the frozen task list for today.
+  const [plan, setPlan] = useLocalStorage('ip.plan', null);
   // Several answers can be recorded in one tick (e.g. the final exam), so updates chain through a ref.
   const queueRef = useRef(reviewQueue);
   useEffect(() => {
@@ -134,14 +138,27 @@ export function AppProvider({ children }) {
     });
   }, [setReviewStats]);
 
+  /** Merges a progress update into one challenge's entry. `update` may be a function of the old entry. */
+  const recordChallenge = useCallback(
+    (id, update) =>
+      setChallenges((all) => {
+        const prev = all[id] ?? { attempts: 0, solved: false, hints: 0, sawSolution: false };
+        const next = typeof update === 'function' ? update(prev) : { ...prev, ...update };
+        return { ...all, [id]: next };
+      }),
+    [setChallenges],
+  );
+
   const resetProgress = useCallback(() => {
+    setChallenges({});
+    setPlan(null);
     setCompleted([]);
     setChaptersRead([]);
     setBestScores({});
     setBestExam(null);
     setReviewQueue({});
     setReviewStats({ mastered: 0, streak: 0, lastDay: null });
-  }, [setCompleted, setChaptersRead, setBestScores, setBestExam, setReviewQueue, setReviewStats]);
+  }, [setChallenges, setPlan, setCompleted, setChaptersRead, setBestScores, setBestExam, setReviewQueue, setReviewStats]);
 
   const value = useMemo(
     () => ({
@@ -164,9 +181,17 @@ export function AppProvider({ children }) {
       reviewStats,
       recordReview,
       finishReviewDay,
+      challenges,
+      recordChallenge,
+      plan,
+      setPlan,
       resetProgress,
     }),
     [
+      challenges,
+      recordChallenge,
+      plan,
+      setPlan,
       lang,
       setLang,
       theme,

@@ -1,0 +1,992 @@
+[
+  {
+    "id": "ts-ch01",
+    "track": "ts",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Generics",
+      "en": "Generics"
+    },
+    "title": {
+      "ar": "اعمل groupBy<T, K> بأنواع صح",
+      "en": "Implement a typed groupBy<T, K>"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب function اسمها `groupBy<T, K extends PropertyKey>(items: readonly T[], keyFn: (item: T) => K): Record<K, T[]>`.",
+        "بتلف على العناصر، وكل عنصر بتحسبله key باستخدام `keyFn`، وترجع object كل key فيه شايل array بالعناصر اللي ليها نفس الـ key — بنفس ترتيبها الأصلي.",
+        "- groupBy(['a', 'bb', 'c'], (s) => s.length) → { 1: ['a', 'c'], 2: ['bb'] }",
+        "- groupBy([], (x) => x) → {}",
+        "خلي بالك: متعدلش الـ array الأصلية، والعناصر نفسها لازم تكون نفس الـ references (من غير copy). والـ keys زي `'toString'` أو `'constructor'` لازم تشتغل عادي."
+      ],
+      "en": [
+        "Write `groupBy<T, K extends PropertyKey>(items: readonly T[], keyFn: (item: T) => K): Record<K, T[]>`.",
+        "For each item compute its key with `keyFn` and return an object where every key holds an array of the items that produced it, in their original order.",
+        "- groupBy(['a', 'bb', 'c'], (s) => s.length) → { 1: ['a', 'c'], 2: ['bb'] }",
+        "- groupBy([], (x) => x) → {}",
+        "Do not mutate the input, keep the same item references (no copies), and make keys like `'toString'` or `'constructor'` work too."
+      ]
+    },
+    "starter": "function groupBy<T, K extends PropertyKey>(items: readonly T[], keyFn: (item: T) => K): Record<K, T[]> {\n  // TODO: build an object of key -> items[]\n  return {} as Record<K, T[]>;\n}\n",
+    "solution": "function groupBy<T, K extends PropertyKey>(items: readonly T[], keyFn: (item: T) => K): Record<K, T[]> {\n  const result = {} as Record<K, T[]>;\n  for (const item of items) {\n    const key = keyFn(item);\n    // Object.hasOwn ignores inherited names like 'toString'\n    if (!Object.hasOwn(result, key)) result[key] = [];\n    result[key].push(item);\n  }\n  return result;\n}\n",
+    "tests": [
+      {
+        "name": "groups strings by length",
+        "code": "expect(groupBy(['a', 'bb', 'c', 'dd', 'eee'], (s) => s.length)).toEqual({ 1: ['a', 'c'], 2: ['bb', 'dd'], 3: ['eee'] });"
+      },
+      {
+        "name": "groups objects by a field, keeps order",
+        "code": "const users = [{ n: 'A', role: 'admin' }, { n: 'B', role: 'user' }, { n: 'C', role: 'admin' }];\nconst g = groupBy(users, (u) => u.role);\nexpect(g.admin.map((u) => u.n)).toEqual(['A', 'C']);\nexpect(g.user.map((u) => u.n)).toEqual(['B']);"
+      },
+      {
+        "name": "groupBy([]) → {}",
+        "code": "expect(groupBy([], (x) => x)).toEqual({});"
+      },
+      {
+        "name": "keeps references, does not mutate input",
+        "code": "const a = { id: 1 }, b = { id: 2 };\nconst input = [a, b];\nconst g = groupBy(input, (x) => (x.id % 2 ? 'odd' : 'even'));\nexpect(g.odd[0]).toBe(a);\nexpect(g.even[0]).toBe(b);\nexpect(input).toEqual([a, b]);"
+      },
+      {
+        "name": "works with keys like 'toString'",
+        "code": "const g = groupBy(['toString', 'constructor', 'toString'], (s) => s);\nexpect(g.toString).toEqual(['toString', 'toString']);\nexpect(g.constructor).toEqual(['constructor']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بـ object فاضي ولف على العناصر مرة واحدة.",
+        "لكل عنصر: احسب الـ key، ولو مفيش array للـ key ده اعملها، وبعدين push.",
+        "متستخدمش `if (!result[key])` لأن `result.toString` موجودة في الـ prototype — استخدم `Object.hasOwn(result, key)`."
+      ],
+      "en": [
+        "Start from an empty object and walk the items once.",
+        "For each item compute the key; create the bucket if it does not exist yet, then push.",
+        "Don't test `if (!result[key])` — `result.toString` is inherited. Use `Object.hasOwn(result, key)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الحل loop واحدة: كل عنصر بنحسبله key ونحطه في الـ bucket بتاعه، فالترتيب الأصلي بيفضل محفوظ جوه كل bucket.",
+        "الـ generic `K extends PropertyKey` بيخلي الـ return type يبقى `Record<K, T[]>`، يعني لو الـ keyFn بترجع `'admin' | 'user'` الـ TypeScript هيعرف إن `g.admin` موجودة.",
+        "الغلطة الشائعة: `result[key] ||= []` — دي بتكسر مع keys زي `toString` لأنها موروثة من `Object.prototype`. الحل `Object.hasOwn` أو `Object.create(null)` أو `Map`.",
+        "الـ interviewer بيشوف فاهم generics constraints ولا لأ، وبيشوف بتاخد بالك من الـ prototype ولا لأ.",
+        "**سؤال متابعة:** امتى تفضل ترجع `Map<K, T[]>` بدل object؟ (keys مش strings، أو ترتيب الإدخال مهم للأرقام)."
+      ],
+      "en": [
+        "One pass: compute each item's key and push it into its bucket, so the original order is preserved inside every bucket.",
+        "`K extends PropertyKey` makes the return type `Record<K, T[]>`; if `keyFn` returns `'admin' | 'user'`, TypeScript knows `g.admin` exists.",
+        "Common mistake: `result[key] ||= []` breaks for keys like `toString`, which are inherited from `Object.prototype`. Use `Object.hasOwn`, `Object.create(null)` or a `Map`.",
+        "The interviewer checks generic constraints and awareness of prototype pitfalls.",
+        "**Follow-up:** when would you return a `Map<K, T[]>` instead of an object? (non-string keys, insertion order for numeric keys)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "ts-ch02",
+    "track": "ts",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Utility types",
+      "en": "Utility types"
+    },
+    "title": {
+      "ar": "اعمل pick و omit بـ keyof",
+      "en": "Implement pick and omit with keyof"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب functionين بيشتغلوا زي الـ utility types `Pick` و `Omit` بس وقت التشغيل:",
+        "- `pick<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Pick<T, K>` — يرجع object جديد فيه الـ keys دي بس.",
+        "- `omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K>` — يرجع object جديد فيه كل حاجة ما عدا الـ keys دي.",
+        "القواعد: الاتنين يرجعوا object جديد ومايعدلوش الأصلي. `pick` مايضيفش key مش موجود في الـ object أصلاً (يعني `'email' in result` تبقى `false`). القيم الـ falsy زي `0` و `''` و `null` لازم تتنقل عادي.",
+        "- pick({ id: 1, name: 'Ali', password: 'x' }, ['id', 'name']) → { id: 1, name: 'Ali' }",
+        "- omit({ id: 1, name: 'Ali', password: 'x' }, ['password']) → { id: 1, name: 'Ali' }"
+      ],
+      "en": [
+        "Write two runtime versions of the `Pick` and `Omit` utility types:",
+        "- `pick<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Pick<T, K>` — a new object with only those keys.",
+        "- `omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K>` — a new object with everything except those keys.",
+        "Rules: both return a new object and never mutate the input. `pick` must not add keys that the object doesn't have (`'email' in result` is `false`). Falsy values like `0`, `''` and `null` must be copied.",
+        "- pick({ id: 1, name: 'Ali', password: 'x' }, ['id', 'name']) → { id: 1, name: 'Ali' }",
+        "- omit({ id: 1, name: 'Ali', password: 'x' }, ['password']) → { id: 1, name: 'Ali' }"
+      ]
+    },
+    "starter": "function pick<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Pick<T, K> {\n  // TODO\n  return {} as Pick<T, K>;\n}\n\nfunction omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K> {\n  // TODO\n  return {} as Omit<T, K>;\n}\n",
+    "solution": "function pick<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Pick<T, K> {\n  const result = {} as Pick<T, K>;\n  for (const key of keys) {\n    if (Object.hasOwn(obj, key)) result[key] = obj[key]; // skip keys the object doesn't have\n  }\n  return result;\n}\n\nfunction omit<T extends object, K extends keyof T>(obj: T, keys: readonly K[]): Omit<T, K> {\n  const result = { ...obj }; // copy first, never delete from the input\n  for (const key of keys) delete result[key];\n  return result as Omit<T, K>;\n}\n",
+    "tests": [
+      {
+        "name": "pick(user, ['id', 'name'])",
+        "code": "expect(pick({ id: 1, name: 'Ali', password: 'x' }, ['id', 'name'])).toEqual({ id: 1, name: 'Ali' });"
+      },
+      {
+        "name": "omit(user, ['password'])",
+        "code": "const r = omit({ id: 1, name: 'Ali', password: 'x' }, ['password']);\nexpect(r).toEqual({ id: 1, name: 'Ali' });\nexpect('password' in r).toBe(false);"
+      },
+      {
+        "name": "does not mutate the input, returns a new object",
+        "code": "const user = { id: 1, name: 'Ali', password: 'x' };\nconst o = omit(user, ['password']);\nconst p = pick(user, ['id', 'name', 'password']);\nexpect(user).toEqual({ id: 1, name: 'Ali', password: 'x' });\nexpect(o).not.toBe(user);\nexpect(p).not.toBe(user);"
+      },
+      {
+        "name": "pick skips keys the object lacks",
+        "code": "const r = pick({ id: 1 }, ['id', 'email']);\nexpect(r).toEqual({ id: 1 });\nexpect('email' in r).toBe(false);"
+      },
+      {
+        "name": "falsy values are kept",
+        "code": "const r = pick({ a: 0, b: '', c: null, d: false }, ['a', 'b', 'c', 'd']);\nexpect('c' in r).toBe(true);\nexpect(r.a).toBe(0);\nexpect(r.b).toBe('');\nexpect(r.d).toBe(false);"
+      },
+      {
+        "name": "empty key lists",
+        "code": "const src = { a: 1, b: 2 };\nexpect(pick(src, [])).toEqual({});\nconst copy = omit(src, []);\nexpect(copy).toEqual({ a: 1, b: 2 });\nexpect(copy).not.toBe(src);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الاتنين لازم يبدأوا بـ object جديد — مش الـ obj الأصلي.",
+        "`pick`: لف على الـ keys وانقل اللي موجود فعلاً. `omit`: اعمل copy بالـ spread وبعدين امسح من الـ copy.",
+        "استخدم `Object.hasOwn(obj, key)` بدل `if (obj[key])` عشان القيم الـ falsy متضيعش."
+      ],
+      "en": [
+        "Both must start from a fresh object, never the input.",
+        "`pick`: loop over the keys and copy the ones that exist. `omit`: spread-copy, then delete from the copy.",
+        "Use `Object.hasOwn(obj, key)` rather than `if (obj[key])` so falsy values survive."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`K extends keyof T` بيخلي الـ compiler يرفض أي key مش موجود في الـ type، والـ return type `Pick<T, K>` بيوصف الناتج بالظبط.",
+        "في `omit` بنعمل `{ ...obj }` الأول وبعدين `delete` من النسخة — الغلطة الشائعة إنك تعمل `delete obj[key]` على الأصلي فتبوظ data حد تاني بيستخدمها.",
+        "في `pick` الغلطة الشائعة `if (obj[key])` اللي بتوقع `0` و `''`، أو إنك تكتب `result[key] = obj[key]` من غير check فيبقى عندك key قيمته `undefined`.",
+        "الـ interviewer عايز يشوفك بتربط بين الـ type-level (`keyof`, `Pick`, `Omit`) والـ runtime.",
+        "**سؤال متابعة:** ليه `Omit<T, K>` بتقبل أي `K extends keyof any` مش بس `keyof T`؟ وإزاي تعمل `StrictOmit`؟"
+      ],
+      "en": [
+        "`K extends keyof T` makes the compiler reject unknown keys, and `Pick<T, K>` describes the result exactly.",
+        "`omit` spreads first and deletes from the copy — the classic mistake is `delete obj[key]` on the input, corrupting data someone else holds.",
+        "In `pick`, `if (obj[key])` drops `0` and `''`, while copying blindly creates keys with `undefined` values.",
+        "The interviewer wants to see you connect the type level (`keyof`, `Pick`, `Omit`) with runtime code.",
+        "**Follow-up:** why does the built-in `Omit<T, K>` accept any `K extends keyof any`, and how would you write a `StrictOmit`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n + k) والمساحة O(n)",
+      "en": "Time O(n + k), space O(n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "ts-ch03",
+    "track": "ts",
+    "kind": "code",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Type guards",
+      "en": "Type guards"
+    },
+    "title": {
+      "ar": "type guard لـ data جاية من API",
+      "en": "Type guards for unknown API data"
+    },
+    "prompt": {
+      "ar": [
+        "الـ API بيرجع `unknown`، ومحتاج تتأكد إنه `User` قبل ما تستخدمه:",
+        "`interface User { id: number; name: string; email?: string; roles: string[] }`",
+        "اكتب `isString(value: unknown): value is string` و `isUser(value: unknown): value is User`.",
+        "القواعد: لازم يبقى object مش `null` ومش array. `id` رقم حقيقي (مش `NaN`). `name` string. `email` لو موجودة (مش `undefined`) لازم تبقى string. `roles` array كل عناصرها strings.",
+        "- isUser({ id: 1, name: 'Mona', roles: ['admin'] }) → true",
+        "- isUser({ id: '1', name: 'Mona', roles: [] }) → false",
+        "- isUser(null) → false"
+      ],
+      "en": [
+        "The API returns `unknown`, and you must prove it is a `User` before using it:",
+        "`interface User { id: number; name: string; email?: string; roles: string[] }`",
+        "Write `isString(value: unknown): value is string` and `isUser(value: unknown): value is User`.",
+        "Rules: must be a non-null, non-array object. `id` is a real number (not `NaN`). `name` is a string. `email`, if present (not `undefined`), must be a string. `roles` is an array of strings.",
+        "- isUser({ id: 1, name: 'Mona', roles: ['admin'] }) → true",
+        "- isUser({ id: '1', name: 'Mona', roles: [] }) → false",
+        "- isUser(null) → false"
+      ]
+    },
+    "starter": "interface User {\n  id: number;\n  name: string;\n  email?: string;\n  roles: string[];\n}\n\nfunction isString(value: unknown): value is string {\n  // TODO\n  return false;\n}\n\nfunction isUser(value: unknown): value is User {\n  // TODO\n  return false;\n}\n",
+    "solution": "interface User {\n  id: number;\n  name: string;\n  email?: string;\n  roles: string[];\n}\n\nfunction isString(value: unknown): value is string {\n  return typeof value === 'string';\n}\n\nfunction isUser(value: unknown): value is User {\n  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;\n  const v = value as Record<string, unknown>;\n  return (\n    typeof v.id === 'number' && !Number.isNaN(v.id) &&\n    isString(v.name) &&\n    (v.email === undefined || isString(v.email)) &&\n    Array.isArray(v.roles) && v.roles.every(isString)\n  );\n}\n",
+    "tests": [
+      {
+        "name": "isString basics",
+        "code": "expect(isString('hi')).toBe(true);\nexpect(isString('')).toBe(true);\nexpect(isString(5)).toBe(false);"
+      },
+      {
+        "name": "valid user (with and without email)",
+        "code": "expect(isUser({ id: 1, name: 'Mona', roles: ['admin'] })).toBe(true);\nexpect(isUser({ id: 2, name: 'Ali', email: 'a@b.c', roles: [] })).toBe(true);"
+      },
+      {
+        "name": "null, primitives and arrays → false",
+        "code": "expect(isUser(null)).toBe(false);\nexpect(isUser(undefined)).toBe(false);\nexpect(isUser('user')).toBe(false);\nexpect(isUser([1, 'Mona', []])).toBe(false);"
+      },
+      {
+        "name": "wrong id type or NaN → false",
+        "code": "expect(isUser({ id: '1', name: 'Mona', roles: [] })).toBe(false);\nexpect(isUser({ id: NaN, name: 'Mona', roles: [] })).toBe(false);"
+      },
+      {
+        "name": "email must be a string when present",
+        "code": "expect(isUser({ id: 1, name: 'Mona', email: 42, roles: [] })).toBe(false);"
+      },
+      {
+        "name": "roles must be an array of strings",
+        "code": "expect(isUser({ id: 1, name: 'Mona' })).toBe(false);\nexpect(isUser({ id: 1, name: 'Mona', roles: ['admin', 7] })).toBe(false);"
+      },
+      {
+        "name": "works as a filter",
+        "code": "const data = [{ id: 1, name: 'A', roles: [] }, { id: 2 }, { id: 3, name: 'C', roles: ['x'] }, null];\nexpect(data.filter(isUser).map((u) => u.id)).toEqual([1, 3]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بالحالات اللي بترفض بدري: مش object، `null`، array.",
+        "بعد كده عامل الـ value كـ `Record<string, unknown>` واختبر كل field بـ `typeof`.",
+        "الـ optional field: `v.email === undefined || isString(v.email)`، والـ array: `Array.isArray(v.roles) && v.roles.every(isString)`."
+      ],
+      "en": [
+        "Reject early: not an object, `null`, or an array.",
+        "Then treat the value as `Record<string, unknown>` and check every field with `typeof`.",
+        "Optional field: `v.email === undefined || isString(v.email)`; array: `Array.isArray(v.roles) && v.roles.every(isString)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ return type `value is User` هو اللي بيخلي TypeScript يعمل narrowing: بعد `if (isUser(x))` تقدر تكتب `x.name` من غير cast.",
+        "`typeof null === 'object'` — دي أشهر فخ، عشان كده لازم `value !== null` صريحة، و `Array.isArray` عشان الـ arrays برضه objects.",
+        "الغلطة الشائعة إنك تعمل `return value as User` أو تختبر وجود الـ fields بس (`'id' in v`) من غير ما تتأكد من نوعها.",
+        "الـ interviewer عايز يشوف إنك مش بتثق في الـ data اللي جاية من برة، وإن الـ type guard بتاعك صادق (لو كدبت، الـ compiler هيصدقك).",
+        "**سؤال متابعة:** إمتى تستخدم library زي Zod بدل ما تكتب guards بإيدك؟ وإيه الفرق بين `value is User` و `asserts value is User`؟"
+      ],
+      "en": [
+        "The `value is User` return type is what enables narrowing: after `if (isUser(x))` you can use `x.name` without a cast.",
+        "`typeof null === 'object'` is the famous trap, hence the explicit `value !== null`; `Array.isArray` is needed because arrays are objects too.",
+        "Common mistakes: `return value as User`, or checking only that fields exist (`'id' in v`) without checking their types.",
+        "The interviewer wants to see that you distrust external data and that your guard is honest — if it lies, the compiler believes it.",
+        "**Follow-up:** when would you use a library like Zod instead of hand-written guards? What is the difference between `value is User` and `asserts value is User`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(r) حيث r عدد الـ roles",
+      "en": "Time O(r) where r is the number of roles"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "ts-ch04",
+    "track": "ts",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "ts",
+    "topic": {
+      "ar": "Unions",
+      "en": "Unions"
+    },
+    "title": {
+      "ar": "الـ query string بيضيّع 0 و false",
+      "en": "Query string drops 0 and false"
+    },
+    "prompt": {
+      "ar": [
+        "`buildQuery(params)` بتحول object لـ query string. المفروض تتجاهل القيم اللي `null` أو `undefined` بس، وأي قيمة تانية تتحط.",
+        "المشكلة: الصفحة الأولى `page: 0` بتختفي، و `draft: false` مش بتتبعت، والبحث الفاضي `q: ''` بيختفي كمان. السيرفر بياخد defaults غلط.",
+        "- buildQuery({ q: 'ts', page: 2 }) → '?q=ts&page=2'",
+        "- buildQuery({ page: 0, draft: false }) → '?page=0&draft=false'",
+        "- buildQuery({ a: null, b: undefined }) → ''",
+        "صلّح الـ bug من غير ما تغير الـ signature."
+      ],
+      "en": [
+        "`buildQuery(params)` turns an object into a query string. It should skip only `null` and `undefined` values and include everything else.",
+        "The problem: the first page `page: 0` disappears, `draft: false` is never sent, and an empty search `q: ''` vanishes too. The server falls back to wrong defaults.",
+        "- buildQuery({ q: 'ts', page: 2 }) → '?q=ts&page=2'",
+        "- buildQuery({ page: 0, draft: false }) → '?page=0&draft=false'",
+        "- buildQuery({ a: null, b: undefined }) → ''",
+        "Fix the bug without changing the signature."
+      ]
+    },
+    "starter": "type QueryValue = string | number | boolean | null | undefined;\n\nfunction buildQuery(params: Record<string, QueryValue>): string {\n  const parts: string[] = [];\n  for (const [key, value] of Object.entries(params)) {\n    if (value) {\n      parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(value)));\n    }\n  }\n  return parts.length ? '?' + parts.join('&') : '';\n}\n",
+    "solution": "type QueryValue = string | number | boolean | null | undefined;\n\nfunction buildQuery(params: Record<string, QueryValue>): string {\n  const parts: string[] = [];\n  for (const [key, value] of Object.entries(params)) {\n    if (value !== null && value !== undefined) { // fixed: a truthy check also dropped 0, false and ''\n      parts.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(value)));\n    }\n  }\n  return parts.length ? '?' + parts.join('&') : '';\n}\n",
+    "tests": [
+      {
+        "name": "buildQuery({ q: 'ts', page: 2 })",
+        "code": "expect(buildQuery({ q: 'ts', page: 2 })).toBe('?q=ts&page=2');"
+      },
+      {
+        "name": "page: 0 is kept",
+        "code": "expect(buildQuery({ page: 0 })).toBe('?page=0');"
+      },
+      {
+        "name": "false is kept",
+        "code": "expect(buildQuery({ draft: false })).toBe('?draft=false');"
+      },
+      {
+        "name": "empty string is kept",
+        "code": "expect(buildQuery({ q: '' })).toBe('?q=');"
+      },
+      {
+        "name": "null and undefined are skipped",
+        "code": "expect(buildQuery({ a: null, b: undefined })).toBe('');\nexpect(buildQuery({ a: null, page: 0 })).toBe('?page=0');"
+      },
+      {
+        "name": "values are URL-encoded",
+        "code": "expect(buildQuery({ q: 'a b&c' })).toBe('?q=a%20b%26c');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "بص على الشرط اللي بيقرر القيمة تتحط ولا لأ.",
+        "إيه القيم اللي بتبقى falsy في JavaScript؟ كام واحدة منهم موجودة في `QueryValue`؟",
+        "المطلوب نستبعد `null` و `undefined` بس — اكتب الشرط ده صراحة."
+      ],
+      "en": [
+        "Look at the condition that decides whether a value is included.",
+        "Which values are falsy in JavaScript, and how many of them are members of `QueryValue`?",
+        "Only `null` and `undefined` should be skipped — write exactly that."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`if (value)` بيعمل narrowing لـ `string | number | true` — يعني بيرمي `0` و `''` و `false` مع `null` و `undefined`. الـ TypeScript مش هيشتكي لأن الكود صحيح من ناحية الـ types.",
+        "الحل `value !== null && value !== undefined` (أو `value != null`) بيستبعد الـ nullish بس، وده بالظبط معنى `??` مقابل `||`.",
+        "نفس الـ bug بيظهر في `const page = input.page || 1` — لو المستخدم بعت 0 هيبقى 1. استخدم `??`.",
+        "الـ interviewer بيختبر إنك فاهم الفرق بين falsy و nullish، وإن الـ type narrowing بالـ truthiness بيشيل أكتر من اللي انت عايزه.",
+        "**سؤال متابعة:** إزاي تعمل نفس الحاجة بـ `URLSearchParams`؟ وإزاي تتعامل مع قيم arrays زي `tags: ['a', 'b']`؟"
+      ],
+      "en": [
+        "`if (value)` narrows to `string | number | true` — it throws away `0`, `''` and `false` together with `null` and `undefined`. TypeScript doesn't complain because the code is type-correct.",
+        "`value !== null && value !== undefined` (or `value != null`) removes only nullish values — the same distinction as `??` versus `||`.",
+        "The same bug hides in `const page = input.page || 1` — a user asking for page 0 gets page 1. Use `??`.",
+        "The interviewer checks that you know falsy versus nullish, and that truthiness narrowing removes more than you meant.",
+        "**Follow-up:** how would you do this with `URLSearchParams`? How would you support array values like `tags: ['a', 'b']`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 5
+  },
+  {
+    "id": "ts-ch05",
+    "track": "ts",
+    "kind": "code",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Generics",
+      "en": "Generics"
+    },
+    "title": {
+      "ar": "نوع Result وhelpers بتاعته",
+      "en": "A Result type and its helpers"
+    },
+    "prompt": {
+      "ar": [
+        "بدل ما ترمي exceptions، عايزين نرجع `Result`:",
+        "`type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E }`",
+        "اكتب الـ helpers دي:",
+        "- `ok<T>(value: T): Result<T, never>` و `err<E>(error: E): Result<never, E>`",
+        "- `mapResult<T, U, E>(r: Result<T, E>, fn: (v: T) => U): Result<U, E>` — بتطبق `fn` على الـ value لو `ok`، ولو error بترجع نفس الـ error ومتناديش `fn` خالص.",
+        "- `unwrapOr<T, E>(r: Result<T, E>, fallback: T): T` — خلي بالك إن `ok(0)` يرجع `0` مش الـ fallback.",
+        "- `tryCatch<T>(fn: () => T): Result<T, Error>` — لو `fn` رمت `Error` رجعها هي نفسها، ولو رمت حاجة مش Error (زي string) لفها في `new Error(String(x))`.",
+        "- mapResult(ok(2), (n) => n * 10) → { ok: true, value: 20 }",
+        "- unwrapOr(err('x'), 5) → 5"
+      ],
+      "en": [
+        "Instead of throwing, we want to return a `Result`:",
+        "`type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E }`",
+        "Write these helpers:",
+        "- `ok<T>(value: T): Result<T, never>` and `err<E>(error: E): Result<never, E>`",
+        "- `mapResult<T, U, E>(r: Result<T, E>, fn: (v: T) => U): Result<U, E>` — applies `fn` to the value when `ok`; on an error returns the same error and never calls `fn`.",
+        "- `unwrapOr<T, E>(r: Result<T, E>, fallback: T): T` — note that `ok(0)` must return `0`, not the fallback.",
+        "- `tryCatch<T>(fn: () => T): Result<T, Error>` — if `fn` throws an `Error`, return that same error; if it throws a non-Error (like a string), wrap it in `new Error(String(x))`.",
+        "- mapResult(ok(2), (n) => n * 10) → { ok: true, value: 20 }",
+        "- unwrapOr(err('x'), 5) → 5"
+      ]
+    },
+    "starter": "type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E };\n\nfunction ok<T>(value: T): Result<T, never> {\n  throw new Error('Not implemented');\n}\n\nfunction err<E>(error: E): Result<never, E> {\n  throw new Error('Not implemented');\n}\n\nfunction mapResult<T, U, E>(r: Result<T, E>, fn: (v: T) => U): Result<U, E> {\n  throw new Error('Not implemented');\n}\n\nfunction unwrapOr<T, E>(r: Result<T, E>, fallback: T): T {\n  throw new Error('Not implemented');\n}\n\nfunction tryCatch<T>(fn: () => T): Result<T, Error> {\n  throw new Error('Not implemented');\n}\n",
+    "solution": "type Result<T, E = Error> = { ok: true; value: T } | { ok: false; error: E };\n\nfunction ok<T>(value: T): Result<T, never> {\n  return { ok: true, value };\n}\n\nfunction err<E>(error: E): Result<never, E> {\n  return { ok: false, error };\n}\n\nfunction mapResult<T, U, E>(r: Result<T, E>, fn: (v: T) => U): Result<U, E> {\n  return r.ok ? ok(fn(r.value)) : r; // r is narrowed to the error branch here\n}\n\nfunction unwrapOr<T, E>(r: Result<T, E>, fallback: T): T {\n  return r.ok ? r.value : fallback; // check the tag, not the value's truthiness\n}\n\nfunction tryCatch<T>(fn: () => T): Result<T, Error> {\n  try {\n    return ok(fn());\n  } catch (e) {\n    return err(e instanceof Error ? e : new Error(String(e)));\n  }\n}\n",
+    "tests": [
+      {
+        "name": "ok() and err() build the union",
+        "code": "expect(ok(5)).toEqual({ ok: true, value: 5 });\nexpect(err('x')).toEqual({ ok: false, error: 'x' });"
+      },
+      {
+        "name": "mapResult on ok",
+        "code": "expect(mapResult(ok(2), (n) => n * 10)).toEqual({ ok: true, value: 20 });"
+      },
+      {
+        "name": "mapResult on err does not call fn",
+        "code": "let called = false;\nconst e = err('bad');\nconst r = mapResult(e, (n) => { called = true; return n; });\nexpect(r).toEqual({ ok: false, error: 'bad' });\nexpect(called).toBe(false);"
+      },
+      {
+        "name": "unwrapOr returns value or fallback",
+        "code": "expect(unwrapOr(ok('a'), 'z')).toBe('a');\nexpect(unwrapOr(err('x'), 5)).toBe(5);"
+      },
+      {
+        "name": "unwrapOr(ok(0), 99) → 0",
+        "code": "expect(unwrapOr(ok(0), 99)).toBe(0);\nexpect(unwrapOr(ok(''), 'fallback')).toBe('');"
+      },
+      {
+        "name": "tryCatch success",
+        "code": "expect(tryCatch(() => JSON.parse('{\"a\":1}'))).toEqual({ ok: true, value: { a: 1 } });"
+      },
+      {
+        "name": "tryCatch keeps the thrown Error",
+        "code": "const boom = new TypeError('boom');\nconst r = tryCatch(() => { throw boom; });\nexpect(r.ok).toBe(false);\nexpect(r.error).toBe(boom);"
+      },
+      {
+        "name": "tryCatch wraps non-Error throws",
+        "code": "const r = tryCatch(() => { throw 'oops'; });\nexpect(r.ok).toBe(false);\nexpect(r.error).toBeInstanceOf(Error);\nexpect(r.error.message).toBe('oops');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ field `ok` هو الـ discriminant — كل حاجة بتتفرع عليه.",
+        "`if (r.ok)` بيعمل narrowing: جواها `r.value` موجودة، وبرّاها `r.error` موجودة. في `mapResult` تقدر ترجع `r` نفسها في حالة الـ error.",
+        "`tryCatch`: try { return ok(fn()) } catch (e) { لو `e instanceof Error` رجعها، وإلا `new Error(String(e))` }."
+      ],
+      "en": [
+        "The `ok` field is the discriminant — branch on it everywhere.",
+        "`if (r.ok)` narrows: inside, `r.value` exists; outside, `r.error`. In `mapResult` you can return `r` itself in the error case.",
+        "`tryCatch`: try { return ok(fn()) } catch (e) { return the Error if `e instanceof Error`, otherwise `new Error(String(e))` }."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `Result` هو discriminated union: الـ literal `ok: true | false` بيخلي الـ compiler يعرف أنهي field موجود في كل فرع.",
+        "`Result<T, never>` من `ok()` بيتحط في أي `Result<T, E>` لأن `never` assignable لأي type — عشان كده `mapResult` تقدر ترجع `ok(fn(v))`.",
+        "الغلطة الشائعة في `unwrapOr` إنك تكتب `r.value ?? fallback` أو `r.value || fallback` — دي بتبص على القيمة مش على الـ tag، فـ `ok(0)` يبوظ.",
+        "في `catch (e)` نوع `e` هو `unknown`؛ ممكن يكون أي حاجة اترمت، عشان كده بنعمل normalize لـ `Error`.",
+        "**سؤال متابعة:** اكتب `andThen` (flatMap) اللي `fn` بتاعتها نفسها بترجع `Result`، وازاي تعمل نسخة async `tryCatchAsync`؟"
+      ],
+      "en": [
+        "`Result` is a discriminated union: the literal `ok: true | false` tells the compiler which field exists in each branch.",
+        "`Result<T, never>` from `ok()` fits any `Result<T, E>` because `never` is assignable to everything — that's why `mapResult` can return `ok(fn(v))`.",
+        "The usual `unwrapOr` mistake is `r.value ?? fallback` or `r.value || fallback`: it inspects the value instead of the tag, so `ok(0)` breaks.",
+        "In `catch (e)` the type of `e` is `unknown` — anything can be thrown — so we normalise it to an `Error`.",
+        "**Follow-up:** write `andThen` (flatMap) whose `fn` itself returns a `Result`, and an async `tryCatchAsync`."
+      ]
+    },
+    "complexity": {
+      "ar": "كل helper بـ O(1) غير وقت `fn`",
+      "en": "Each helper is O(1) plus the cost of `fn`"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "ts-ch06",
+    "track": "ts",
+    "kind": "code",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Unions",
+      "en": "Unions"
+    },
+    "title": {
+      "ar": "reducer بـ discriminated union و assertNever",
+      "en": "Reducer with a discriminated union and assertNever"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `todosReducer(state: readonly Todo[], action: Action): Todo[]` لـ todo list:",
+        "`interface Todo { id: number; text: string; done: boolean }`",
+        "الـ actions: `{ type: 'add'; id; text }` و `{ type: 'toggle'; id }` و `{ type: 'remove'; id }` و `{ type: 'clearDone' }`.",
+        "القواعد:",
+        "- عمرك ما تعدل الـ state أو أي todo جواها — رجّع arrays و objects جديدة (زي React/Redux).",
+        "- `add` بيضيف `{ id, text, done: false }` في الآخر، ولو الـ id موجود ارمي `Error('Duplicate id: <id>')`.",
+        "- `toggle` و `remove` لـ id مش موجود يرجعوا نفس الـ `state` (نفس الـ reference) عشان مفيش re-render.",
+        "- `clearDone` بيشيل كل اللي `done: true`.",
+        "- أي `type` تاني يروح للـ `default` اللي بينادي `assertNever(action)` (موجودة في الـ starter) فترمي `Unhandled action`."
+      ],
+      "en": [
+        "Write `todosReducer(state: readonly Todo[], action: Action): Todo[]` for a todo list:",
+        "`interface Todo { id: number; text: string; done: boolean }`",
+        "Actions: `{ type: 'add'; id; text }`, `{ type: 'toggle'; id }`, `{ type: 'remove'; id }` and `{ type: 'clearDone' }`.",
+        "Rules:",
+        "- Never mutate the state or any todo inside it — return new arrays and objects (React/Redux style).",
+        "- `add` appends `{ id, text, done: false }`; if the id already exists throw `Error('Duplicate id: <id>')`.",
+        "- `toggle` and `remove` with an unknown id return the same `state` reference so nothing re-renders.",
+        "- `clearDone` removes every todo with `done: true`.",
+        "- Any other `type` falls to the `default` branch, which calls `assertNever(action)` (given in the starter) and throws `Unhandled action`."
+      ]
+    },
+    "starter": "interface Todo { id: number; text: string; done: boolean }\n\ntype Action =\n  | { type: 'add'; id: number; text: string }\n  | { type: 'toggle'; id: number }\n  | { type: 'remove'; id: number }\n  | { type: 'clearDone' };\n\nfunction assertNever(x: never): never {\n  throw new Error('Unhandled action: ' + JSON.stringify(x));\n}\n\nfunction todosReducer(state: readonly Todo[], action: Action): Todo[] {\n  switch (action.type) {\n    // TODO: handle 'add', 'toggle', 'remove' and 'clearDone'\n    default:\n      return assertNever(action as never);\n  }\n}\n",
+    "solution": "interface Todo { id: number; text: string; done: boolean }\n\ntype Action =\n  | { type: 'add'; id: number; text: string }\n  | { type: 'toggle'; id: number }\n  | { type: 'remove'; id: number }\n  | { type: 'clearDone' };\n\nfunction assertNever(x: never): never {\n  throw new Error('Unhandled action: ' + JSON.stringify(x));\n}\n\nfunction todosReducer(state: readonly Todo[], action: Action): Todo[] {\n  switch (action.type) {\n    case 'add':\n      if (state.some((t) => t.id === action.id)) throw new Error('Duplicate id: ' + action.id);\n      return [...state, { id: action.id, text: action.text, done: false }];\n    case 'toggle':\n      if (!state.some((t) => t.id === action.id)) return state as Todo[];\n      return state.map((t) => (t.id === action.id ? { ...t, done: !t.done } : t));\n    case 'remove':\n      if (!state.some((t) => t.id === action.id)) return state as Todo[];\n      return state.filter((t) => t.id !== action.id);\n    case 'clearDone':\n      return state.filter((t) => !t.done);\n    default:\n      return assertNever(action); // compile error here if a case is missing\n  }\n}\n",
+    "tests": [
+      {
+        "name": "add appends without mutating",
+        "code": "const s0 = [];\nconst s1 = todosReducer(s0, { type: 'add', id: 1, text: 'learn TS' });\nexpect(s1).toEqual([{ id: 1, text: 'learn TS', done: false }]);\nexpect(s0).toHaveLength(0);"
+      },
+      {
+        "name": "toggle flips done immutably",
+        "code": "const s0 = [{ id: 1, text: 'a', done: false }, { id: 2, text: 'b', done: false }];\nconst s1 = todosReducer(s0, { type: 'toggle', id: 1 });\nexpect(s1[0].done).toBe(true);\nexpect(s0[0].done).toBe(false);\nexpect(s1[1]).toBe(s0[1]);"
+      },
+      {
+        "name": "remove deletes by id",
+        "code": "const s0 = [{ id: 1, text: 'a', done: false }, { id: 2, text: 'b', done: true }];\nexpect(todosReducer(s0, { type: 'remove', id: 1 })).toEqual([{ id: 2, text: 'b', done: true }]);\nexpect(s0).toHaveLength(2);"
+      },
+      {
+        "name": "clearDone keeps open todos",
+        "code": "const s0 = [{ id: 1, text: 'a', done: true }, { id: 2, text: 'b', done: false }, { id: 3, text: 'c', done: true }];\nexpect(todosReducer(s0, { type: 'clearDone' }).map((t) => t.id)).toEqual([2]);"
+      },
+      {
+        "name": "unknown id → same state reference",
+        "code": "const s0 = [{ id: 1, text: 'a', done: false }];\nexpect(todosReducer(s0, { type: 'toggle', id: 99 })).toBe(s0);\nexpect(todosReducer(s0, { type: 'remove', id: 99 })).toBe(s0);"
+      },
+      {
+        "name": "duplicate add throws",
+        "code": "const s0 = [{ id: 1, text: 'a', done: false }];\nexpect(() => todosReducer(s0, { type: 'add', id: 1, text: 'again' })).toThrow('Duplicate id: 1');"
+      },
+      {
+        "name": "unknown action type throws",
+        "code": "expect(() => todosReducer([], { type: 'rename', id: 1 })).toThrow('Unhandled action');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "كل `case` جوه الـ `switch (action.type)` بيعمل narrowing للـ action، فتقدر تقرا `action.text` في `add` بس.",
+        "استخدم `[...state, x]` و `map` و `filter` — كلهم بيرجعوا array جديدة. للـ toggle: `{ ...t, done: !t.done }`.",
+        "قبل toggle/remove اعمل `state.some(t => t.id === action.id)`؛ لو false رجّع `state` زي ما هي. وفي `default` نادي `assertNever(action)` من غير cast."
+      ],
+      "en": [
+        "Each `case` of `switch (action.type)` narrows the action, so `action.text` is only available in `add`.",
+        "Use `[...state, x]`, `map` and `filter` — they all return new arrays. For toggle: `{ ...t, done: !t.done }`.",
+        "Before toggle/remove check `state.some(t => t.id === action.id)`; if false return `state` as is. In `default` call `assertNever(action)` without a cast."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `type` field هو الـ discriminant؛ لما كل الـ cases تتغطى، نوع `action` في الـ `default` بيبقى `never` — فلو حد ضاف action جديد ونسي يعمله case، `assertNever(action)` هتطلع compile error. ده الـ **exhaustiveness check**.",
+        "وفي الـ runtime، لو data جات من برة بـ type غريب، `assertNever` بترمي error واضح بدل ما ترجع `undefined` بهدوء.",
+        "الغلطة الشائعة: `state.push(...)` أو `todo.done = !todo.done` — بيغيروا الـ reference القديمة فـ React مش هيعمل re-render أو هيعمل re-render غلط.",
+        "رجوع نفس الـ reference لما مفيش تغيير مهم مع `React.memo` و `useSelector`.",
+        "**سؤال متابعة:** إزاي تعمل نفس الـ exhaustiveness check من غير function، باستخدام `satisfies never`؟ وإيه رأيك في Immer هنا؟"
+      ],
+      "en": [
+        "`type` is the discriminant; once every case is handled, `action` in `default` has type `never` — so if someone adds an action and forgets its case, `assertNever(action)` becomes a compile error. That is the **exhaustiveness check**.",
+        "At runtime, if external data arrives with an unexpected type, `assertNever` throws a clear error instead of silently returning `undefined`.",
+        "Classic mistake: `state.push(...)` or `todo.done = !todo.done` — mutating old references means React skips or misfires re-renders.",
+        "Returning the same reference when nothing changed matters with `React.memo` and `useSelector`.",
+        "**Follow-up:** how would you get the same exhaustiveness check without a helper, using `satisfies never`? Would you use Immer here?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل action بـ O(n) والمساحة O(n)",
+      "en": "O(n) time and space per action"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "ts-ch07",
+    "track": "ts",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Type guards",
+      "en": "Type guards"
+    },
+    "title": {
+      "ar": "الـ `as` cast مخبّي data ناقصة",
+      "en": "An `as` cast hides missing data"
+    },
+    "prompt": {
+      "ar": [
+        "عندنا 3 functions للـ orders اللي جاية JSON من API:",
+        "- `parseOrder(json)` المفروض ترمي `Error('Invalid order')` لو الـ data مش object، أو `id` مش رقم، أو `items` مش array. الـ `customer` optional.",
+        "- `orderTotal(order)` بتجمع `price * qty`.",
+        "- `shippingLabel(order)` بترجع `'#<id> <name> — <city>'`، ولو مفيش customer الاسم `Guest`، ولو مفيش عنوان المدينة `Unknown city`.",
+        "المشاكل في الـ production: `parseOrder('{\"id\":1}')` بتعدي عادي وبعدين `orderTotal` بتقع بـ `TypeError`. و `parseOrder('null')` مش بترمي. و `shippingLabel` بتقع لما يبقى في customer من غير address.",
+        "- shippingLabel({ id: 7, items: [], customer: { name: 'Mona' } }) → '#7 Mona — Unknown city'"
+      ],
+      "en": [
+        "We have 3 functions for orders that arrive as JSON from an API:",
+        "- `parseOrder(json)` should throw `Error('Invalid order')` if the data isn't an object, `id` isn't a number, or `items` isn't an array. `customer` is optional.",
+        "- `orderTotal(order)` sums `price * qty`.",
+        "- `shippingLabel(order)` returns `'#<id> <name> — <city>'`, using `Guest` when there is no customer and `Unknown city` when there is no address.",
+        "Production problems: `parseOrder('{\"id\":1}')` passes and then `orderTotal` crashes with a `TypeError`. `parseOrder('null')` doesn't throw. And `shippingLabel` crashes for a customer without an address.",
+        "- shippingLabel({ id: 7, items: [], customer: { name: 'Mona' } }) → '#7 Mona — Unknown city'"
+      ]
+    },
+    "starter": "interface Address { city: string; zip?: string }\ninterface Customer { name: string; address?: Address }\ninterface OrderItem { price: number; qty: number }\ninterface Order { id: number; customer?: Customer; items: OrderItem[] }\n\nfunction parseOrder(json: string): Order {\n  const data = JSON.parse(json) as Order;\n  return data;\n}\n\nfunction orderTotal(order: Order): number {\n  return order.items.reduce((sum, item) => sum + item.price * item.qty, 0);\n}\n\nfunction shippingLabel(order: Order): string {\n  const name = order.customer?.name ?? 'Guest';\n  const city = order.customer?.address.city ?? 'Unknown city';\n  return '#' + order.id + ' ' + name + ' — ' + city;\n}\n",
+    "solution": "interface Address { city: string; zip?: string }\ninterface Customer { name: string; address?: Address }\ninterface OrderItem { price: number; qty: number }\ninterface Order { id: number; customer?: Customer; items: OrderItem[] }\n\nfunction parseOrder(json: string): Order {\n  const data: unknown = JSON.parse(json); // fixed: validate unknown data instead of trusting an 'as' cast\n  if (\n    typeof data !== 'object' || data === null ||\n    typeof (data as Order).id !== 'number' || !Array.isArray((data as Order).items)\n  ) {\n    throw new Error('Invalid order');\n  }\n  return data as Order;\n}\n\nfunction orderTotal(order: Order): number {\n  return order.items.reduce((sum, item) => sum + item.price * item.qty, 0);\n}\n\nfunction shippingLabel(order: Order): string {\n  const name = order.customer?.name ?? 'Guest';\n  const city = order.customer?.address?.city ?? 'Unknown city'; // fixed: address is optional too\n  return '#' + order.id + ' ' + name + ' — ' + city;\n}\n",
+    "tests": [
+      {
+        "name": "valid order parses and totals",
+        "code": "const o = parseOrder('{\"id\":1,\"items\":[{\"price\":10,\"qty\":2},{\"price\":5,\"qty\":1}]}');\nexpect(o.id).toBe(1);\nexpect(orderTotal(o)).toBe(25);"
+      },
+      {
+        "name": "missing items → 'Invalid order'",
+        "code": "expect(() => parseOrder('{\"id\":1}')).toThrow('Invalid order');"
+      },
+      {
+        "name": "string id → 'Invalid order'",
+        "code": "expect(() => parseOrder('{\"id\":\"1\",\"items\":[]}')).toThrow('Invalid order');"
+      },
+      {
+        "name": "'null' → 'Invalid order'",
+        "code": "expect(() => parseOrder('null')).toThrow('Invalid order');"
+      },
+      {
+        "name": "full label",
+        "code": "const o = { id: 7, items: [], customer: { name: 'Mona', address: { city: 'Cairo' } } };\nexpect(shippingLabel(o)).toBe('#7 Mona — Cairo');"
+      },
+      {
+        "name": "no customer → Guest",
+        "code": "expect(shippingLabel({ id: 7, items: [] })).toBe('#7 Guest — Unknown city');"
+      },
+      {
+        "name": "customer without address",
+        "code": "expect(shippingLabel({ id: 7, items: [], customer: { name: 'Mona' } })).toBe('#7 Mona — Unknown city');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فيه bugين: واحد في `parseOrder` وواحد في `shippingLabel`.",
+        "`as Order` مش بيعمل أي check وقت التشغيل — هو بس بيقول للـ compiler «صدقني». و `?.` بتحمي الحلقة اللي قبلها بس.",
+        "خلي نتيجة `JSON.parse` تبقى `unknown` واختبر الـ fields قبل ما ترجع. وفي الـ label حط `?.` بعد `address` كمان."
+      ],
+      "en": [
+        "There are two bugs: one in `parseOrder`, one in `shippingLabel`.",
+        "`as Order` performs no runtime check — it only tells the compiler 'trust me'. And `?.` only guards the link right before it.",
+        "Type the `JSON.parse` result as `unknown` and check the fields before returning. In the label, add `?.` after `address` too."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`JSON.parse` بترجع `any`، و `as Order` بيحولها لـ type من غير أي تحقق. الغلط بيظهر بعدين في مكان بعيد (`orderTotal`) وده اللي بيخليه صعب في الـ debugging.",
+        "الحل إنك تعامل أي data من برة كـ `unknown` وتعمل validation عند الحدود (boundary) — بعد كده باقي الكود يثق في الـ types.",
+        "`a?.b.c` معناها «لو `a` موجود كمل» — بس لو `b` نفسها `undefined` هتقع. مع `strict` كان المفروض الـ compiler يطلع error، بس الـ `as` cast وأنواع غلط بتخبي ده.",
+        "الـ interviewer عايز يعرف إنك فاهم إن الـ types بتختفي وقت التشغيل، وإن `as` أداة خطيرة.",
+        "**سؤال متابعة:** حوّل الـ check ده لـ type guard `isOrder(x): x is Order` واختبر كل item جوه `items` كمان. وإيه الفرق بين `as` و `satisfies`؟"
+      ],
+      "en": [
+        "`JSON.parse` returns `any`, and `as Order` stamps a type on it with no check. The failure surfaces later and far away (`orderTotal`), which is what makes it painful to debug.",
+        "Treat any external data as `unknown` and validate at the boundary — after that, the rest of the code can trust its types.",
+        "`a?.b.c` means 'continue if `a` exists' — but if `b` itself is `undefined` it still crashes. Under `strict` the compiler would flag it, but casts and loose types hide it.",
+        "The interviewer wants to know you understand that types vanish at runtime and that `as` is a sharp tool.",
+        "**Follow-up:** turn the check into a type guard `isOrder(x): x is Order` that also validates each item. What is the difference between `as` and `satisfies`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لعدد الـ items",
+      "en": "Time O(n) in the number of items"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "ts-ch08",
+    "track": "ts",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "ts",
+    "topic": {
+      "ar": "Utility types",
+      "en": "Utility types"
+    },
+    "title": {
+      "ar": "changedKeys مش شايفة الـ fields الجديدة",
+      "en": "changedKeys misses newly added fields"
+    },
+    "prompt": {
+      "ar": [
+        "`changedKeys(prev, next)` المفروض ترجع أسماء كل الـ fields اللي قيمتها اتغيرت بين نسختين من نفس الـ object (بترتيب: keys الـ `prev` الأول، وبعدين الـ keys الجديدة في `next`). و `shallowEqual(a, b)` بترجع `true` لو مفيش أي تغيير.",
+        "الـ form بتاعنا بيستخدمهم عشان يعرف يحفظ ولا لأ، والمشاكل:",
+        "- لما المستخدم يضيف `nickname` (field optional مكانش موجود)، الـ form بتقول «مفيش تغيير».",
+        "- field قيمته `NaN` ومتغيرش بيتعد على إنه اتغير، فالزرار «Save» مش بيقفل أبداً.",
+        "- changedKeys({ name: 'A', age: 1 }, { name: 'A', age: 2 }) → ['age']",
+        "- changedKeys({ name: 'A' }, { name: 'A', nickname: 'Z' }) → ['nickname']"
+      ],
+      "en": [
+        "`changedKeys(prev, next)` should return the names of every field whose value differs between two versions of an object (keys of `prev` first, then keys that only exist in `next`). `shallowEqual(a, b)` returns `true` when nothing changed.",
+        "Our form uses them to decide whether to save, and there are problems:",
+        "- When the user adds a `nickname` (an optional field that was absent), the form says 'no changes'.",
+        "- A field whose value is `NaN` and didn't change is reported as changed, so the Save button never disables.",
+        "- changedKeys({ name: 'A', age: 1 }, { name: 'A', age: 2 }) → ['age']",
+        "- changedKeys({ name: 'A' }, { name: 'A', nickname: 'Z' }) → ['nickname']"
+      ]
+    },
+    "starter": "interface Profile { name: string; age: number; nickname?: string }\n\nfunction changedKeys<T extends object>(prev: T, next: T): (keyof T)[] {\n  const changed: (keyof T)[] = [];\n  for (const key of Object.keys(prev) as (keyof T)[]) {\n    if (prev[key] !== next[key]) changed.push(key);\n  }\n  return changed;\n}\n\nfunction shallowEqual<T extends object>(a: T, b: T): boolean {\n  return changedKeys(a, b).length === 0;\n}\n",
+    "solution": "interface Profile { name: string; age: number; nickname?: string }\n\nfunction changedKeys<T extends object>(prev: T, next: T): (keyof T)[] {\n  const changed: (keyof T)[] = [];\n  // fixed: Object.keys(prev) only sees prev's keys — walk the union of both objects' keys\n  const keys = new Set([...Object.keys(prev), ...Object.keys(next)]) as Set<keyof T>;\n  for (const key of keys) {\n    if (!Object.is(prev[key], next[key])) changed.push(key); // fixed: NaN !== NaN, Object.is handles it\n  }\n  return changed;\n}\n\nfunction shallowEqual<T extends object>(a: T, b: T): boolean {\n  return changedKeys(a, b).length === 0;\n}\n",
+    "tests": [
+      {
+        "name": "one changed field",
+        "code": "expect(changedKeys({ name: 'A', age: 1 }, { name: 'A', age: 2 })).toEqual(['age']);"
+      },
+      {
+        "name": "nothing changed",
+        "code": "const a = { name: 'A', age: 1 };\nexpect(changedKeys(a, { name: 'A', age: 1 })).toEqual([]);\nexpect(shallowEqual(a, { name: 'A', age: 1 })).toBe(true);"
+      },
+      {
+        "name": "field added in next",
+        "code": "expect(changedKeys({ name: 'A' }, { name: 'A', nickname: 'Z' })).toEqual(['nickname']);"
+      },
+      {
+        "name": "field removed in next",
+        "code": "expect(changedKeys({ name: 'A', nickname: 'Z' }, { name: 'A' })).toEqual(['nickname']);"
+      },
+      {
+        "name": "shallowEqual sees added fields",
+        "code": "expect(shallowEqual({ name: 'a', age: 1 }, { name: 'a', age: 1, nickname: 'x' })).toBe(false);"
+      },
+      {
+        "name": "unchanged NaN is not a change",
+        "code": "expect(changedKeys({ score: NaN, n: 1 }, { score: NaN, n: 1 })).toEqual([]);"
+      },
+      {
+        "name": "order: prev keys, then new keys",
+        "code": "expect(changedKeys({ a: 1, b: 2 }, { b: 3, a: 1, c: 4 })).toEqual(['b', 'c']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فيه bugين: واحد في الـ keys اللي بنلف عليها، وواحد في طريقة المقارنة.",
+        "`Object.keys(prev) as (keyof T)[]` بيقول للـ compiler إن دي كل الـ keys — بس الـ optional fields ممكن تبقى موجودة في `next` بس.",
+        "لف على `new Set([...Object.keys(prev), ...Object.keys(next)])`، وقارن بـ `Object.is` بدل `!==`."
+      ],
+      "en": [
+        "There are two bugs: one in which keys we loop over, one in how values are compared.",
+        "`Object.keys(prev) as (keyof T)[]` tells the compiler those are all the keys — but optional fields can exist only in `next`.",
+        "Loop over `new Set([...Object.keys(prev), ...Object.keys(next)])` and compare with `Object.is` instead of `!==`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "TypeScript بيخلي `Object.keys` ترجع `string[]` مش `(keyof T)[]` عن قصد: الـ types structural، والـ object الحقيقي ممكن يكون فيه keys أكتر أو أقل. الـ cast `as (keyof T)[]` بيخبي ده.",
+        "مع الـ optional fields، الـ key ممكن يكون مش موجود في `prev` خالص، فاللف على keys الـ `prev` بس بيفوّت أي field اتضاف. الحل اتحاد الـ keys من الناحيتين.",
+        "`NaN !== NaN` دايماً `true`، فأي field فيه `NaN` هيتحسب متغير. `Object.is` بيعامل `NaN` زي نفسه (وبيفرق بين `0` و `-0`، وده غالباً مقبول هنا).",
+        "الـ interviewer بيدور على فهمك لليه `Object.keys` typed كده، وإنك ماتستخدمش `as` عشان تسكت الـ compiler.",
+        "**سؤال متابعة:** إزاي تعمل `deepChangedKeys` للـ nested objects؟ ولو `prev` جاي من class فيها getters، هل `Object.keys` هتشوفها؟"
+      ],
+      "en": [
+        "TypeScript deliberately types `Object.keys` as `string[]`, not `(keyof T)[]`: types are structural, so the real object may have more or fewer keys. The `as (keyof T)[]` cast hides that.",
+        "With optional fields a key can be missing from `prev` entirely, so looping over `prev` alone misses added fields. Use the union of both key sets.",
+        "`NaN !== NaN` is always `true`, so any `NaN` field looks changed. `Object.is` treats `NaN` as equal to itself (and distinguishes `0` from `-0`, usually fine here).",
+        "The interviewer is looking for why `Object.keys` is typed that way and whether you silence the compiler with `as`.",
+        "**Follow-up:** how would you write `deepChangedKeys` for nested objects? If `prev` is a class instance with getters, does `Object.keys` see them?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(a + b) والمساحة O(a + b)",
+      "en": "Time O(a + b), space O(a + b)"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "ts-ch09",
+    "track": "ts",
+    "kind": "code",
+    "level": "hard",
+    "lang": "ts",
+    "topic": {
+      "ar": "Classes",
+      "en": "Classes"
+    },
+    "title": {
+      "ar": "EventEmitter بـ event map typed",
+      "en": "A typed EventEmitter with an event map"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب class `TypedEmitter<Events extends Record<string, unknown>>` بحيث كل event ليه payload type خاص بيه، مثلاً `TypedEmitter<{ login: { user: string }; logout: undefined }>`.",
+        "الـ methods:",
+        "- `on(event, listener): () => void` — بيسجل listener ويرجع function لما تناديها تلغي الاشتراك.",
+        "- `once(event, listener): () => void` — زي `on` بس الـ listener يشتغل مرة واحدة بس.",
+        "- `off(event, listener): void` — يشيل الـ listener (حتى لو كان متسجل بـ `once` ولسه ماشتغلش).",
+        "- `emit(event, payload): boolean` — ينادي الـ listeners بترتيب التسجيل ويرجع `true` لو كان فيه listeners، و `false` لو مفيش.",
+        "- `listenerCount(event): number`",
+        "خلي بالك: لو listener لغى اشتراكه (أو اشتراك غيره) وهو شغال جوه `emit`، باقي الـ listeners في نفس الـ emit لازم يتنادوا عادي — مفيش حد يتنط."
+      ],
+      "en": [
+        "Write a class `TypedEmitter<Events extends Record<string, unknown>>` where every event has its own payload type, e.g. `TypedEmitter<{ login: { user: string }; logout: undefined }>`.",
+        "Methods:",
+        "- `on(event, listener): () => void` — registers a listener and returns a function that unsubscribes it.",
+        "- `once(event, listener): () => void` — like `on`, but the listener runs at most once.",
+        "- `off(event, listener): void` — removes the listener (even one registered with `once` that hasn't fired yet).",
+        "- `emit(event, payload): boolean` — calls listeners in registration order; returns `true` if there were listeners, `false` otherwise.",
+        "- `listenerCount(event): number`",
+        "Careful: if a listener unsubscribes itself (or another listener) while `emit` is running, the remaining listeners of that emit must still be called — none may be skipped."
+      ]
+    },
+    "starter": "type Listener<P> = (payload: P) => void;\n\nclass TypedEmitter<Events extends Record<string, unknown>> {\n  on<K extends keyof Events>(event: K, listener: Listener<Events[K]>): () => void {\n    throw new Error('Not implemented');\n  }\n\n  once<K extends keyof Events>(event: K, listener: Listener<Events[K]>): () => void {\n    throw new Error('Not implemented');\n  }\n\n  off<K extends keyof Events>(event: K, listener: Listener<Events[K]>): void {\n    throw new Error('Not implemented');\n  }\n\n  emit<K extends keyof Events>(event: K, payload: Events[K]): boolean {\n    throw new Error('Not implemented');\n  }\n\n  listenerCount<K extends keyof Events>(event: K): number {\n    throw new Error('Not implemented');\n  }\n}\n",
+    "solution": "type Listener<P> = (payload: P) => void;\n\ninterface Entry {\n  fn: Listener<any>;\n  once: boolean;\n}\n\nclass TypedEmitter<Events extends Record<string, unknown>> {\n  #listeners = new Map<keyof Events, Entry[]>();\n\n  #add<K extends keyof Events>(event: K, fn: Listener<Events[K]>, once: boolean): () => void {\n    const entry: Entry = { fn, once };\n    const list = this.#listeners.get(event) ?? [];\n    list.push(entry);\n    this.#listeners.set(event, list);\n    return () => this.#remove(event, entry);\n  }\n\n  #remove(event: keyof Events, entry: Entry): void {\n    const list = this.#listeners.get(event);\n    if (!list) return;\n    const i = list.indexOf(entry);\n    if (i !== -1) list.splice(i, 1);\n  }\n\n  on<K extends keyof Events>(event: K, listener: Listener<Events[K]>): () => void {\n    return this.#add(event, listener, false);\n  }\n\n  once<K extends keyof Events>(event: K, listener: Listener<Events[K]>): () => void {\n    return this.#add(event, listener, true);\n  }\n\n  off<K extends keyof Events>(event: K, listener: Listener<Events[K]>): void {\n    const entry = this.#listeners.get(event)?.find((e) => e.fn === listener);\n    if (entry) this.#remove(event, entry);\n  }\n\n  emit<K extends keyof Events>(event: K, payload: Events[K]): boolean {\n    const list = this.#listeners.get(event);\n    if (!list || list.length === 0) return false;\n    for (const entry of [...list]) { // iterate a snapshot: listeners may unsubscribe mid-emit\n      if (entry.once) this.#remove(event, entry);\n      entry.fn(payload);\n    }\n    return true;\n  }\n\n  listenerCount<K extends keyof Events>(event: K): number {\n    return this.#listeners.get(event)?.length ?? 0;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "on + emit delivers the payload",
+        "code": "const em = new TypedEmitter();\nconst got = [];\nem.on('login', (p) => got.push(p.user));\nexpect(em.emit('login', { user: 'mona' })).toBe(true);\nexpect(got).toEqual(['mona']);"
+      },
+      {
+        "name": "emit with no listeners → false",
+        "code": "const em = new TypedEmitter();\nexpect(em.emit('nothing', 1)).toBe(false);\nexpect(em.listenerCount('nothing')).toBe(0);"
+      },
+      {
+        "name": "listeners run in order, events are isolated",
+        "code": "const em = new TypedEmitter();\nconst log = [];\nem.on('a', () => log.push('a1'));\nem.on('b', () => log.push('b1'));\nem.on('a', () => log.push('a2'));\nem.emit('a', null);\nexpect(log).toEqual(['a1', 'a2']);"
+      },
+      {
+        "name": "unsubscribe function stops calls",
+        "code": "const em = new TypedEmitter();\nlet n = 0;\nconst unsub = em.on('tick', () => n++);\nem.emit('tick', 1);\nunsub();\nem.emit('tick', 2);\nexpect(n).toBe(1);\nexpect(em.listenerCount('tick')).toBe(0);"
+      },
+      {
+        "name": "once fires a single time",
+        "code": "const em = new TypedEmitter();\nconst seen = [];\nem.once('ready', (v) => seen.push(v));\nexpect(em.listenerCount('ready')).toBe(1);\nem.emit('ready', 1);\nem.emit('ready', 2);\nexpect(seen).toEqual([1]);\nexpect(em.listenerCount('ready')).toBe(0);"
+      },
+      {
+        "name": "off removes a pending once listener",
+        "code": "const em = new TypedEmitter();\nlet called = false;\nconst fn = () => { called = true; };\nem.once('x', fn);\nem.off('x', fn);\nexpect(em.emit('x', 0)).toBe(false);\nexpect(called).toBe(false);"
+      },
+      {
+        "name": "unsubscribing mid-emit skips nobody",
+        "code": "const em = new TypedEmitter();\nconst log = [];\nconst unsubA = em.on('e', () => { log.push('A'); unsubA(); });\nem.on('e', () => log.push('B'));\nem.on('e', () => log.push('C'));\nem.emit('e', 0);\nem.emit('e', 0);\nexpect(log).toEqual(['A', 'B', 'C', 'B', 'C']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن الـ listeners في `Map<keyof Events, Entry[]>` حيث كل entry فيها الـ function و flag `once`.",
+        "خلي `on`/`once` يرجعوا closure بتشيل الـ entry نفسها (مش أول function شبهها). و `once` يتشال قبل ما يتنادى.",
+        "في `emit` لف على **نسخة** من الـ array (`[...list]`) عشان الـ `splice` أثناء اللف ميخليش حد يتنط."
+      ],
+      "en": [
+        "Store listeners in a `Map<keyof Events, Entry[]>` where each entry holds the function and a `once` flag.",
+        "Have `on`/`once` return a closure that removes that exact entry. Remove a `once` entry before calling it.",
+        "In `emit`, iterate over a **copy** (`[...list]`) so a `splice` during the loop doesn't skip anyone."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ generic `Events extends Record<string, unknown>` مع `K extends keyof Events` بيخلي `emit('login', payload)` يتأكد إن الـ payload من نوع `Events['login']` — غلطة في اسم الـ event أو شكل الـ payload تبقى compile error.",
+        "لف على snapshot هو أهم نقطة: لو بتلف على الـ array الأصلية بـ index و listener عمل `splice` لنفسه، كل العناصر بتتزحزح واحد لورا فالـ listener اللي بعده بيتنط.",
+        "الـ `once` بيتشال **قبل** ما يتنادى، عشان لو هو نفسه عمل `emit` لنفس الـ event (re-entrancy) مايتناداش تاني.",
+        "تخزين entry objects بدل الـ functions نفسها بيخلي نفس الـ function تتسجل مرتين وكل unsubscribe يشيل التسجيل بتاعه بس.",
+        "**سؤال متابعة:** إزاي تمنع memory leaks لو حد نسي يعمل unsubscribe؟ وإزاي تخلي events من غير payload (`undefined`) تتنادى بـ `emit('logout')` من غير argument؟"
+      ],
+      "en": [
+        "`Events extends Record<string, unknown>` with `K extends keyof Events` makes `emit('login', payload)` check the payload against `Events['login']` — a typo in the event name or a wrong payload shape is a compile error.",
+        "Iterating a snapshot is the key point: looping the live array by index while a listener splices itself out shifts everything left, so the next listener is skipped.",
+        "A `once` entry is removed **before** it runs, so if it re-emits the same event (re-entrancy) it isn't called again.",
+        "Storing entry objects rather than bare functions lets the same function be registered twice, with each unsubscribe removing only its own registration.",
+        "**Follow-up:** how do you avoid leaks when someone forgets to unsubscribe? How would you let payload-less events (`undefined`) be emitted as `emit('logout')` with no argument?"
+      ]
+    },
+    "complexity": {
+      "ar": "emit بـ O(n) و on بـ O(1) و off بـ O(n)",
+      "en": "emit O(n), on O(1), off O(n)"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "ts-ch10",
+    "track": "ts",
+    "kind": "code",
+    "level": "hard",
+    "lang": "ts",
+    "topic": {
+      "ar": "Async",
+      "en": "Async"
+    },
+    "title": {
+      "ar": "اعمل retry<T> بـ backoff",
+      "en": "Implement retry<T> with backoff"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `retry<T>(fn: (attempt: number) => Promise<T>, options: RetryOptions): Promise<T>`.",
+        "`interface RetryOptions { retries: number; delayMs?: number; shouldRetry?: (error: unknown, attempt: number) => boolean }`",
+        "القواعد:",
+        "- نادي `fn(1)`، ولو فشلت جرب تاني بـ `fn(2)` وهكذا. أقصى عدد محاولات = `retries + 1`.",
+        "- بين المحاولات استنى `delayMs * 2 ** (attempt - 1)` (exponential backoff؛ الـ default لـ `delayMs` هو 0). يعني مع `delayMs: 20`: 20ms ثم 40ms ثم 80ms…",
+        "- لو `shouldRetry(error, attempt)` رجعت `false` اقف فوراً وارمي الـ error ده.",
+        "- لو كل المحاولات فشلت، الـ Promise يعمل reject بـ **آخر** error.",
+        "- لو `fn` رمت error بشكل synchronous (من غير Promise) اعتبرها محاولة فاشلة عادي."
+      ],
+      "en": [
+        "Write `retry<T>(fn: (attempt: number) => Promise<T>, options: RetryOptions): Promise<T>`.",
+        "`interface RetryOptions { retries: number; delayMs?: number; shouldRetry?: (error: unknown, attempt: number) => boolean }`",
+        "Rules:",
+        "- Call `fn(1)`; on failure try `fn(2)`, and so on. At most `retries + 1` attempts.",
+        "- Between attempts wait `delayMs * 2 ** (attempt - 1)` (exponential backoff; `delayMs` defaults to 0). With `delayMs: 20`: 20ms, then 40ms, then 80ms…",
+        "- If `shouldRetry(error, attempt)` returns `false`, stop immediately and reject with that error.",
+        "- If every attempt fails, reject with the **last** error.",
+        "- If `fn` throws synchronously (no Promise), treat it as a failed attempt too."
+      ]
+    },
+    "starter": "interface RetryOptions {\n  retries: number;\n  delayMs?: number;\n  shouldRetry?: (error: unknown, attempt: number) => boolean;\n}\n\nasync function retry<T>(fn: (attempt: number) => Promise<T>, options: RetryOptions): Promise<T> {\n  // TODO\n  throw new Error('Not implemented');\n}\n",
+    "solution": "interface RetryOptions {\n  retries: number;\n  delayMs?: number;\n  shouldRetry?: (error: unknown, attempt: number) => boolean;\n}\n\nconst wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));\n\nasync function retry<T>(fn: (attempt: number) => Promise<T>, options: RetryOptions): Promise<T> {\n  const { retries, delayMs = 0, shouldRetry = () => true } = options;\n  const maxAttempts = retries + 1;\n  for (let attempt = 1; ; attempt++) {\n    try {\n      return await fn(attempt); // 'await' inside try also catches sync throws and rejections\n    } catch (error) {\n      if (attempt >= maxAttempts || !shouldRetry(error, attempt)) throw error;\n      await wait(delayMs * 2 ** (attempt - 1));\n    }\n  }\n}\n",
+    "tests": [
+      {
+        "name": "resolves on the first try",
+        "code": "const calls = [];\nconst v = await retry(async (n) => { calls.push(n); return 'ok'; }, { retries: 3 });\nexpect(v).toBe('ok');\nexpect(calls).toEqual([1]);"
+      },
+      {
+        "name": "fails twice, then succeeds",
+        "code": "const calls = [];\nconst v = await retry(async (n) => {\n  calls.push(n);\n  if (n < 3) throw new Error('fail ' + n);\n  return n * 10;\n}, { retries: 5 });\nexpect(v).toBe(30);\nexpect(calls).toEqual([1, 2, 3]);"
+      },
+      {
+        "name": "rejects with the LAST error",
+        "code": "let calls = 0;\nawait expect(retry(async (n) => { calls++; throw new Error('fail ' + n); }, { retries: 2 })).rejects.toThrow('fail 3');\nexpect(calls).toBe(3);"
+      },
+      {
+        "name": "retries: 0 → one attempt",
+        "code": "let calls = 0;\nawait expect(retry(async () => { calls++; throw new Error('nope'); }, { retries: 0 })).rejects.toThrow('nope');\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "shouldRetry false stops immediately",
+        "code": "const calls = [];\nconst p = retry(async (n) => { calls.push(n); throw new Error(n === 1 ? 'retryable' : 'fatal'); }, {\n  retries: 5,\n  shouldRetry: (e) => e.message === 'retryable',\n});\nawait expect(p).rejects.toThrow('fatal');\nexpect(calls).toEqual([1, 2]);"
+      },
+      {
+        "name": "synchronous throw counts as a failure",
+        "code": "let calls = 0;\nconst v = await retry((n) => {\n  calls++;\n  if (n === 1) throw new Error('sync');\n  return Promise.resolve('done');\n}, { retries: 1 });\nexpect(v).toBe('done');\nexpect(calls).toBe(2);"
+      },
+      {
+        "name": "exponential backoff between attempts",
+        "code": "const times = [];\nawait expect(retry(async () => { times.push(Date.now()); throw new Error('x'); }, { retries: 2, delayMs: 40 })).rejects.toThrow('x');\nexpect(times).toHaveLength(3);\nexpect(times[1] - times[0]).toBeGreaterThanOrEqual(35);\nexpect(times[2] - times[1]).toBeGreaterThanOrEqual(75);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "loop على رقم المحاولة جواها `try/catch`، و `return await fn(attempt)` جوه الـ try.",
+        "في الـ catch: لو دي آخر محاولة أو `shouldRetry` قالت لأ → `throw error`. غير كده استنى وكمّل.",
+        "الانتظار: `await new Promise(r => setTimeout(r, delayMs * 2 ** (attempt - 1)))`. خلي بالك إن `return fn(attempt)` من غير `await` مش هتمسك الـ rejection."
+      ],
+      "en": [
+        "Loop over the attempt number with a `try/catch`, and `return await fn(attempt)` inside the try.",
+        "In the catch: if it's the last attempt or `shouldRetry` says no → `throw error`. Otherwise wait and continue.",
+        "Waiting: `await new Promise(r => setTimeout(r, delayMs * 2 ** (attempt - 1)))`. Note that `return fn(attempt)` without `await` won't catch the rejection."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `async` function مع loop بتخلي الكود يتقري زي الكود العادي: جرب، لو فشل استنى، جرب تاني. الـ return type `Promise<T>` بييجي من الـ generic اللي بيتستنتج من `fn`.",
+        "`return await` جوه `try` مهمة جداً: من غير `await` الـ function بترجع الـ Promise على طول والـ rejection بيحصل بعد ما خرجنا من الـ try، فالـ catch عمره ما يشتغل.",
+        "وبما إن `fn(attempt)` نفسها بتتنادى جوه الـ try، أي throw synchronous بيتمسك برضه.",
+        "الـ exponential backoff بيقلل الضغط على سيرفر واقع؛ في الـ production بنضيف **jitter** (عشوائية صغيرة) عشان كل الـ clients ميرجعوش في نفس اللحظة.",
+        "الغلطة الشائعة: رمي أول error بدل آخر واحد، أو حساب المحاولات غلط (`retries` محاولات بدل `retries + 1`).",
+        "**سؤال متابعة:** إزاي تضيف `AbortSignal` يلغي الـ retries؟ وإيه الـ errors اللي مينفعش تعملها retry (زي 400 أو 401)؟"
+      ],
+      "en": [
+        "An `async` function with a loop reads like synchronous code: try, on failure wait, try again. The `Promise<T>` return type comes from the generic inferred from `fn`.",
+        "`return await` inside `try` is essential: without `await` the function returns the Promise immediately and the rejection happens after we've left the try, so the catch never runs.",
+        "Because `fn(attempt)` itself is called inside the try, synchronous throws are caught as well.",
+        "Exponential backoff reduces pressure on a struggling server; in production you add **jitter** so all clients don't retry at the same instant.",
+        "Common mistakes: rejecting with the first error instead of the last, or off-by-one attempts (`retries` attempts instead of `retries + 1`).",
+        "**Follow-up:** how would you add an `AbortSignal` to cancel retries? Which errors should never be retried (e.g. 400 or 401)?"
+      ]
+    },
+    "complexity": {
+      "ar": "أقصى O(retries + 1) محاولة، والوقت الكلي للانتظار delayMs·(2^retries − 1)",
+      "en": "At most retries + 1 attempts; total wait delayMs·(2^retries − 1)"
+    },
+    "minutes": 20
+  }
+]

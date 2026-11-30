@@ -1,0 +1,944 @@
+[
+  {
+    "id": "node-ch01",
+    "track": "node",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Async",
+      "en": "Async"
+    },
+    "title": {
+      "ar": "اعمل promisify",
+      "en": "Implement promisify"
+    },
+    "prompt": {
+      "ar": [
+        "في Node كتير من الـ APIs القديمة بتشتغل بـ callback بالشكل `(err, data)` (error-first callback). اكتب `promisify(fn)` اللي بترجع function جديدة بترجع Promise بدل ما تاخد callback.",
+        "القواعد:",
+        "- الـ function الجديدة بتاخد نفس الـ arguments، وانت بتضيف الـ callback في الآخر.",
+        "- لو الـ callback اتنادى بـ `err` (أي قيمة truthy) → الـ Promise تعمل reject بيه، غير كده تعمل resolve بـ `data`.",
+        "- لازم تحافظ على `this`: لو `db.getAsync = promisify(db.get)` يبقى `db.getAsync(7)` لازم تنادي `db.get` و `this === db`.",
+        "- `promisify(add)(2, 3)` → Promise بتعمل resolve بـ `5`",
+        "- `promisify(fail)()` → Promise بتعمل reject بنفس الـ Error",
+        "- لو الـ data قيمتها falsy زي `0` لازم ترجع `0` عادي."
+      ],
+      "en": [
+        "Many older Node APIs use error-first callbacks `(err, data)`. Write `promisify(fn)` that returns a new function which returns a Promise instead of taking a callback.",
+        "Rules:",
+        "- The new function receives the same arguments; you append the callback at the end.",
+        "- If the callback is called with a truthy `err` → reject with it; otherwise resolve with `data`.",
+        "- Preserve `this`: if `db.getAsync = promisify(db.get)`, then `db.getAsync(7)` must call `db.get` with `this === db`.",
+        "- `promisify(add)(2, 3)` → Promise resolving to `5`",
+        "- `promisify(fail)()` → Promise rejecting with the same Error",
+        "- A falsy result such as `0` must still resolve to `0`."
+      ]
+    },
+    "starter": "function promisify(fn) {\n  // TODO: return a function that calls fn with a callback and returns a Promise\n}\n",
+    "solution": "function promisify(fn) {\n  return function (...args) {\n    return new Promise((resolve, reject) => {\n      fn.call(this, ...args, (err, data) => {\n        if (err) reject(err);\n        else resolve(data);\n      });\n    });\n  };\n}\n",
+    "tests": [
+      {
+        "name": "resolves with the callback data",
+        "code": "const add = (a, b, cb) => setTimeout(() => cb(null, a + b), 5);\nawait expect(promisify(add)(2, 3)).resolves.toBe(5);"
+      },
+      {
+        "name": "rejects with the callback error",
+        "code": "const fail = (cb) => setTimeout(() => cb(new Error('disk full')), 5);\nawait expect(promisify(fail)()).rejects.toThrow('disk full');"
+      },
+      {
+        "name": "returns a Promise",
+        "code": "const p = promisify((cb) => cb(null, 1))();\nexpect(p).toBeInstanceOf(Promise);\nawait p;"
+      },
+      {
+        "name": "works when the callback is called synchronously",
+        "code": "const greet = (name, cb) => cb(null, 'hello ' + name);\nexpect(await promisify(greet)('ali')).toBe('hello ali');"
+      },
+      {
+        "name": "falsy data (0) still resolves",
+        "code": "const zero = (cb) => cb(null, 0);\nexpect(await promisify(zero)()).toBe(0);"
+      },
+      {
+        "name": "keeps `this` of the original method",
+        "code": "const db = { prefix: 'u:', get(id, cb) { cb(null, this.prefix + id); } };\ndb.getAsync = promisify(db.get);\nexpect(await db.getAsync(7)).toBe('u:7');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "promisify بترجع function، والـ function دي بترجع `new Promise(...)`.",
+        "جوه الـ Promise نادي الـ fn الأصلية بالـ args وزوّد في الآخر callback بيعمل reject لو فيه err وresolve لو مفيش.",
+        "عشان `this` استخدم `function (...args)` عادية (مش arrow) وجوهها `fn.call(this, ...args, callback)`."
+      ],
+      "en": [
+        "promisify returns a function, and that function returns `new Promise(...)`.",
+        "Inside the Promise call the original fn with the args plus a final callback that rejects on err and resolves otherwise.",
+        "For `this`, use a regular `function (...args)` (not an arrow) and call `fn.call(this, ...args, callback)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الفكرة إننا بنحوّل الـ error-first callback لـ Promise: الـ callback هو المكان الوحيد اللي بنعرف فيه النتيجة، فبنربطه بـ `resolve` و`reject`.",
+        "**الغلطة الشائعة:** استخدام arrow function للـ wrapper فبيضيع `this`، أو `if (data) resolve(...)` فتبوظ مع القيم الـ falsy زي `0` أو `''`.",
+        "الانترفيور هنا بيشوف فاهم الفرق بين callback style وPromises، وإزاي `this` بيتحدد وقت النداء مش وقت التعريف.",
+        "**سؤال متابعة:** إزاي `util.promisify` بتتعامل مع functions زي `fs.exists` اللي مش error-first؟ (عن طريق `util.promisify.custom`).",
+        "**سؤال متابعة:** إيه اللي يحصل لو الـ callback اتنادى مرتين؟ (الـ Promise بتتجاهل التانية لأنها settled خلاص)."
+      ],
+      "en": [
+        "We adapt the error-first callback to a Promise: the callback is the only place the result becomes known, so we wire it to `resolve`/`reject`.",
+        "**Common mistake:** using an arrow function for the wrapper (losing `this`), or `if (data) resolve(...)`, which breaks for falsy values like `0` or `''`.",
+        "The interviewer checks that you understand callback style vs Promises and that `this` is bound at call time, not definition time.",
+        "**Follow-up:** how does `util.promisify` handle functions like `fs.exists` that are not error-first? (via `util.promisify.custom`).",
+        "**Follow-up:** what happens if the callback fires twice? (the Promise is already settled, the second call is ignored)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) زيادة على الـ fn، والمساحة O(1)",
+      "en": "Time O(1) on top of fn, space O(1)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "node-ch02",
+    "track": "node",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Middleware",
+      "en": "Middleware"
+    },
+    "title": {
+      "ar": "Middleware runner زي Express",
+      "en": "Express-style middleware runner"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `runMiddleware(stack, req, res)` اللي بتشغّل array من الـ middlewares بنفس فكرة Express.",
+        "- الـ middleware العادي شكله `(req, res, next)`. لما ينادي `next()` يروح للـ middleware العادي اللي بعده.",
+        "- الـ error middleware هو اللي بياخد **4 arguments** `(err, req, res, next)` (اعرفه بـ `fn.length === 4`). بيتعدّى لو مفيش error.",
+        "- `next(err)` → نتخطى كل الـ middlewares العادية لحد أول error middleware. والـ error middleware ممكن ينادي `next()` فنرجع للعادي، أو `next(err)`.",
+        "- لو middleware عمل `throw` → اعتبره `next(err)`.",
+        "- لو middleware منادى‌ش `next` → السلسلة تقف.",
+        "- لو وصلنا لآخر الـ stack ولسه فيه error مش متعالج → `res.statusCode = 500` و`res.body = 'Internal Server Error'`."
+      ],
+      "en": [
+        "Write `runMiddleware(stack, req, res)` that runs an array of middlewares the way Express does.",
+        "- A normal middleware is `(req, res, next)`. Calling `next()` moves to the next normal middleware.",
+        "- An error middleware takes **4 arguments** `(err, req, res, next)` (detect it with `fn.length === 4`). It is skipped when there is no error.",
+        "- `next(err)` → skip all normal middlewares until the next error middleware. An error middleware may call `next()` to resume normal flow, or `next(err)`.",
+        "- If a middleware throws → treat it as `next(err)`.",
+        "- If a middleware does not call `next` → the chain stops.",
+        "- If the end of the stack is reached with an unhandled error → set `res.statusCode = 500` and `res.body = 'Internal Server Error'`."
+      ]
+    },
+    "starter": "function runMiddleware(stack, req, res) {\n  // TODO: call stack[0](req, res, next) and implement next(err)\n}\n",
+    "solution": "function runMiddleware(stack, req, res) {\n  let index = 0;\n  function next(err) {\n    while (index < stack.length) {\n      const fn = stack[index++];\n      const isErrorHandler = fn.length === 4;\n      if (err ? !isErrorHandler : isErrorHandler) continue; // skip the wrong kind\n      try {\n        if (err) fn(err, req, res, next);\n        else fn(req, res, next);\n      } catch (e) {\n        next(e);\n      }\n      return;\n    }\n    if (err) {\n      res.statusCode = 500;\n      res.body = 'Internal Server Error';\n    }\n  }\n  next();\n}\n",
+    "tests": [
+      {
+        "name": "runs middlewares in order",
+        "code": "const log = [];\nconst mw = (name) => (req, res, next) => { log.push(name); next(); };\nrunMiddleware([mw('a'), mw('b'), mw('c')], {}, {});\nexpect(log).toEqual(['a', 'b', 'c']);"
+      },
+      {
+        "name": "stops when next() is not called",
+        "code": "const log = [];\nrunMiddleware([\n  (req, res, next) => { log.push('a'); next(); },\n  (req, res, next) => { log.push('b'); res.body = 'done'; },\n  (req, res, next) => { log.push('c'); next(); },\n], {}, {});\nexpect(log).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "req/res are shared across middlewares",
+        "code": "const res = {};\nrunMiddleware([\n  (req, res, next) => { req.user = { id: 7 }; next(); },\n  (req, res) => { res.body = 'user ' + req.user.id; },\n], {}, res);\nexpect(res.body).toBe('user 7');"
+      },
+      {
+        "name": "next(err) skips normal middlewares to the error handler",
+        "code": "const log = [];\nconst res = {};\nrunMiddleware([\n  (req, res, next) => next(new Error('boom')),\n  (req, res, next) => { log.push('skipped'); next(); },\n  (err, req, res, next) => { res.statusCode = 400; res.body = err.message; },\n], {}, res);\nexpect(log).toEqual([]);\nexpect(res).toEqual({ statusCode: 400, body: 'boom' });"
+      },
+      {
+        "name": "error handlers are skipped when there is no error",
+        "code": "const log = [];\nrunMiddleware([\n  (req, res, next) => { log.push('a'); next(); },\n  (err, req, res, next) => { log.push('error'); next(); },\n  (req, res, next) => { log.push('b'); },\n], {}, {});\nexpect(log).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "a thrown error goes to the error handler",
+        "code": "const res = {};\nrunMiddleware([\n  (req, res, next) => { throw new Error('db down'); },\n  (err, req, res, next) => { res.body = 'handled: ' + err.message; },\n], {}, res);\nexpect(res.body).toBe('handled: db down');"
+      },
+      {
+        "name": "unhandled error → 500",
+        "code": "const res = {};\nrunMiddleware([\n  (req, res, next) => next(new Error('oops')),\n  (req, res, next) => { res.body = 'should not run'; },\n], {}, res);\nexpect(res).toEqual({ statusCode: 500, body: 'Internal Server Error' });"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج index بيفضل محفوظ بين النداءات (closure) وfunction `next` واحدة بتتباصى لكل middleware.",
+        "جوه `next(err)` لف من الـ index الحالي، وتخطّى أي middleware نوعه مش مناسب: لو فيه err عايز `length === 4`، لو مفيش عايز العكس.",
+        "نادي الـ middleware جوه try/catch، وفي الـ catch نادي `next(e)`. ولو خلص الـ stack وفيه err حط 500."
+      ],
+      "en": [
+        "You need an index that survives between calls (a closure) and a single `next` function passed to every middleware.",
+        "Inside `next(err)` loop from the current index and skip middlewares of the wrong kind: with an err you want `length === 4`, without one the opposite.",
+        "Call the middleware inside try/catch and call `next(e)` in the catch. If the stack runs out while err is set, write the 500."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ runner كله قائم على closure: `index` بيتقدّم مع كل نداء لـ `next`، فكل middleware بيقرر بنفسه السلسلة تكمل ولا لأ.",
+        "Express فعلًا بيفرّق بين الـ error handler والعادي بعدد الـ parameters (`fn.length`)، وده سبب إنك لازم تكتب الأربعة حتى لو مش هتستخدم `next`.",
+        "**الغلطة الشائعة:** إنك تعمل `for` loop عادي على الـ stack وتنادي الكل، فكده ملغي فكرة `next` خالص، أو تنسى تتخطى الـ error handlers في الحالة العادية.",
+        "**سؤال متابعة:** إزاي تخلي الـ runner يدعم async middlewares وPromises اللي بتعمل reject؟ (Express 5 بيعمل كده: `Promise.resolve(fn(...)).catch(next)`).",
+        "**سؤال متابعة:** إيه الفرق بين الـ model ده وKoa (onion model مع `await next()`)؟"
+      ],
+      "en": [
+        "The runner is a closure: `index` advances on every `next` call, so each middleware decides whether the chain continues.",
+        "Express really distinguishes error handlers by arity (`fn.length`), which is why you must declare all four parameters even if you never use `next`.",
+        "**Common mistake:** a plain `for` loop that calls every middleware (defeating `next`), or forgetting to skip error handlers on the happy path.",
+        "**Follow-up:** how would you support async middlewares whose Promise rejects? (Express 5 does `Promise.resolve(fn(...)).catch(next)`).",
+        "**Follow-up:** how does this differ from Koa's onion model with `await next()`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لعدد الـ middlewares، والمساحة O(n) للـ call stack",
+      "en": "Time O(n) in the number of middlewares, space O(n) for the call stack"
+    },
+    "minutes": 18
+  },
+  {
+    "id": "node-ch03",
+    "track": "node",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Events",
+      "en": "Events"
+    },
+    "title": {
+      "ar": "اعمل EventEmitter بسيط",
+      "en": "Build a tiny EventEmitter"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب class اسمها `EventEmitter` بنفس سلوك الـ emitter بتاع Node:",
+        "- `on(event, listener)` → يضيف listener ويرجّع `this` (عشان chaining).",
+        "- `once(event, listener)` → listener يشتغل مرة واحدة بس وبعدها يتشال.",
+        "- `off(event, listener)` → يشيل الـ listener (ولازم يشتغل كمان مع listener متسجل بـ `once`).",
+        "- `emit(event, ...args)` → ينادي الـ listeners بالترتيب ويرجّع `true` لو كان فيه listeners و`false` لو مفيش.",
+        "- `listenerCount(event)` → عدد الـ listeners.",
+        "- لو listener شال نفسه أثناء الـ emit، الـ listener اللي بعده لازم يشتغل عادي.",
+        "- زي Node: `emit('error', err)` من غير أي listener لـ `'error'` لازم يعمل `throw err`."
+      ],
+      "en": [
+        "Write a class `EventEmitter` that behaves like Node's emitter:",
+        "- `on(event, listener)` → adds a listener and returns `this` (for chaining).",
+        "- `once(event, listener)` → the listener runs only once, then is removed.",
+        "- `off(event, listener)` → removes the listener (must also work for a listener registered with `once`).",
+        "- `emit(event, ...args)` → calls listeners in order and returns `true` if there were listeners, `false` otherwise.",
+        "- `listenerCount(event)` → number of listeners.",
+        "- If a listener removes itself during an emit, the next listener must still run.",
+        "- Like Node: `emit('error', err)` with no `'error'` listener must `throw err`."
+      ]
+    },
+    "starter": "class EventEmitter {\n  on(event, listener) {\n    // TODO\n  }\n  once(event, listener) {\n    // TODO\n  }\n  off(event, listener) {\n    // TODO\n  }\n  emit(event, ...args) {\n    // TODO\n  }\n  listenerCount(event) {\n    // TODO\n  }\n}\n",
+    "solution": "class EventEmitter {\n  constructor() {\n    this.events = new Map();\n  }\n  on(event, listener) {\n    if (!this.events.has(event)) this.events.set(event, []);\n    this.events.get(event).push(listener);\n    return this;\n  }\n  once(event, listener) {\n    const wrapper = (...args) => {\n      this.off(event, wrapper);\n      listener.apply(this, args);\n    };\n    wrapper.original = listener;\n    return this.on(event, wrapper);\n  }\n  off(event, listener) {\n    const list = this.events.get(event);\n    if (!list) return this;\n    const i = list.findIndex((l) => l === listener || l.original === listener);\n    if (i !== -1) list.splice(i, 1);\n    return this;\n  }\n  emit(event, ...args) {\n    const list = this.events.get(event);\n    if (!list || list.length === 0) {\n      if (event === 'error') throw args[0];\n      return false;\n    }\n    for (const listener of [...list]) listener.apply(this, args); // copy: listeners may remove themselves\n    return true;\n  }\n  listenerCount(event) {\n    return (this.events.get(event) || []).length;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "on + emit passes arguments and returns true",
+        "code": "const e = new EventEmitter();\nconst got = [];\ne.on('job', (a, b) => got.push(a + b));\nexpect(e.emit('job', 2, 3)).toBe(true);\nexpect(got).toEqual([5]);"
+      },
+      {
+        "name": "emit without listeners → false",
+        "code": "const e = new EventEmitter();\nexpect(e.emit('nothing')).toBe(false);"
+      },
+      {
+        "name": "on returns this (chaining)",
+        "code": "const e = new EventEmitter();\nconst got = [];\ne.on('a', () => got.push(1)).on('a', () => got.push(2));\ne.emit('a');\nexpect(got).toEqual([1, 2]);"
+      },
+      {
+        "name": "once fires only once",
+        "code": "const e = new EventEmitter();\nlet calls = 0;\ne.once('ready', () => calls++);\ne.emit('ready');\ne.emit('ready');\nexpect(calls).toBe(1);\nexpect(e.listenerCount('ready')).toBe(0);"
+      },
+      {
+        "name": "off removes on and once listeners",
+        "code": "const e = new EventEmitter();\nlet calls = 0;\nconst a = () => calls++;\nconst b = () => calls++;\ne.on('x', a);\ne.once('x', b);\ne.off('x', a);\ne.off('x', b);\nexpect(e.emit('x')).toBe(false);\nexpect(calls).toBe(0);"
+      },
+      {
+        "name": "a listener removing itself does not skip the next one",
+        "code": "const e = new EventEmitter();\nconst calls = [];\nconst a = () => { calls.push('a'); e.off('x', a); };\ne.on('x', a);\ne.on('x', () => calls.push('b'));\ne.emit('x');\nexpect(calls).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "emit('error') without a listener throws",
+        "code": "const e = new EventEmitter();\nexpect(() => e.emit('error', new Error('db down'))).toThrow('db down');\ne.on('error', () => {});\nexpect(e.emit('error', new Error('handled'))).toBe(true);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن الـ listeners في `Map` من اسم الـ event لـ array.",
+        "`once` = wrapper بيعمل `off` لنفسه وبعدين ينادي الأصلي. خزّن الأصلي على الـ wrapper عشان `off` يلاقيه.",
+        "في `emit` لف على نسخة من الـ array (`[...list]`) مش الأصلية، وخلي حالة `'error'` من غير listeners تعمل throw."
+      ],
+      "en": [
+        "Store listeners in a `Map` from event name to an array.",
+        "`once` = a wrapper that calls `off` on itself and then the original. Store the original on the wrapper so `off` can find it.",
+        "In `emit` iterate over a copy (`[...list]`), not the live array, and make `'error'` with no listeners throw."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ emitter ببساطة Map من event لـ list of functions، و`emit` بينادي كل اللي في الـ list بشكل **synchronous** وبالترتيب.",
+        "النسخة `[...list]` مهمة: لو لفيت على الـ array الأصلي و`once` عمل `splice` جوه الـ loop، العنصر اللي بعده هيتزق ومش هيتنادي.",
+        "**الغلطة الشائعة:** `once` يسجل wrapper وبعدين `off(event, original)` ميلاقيهوش، فالـ listener يفضل متسجل. Node بيحل ده بـ `listener` property على الـ wrapper.",
+        "حالة `'error'` مش تفصيلة: في Node لو عملت emit لـ error من غير listener الـ process بيقع، وده سؤال بيتسأل كتير.",
+        "**سؤال متابعة:** الـ listeners بتشتغل sync ولا async؟ وإزاي تمنع memory leak لما الـ listeners تكتر؟ (`setMaxListeners` والتحذير بعد 10)."
+      ],
+      "en": [
+        "An emitter is a Map from event to a list of functions; `emit` calls them **synchronously**, in order.",
+        "The `[...list]` copy matters: if you iterate the live array and a `once` wrapper splices itself out, the next element shifts and gets skipped.",
+        "**Common mistake:** `once` registers a wrapper, then `off(event, original)` cannot find it and the listener leaks. Node solves this with a `listener` property on the wrapper.",
+        "The `'error'` case is not a detail: in Node an unhandled `'error'` emit crashes the process, a frequent interview question.",
+        "**Follow-up:** are listeners called sync or async? How do you detect listener leaks? (`setMaxListeners` and the warning after 10)."
+      ]
+    },
+    "complexity": {
+      "ar": "`emit` و`off` الوقت O(k) لعدد الـ listeners، و`on` O(1)",
+      "en": "`emit`/`off` O(k) in the number of listeners, `on` O(1)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "node-ch04",
+    "track": "node",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Security",
+      "en": "Security"
+    },
+    "title": {
+      "ar": "Rate limiter بـ fixed window",
+      "en": "Fixed-window rate limiter"
+    },
+    "prompt": {
+      "ar": [
+        "عشان تحمي الـ API من brute force أو abuse، اكتب `createRateLimiter({ limit, windowMs, now })` اللي بترجع object فيه `hit(key)`.",
+        "- `now` هي function بترجع الوقت بالـ ms (default `Date.now`)، وبنحقنها عشان الـ tests تتحكم في الوقت.",
+        "- كل `key` (مثلًا IP) ليه window لوحده بتبدأ من أول request ليه، وطولها `windowMs`.",
+        "- لما `now - start >= windowMs` الـ window بتخلص والعداد يرجع من الأول (window جديدة تبدأ من الـ request ده).",
+        "- `hit(key)` بيرجّع `{ allowed, remaining, retryAfterMs }`: لو العدد أقل من `limit` → `allowed: true` و`remaining` = المتبقي بعد الـ request ده و`retryAfterMs: 0`.",
+        "- غير كده → `allowed: false` و`remaining: 0` و`retryAfterMs` = الوقت الباقي لحد ما الـ window تخلص. الـ requests المرفوضة مش بتطوّل الـ window.",
+        "- مثال بـ `limit: 3, windowMs: 1000`: أول 3 hits عند t=0 → remaining 2, 1, 0؛ الرابع عند t=400 → `{ allowed: false, remaining: 0, retryAfterMs: 600 }`."
+      ],
+      "en": [
+        "To protect an API against brute force/abuse, write `createRateLimiter({ limit, windowMs, now })` returning an object with `hit(key)`.",
+        "- `now` is a function returning the time in ms (default `Date.now`); it is injected so tests can control time.",
+        "- Each `key` (e.g. an IP) has its own window that starts at its first request and lasts `windowMs`.",
+        "- When `now - start >= windowMs` the window is over and the counter restarts (a new window starts at this request).",
+        "- `hit(key)` returns `{ allowed, remaining, retryAfterMs }`: while the count is below `limit` → `allowed: true`, `remaining` = what is left after this request, `retryAfterMs: 0`.",
+        "- Otherwise → `allowed: false`, `remaining: 0`, `retryAfterMs` = time left until the window ends. Rejected requests do not extend the window.",
+        "- Example with `limit: 3, windowMs: 1000`: 3 hits at t=0 → remaining 2, 1, 0; a 4th at t=400 → `{ allowed: false, remaining: 0, retryAfterMs: 600 }`."
+      ]
+    },
+    "starter": "function createRateLimiter({ limit, windowMs, now = Date.now }) {\n  return {\n    hit(key) {\n      // TODO: return { allowed, remaining, retryAfterMs }\n    },\n  };\n}\n",
+    "solution": "function createRateLimiter({ limit, windowMs, now = Date.now }) {\n  const windows = new Map(); // key -> { start, count }\n  return {\n    hit(key) {\n      const t = now();\n      let w = windows.get(key);\n      if (!w || t - w.start >= windowMs) {\n        w = { start: t, count: 0 };\n        windows.set(key, w);\n      }\n      if (w.count < limit) {\n        w.count++;\n        return { allowed: true, remaining: limit - w.count, retryAfterMs: 0 };\n      }\n      return { allowed: false, remaining: 0, retryAfterMs: w.start + windowMs - t };\n    },\n  };\n}\n",
+    "tests": [
+      {
+        "name": "first `limit` hits are allowed with decreasing remaining",
+        "code": "let t = 0;\nconst rl = createRateLimiter({ limit: 3, windowMs: 1000, now: () => t });\nexpect(rl.hit('ip1')).toEqual({ allowed: true, remaining: 2, retryAfterMs: 0 });\nexpect(rl.hit('ip1')).toEqual({ allowed: true, remaining: 1, retryAfterMs: 0 });\nexpect(rl.hit('ip1')).toEqual({ allowed: true, remaining: 0, retryAfterMs: 0 });"
+      },
+      {
+        "name": "over the limit → blocked with retryAfterMs",
+        "code": "let t = 0;\nconst rl = createRateLimiter({ limit: 3, windowMs: 1000, now: () => t });\nrl.hit('ip1'); rl.hit('ip1'); rl.hit('ip1');\nt = 400;\nexpect(rl.hit('ip1')).toEqual({ allowed: false, remaining: 0, retryAfterMs: 600 });"
+      },
+      {
+        "name": "keys are limited independently",
+        "code": "let t = 0;\nconst rl = createRateLimiter({ limit: 1, windowMs: 1000, now: () => t });\nexpect(rl.hit('a').allowed).toBe(true);\nexpect(rl.hit('a').allowed).toBe(false);\nexpect(rl.hit('b').allowed).toBe(true);"
+      },
+      {
+        "name": "still blocked at windowMs - 1",
+        "code": "let t = 0;\nconst rl = createRateLimiter({ limit: 2, windowMs: 1000, now: () => t });\nrl.hit('k'); rl.hit('k');\nt = 999;\nexpect(rl.hit('k')).toEqual({ allowed: false, remaining: 0, retryAfterMs: 1 });"
+      },
+      {
+        "name": "a new window starts after windowMs",
+        "code": "let t = 0;\nconst rl = createRateLimiter({ limit: 2, windowMs: 1000, now: () => t });\nrl.hit('k'); rl.hit('k'); rl.hit('k');\nt = 1000;\nexpect(rl.hit('k')).toEqual({ allowed: true, remaining: 1, retryAfterMs: 0 });\nt = 1500;\nrl.hit('k');\nexpect(rl.hit('k')).toEqual({ allowed: false, remaining: 0, retryAfterMs: 500 });"
+      },
+      {
+        "name": "blocked hits do not extend the window",
+        "code": "let t = 0;\nconst rl = createRateLimiter({ limit: 1, windowMs: 100, now: () => t });\nrl.hit('k');\nfor (t = 10; t < 100; t += 10) rl.hit('k');\nt = 100;\nexpect(rl.hit('k').allowed).toBe(true);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج `Map` من الـ key لحالة الـ window بتاعته: امتى بدأت واتعمل كام request.",
+        "في كل hit: لو مفيش window أو `t - start >= windowMs` ابدأ window جديدة بـ count = 0.",
+        "لو `count < limit` زوّد العداد ورجّع `limit - count`، غير كده رجّع `start + windowMs - t` من غير ما تزوّد العداد."
+      ],
+      "en": [
+        "You need a `Map` from key to its window state: when it started and how many requests it has seen.",
+        "On every hit: if there is no window or `t - start >= windowMs`, start a new one with count = 0.",
+        "If `count < limit`, increment and return `limit - count`; otherwise return `start + windowMs - t` without incrementing."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ fixed window أبسط algorithm للـ rate limiting: عداد لكل key بيتصفّر كل `windowMs`. حقن `now` بيخلي الكود testable من غير ما نستنى وقت حقيقي.",
+        "**الغلطة الشائعة:** تزوّد العداد حتى للـ requests المرفوضة أو تحدّث `start` معاها، فاليوزر اللي بيعمل spam يفضل محظور للأبد.",
+        "عيب الـ fixed window: ممكن يعدي `2 × limit` حوالين حدود الـ window (آخر الـ window وأول اللي بعدها). الحل sliding window أو token bucket.",
+        "في production الـ state ده لازم يبقى في Redis (`INCR` + `EXPIRE`) عشان لو عندك أكتر من instance للسيرفر، والـ Map هنا محتاجة cleanup للـ keys القديمة عشان متبقاش memory leak.",
+        "**سؤال متابعة:** اكتب token bucket بنفس الـ interface. وإيه الـ headers اللي ترجعها؟ (`429` + `Retry-After` + `X-RateLimit-Remaining`)."
+      ],
+      "en": [
+        "Fixed window is the simplest rate-limiting algorithm: a counter per key that resets every `windowMs`. Injecting `now` makes it testable without real waiting.",
+        "**Common mistake:** counting rejected requests or resetting `start` on them, so a spamming client stays blocked forever.",
+        "Fixed windows allow up to `2 × limit` around a window boundary; sliding windows or a token bucket fix that.",
+        "In production this state lives in Redis (`INCR` + `EXPIRE`) so multiple server instances share it, and an in-memory Map needs cleanup of stale keys to avoid a memory leak.",
+        "**Follow-up:** implement a token bucket with the same interface. Which headers do you return? (`429` + `Retry-After` + `X-RateLimit-Remaining`)."
+      ]
+    },
+    "complexity": {
+      "ar": "كل `hit` الوقت O(1)، والمساحة O(k) لعدد الـ keys",
+      "en": "Each `hit` O(1) time; space O(k) in the number of keys"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "node-ch05",
+    "track": "node",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Async",
+      "en": "Async"
+    },
+    "title": {
+      "ar": "Retry مع exponential backoff",
+      "en": "Retry with exponential backoff"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `async function retry(fn, options)` اللي بتنادي `fn(attempt)` (async) وتعيد المحاولة لو فشلت، مع انتظار بيكبر كل مرة.",
+        "الـ options (كلها اختيارية):",
+        "- `retries` (default `3`): أقصى عدد إعادة محاولات، يعني أقصى عدد نداءات = `retries + 1`.",
+        "- `baseMs` (default `100`) و`factor` (default `2`): الانتظار قبل المحاولة رقم `attempt + 1` = `baseMs * factor ** attempt` → 100, 200, 400…",
+        "- `shouldRetry(err)` (default دايمًا `true`): لو رجّعت `false` نوقف فورًا ونرمي الـ error (زي 400 Bad Request مالوش لازمة نعيده).",
+        "- `wait(ms)` (default انتظار حقيقي بـ `setTimeout`): بنحقنها عشان الـ tests.",
+        "- `attempt` بيبدأ من `0`. لو نجحت → رجّع النتيجة. لو خلصت المحاولات → اعمل reject بـ **آخر** error.",
+        "- `retry(flaky, { retries: 2, wait })` ونجحت في التالتة → الـ waits كانت `[100, 200]`."
+      ],
+      "en": [
+        "Write `async function retry(fn, options)` that calls the async `fn(attempt)` and retries on failure, waiting longer each time.",
+        "Options (all optional):",
+        "- `retries` (default `3`): max number of retries, so at most `retries + 1` calls.",
+        "- `baseMs` (default `100`) and `factor` (default `2`): the wait before attempt `attempt + 1` is `baseMs * factor ** attempt` → 100, 200, 400…",
+        "- `shouldRetry(err)` (default always `true`): if it returns `false`, stop immediately and throw (e.g. a 400 Bad Request is pointless to retry).",
+        "- `wait(ms)` (default: a real `setTimeout` delay): injected for tests.",
+        "- `attempt` starts at `0`. On success → return the result. When attempts run out → reject with the **last** error.",
+        "- `retry(flaky, { retries: 2, wait })` succeeding on the third call → the waits were `[100, 200]`."
+      ]
+    },
+    "starter": "async function retry(fn, options = {}) {\n  // TODO: retry with exponential backoff\n  return fn(0);\n}\n",
+    "solution": "async function retry(fn, options = {}) {\n  const {\n    retries = 3,\n    baseMs = 100,\n    factor = 2,\n    shouldRetry = () => true,\n    wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms)),\n  } = options;\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn(attempt);\n    } catch (err) {\n      if (attempt >= retries || !shouldRetry(err)) throw err;\n      await wait(baseMs * factor ** attempt);\n    }\n  }\n}\n",
+    "tests": [
+      {
+        "name": "success on the first try → no waits",
+        "code": "const waits = [];\nlet calls = 0;\nconst result = await retry(async () => { calls++; return 'ok'; }, { wait: async (ms) => waits.push(ms) });\nexpect(result).toBe('ok');\nexpect(calls).toBe(1);\nexpect(waits).toEqual([]);"
+      },
+      {
+        "name": "succeeds on the 3rd attempt with waits [100, 200]",
+        "code": "const waits = [];\nlet calls = 0;\nconst flaky = async () => { calls++; if (calls < 3) throw new Error('ECONNRESET'); return 'data'; };\nexpect(await retry(flaky, { wait: async (ms) => waits.push(ms) })).toBe('data');\nexpect(calls).toBe(3);\nexpect(waits).toEqual([100, 200]);"
+      },
+      {
+        "name": "gives up after `retries` and rejects with the last error",
+        "code": "const waits = [];\nlet calls = 0;\nconst always = async () => { calls++; throw new Error('fail ' + calls); };\nawait expect(retry(always, { retries: 2, wait: async (ms) => waits.push(ms) })).rejects.toThrow('fail 3');\nexpect(calls).toBe(3);\nexpect(waits).toEqual([100, 200]);"
+      },
+      {
+        "name": "shouldRetry false → no retry",
+        "code": "let calls = 0;\nconst bad = async () => { calls++; const e = new Error('bad request'); e.status = 400; throw e; };\nconst shouldRetry = (err) => err.status >= 500;\nawait expect(retry(bad, { shouldRetry, wait: async () => {} })).rejects.toThrow('bad request');\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "custom baseMs and factor",
+        "code": "const waits = [];\nawait expect(retry(async () => { throw new Error('x'); }, { retries: 3, baseMs: 10, factor: 3, wait: async (ms) => waits.push(ms) })).rejects.toThrow('x');\nexpect(waits).toEqual([10, 30, 90]);"
+      },
+      {
+        "name": "fn receives the attempt number",
+        "code": "const seen = [];\nawait retry(async (attempt) => { seen.push(attempt); if (attempt < 2) throw new Error('again'); }, { wait: async () => {} });\nexpect(seen).toEqual([0, 1, 2]);"
+      },
+      {
+        "name": "default wait uses a real timer",
+        "code": "let calls = 0;\nconst t0 = Date.now();\nconst r = await retry(async () => { calls++; if (calls === 1) throw new Error('once'); return 7; }, { baseMs: 30 });\nexpect(r).toBe(7);\nexpect(Date.now() - t0).toBeGreaterThanOrEqual(25);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "loop على `attempt` من 0، وجوه كل لفة try/catch حوالين `await fn(attempt)`.",
+        "في الـ catch: لو `attempt >= retries` أو `shouldRetry(err)` رجعت false → `throw err`. غير كده استنى.",
+        "مدة الانتظار `baseMs * factor ** attempt`، وخلي `wait` default = `ms => new Promise(r => setTimeout(r, ms))`."
+      ],
+      "en": [
+        "Loop over `attempt` from 0, with a try/catch around `await fn(attempt)` on each iteration.",
+        "In the catch: if `attempt >= retries` or `shouldRetry(err)` is false → `throw err`. Otherwise wait.",
+        "The delay is `baseMs * factor ** attempt`; default `wait` to `ms => new Promise(r => setTimeout(r, ms))`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `return await` جوه الـ try مهم: من غير `await` الـ Promise المرفوضة مش هتتمسك في الـ catch بتاع الـ function دي.",
+        "الـ exponential backoff بيدي للخدمة التانية وقت تفوق بدل ما نضربها بـ requests ورا بعض. حقن `wait` بيخلي الـ tests سريعة ومحددة.",
+        "**الغلطة الشائعة:** إعادة المحاولة لأي error، حتى 400/401، أو إنك ترجع أول error بدل آخر واحد، أو off-by-one في عدد المحاولات.",
+        "الانترفيور عايز يسمع كلمة **jitter**: لو 1000 client فشلوا في نفس اللحظة هيعيدوا في نفس اللحظة (thundering herd)، فبنضيف عشوائية للانتظار.",
+        "**سؤال متابعة:** إمتى retry يبقى خطر؟ (عمليات مش idempotent زي الدفع، إلا لو فيه idempotency key). وإزاي تضيف حد أقصى للانتظار أو AbortSignal؟"
+      ],
+      "en": [
+        "`return await` inside the try matters: without `await`, a rejected Promise would not be caught by this function's catch.",
+        "Exponential backoff gives the failing service time to recover instead of hammering it. Injecting `wait` keeps tests fast and deterministic.",
+        "**Common mistake:** retrying every error including 400/401, rethrowing the first error instead of the last, or an off-by-one in the attempt count.",
+        "The interviewer wants to hear **jitter**: if 1000 clients fail at once they will retry at once (thundering herd), so randomise the delay.",
+        "**Follow-up:** when is retrying dangerous? (non-idempotent operations like payments, unless you use an idempotency key). How would you add a max delay or an AbortSignal?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(retries) نداءات، ووقت الانتظار الكلي O(baseMs · factor^retries)",
+      "en": "O(retries) calls; total wait O(baseMs · factor^retries)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "node-ch06",
+    "track": "node",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Performance",
+      "en": "Performance"
+    },
+    "title": {
+      "ar": "Concurrency limiter زي p-limit",
+      "en": "Concurrency limiter like p-limit"
+    },
+    "prompt": {
+      "ar": [
+        "عندك 10,000 صورة عايز ترفعها، ولو بعتهم كلهم مرة واحدة هتقع الـ connections أو الـ API هيعملك rate limit. اكتب `createLimiter(concurrency)` اللي بترجع function اسمها `limit(task)`.",
+        "- `task` هي function بترجع Promise (أو قيمة عادية، أو ممكن تعمل throw).",
+        "- `limit(task)` بترجع Promise بنتيجة الـ task (أو reject بالـ error بتاعها).",
+        "- في أي لحظة لازم ميكونش شغال أكتر من `concurrency` task، والباقي يستنى في طابور ويبدأ **بنفس ترتيب** النداء (FIFO).",
+        "- task فشلت (reject أو throw sync) مينفعش توقف الطابور، والـ `limit` نفسها مش بترمي sync أبدًا.",
+        "- مثال: `const limit = createLimiter(2); await Promise.all(urls.map((u) => limit(() => upload(u))))`."
+      ],
+      "en": [
+        "You need to upload 10,000 images; firing them all at once exhausts connections or gets you rate limited. Write `createLimiter(concurrency)` that returns a function `limit(task)`.",
+        "- `task` is a function returning a Promise (or a plain value, or it may throw).",
+        "- `limit(task)` returns a Promise of the task's result (or rejects with its error).",
+        "- At any moment no more than `concurrency` tasks may be running; the rest wait in a queue and start **in call order** (FIFO).",
+        "- A failing task (rejection or sync throw) must not stall the queue, and `limit` itself never throws synchronously.",
+        "- Example: `const limit = createLimiter(2); await Promise.all(urls.map((u) => limit(() => upload(u))))`."
+      ]
+    },
+    "starter": "function createLimiter(concurrency) {\n  // TODO: queue tasks and run at most concurrency at a time\n  return function limit(task) {\n    return task();\n  };\n}\n",
+    "solution": "function createLimiter(concurrency) {\n  let active = 0;\n  const queue = [];\n\n  const runNext = () => {\n    if (active >= concurrency || queue.length === 0) return;\n    active++;\n    const { task, resolve, reject } = queue.shift();\n    Promise.resolve()\n      .then(task) // a sync throw becomes a rejection\n      .then(resolve, reject)\n      .finally(() => {\n        active--;\n        runNext();\n      });\n  };\n\n  return function limit(task) {\n    return new Promise((resolve, reject) => {\n      queue.push({ task, resolve, reject });\n      runNext();\n    });\n  };\n}\n",
+    "tests": [
+      {
+        "name": "returns each task result",
+        "code": "const limit = createLimiter(2);\nconst results = await Promise.all([1, 2, 3].map((n) => limit(async () => { await sleep(5); return n * 10; })));\nexpect(results).toEqual([10, 20, 30]);"
+      },
+      {
+        "name": "never runs more than `concurrency` tasks at once",
+        "code": "const limit = createLimiter(2);\nlet running = 0, max = 0;\nconst task = async () => { running++; max = Math.max(max, running); await sleep(15); running--; };\nawait Promise.all(Array.from({ length: 6 }, () => limit(task)));\nexpect(max).toBe(2);"
+      },
+      {
+        "name": "really runs tasks in parallel up to the limit",
+        "code": "const limit = createLimiter(3);\nconst t0 = Date.now();\nawait Promise.all(Array.from({ length: 3 }, () => limit(() => sleep(60))));\nexpect(Date.now() - t0).toBeLessThan(150);"
+      },
+      {
+        "name": "starts queued tasks in FIFO order",
+        "code": "const limit = createLimiter(1);\nconst started = [];\nawait Promise.all(['a', 'b', 'c', 'd'].map((x) => limit(async () => { started.push(x); await sleep(2); })));\nexpect(started).toEqual(['a', 'b', 'c', 'd']);"
+      },
+      {
+        "name": "a rejected task does not stall the queue",
+        "code": "const limit = createLimiter(1);\nconst p1 = limit(async () => { throw new Error('upload failed'); });\nconst p2 = limit(async () => 'second');\nawait expect(p1).rejects.toThrow('upload failed');\nawait expect(p2).resolves.toBe('second');"
+      },
+      {
+        "name": "a sync throw becomes a rejection",
+        "code": "const limit = createLimiter(1);\nlet p;\nexpect(() => { p = limit(() => { throw new Error('sync boom'); }); }).not.toThrow();\nawait expect(p).rejects.toThrow('sync boom');\nawait expect(limit(() => 42)).resolves.toBe(42);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج عداد `active` وطابور (array) فيه الـ tasks اللي مستنية، ومع كل task خزّن الـ resolve/reject بتوع الـ Promise اللي رجعتها.",
+        "function `runNext` تبدأ task من الطابور لو `active < concurrency`، ولما الـ task تخلص (نجاح أو فشل) تنقص `active` وتنادي `runNext` تاني.",
+        "عشان الـ sync throw يبقى rejection استخدم `Promise.resolve().then(task)`، وبعدها `.then(resolve, reject).finally(...)`."
+      ],
+      "en": [
+        "You need an `active` counter and a queue of waiting tasks; store each task with the resolve/reject of the Promise you returned.",
+        "A `runNext` function starts a queued task when `active < concurrency`; when it settles (success or failure) decrement `active` and call `runNext` again.",
+        "To turn a sync throw into a rejection use `Promise.resolve().then(task)`, then `.then(resolve, reject).finally(...)`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الفكرة إن `limit` مش بتشغّل الـ task على طول، بترجع Promise جديدة وبتحط الـ task في طابور. الـ `runNext` هي اللي بتسحب من الطابور كل ما مكان يفضى.",
+        "`finally` بيضمن إن `active--` بيحصل سواء الـ task نجحت أو فشلت، وإلا task واحدة فاشلة كانت هتقفل الـ slot للأبد (deadlock).",
+        "**الغلطة الشائعة:** تقسيم الـ tasks لـ batches بـ `Promise.all` لكل batch: ده بيستنى أبطأ task في كل batch، بدل ما أي slot يفضى ياخد task على طول.",
+        "الانترفيور بيختبر فهمك للـ event loop والـ Promises: إزاي تتحكم في الـ concurrency من غير threads، وليه ده مهم في Node (connection pools، file descriptors، rate limits).",
+        "**سؤال متابعة:** ضيف `limit.activeCount` و`limit.pendingCount`، أو `clearQueue()`. وإيه الفرق بين ده وworker threads؟"
+      ],
+      "en": [
+        "`limit` does not run the task immediately: it returns a new Promise and enqueues the task. `runNext` pulls from the queue whenever a slot frees up.",
+        "`finally` guarantees `active--` whether the task succeeded or failed; otherwise one failed task would hold its slot forever (deadlock).",
+        "**Common mistake:** chunking into batches with `Promise.all` per batch, which waits for the slowest task of each batch instead of refilling a slot as soon as it frees.",
+        "The interviewer is testing your grasp of the event loop and Promises: bounding concurrency without threads, and why it matters in Node (connection pools, file descriptors, rate limits).",
+        "**Follow-up:** add `limit.activeCount`/`limit.pendingCount` or `clearQueue()`. How does this differ from worker threads?"
+      ]
+    },
+    "complexity": {
+      "ar": "كل task الوقت O(1) زيادة (لو الطابور linked list)، والمساحة O(n) للطابور",
+      "en": "O(1) overhead per task (with a linked-list queue), O(n) space for the queue"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "node-ch07",
+    "track": "node",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Streams",
+      "en": "Streams"
+    },
+    "title": {
+      "ar": "Line splitter للـ stream chunks",
+      "en": "Line splitter for stream chunks"
+    },
+    "prompt": {
+      "ar": [
+        "الـ streams في Node بتديك الداتا chunks، والـ chunk ممكن تقطع السطر في النص. اكتب class `LineSplitter` بتشتغل زي Transform stream بيطلّع سطور كاملة.",
+        "- `new LineSplitter(onLine, { maxLength })` → `onLine(line)` بتتنادى مع كل سطر كامل (من غير الـ line terminator). `maxLength` اختياري (default `Infinity`).",
+        "- `write(chunk)` → يضيف الـ chunk (string) ويطلّع كل السطور اللي كملت. السطر بيخلص بـ `'\\n'`، ولو قبله `'\\r'` (يعني `'\\r\\n'`) اشيله، حتى لو الـ `'\\r'` جه في chunk والـ `'\\n'` في اللي بعدها.",
+        "- السطور الفاضية بتتطلع عادي كـ `''`.",
+        "- `end()` → لو فيه جزء متبقي مش فاضي يطلّعه كسطر أخير.",
+        "- حماية من الـ memory: لو الجزء اللي لسه مستني (من غير `'\\n'`) طوله بقى أكبر من `maxLength` → امسح الـ buffer واعمل `throw new Error('Line too long')`.",
+        "- `write('hel'); write('lo\\nwor'); write('ld\\n')` → `onLine('hello')` ثم `onLine('world')`"
+      ],
+      "en": [
+        "Node streams deliver data in chunks, and a chunk may split a line in half. Write a class `LineSplitter` that behaves like a Transform stream emitting complete lines.",
+        "- `new LineSplitter(onLine, { maxLength })` → `onLine(line)` is called for each complete line (without its terminator). `maxLength` is optional (default `Infinity`).",
+        "- `write(chunk)` → appends the string chunk and emits every completed line. A line ends with `'\\n'`; a preceding `'\\r'` (i.e. `'\\r\\n'`) is stripped, even when the `'\\r'` and `'\\n'` arrive in different chunks.",
+        "- Empty lines are emitted as `''`.",
+        "- `end()` → emits the remaining non-empty partial line as the last line.",
+        "- Memory guard: if the pending (unterminated) part grows longer than `maxLength` → clear the buffer and `throw new Error('Line too long')`.",
+        "- `write('hel'); write('lo\\nwor'); write('ld\\n')` → `onLine('hello')` then `onLine('world')`"
+      ]
+    },
+    "starter": "class LineSplitter {\n  constructor(onLine, { maxLength = Infinity } = {}) {\n    this.onLine = onLine;\n    this.maxLength = maxLength;\n  }\n  write(chunk) {\n    // TODO\n  }\n  end() {\n    // TODO\n  }\n}\n",
+    "solution": "class LineSplitter {\n  constructor(onLine, { maxLength = Infinity } = {}) {\n    this.onLine = onLine;\n    this.maxLength = maxLength;\n    this.buffer = '';\n  }\n  write(chunk) {\n    this.buffer += chunk;\n    let start = 0;\n    let i;\n    while ((i = this.buffer.indexOf('\\n', start)) !== -1) {\n      let line = this.buffer.slice(start, i);\n      if (line.endsWith('\\r')) line = line.slice(0, -1);\n      start = i + 1;\n      this.onLine(line);\n    }\n    this.buffer = this.buffer.slice(start);\n    if (this.buffer.length > this.maxLength) {\n      this.buffer = '';\n      throw new Error('Line too long');\n    }\n  }\n  end() {\n    if (this.buffer.length > 0) this.onLine(this.buffer);\n    this.buffer = '';\n  }\n}\n",
+    "tests": [
+      {
+        "name": "one chunk with several lines",
+        "code": "const lines = [];\nconst s = new LineSplitter((l) => lines.push(l));\ns.write('a\\nb\\n');\nexpect(lines).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "a line split across chunks",
+        "code": "const lines = [];\nconst s = new LineSplitter((l) => lines.push(l));\ns.write('hel');\ns.write('lo\\nwor');\nexpect(lines).toEqual(['hello']);\ns.write('ld\\n');\nexpect(lines).toEqual(['hello', 'world']);"
+      },
+      {
+        "name": "partial line waits until end()",
+        "code": "const lines = [];\nconst s = new LineSplitter((l) => lines.push(l));\ns.write('abc');\nexpect(lines).toEqual([]);\ns.end();\nexpect(lines).toEqual(['abc']);"
+      },
+      {
+        "name": "\\r\\n split between chunks is stripped",
+        "code": "const lines = [];\nconst s = new LineSplitter((l) => lines.push(l));\ns.write('a\\r');\ns.write('\\nb\\r\\n');\nexpect(lines).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "empty lines are kept",
+        "code": "const lines = [];\nconst s = new LineSplitter((l) => lines.push(l));\ns.write('a\\n\\nb\\n');\nexpect(lines).toEqual(['a', '', 'b']);"
+      },
+      {
+        "name": "end() with nothing pending emits nothing",
+        "code": "const lines = [];\nconst s = new LineSplitter((l) => lines.push(l));\ns.write('x\\n');\ns.end();\nexpect(lines).toEqual(['x']);"
+      },
+      {
+        "name": "maxLength guards the pending buffer",
+        "code": "const lines = [];\nconst s = new LineSplitter((l) => lines.push(l), { maxLength: 5 });\ns.write('1234\\n5678\\n');\nexpect(lines).toEqual(['1234', '5678']);\ns.write('123');\nexpect(() => s.write('45678')).toThrow('Line too long');\ns.write('ok\\n');\nexpect(lines).toEqual(['1234', '5678', 'ok']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج `buffer` (string) بيفضل محفوظ بين نداءات `write`: الجزء اللي لسه ماجالوش `'\\n'`.",
+        "في `write` ضيف الـ chunk للـ buffer، ولف بـ `indexOf('\\n', start)`: كل مرة تلاقي واحد اطلّع السطر من `start` لحد الـ index، وشيل `'\\r'` من آخره لو موجود.",
+        "بعد الـ loop خلي الـ buffer = الباقي بعد آخر `'\\n'`، واتشيك على `maxLength`. و`end()` يطلّع الباقي لو مش فاضي."
+      ],
+      "en": [
+        "Keep a string `buffer` across `write` calls: the part that has not seen a `'\\n'` yet.",
+        "In `write` append the chunk and loop with `indexOf('\\n', start)`: each hit emits the line from `start` to that index, with a trailing `'\\r'` removed.",
+        "After the loop keep only the remainder after the last `'\\n'`, then check `maxLength`. `end()` flushes the remainder if non-empty."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "المشكلة الأساسية في الـ streams إن حدود الـ chunks ملهاش علاقة بحدود الرسايل. عشان كده لازم state (الـ buffer) بيعيش بين الـ chunks، وده بالظبط اللي بيعمله `readline` أو `split2`.",
+        "شيل الـ `'\\r'` بعد ما تلاقي الـ `'\\n'` مش قبلها، عشان الـ `'\\r'` ممكن يكون آخر حرف في chunk وتبقى مش عارف لسه هو جزء من `'\\r\\n'` ولا لأ.",
+        "**الغلطة الشائعة:** `chunk.split('\\n')` على كل chunk لوحده، فالسطر المقطوع بيطلع سطرين، أو نسيان `end()` فآخر سطر يضيع.",
+        "`maxLength` مش رفاهية: من غير حد، client بيبعت داتا من غير newline ممكن يملى الـ memory (DoS). وكمان استخدام `start` index بدل `slice` في كل لفة بيخلي الشغل O(n) مش O(n²).",
+        "**سؤال متابعة:** لو الـ chunks جاية `Buffer` مش string، إيه مشكلة الحروف الـ UTF-8 المقطوعة؟ (الحل `StringDecoder` أو `TextDecoder` مع `stream: true`). وإزاي تطبق backpressure؟"
+      ],
+      "en": [
+        "The core issue with streams is that chunk boundaries have nothing to do with message boundaries, so you need state (the buffer) that lives across chunks — exactly what `readline` or `split2` do.",
+        "Strip the `'\\r'` after finding the `'\\n'`, not before: a `'\\r'` may be the last char of a chunk and you cannot yet know if it belongs to a `'\\r\\n'`.",
+        "**Common mistake:** `chunk.split('\\n')` per chunk, which turns a split line into two lines, or forgetting `end()` so the last line is lost.",
+        "`maxLength` is not optional in real servers: without it a client sending data without newlines can exhaust memory (DoS). Using a `start` index instead of re-slicing each iteration keeps the work O(n) instead of O(n²).",
+        "**Follow-up:** if chunks are `Buffer`s, what goes wrong with split multi-byte UTF-8 characters? (use `StringDecoder` or `TextDecoder` with `stream: true`). How would you apply backpressure?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لإجمالي الحروف، والمساحة O(L) لأطول سطر",
+      "en": "Time O(n) in total characters, space O(L) for the longest line"
+    },
+    "minutes": 22
+  },
+  {
+    "id": "node-ch08",
+    "track": "node",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Async",
+      "en": "Async"
+    },
+    "title": {
+      "ar": "loadUsers بترجع array فاضية",
+      "en": "loadUsers returns an empty array"
+    },
+    "prompt": {
+      "ar": [
+        "`loadUsers(ids, fetchUser)` المفروض تجيب كل اليوزرز **بالتوازي** وترجعهم بنفس ترتيب الـ `ids`. بس الـ endpoint اللي بيستخدمها بيرجع `[]` دايمًا، وساعات اللوجز بتطبع اليوزرز بعد ما الـ response يكون اتبعت.",
+        "وكمان لو `fetchUser` فشلت لواحد منهم، الـ error مش بيوصل للي نادى `loadUsers`، وبيطلع بدل كده unhandled rejection.",
+        "صلّح الكود. المطلوب: نفس ترتيب الـ ids، الطلبات تتبعت مع بعض (مش واحد ورا واحد)، والـ errors توصل للـ caller."
+      ],
+      "en": [
+        "`loadUsers(ids, fetchUser)` should fetch all users **in parallel** and return them in the same order as `ids`. But the endpoint using it always responds with `[]`, and sometimes the logs show users being fetched after the response was sent.",
+        "Also, when `fetchUser` fails for one of them the error never reaches the caller of `loadUsers`; it shows up as an unhandled rejection instead.",
+        "Fix the code. Requirements: same order as the ids, requests sent concurrently (not one by one), errors propagate to the caller."
+      ]
+    },
+    "starter": "async function loadUsers(ids, fetchUser) {\n  const users = [];\n  ids.forEach(async (id) => {\n    const user = await fetchUser(id);\n    users.push(user);\n  });\n  return users;\n}\n",
+    "solution": "async function loadUsers(ids, fetchUser) {\n  // forEach ignores the promises returned by async callbacks: map them and wait with Promise.all\n  const users = await Promise.all(ids.map((id) => fetchUser(id)));\n  return users;\n}\n",
+    "tests": [
+      {
+        "name": "returns all users",
+        "code": "const fetchUser = async (id) => { await sleep(5); return { id }; };\nexpect(await loadUsers([1, 2], fetchUser)).toEqual([{ id: 1 }, { id: 2 }]);"
+      },
+      {
+        "name": "keeps the order of ids even when later ones are faster",
+        "code": "const fetchUser = async (id) => { await sleep(40 - id * 10); return 'user' + id; };\nexpect(await loadUsers([1, 2, 3], fetchUser)).toEqual(['user1', 'user2', 'user3']);"
+      },
+      {
+        "name": "fetches in parallel",
+        "code": "const fetchUser = async (id) => { await sleep(60); return id; };\nconst t0 = Date.now();\nawait loadUsers([1, 2, 3, 4], fetchUser);\nexpect(Date.now() - t0).toBeLessThan(170);"
+      },
+      {
+        "name": "empty ids → []",
+        "code": "expect(await loadUsers([], async () => 'x')).toEqual([]);"
+      },
+      {
+        "name": "a failing fetch rejects loadUsers",
+        "code": "const fetchUser = async (id) => { await sleep(5); if (id === 2) throw new Error('user 2 not found'); return id; };\nawait expect(loadUsers([1, 2, 3], fetchUser)).rejects.toThrow('user 2 not found');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "`forEach` بتعمل إيه بالقيمة اللي الـ callback بيرجعها؟",
+        "`forEach` بتتجاهل الـ Promise اللي الـ async callback بيرجعها، فالـ function بتعمل `return users` قبل أي `await` يخلص.",
+        "حوّل كل id لـ Promise بـ `map`، واستنى الكل بـ `Promise.all` اللي بيحافظ على الترتيب وبيعمل reject لو أي واحد فشل."
+      ],
+      "en": [
+        "What does `forEach` do with the value its callback returns?",
+        "`forEach` ignores the Promise returned by the async callback, so the function returns `users` before any `await` finishes.",
+        "Map each id to a Promise and await them all with `Promise.all`, which preserves order and rejects if any one fails."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`forEach` مش async-aware: بينادي الـ callback ويرمي الـ Promise اللي رجعت. فالـ `return users` بيحصل والـ array لسه فاضية، والـ push بيحصل بعدين.",
+        "حتى لو استنيت بأي طريقة، `push` بعد الـ await بيرتب حسب مين خلص الأول مش حسب الـ ids. `Promise.all(ids.map(...))` بيحط كل نتيجة في مكانها.",
+        "**الحل التاني الشائع:** `for...of` مع `await` جواه. صح ومرتب، بس sequential: 4 طلبات × 60ms = 240ms بدل 60ms.",
+        "والـ errors: الـ Promise اللي `forEach` رمتها محدش بيعملها catch، فبتطلع unhandled rejection (وفي Node الجديد ده بيوقع الـ process).",
+        "**سؤال متابعة:** لو عايز كل النتايج حتى لو فيه فشل؟ (`Promise.allSettled`). ولو الـ ids كتير جدًا؟ (حد للـ concurrency زي p-limit)."
+      ],
+      "en": [
+        "`forEach` is not async-aware: it calls the callback and discards the returned Promise. So `return users` runs while the array is still empty, and the pushes happen later.",
+        "Even if you waited somehow, `push` after an await orders results by completion, not by id. `Promise.all(ids.map(...))` puts each result in its slot.",
+        "**The other common fix:** `for...of` with `await` inside. Correct and ordered, but sequential: 4 requests × 60ms = 240ms instead of 60ms.",
+        "Errors: nobody catches the Promises discarded by `forEach`, so they surface as unhandled rejections (which crash the process in modern Node).",
+        "**Follow-up:** what if you want every result even when some fail? (`Promise.allSettled`). What if there are thousands of ids? (bound the concurrency, e.g. p-limit)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت ≈ أبطأ طلب واحد (بالتوازي)، والمساحة O(n)",
+      "en": "Wall time ≈ the slowest single request (parallel), space O(n)"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "node-ch09",
+    "track": "node",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Middleware",
+      "en": "Middleware"
+    },
+    "title": {
+      "ar": "Cannot set headers after they are sent",
+      "en": "Cannot set headers after they are sent"
+    },
+    "prompt": {
+      "ar": [
+        "عندنا app صغير زي Express و middleware اسمه `requireAuth` بيحمي الـ routes: لو مفيش header `authorization` بيرد بـ 401، ولو فيه `'Bearer <token>'` بيحط `req.user = { token }`.",
+        "مع token كله تمام. بس request من غير token بيضرب error `Cannot set headers after they are sent`، والأسوأ إن الـ handler المحمي بيتنفّذ فعلًا (security hole!).",
+        "صلّح `requireAuth` من غير ما تغيّر `createApp` أو `createResponse`."
+      ],
+      "en": [
+        "We have a tiny Express-like app and a `requireAuth` middleware guarding routes: with no `authorization` header it responds 401; with `'Bearer <token>'` it sets `req.user = { token }`.",
+        "With a token everything works. But a request without a token crashes with `Cannot set headers after they are sent`, and worse, the protected handler actually runs (a security hole!).",
+        "Fix `requireAuth` without changing `createApp` or `createResponse`."
+      ]
+    },
+    "starter": "function createResponse() {\n  return {\n    statusCode: 200,\n    body: undefined,\n    sent: false,\n    status(code) {\n      this.statusCode = code;\n      return this;\n    },\n    send(body) {\n      if (this.sent) throw new Error('Cannot set headers after they are sent');\n      this.sent = true;\n      this.body = body;\n      return this;\n    },\n  };\n}\n\nfunction createApp() {\n  const stack = [];\n  return {\n    use(fn) {\n      stack.push(fn);\n    },\n    handle(req) {\n      const res = createResponse();\n      let i = 0;\n      const next = () => {\n        const fn = stack[i++];\n        if (fn) fn(req, res, next);\n      };\n      next();\n      return res;\n    },\n  };\n}\n\nfunction requireAuth(req, res, next) {\n  const header = req.headers.authorization;\n  if (!header || !header.startsWith('Bearer ')) {\n    res.status(401).send({ error: 'Unauthorized' });\n  }\n  req.user = { token: (header || '').slice(7) };\n  next();\n}\n",
+    "solution": "function createResponse() {\n  return {\n    statusCode: 200,\n    body: undefined,\n    sent: false,\n    status(code) {\n      this.statusCode = code;\n      return this;\n    },\n    send(body) {\n      if (this.sent) throw new Error('Cannot set headers after they are sent');\n      this.sent = true;\n      this.body = body;\n      return this;\n    },\n  };\n}\n\nfunction createApp() {\n  const stack = [];\n  return {\n    use(fn) {\n      stack.push(fn);\n    },\n    handle(req) {\n      const res = createResponse();\n      let i = 0;\n      const next = () => {\n        const fn = stack[i++];\n        if (fn) fn(req, res, next);\n      };\n      next();\n      return res;\n    },\n  };\n}\n\nfunction requireAuth(req, res, next) {\n  const header = req.headers.authorization;\n  if (!header || !header.startsWith('Bearer ')) {\n    return res.status(401).send({ error: 'Unauthorized' }); // fixed: stop here, never call next()\n  }\n  req.user = { token: header.slice(7) };\n  next();\n}\n",
+    "tests": [
+      {
+        "name": "valid token → handler runs with req.user",
+        "code": "const app = createApp();\napp.use(requireAuth);\napp.use((req, res) => res.send('secret for ' + req.user.token));\nconst res = app.handle({ headers: { authorization: 'Bearer abc' } });\nexpect(res.statusCode).toBe(200);\nexpect(res.body).toBe('secret for abc');"
+      },
+      {
+        "name": "missing token → 401 without crashing",
+        "code": "const app = createApp();\napp.use(requireAuth);\napp.use((req, res) => res.send('secret'));\nlet res;\nexpect(() => { res = app.handle({ headers: {} }); }).not.toThrow();\nexpect(res.statusCode).toBe(401);\nexpect(res.body).toEqual({ error: 'Unauthorized' });"
+      },
+      {
+        "name": "missing token → protected handler never runs",
+        "code": "const app = createApp();\nlet ran = false;\napp.use(requireAuth);\napp.use((req, res) => { ran = true; });\napp.handle({ headers: {} });\nexpect(ran).toBe(false);"
+      },
+      {
+        "name": "wrong scheme (Basic) → 401",
+        "code": "const app = createApp();\nlet ran = false;\napp.use(requireAuth);\napp.use((req, res) => { ran = true; res.send('x'); });\nconst res = app.handle({ headers: { authorization: 'Basic dXNlcjpwYXNz' } });\nexpect(res.statusCode).toBe(401);\nexpect(ran).toBe(false);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "تتبّع الكود سطر بسطر لما الـ header مش موجود: بعد `send` إيه اللي بيحصل؟",
+        "`res.send` مش بيوقف تنفيذ الـ function. الكود بيكمل ويوصل لـ `next()`.",
+        "لازم تخرج من الـ function بعد ما ترد بـ 401 (`return`) عشان `next()` ماتتناداش."
+      ],
+      "en": [
+        "Trace the code line by line when the header is missing: what happens after `send`?",
+        "`res.send` does not stop the function. Execution continues and reaches `next()`.",
+        "You must leave the function after sending the 401 (`return`) so `next()` is never called."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ bug كلاسيكي في Express: `res.send` بيكتب الـ response بس مش بيعمل `return`. فالكود بيكمل و`next()` بتشغّل الـ handler اللي بيحاول يبعت تاني.",
+        "الخطر الحقيقي مش الـ crash، الخطر إن الـ handler المحمي **اتنفّذ**: لو كان بيمسح داتا أو بيعمل side effect، هيحصل لأي حد من غير auth.",
+        "الـ pattern الصح: `return res.status(401).send(...)` أو `return next(err)`. كل branch في الـ middleware يا إما يرد يا إما ينادي `next` مرة واحدة بالظبط.",
+        "**سؤال متابعة:** إيه الفرق بين إنك ترد 401 من الـ middleware وإنك تعمل `next(new UnauthorizedError())` وتسيب error handler مركزي يرد؟"
+      ],
+      "en": [
+        "A classic Express bug: `res.send` writes the response but does not return. Execution continues and `next()` runs the handler, which tries to send again.",
+        "The real danger is not the crash, it is that the protected handler **ran**: if it deletes data or has side effects, anyone can trigger it without auth.",
+        "The right pattern: `return res.status(401).send(...)` or `return next(err)`. Every branch of a middleware must either respond or call `next` exactly once.",
+        "**Follow-up:** what is the difference between responding 401 from the middleware and calling `next(new UnauthorizedError())` so a central error handler responds?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) لكل request",
+      "en": "O(1) per request"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "node-ch10",
+    "track": "node",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Async",
+      "en": "Async"
+    },
+    "title": {
+      "ar": "الـ callback بيتنادى مرتين",
+      "en": "The callback is called twice"
+    },
+    "prompt": {
+      "ar": [
+        "`parseConfig(text, callback)` بتعمل parse لـ JSON config وتتأكد إن `port` رقم، وبتنادي `callback(err)` أو `callback(null, config)` بأسلوب error-first.",
+        "في production لقينا حاجتين غريبتين:",
+        "- config من غير `port` بيوصل للـ callback **مرتين**: مرة بالـ error ومرة بالـ config، فالسيرفر بيحاول يشتغل مرتين.",
+        "- لما الـ callback نفسه يعمل throw (bug في كود الـ caller)، الـ callback بيتنادى تاني بالـ error بتاعه هو كأنه config error.",
+        "صلّح `parseConfig` بحيث الـ callback يتنادى **مرة واحدة بالظبط** في كل الحالات، والـ errors اللي بتطلع من الـ callback نفسه تطلع للـ caller عادي."
+      ],
+      "en": [
+        "`parseConfig(text, callback)` parses a JSON config, checks that `port` is a number, and calls `callback(err)` or `callback(null, config)` error-first style.",
+        "In production we saw two strange things:",
+        "- A config without `port` reaches the callback **twice**: once with the error and once with the config, so the server tries to start twice.",
+        "- When the callback itself throws (a bug in the caller's code), the callback is called again with its own error as if it were a config error.",
+        "Fix `parseConfig` so the callback is called **exactly once** in every case, and errors thrown by the callback itself propagate to the caller normally."
+      ]
+    },
+    "starter": "function parseConfig(text, callback) {\n  try {\n    const config = JSON.parse(text);\n    if (!config || typeof config.port !== 'number') {\n      callback(new Error('port must be a number'));\n    }\n    callback(null, config);\n  } catch (err) {\n    callback(err);\n  }\n}\n",
+    "solution": "function parseConfig(text, callback) {\n  let config;\n  try {\n    config = JSON.parse(text); // only the parsing is inside try\n  } catch (err) {\n    return callback(err);\n  }\n  if (!config || typeof config.port !== 'number') {\n    return callback(new Error('port must be a number')); // fixed: return so we don't fall through\n  }\n  callback(null, config); // fixed: outside try, so errors thrown by the callback are not caught\n}\n",
+    "tests": [
+      {
+        "name": "valid config → called once with (null, config)",
+        "code": "const calls = [];\nparseConfig('{\"port\":8080}', (...args) => calls.push(args));\nexpect(calls).toEqual([[null, { port: 8080 }]]);"
+      },
+      {
+        "name": "invalid JSON → called once with a SyntaxError",
+        "code": "const calls = [];\nparseConfig('{port:', (...args) => calls.push(args));\nexpect(calls).toHaveLength(1);\nexpect(calls[0][0]).toBeInstanceOf(SyntaxError);"
+      },
+      {
+        "name": "missing port → called exactly once with an error",
+        "code": "const calls = [];\nparseConfig('{\"host\":\"localhost\"}', (...args) => calls.push(args));\nexpect(calls).toHaveLength(1);\nexpect(calls[0][0].message).toBe('port must be a number');"
+      },
+      {
+        "name": "port as a string → error",
+        "code": "const calls = [];\nparseConfig('{\"port\":\"80\"}', (...args) => calls.push(args));\nexpect(calls).toHaveLength(1);\nexpect(calls[0][0]).toBeInstanceOf(Error);"
+      },
+      {
+        "name": "an error thrown by the callback propagates and is not re-reported",
+        "code": "let calls = 0;\nconst cb = () => { calls++; throw new Error('boom in caller'); };\nexpect(() => parseConfig('{\"port\":80}', cb)).toThrow('boom in caller');\nexpect(calls).toBe(1);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فيه مشكلتين منفصلتين: واحدة في الـ `if` وواحدة في مكان الـ try/catch.",
+        "بعد ما تنادي الـ callback بالـ error الكود بيكمل للسطر اللي بعده. وأي throw جوه الـ callback بيتمسك في نفس الـ catch.",
+        "حط `return` قبل كل نداء للـ callback في حالات الـ error، وخلي الـ try بيغطي `JSON.parse` بس، ونادي `callback(null, config)` برّه الـ try."
+      ],
+      "en": [
+        "There are two separate problems: one in the `if`, one in where the try/catch is.",
+        "After calling the callback with the error, execution falls through to the next line. And any throw inside the callback is caught by the same catch.",
+        "Put `return` before each error callback, keep only `JSON.parse` inside the try, and call `callback(null, config)` outside it."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**المشكلة الأولى:** نداء الـ callback مش بيوقف الـ function. من غير `return` الكود بيكمل وينادي `callback(null, config)` كمان. القاعدة: `return callback(...)` دايمًا.",
+        "**المشكلة التانية:** الـ callback كان جوه الـ try، فلو الـ caller عمل throw جوه الـ callback، الـ catch بتاعنا بيمسكه وينادي الـ callback تاني بـ error مش بتاعنا. ده من أشهر أسباب 'callback was already called'.",
+        "الحل: الـ try يغطي بس الكود اللي ممكن يفشل فعلًا (`JSON.parse`)، ونادي الـ callback برّه.",
+        "الانترفيور بيختبر إنك فاهم الـ contract بتاع callbacks في Node: مرة واحدة بالظبط، error-first، ومتبلعش errors مش بتاعتك.",
+        "**سؤال متابعة:** إيه مشكلة إن function تنادي الـ callback ساعات sync وساعات async؟ (\"releasing Zalgo\"، والحل `process.nextTick` أو `queueMicrotask`)."
+      ],
+      "en": [
+        "**Problem one:** calling the callback does not stop the function. Without `return`, execution continues to `callback(null, config)`. Rule: always `return callback(...)`.",
+        "**Problem two:** the callback was inside the try, so if the caller throws inside it, our catch swallows that and calls the callback again with an error that is not ours. This is a top cause of 'callback was already called'.",
+        "Fix: the try covers only the code that can genuinely fail (`JSON.parse`), and the callback is called outside it.",
+        "The interviewer checks that you know Node's callback contract: exactly once, error-first, and never swallow errors that are not yours.",
+        "**Follow-up:** what is wrong with a function that calls its callback sometimes sync and sometimes async? (\"releasing Zalgo\"; fix with `process.nextTick` or `queueMicrotask`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لطول الـ JSON",
+      "en": "Time O(n) in the JSON length"
+    },
+    "minutes": 10
+  }
+]
