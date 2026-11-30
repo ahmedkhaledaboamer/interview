@@ -1,0 +1,1249 @@
+{
+  "trackId": "js",
+  "intro": {
+    "ar": "JavaScript هي لغة الويب الأساسية، بتشتغل في الـ browser وعلى السيرفر بـ Node.js. الكورس ده بياخدك من المتغيرات والدوال لحد الـ closures والـ event loop والـ async والأداء.",
+    "en": "JavaScript is the core language of the web, running in the browser and on the server with Node.js. This course takes you from variables and functions up to closures, the event loop, async code and performance."
+  },
+  "chapters": [
+    {
+      "id": "js-c01",
+      "level": "basics",
+      "title": {
+        "ar": "المتغيرات وأنواع البيانات",
+        "en": "Variables and data types"
+      },
+      "intro": {
+        "ar": "ده الأساس اللي كل حاجة تانية في JS مبنية عليه، وأسئلة الـ interview بتبدأ منه دايمًا.",
+        "en": "This is the foundation everything else in JS is built on, and interviews always start here."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "let و const و var",
+            "en": "let, const and var"
+          },
+          "body": {
+            "ar": [
+              "المتغير هو \"اسم\" بيشاور على قيمة. فيه تلات طرق تعلنه: `var` (القديمة)، و`let`، و`const`.",
+              "- `const`: الاسم ما ينفعش يتعمله re-assign. ده الاختيار الافتراضي.",
+              "- `let`: لما محتاج تغير القيمة بعدين (counter مثلًا).",
+              "- `var`: قديمة، function-scoped وليها مشاكل. ماتستخدمهاش في كود جديد.",
+              "لاحظ إن `const` بتمنع إعادة الإسناد بس، مش بتمنع تعديل الـ object من جوا."
+            ],
+            "en": [
+              "A variable is a name that points to a value. There are three ways to declare one: `var` (old), `let` and `const`.",
+              "- `const`: the name cannot be re-assigned. Use it by default.",
+              "- `let`: when you need to change the value later (a counter).",
+              "- `var`: old, function-scoped and error-prone. Avoid it in new code.",
+              "Note that `const` prevents re-assignment only, not mutation of the object inside."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const user = { name: \"Ali\" };\nuser.name = \"Omar\";        // allowed: mutating the object\nconsole.log(user.name);    // Omar\n\nlet count = 0;\ncount += 1;\nconsole.log(count);        // 1\n\ntry {\n  user = {};               // re-assigning a const\n} catch (e) {\n  console.log(e.name);     // TypeError\n}",
+            "try": {
+              "ar": "غيّر const لـ let وشوف إن الـ TypeError اختفى.",
+              "en": "Change const to let and see the TypeError disappear."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: \"const مش معناها immutable، معناها الـ binding ثابت\".",
+            "en": "Say in the interview: \"const is not immutable, the binding is constant\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Primitive types",
+            "en": "Primitive types"
+          },
+          "body": {
+            "ar": [
+              "JS فيها 7 primitive types: `string` و`number` و`boolean` و`null` و`undefined` و`symbol` و`bigint`. أي حاجة غيرهم هي `object` (arrays و functions و dates كلهم objects).",
+              "الـ primitives بتتخزن وتتقارن بـ *القيمة*، وبتتنسخ لما تعمل assign. استخدم `typeof` تعرف النوع، بس انتبه إن `typeof null` بترجع `\"object\"` وده bug تاريخي."
+            ],
+            "en": [
+              "JS has 7 primitive types: `string`, `number`, `boolean`, `null`, `undefined`, `symbol` and `bigint`. Everything else is an `object` (arrays, functions and dates are all objects).",
+              "Primitives are stored and compared by *value*, and are copied on assignment. Use `typeof` to check a type, but note `typeof null` returns `\"object\"`, a historical bug."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "console.log(typeof \"hi\");        // string\nconsole.log(typeof 42);          // number\nconsole.log(typeof undefined);   // undefined\nconsole.log(typeof null);        // object (historical bug)\nconsole.log(typeof [1, 2]);      // object\nconsole.log(Array.isArray([1])); // true\nconsole.log(0.1 + 0.2);          // 0.30000000000000004\nconsole.log(9007199254740993n);  // 9007199254740993n",
+            "try": {
+              "ar": "جرب تطبع typeof لـ function و NaN.",
+              "en": "Try typeof on a function and on NaN."
+            }
+          },
+          "tip": {
+            "ar": "`0.1 + 0.2 !== 0.3` بسبب floating point، مش bug في JS.",
+            "en": "`0.1 + 0.2 !== 0.3` is floating point behavior, not a JS bug."
+          }
+        },
+        {
+          "heading": {
+            "ar": "null و undefined",
+            "en": "null and undefined"
+          },
+          "body": {
+            "ar": [
+              "`undefined` معناها \"القيمة لسه ما اتحددتش\": متغير معلن من غير قيمة، أو property مش موجودة، أو function ما رجعتش حاجة.",
+              "`null` معناها \"فاضي\" ومقصودة: إنت اللي بتحطها عشان تقول مفيش قيمة. الـ operator `??` بيدّيك default للاتنين بس (مش للـ `0` أو `\"\"`)."
+            ],
+            "en": [
+              "`undefined` means \"no value was assigned yet\": a declared variable without a value, a missing property, or a function that returns nothing.",
+              "`null` means \"intentionally empty\": you set it yourself to say there is no value. The `??` operator gives a default for these two only (not for `0` or `\"\"`)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "let a;\nconst obj = { age: 0, nick: null };\nconsole.log(a);                 // undefined\nconsole.log(obj.missing);       // undefined\nconsole.log(obj.nick ?? \"N/A\"); // N/A\nconsole.log(obj.age ?? 18);     // 0\nconsole.log(obj.age || 18);     // 18 (|| treats 0 as falsy)\nconsole.log(obj.user?.name);    // undefined (optional chaining)",
+            "try": {
+              "ar": "إيه الفرق بين || و ?? لما القيمة 0؟",
+              "en": "What is the difference between || and ?? when the value is 0?"
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`const` كـ default و`let` لما تحتاج تغير و`var` لا.",
+          "فيه 7 primitives والباقي objects.",
+          "الـ primitives بتتقارن بالقيمة والـ objects بالـ reference.",
+          "`undefined` = ما اتحددتش، `null` = فاضي بقصد.",
+          "استخدم `??` بدل `||` لما `0` و`\"\"` قيم مقبولة."
+        ],
+        "en": [
+          "Default to `const`, use `let` when needed, avoid `var`.",
+          "There are 7 primitives; everything else is an object.",
+          "Primitives compare by value, objects by reference.",
+          "`undefined` = not assigned, `null` = intentionally empty.",
+          "Use `??` instead of `||` when `0` and `\"\"` are valid."
+        ]
+      },
+      "related": [
+        "js-l01",
+        "js-l17",
+        "js-l18"
+      ]
+    },
+    {
+      "id": "js-c02",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Scope والـ Hoisting",
+        "en": "Scope and hoisting"
+      },
+      "intro": {
+        "ar": "لازم تفهم الكود بيشوف أنهي متغيرات من فين، وليه أحيانًا بتستخدم متغير قبل ما تعلنه ومفيش error.",
+        "en": "You need to know which variables the code can see and from where, and why a variable can sometimes be used before its declaration."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Scope: مين بيشوف مين",
+            "en": "Scope: who sees what"
+          },
+          "body": {
+            "ar": [
+              "الـ scope هو النطاق اللي المتغير شغال فيه. `var` بتتحصر في الـ function بس، لكن `let` و`const` بيتحصروا في أي block `{ }` (if, for, ...).",
+              "لما تطلب متغير، JS بيدوّر في الـ scope الحالي وبعدين بيطلع لبرا واحد واحد لحد الـ global. ده اسمه scope chain."
+            ],
+            "en": [
+              "Scope is the area where a variable lives. `var` is limited to the function only, while `let` and `const` are limited to any block `{ }` (if, for, ...).",
+              "When you use a variable, JS looks in the current scope, then moves outward one level at a time up to global. This is the scope chain."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const level = \"global\";\nfunction outer() {\n  const level = \"outer\";\n  if (true) {\n    var a = \"var leaks\";\n    let b = \"let stays\";\n  }\n  console.log(a);              // var leaks\n  console.log(typeof b);       // undefined (b is block scoped)\n  console.log(level);          // outer (inner scope wins)\n}\nouter();\nconsole.log(level);            // global",
+            "try": {
+              "ar": "حاول تطبع b جوا الـ function وشوف الـ ReferenceError.",
+              "en": "Try logging b directly and see the ReferenceError."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Hoisting والـ TDZ",
+            "en": "Hoisting and the TDZ"
+          },
+          "body": {
+            "ar": [
+              "قبل ما الكود يتنفذ، JS بيعدي على الـ scope ويسجل كل الإعلانات. ده اللي بنسميه hoisting، والـ function declarations بتتسجل بالكامل فتقدر تناديها قبل مكانها.",
+              "`var` بتتسجل بقيمة `undefined`. لكن `let` و`const` بتتسجل ومش مبدوءة، والفترة من أول الـ scope لحد سطر الإعلان اسمها Temporal Dead Zone: أي استخدام فيها بيرمي `ReferenceError`."
+            ],
+            "en": [
+              "Before running, JS scans the scope and registers every declaration. This is hoisting. Function declarations are registered completely, so you can call them before their position.",
+              "`var` is registered with the value `undefined`. `let` and `const` are registered but uninitialized, and the period from the start of the scope to the declaration line is the Temporal Dead Zone: using them there throws a `ReferenceError`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "console.log(hello());      // Hello!\nfunction hello() { return \"Hello!\"; }\n\nconsole.log(x);            // undefined\nvar x = 5;\n\ntry {\n  console.log(y);          // throws\n  let y = 5;\n} catch (e) {\n  console.log(e.name);     // ReferenceError\n}\n\ntry {\n  sayHi();                 // var is hoisted as undefined, not as a function\n  var sayHi = () => \"hi\";\n} catch (e) {\n  console.log(e.name);     // TypeError\n}",
+            "try": {
+              "ar": "ليه التالت TypeError مش ReferenceError؟",
+              "en": "Why is the last one a TypeError and not a ReferenceError?"
+            }
+          },
+          "tip": {
+            "ar": "الـ hoisting مش إن الكود \"بيتحرك\" فعليًا، هو بس إن الإعلانات بتتسجل الأول.",
+            "en": "Hoisting does not physically move code; declarations are just registered first."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`let`/`const` block-scoped و`var` function-scoped.",
+          "JS بيدوّر على المتغير في scope chain من جوا لبرا.",
+          "الـ function declarations بتتـ hoist بالكامل.",
+          "`var` بتبدأ بـ `undefined` و`let`/`const` فيها TDZ."
+        ],
+        "en": [
+          "`let`/`const` are block scoped, `var` is function scoped.",
+          "JS looks up variables along the scope chain, inner to outer.",
+          "Function declarations are fully hoisted.",
+          "`var` starts as `undefined`, `let`/`const` have a TDZ."
+        ]
+      },
+      "related": [
+        "js-l01",
+        "js-l02"
+      ]
+    },
+    {
+      "id": "js-c03",
+      "level": "basics",
+      "title": {
+        "ar": "المقارنة والـ Type Coercion",
+        "en": "Equality and type coercion"
+      },
+      "intro": {
+        "ar": "JS بتحوّل الأنواع تلقائيًا في أماكن كتير، وفهم ده بيمنع bugs غريبة وبيجاوب سؤال == و=== بثقة.",
+        "en": "JS converts types automatically in many places. Understanding it prevents odd bugs and lets you answer the == vs === question confidently."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "== و ===",
+            "en": "== versus ==="
+          },
+          "body": {
+            "ar": [
+              "`===` (strict) بتقارن النوع والقيمة من غير تحويل. `==` (loose) بتحاول تحوّل الأنواع الأول وبعدين تقارن، وده بيدّي نتايج مش بديهية.",
+              "القاعدة العملية: استخدم `===` دايمًا. الاستثناء الوحيد المقبول `x == null` وهي بتغطي `null` و`undefined` مع بعض."
+            ],
+            "en": [
+              "`===` (strict) compares type and value with no conversion. `==` (loose) tries to convert the types first and then compares, which gives surprising results.",
+              "Practical rule: always use `===`. The one accepted exception is `x == null`, which covers both `null` and `undefined`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "console.log(1 == \"1\");           // true\nconsole.log(1 === \"1\");          // false\nconsole.log(0 == false);         // true\nconsole.log(\"\" == 0);            // true\nconsole.log(null == undefined);  // true\nconsole.log(null === undefined); // false\nconsole.log(NaN === NaN);        // false\nconsole.log(Number.isNaN(NaN));  // true\nconsole.log(Object.is(NaN, NaN)); // true",
+            "try": {
+              "ar": "إيه اللي بيرجّع true لـ [] == false؟",
+              "en": "Why is [] == false true?"
+            }
+          },
+          "tip": {
+            "ar": "`NaN` هي القيمة الوحيدة اللي مش بتساوي نفسها، استخدم `Number.isNaN`.",
+            "en": "`NaN` is the only value not equal to itself, use `Number.isNaN`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Truthy و Falsy",
+            "en": "Truthy and falsy"
+          },
+          "body": {
+            "ar": [
+              "في الـ `if` أي قيمة بتتحول لـ boolean. فيه 8 قيم falsy بس: `false` و`0` و`-0` و`0n` و`\"\"` و`null` و`undefined` و`NaN`. كل حاجة غيرهم truthy، حتى `[]` و`{}` و`\"0\"`.",
+              "ده بيفسر ليه `if (items.length)` شغالة، وليه `if (items)` مش بتتأكد إن الـ array فيها عناصر."
+            ],
+            "en": [
+              "In an `if`, any value is converted to a boolean. Only 8 values are falsy: `false`, `0`, `-0`, `0n`, `\"\"`, `null`, `undefined` and `NaN`. Everything else is truthy, even `[]`, `{}` and `\"0\"`.",
+              "This explains why `if (items.length)` works while `if (items)` does not check that the array has elements."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const values = [0, \"\", \"0\", [], {}, null, undefined, NaN, \"false\"];\nfor (const v of values) {\n  console.log(String(JSON.stringify(v)), Boolean(v));\n}\n// 0 false\n// \"\" false\n// \"0\" true\n// [] true\n// {} true\n// null false\n// undefined false\n// null false  (NaN prints as null in JSON)\n// \"false\" true",
+            "try": {
+              "ar": "اكتب دالة isEmpty(arr) صح باستخدام length.",
+              "en": "Write a correct isEmpty(arr) using length."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Coercion مع + و -",
+            "en": "Coercion with + and -"
+          },
+          "body": {
+            "ar": [
+              "الـ `+` لو واحد من الطرفين string بيعمل concatenation. أما `-` و`*` و`/` فبتحوّل للأرقام دايمًا. عشان كده `\"5\" + 1` بتدي `\"51\"` لكن `\"5\" - 1` بتدي `4`.",
+              "الأفضل تحوّل بنفسك وبشكل صريح: `Number(x)` أو `String(x)`، بدل ما تعتمد على التحويل الضمني."
+            ],
+            "en": [
+              "The `+` operator concatenates if either side is a string. But `-`, `*` and `/` always convert to numbers. That is why `\"5\" + 1` gives `\"51\"` while `\"5\" - 1` gives `4`.",
+              "Prefer explicit conversion with `Number(x)` or `String(x)` instead of relying on implicit coercion."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "console.log(\"5\" + 1);          // 51\nconsole.log(\"5\" - 1);          // 4\nconsole.log(\"5\" * \"2\");        // 10\nconsole.log(+\"42\");            // 42\nconsole.log(Number(\"12px\"));   // NaN\nconsole.log(parseInt(\"12px\")); // 12\nconsole.log([] + {});          // [object Object]\nconsole.log(true + 1);         // 2",
+            "try": {
+              "ar": "جرب Number(null) و Number(undefined).",
+              "en": "Try Number(null) and Number(undefined)."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "استخدم `===` دايمًا.",
+          "8 قيم falsy بس، والباقي truthy.",
+          "`+` بيعمل concat لو فيه string.",
+          "حوّل الأنواع صراحة بـ `Number()` و`String()`."
+        ],
+        "en": [
+          "Always use `===`.",
+          "Only 8 falsy values; the rest are truthy.",
+          "`+` concatenates when a string is involved.",
+          "Convert explicitly with `Number()` and `String()`."
+        ]
+      },
+      "related": [
+        "js-l04",
+        "js-l17"
+      ]
+    },
+    {
+      "id": "js-c04",
+      "level": "basics",
+      "title": {
+        "ar": "الدوال و Arrow Functions",
+        "en": "Functions and arrow functions"
+      },
+      "intro": {
+        "ar": "الدوال هي أهم building block في JS، وهي values عادية تقدر تمررها وترجعها.",
+        "en": "Functions are the most important building block in JS, and they are plain values you can pass around and return."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "طرق تعريف الدالة",
+            "en": "Ways to define a function"
+          },
+          "body": {
+            "ar": [
+              "الدالة ممكن تكون declaration: `function add() {}` وبتتـ hoist، أو expression: `const add = function() {}`، أو arrow: `const add = () => {}`. الـ expressions مش بتتـ hoist.",
+              "لأن الدوال values فهي \"first-class\": تقدر تحطها في متغير، وتبعتها كـ argument (callback)، وترجعها من دالة تانية (higher-order function)."
+            ],
+            "en": [
+              "A function can be a declaration: `function add() {}` which is hoisted, an expression: `const add = function() {}`, or an arrow: `const add = () => {}`. Expressions are not hoisted.",
+              "Because functions are values they are \"first-class\": store them in variables, pass them as arguments (callbacks), and return them from other functions (higher-order functions)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function applyTwice(fn, value) {\n  return fn(fn(value));\n}\nconst double = (n) => n * 2;\nconsole.log(applyTwice(double, 3));            // 12\nconsole.log(applyTwice((s) => s + \"!\", \"hi\")); // hi!!\n\n// arrow with implicit return of an object\nconst makeUser = (name) => ({ name, active: true });\nconsole.log(makeUser(\"Sara\"));                 // { name: 'Sara', active: true }",
+            "try": {
+              "ar": "شيل الأقواس حوالين الـ object وشوف إيه اللي بيحصل.",
+              "en": "Remove the parentheses around the object and see what happens."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الفرق بين Arrow والدالة العادية",
+            "en": "Arrow vs regular functions"
+          },
+          "body": {
+            "ar": [
+              "الـ arrow function مش بتعمل `this` خاص بيها، هي بتاخد `this` من الـ scope اللي اتعرفت فيه (lexical this). كمان مفيش ليها `arguments` ومينفعش تستخدمها مع `new`.",
+              "عشان كده الـ arrow ممتازة كـ callback جوا method، لكن مش مناسبة كـ method في object أو constructor."
+            ],
+            "en": [
+              "An arrow function has no `this` of its own; it takes `this` from where it was defined (lexical this). It also has no `arguments` and cannot be used with `new`.",
+              "That is why arrows are great as callbacks inside a method, but unsuitable as object methods or constructors."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const timer = {\n  seconds: 0,\n  startRegular() {\n    setTimeout(function () {\n      console.log(\"regular:\", this === timer); // false (this is not timer)\n    }, 0);\n  },\n  startArrow() {\n    setTimeout(() => {\n      console.log(\"arrow:\", this === timer);   // true (this is timer)\n    }, 0);\n  },\n};\ntimer.startRegular();\ntimer.startArrow();",
+            "try": {
+              "ar": "الـ regular بتطبع false ليه؟",
+              "en": "Why does the regular one print false?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Default و Rest و Spread",
+            "en": "Defaults, rest and spread"
+          },
+          "body": {
+            "ar": [
+              "الـ default parameters بتديك قيمة لو الـ argument مش موجود. الـ rest `...args` بيجمّع الباقي في array. الـ spread `...arr` بيفرد array أو object في مكان تاني. نفس العلامة `...` بس الاتجاه عكس.",
+              "القاعدة: لو `...` في تعريف دالة أو destructuring فهي rest (بتجمع)، ولو في استدعاء أو literal فهي spread (بتفرد)."
+            ],
+            "en": [
+              "Default parameters give a value when an argument is missing. Rest `...args` gathers the remaining values into an array. Spread `...arr` expands an array or object in place. The same symbol, opposite direction.",
+              "Rule: `...` in a function definition or destructuring is rest (gathers); in a call or literal it is spread (expands)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function sum(label = \"Total\", ...nums) {\n  return label + \": \" + nums.reduce((a, b) => a + b, 0);\n}\nconsole.log(sum());                  // Total: 0\nconsole.log(sum(\"Cart\", 10, 20, 5)); // Cart: 35\n\nconst a = [1, 2];\nconst b = [...a, 3, 4];\nconsole.log(b);                      // [ 1, 2, 3, 4 ]\nconst base = { theme: \"dark\", lang: \"ar\" };\nconsole.log({ ...base, lang: \"en\" }); // { theme: 'dark', lang: 'en' }\nconsole.log(Math.max(...b));         // 4",
+            "try": {
+              "ar": "ضيف destructuring: const [first, ...others] = b.",
+              "en": "Add destructuring: const [first, ...others] = b."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الدوال values: تتمرر وتتخزن وتتـ return.",
+          "الـ arrow بتاخد `this` من اللي حواليها.",
+          "الـ arrow ملهاش `arguments` ومش constructor.",
+          "`...` بتجمع في التعريف وبتفرد في الاستدعاء."
+        ],
+        "en": [
+          "Functions are values: pass, store and return them.",
+          "Arrows take `this` from their surroundings.",
+          "Arrows have no `arguments` and are not constructors.",
+          "`...` gathers in definitions and expands in calls."
+        ]
+      },
+      "related": [
+        "js-l06",
+        "js-l19"
+      ]
+    },
+    {
+      "id": "js-c05",
+      "level": "intermediate",
+      "title": {
+        "ar": "قيمة this و call/apply/bind",
+        "en": "this, call, apply and bind"
+      },
+      "intro": {
+        "ar": "`this` من أكتر الحاجات اللي بتلخبط، لكن لها قواعد ثابتة لو عرفتها هتتوقع قيمتها دايمًا.",
+        "en": "`this` confuses many people, but it follows fixed rules; once you know them you can always predict its value."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قواعد تحديد this",
+            "en": "The rules that decide this"
+          },
+          "body": {
+            "ar": [
+              "قيمة `this` بتتحدد وقت *الاستدعاء* مش وقت التعريف (ما عدا الـ arrow). السؤال الوحيد: \"مين اللي نادى الدالة؟\".",
+              "- `obj.fn()`: الـ `this` هو `obj`.",
+              "- `fn()` عادية: `undefined` في strict mode (أو global في غيره).",
+              "- `new Fn()`: الـ `this` هو object جديد.",
+              "- `call/apply/bind`: إنت اللي بتحدده.",
+              "لو فصلت method عن الـ object بتاعها (`const f = obj.fn`) بتضيع الـ `this`، وده أشهر bug."
+            ],
+            "en": [
+              "The value of `this` is set at *call time*, not at definition (except for arrows). The only question: \"who called the function?\".",
+              "- `obj.fn()`: `this` is `obj`.",
+              "- a plain `fn()`: `undefined` in strict mode (global otherwise).",
+              "- `new Fn()`: `this` is a brand new object.",
+              "- `call/apply/bind`: you choose it.",
+              "If you detach a method from its object (`const f = obj.fn`) the `this` is lost, the most common bug."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "\"use strict\";\nconst user = {\n  name: \"Mona\",\n  hi() { return \"Hi \" + (this ? this.name : \"nobody\"); },\n};\nconsole.log(user.hi());      // Hi Mona\nconst detached = user.hi;\nconsole.log(detached());     // Hi nobody\n\nfunction Car(model) { this.model = model; }\nconst c = new Car(\"BMW\");\nconsole.log(c.model);        // BMW",
+            "try": {
+              "ar": "شيل \"use strict\" وشوف الفرق (استخدم globalThis).",
+              "en": "Remove \"use strict\" and observe the difference (globalThis)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "call و apply و bind",
+            "en": "call, apply and bind"
+          },
+          "body": {
+            "ar": [
+              "التلاتة بتحدد الـ `this` يدويًا. `call(thisArg, a, b)` بتنادي الدالة فورًا بـ arguments منفصلة، `apply(thisArg, [a, b])` نفسها بس بـ array، أما `bind(thisArg)` فبترجع *دالة جديدة* مربوطة بالـ `this` ومبتناديهاش.",
+              "`bind` مفيدة لما تبعت method كـ callback وعايز تحتفظ بالـ `this`."
+            ],
+            "en": [
+              "All three set `this` manually. `call(thisArg, a, b)` invokes immediately with separate arguments, `apply(thisArg, [a, b])` is the same with an array, and `bind(thisArg)` returns a *new function* bound to `this` without calling it.",
+              "`bind` is useful when passing a method as a callback while keeping its `this`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function intro(city, job) {\n  return this.name + \" - \" + city + \" - \" + job;\n}\nconst p = { name: \"Hany\" };\nconsole.log(intro.call(p, \"Cairo\", \"dev\"));     // Hany - Cairo - dev\nconsole.log(intro.apply(p, [\"Giza\", \"QA\"]));    // Hany - Giza - QA\nconst bound = intro.bind(p, \"Alex\");\nconsole.log(bound(\"PM\"));                       // Hany - Alex - PM\nconsole.log(bound.call({ name: \"X\" }, \"PM\"));   // Hany - Alex - PM (bind wins)",
+            "try": {
+              "ar": "ليه آخر سطر بيطبع Hany مش X؟",
+              "en": "Why does the last line print Hany and not X?"
+            }
+          },
+          "tip": {
+            "ar": "الـ bound function مينفعش تتغير الـ `this` بتاعها تاني.",
+            "en": "A bound function cannot be re-bound to another `this`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`this` بتتحدد وقت الاستدعاء.",
+          "`obj.fn()` يعني `this = obj`.",
+          "الـ method المفصولة بتضيّع `this`.",
+          "`call/apply` بينفذوا فورًا و`bind` بترجع دالة."
+        ],
+        "en": [
+          "`this` is set at call time.",
+          "`obj.fn()` means `this = obj`.",
+          "A detached method loses `this`.",
+          "`call/apply` run now; `bind` returns a function."
+        ]
+      },
+      "related": [
+        "js-l05",
+        "js-l14",
+        "js-l06"
+      ]
+    },
+    {
+      "id": "js-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Closures",
+        "en": "Closures"
+      },
+      "intro": {
+        "ar": "الـ closure أهم مفهوم في JS، وبيتسأل عنه في كل interview تقريبًا.",
+        "en": "Closures are the most important JS concept and come up in almost every interview."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "يعني إيه closure",
+            "en": "What a closure is"
+          },
+          "body": {
+            "ar": [
+              "الدالة في JS بتفتكر الـ scope اللي اتعملت فيه حتى بعد ما الـ scope ده يخلص. الدالة + المتغيرات اللي حواليها هما الـ closure.",
+              "فكّر فيها كـ \"شنطة\": الدالة الجوانية شايلة معاها شنطة فيها المتغيرات اللي كانت شايفاها وقت ما اتخلقت."
+            ],
+            "en": [
+              "A function remembers the scope where it was created, even after that scope has finished. The function plus its surrounding variables is the closure.",
+              "Think of a backpack: the inner function carries a bag holding the variables it could see when it was created."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function makeCounter() {\n  let count = 0;            // private, not reachable from outside\n  return {\n    inc: () => ++count,\n    get: () => count,\n  };\n}\nconst a = makeCounter();\nconst b = makeCounter();\na.inc(); a.inc();\nconsole.log(a.get());       // 2\nconsole.log(b.get());       // 0 (separate closure)\nconsole.log(a.count);       // undefined",
+            "try": {
+              "ar": "كل makeCounter() بتعمل count مستقل. ليه؟",
+              "en": "Each makeCounter() call creates its own count. Why?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "استخدامات عملية",
+            "en": "Practical uses"
+          },
+          "body": {
+            "ar": [
+              "بنستخدم الـ closure في: الـ data privacy (زي فوق)، والـ function factories اللي بتطلع دوال متخصصة، والـ memoization، والـ debounce/throttle، وكل الـ callbacks اللي بتحتاج بيانات من برا."
+            ],
+            "en": [
+              "We use closures for data privacy (above), function factories that produce specialised functions, memoization, debounce/throttle, and any callback that needs outside data."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function multiplier(n) {\n  return (x) => x * n;\n}\nconst triple = multiplier(3);\nconsole.log(triple(5));      // 15\n\nfunction memoize(fn) {\n  const cache = new Map();\n  return (arg) => {\n    if (cache.has(arg)) return \"cached \" + cache.get(arg);\n    const r = fn(arg);\n    cache.set(arg, r);\n    return r;\n  };\n}\nconst square = memoize((n) => n * n);\nconsole.log(square(9));      // 81\nconsole.log(square(9));      // cached 81",
+            "try": {
+              "ar": "ضيف console.log جوا الدالة الأصلية وتأكد إنها بتتنفذ مرة واحدة.",
+              "en": "Add a console.log in the original function and confirm it runs once."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الفخ الكلاسيكي: loop مع var",
+            "en": "The classic trap: var in a loop"
+          },
+          "body": {
+            "ar": [
+              "مع `var` كل الـ callbacks بتشارك نفس المتغير `i`، فلما ينفذوا بعد الـ loop كلهم يشوفوا آخر قيمة. مع `let` كل iteration بيعمل `i` جديد، فكل callback ليه closure مستقل."
+            ],
+            "en": [
+              "With `var` all callbacks share the same variable `i`, so when they run after the loop they all see the last value. With `let` each iteration gets a fresh `i`, so each callback has its own closure."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "for (var i = 0; i < 3; i++) {\n  setTimeout(() => console.log(\"var\", i), 0);\n}\nfor (let j = 0; j < 3; j++) {\n  setTimeout(() => console.log(\"let\", j), 0);\n}\n// var 3\n// var 3\n// var 3\n// let 0\n// let 1\n// let 2",
+            "try": {
+              "ar": "حل مشكلة var بـ IIFE بدل let.",
+              "en": "Fix the var version with an IIFE instead of let."
+            }
+          },
+          "tip": {
+            "ar": "الـ closure بتمسك المتغير نفسه مش نسخة من قيمته.",
+            "en": "A closure captures the variable itself, not a copy of its value."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ closure = دالة + الـ scope اللي اتعملت فيه.",
+          "بتدّيك private state من غير classes.",
+          "بتمسك المتغير مش قيمته.",
+          "`let` في الـ loop بيعمل closure لكل iteration."
+        ],
+        "en": [
+          "Closure = a function + the scope it was created in.",
+          "It gives private state without classes.",
+          "It captures the variable, not its value.",
+          "`let` in a loop creates one closure per iteration."
+        ]
+      },
+      "related": [
+        "js-l03",
+        "js-l12"
+      ]
+    },
+    {
+      "id": "js-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Objects والـ Arrays والنسخ",
+        "en": "Objects, arrays and copying"
+      },
+      "intro": {
+        "ar": "معظم شغلك اليومي هو تعامل مع objects و arrays، وفهم الـ reference بيمنع أكتر bugs شيوعًا.",
+        "en": "Most daily work is objects and arrays, and understanding references prevents the most common bugs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Reference vs Value",
+            "en": "References vs values"
+          },
+          "body": {
+            "ar": [
+              "الـ objects و arrays بتتخزن كـ *reference* (عنوان). لما تعمل `b = a` إنت بتنسخ العنوان، فالاتنين بيشاوروا على نفس الـ object، وتعديل واحد بيأثر في التاني. والمقارنة `===` بتقارن العناوين مش المحتوى."
+            ],
+            "en": [
+              "Objects and arrays are stored by *reference* (an address). `b = a` copies the address, so both point to the same object and a change through one shows in the other. And `===` compares addresses, not contents."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const a = { n: 1 };\nconst b = a;\nb.n = 99;\nconsole.log(a.n);                         // 99\nconsole.log({ n: 1 } === { n: 1 });       // false\nconsole.log(a === b);                     // true\n\nfunction reset(o) { o.n = 0; }\nreset(a);\nconsole.log(b.n);                         // 0 (function mutated the shared object)",
+            "try": {
+              "ar": "إيه اللي هيحصل لو عملت o = {} جوا الدالة؟",
+              "en": "What happens if you do o = {} inside the function?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Shallow و Deep copy",
+            "en": "Shallow and deep copy"
+          },
+          "body": {
+            "ar": [
+              "الـ shallow copy (`{...obj}` أو `[...arr]` أو `Object.assign`) بينسخ المستوى الأول بس؛ الـ objects اللي جواه لسه مشتركة. الـ deep copy بينسخ كل المستويات، والأفضل حاليًا `structuredClone()`.",
+              "`JSON.parse(JSON.stringify(x))` بتضيّع الـ Date و`undefined` والـ functions، فتجنبها."
+            ],
+            "en": [
+              "A shallow copy (`{...obj}`, `[...arr]`, `Object.assign`) copies only the first level; nested objects stay shared. A deep copy duplicates every level, and today the best tool is `structuredClone()`.",
+              "`JSON.parse(JSON.stringify(x))` loses Dates, `undefined` and functions, so avoid it."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const original = { name: \"Ali\", tags: [\"a\"], address: { city: \"Cairo\" } };\nconst shallow = { ...original };\nconst deep = structuredClone(original);\n\nshallow.address.city = \"Giza\";\nconsole.log(original.address.city);  // Giza (shared!)\ndeep.tags.push(\"b\");\nconsole.log(original.tags);          // [ 'a' ] (untouched)\nconsole.log(deep.tags);              // [ 'a', 'b' ]",
+            "try": {
+              "ar": "جرب structuredClone على object فيه function وشوف الـ error.",
+              "en": "Try structuredClone on an object with a function and see the error."
+            }
+          },
+          "tip": {
+            "ar": "ده سؤال interview متكرر: shallow يكفي لو الـ state flat.",
+            "en": "A frequent question: shallow is enough when the state is flat."
+          }
+        },
+        {
+          "heading": {
+            "ar": "map و filter و reduce و forEach",
+            "en": "map, filter, reduce and forEach"
+          },
+          "body": {
+            "ar": [
+              "- `forEach`: بتمر على العناصر وبترجع `undefined`، للـ side effects.",
+              "- `map`: بترجع array جديدة بنفس الطول بعد تحويل كل عنصر.",
+              "- `filter`: بترجع العناصر اللي الشرط فيها `true`.",
+              "- `reduce`: بتختزل الـ array لقيمة واحدة (رقم أو object).",
+              "كلهم ما بيغيروش الـ array الأصلية، وتقدر تسلسلهم."
+            ],
+            "en": [
+              "- `forEach`: loops over items and returns `undefined`, for side effects.",
+              "- `map`: returns a new array of the same length after transforming each item.",
+              "- `filter`: returns the items for which the condition is `true`.",
+              "- `reduce`: folds the array into a single value (number or object).",
+              "None mutate the original array, and you can chain them."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const orders = [\n  { id: 1, price: 100, paid: true },\n  { id: 2, price: 250, paid: false },\n  { id: 3, price: 80, paid: true },\n];\nconst total = orders\n  .filter((o) => o.paid)\n  .map((o) => o.price)\n  .reduce((sum, p) => sum + p, 0);\nconsole.log(total);                       // 180\n\nconst byId = orders.reduce((acc, o) => ({ ...acc, [o.id]: o.price }), {});\nconsole.log(byId);                        // { '1': 100, '2': 250, '3': 80 }\nconsole.log(orders.forEach((o) => o.id)); // undefined",
+            "try": {
+              "ar": "اجمع كل الأسعار (paid أو لا) بـ reduce.",
+              "en": "Sum all prices (paid or not) with reduce."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ objects بتتنسخ بالـ reference.",
+          "`===` على objects بتقارن العنوان.",
+          "Spread = shallow copy، و`structuredClone` = deep copy.",
+          "`map` بتحوّل و`filter` بتنقي و`reduce` بتختزل."
+        ],
+        "en": [
+          "Objects are copied by reference.",
+          "`===` on objects compares addresses.",
+          "Spread is a shallow copy; `structuredClone` is a deep copy.",
+          "`map` transforms, `filter` selects, `reduce` folds."
+        ]
+      },
+      "related": [
+        "js-l09",
+        "js-l11",
+        "js-l18",
+        "js-l19"
+      ]
+    },
+    {
+      "id": "js-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Prototype والـ Classes",
+        "en": "Prototypes and classes"
+      },
+      "intro": {
+        "ar": "JS مش بتعمل inheritance بالـ classes من جوا؛ هي بتستخدم prototypes، والـ `class` مجرد syntax أنضف فوقيهم.",
+        "en": "JS does not inherit through classes under the hood; it uses prototypes, and `class` is just cleaner syntax on top."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Prototype Chain",
+            "en": "The prototype chain"
+          },
+          "body": {
+            "ar": [
+              "كل object ليه رابط مخفي لـ object تاني اسمه prototype. لما تطلب property مش موجودة في الـ object، JS بتدوّر في الـ prototype بتاعه وبعدين اللي فوقه وهكذا لحد `null`. ده الـ prototype chain.",
+              "كده الـ methods بتتخزن مرة واحدة في الـ prototype وكل الـ instances بتشاركها بدل ما تتنسخ."
+            ],
+            "en": [
+              "Every object has a hidden link to another object called its prototype. When you ask for a property the object lacks, JS looks in its prototype, then that one's prototype, and so on until `null`. This is the prototype chain.",
+              "So methods are stored once on the prototype and shared by all instances instead of being copied."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const animal = { eats: true, speak() { return this.name + \" makes a sound\"; } };\nconst dog = Object.create(animal);\ndog.name = \"Rex\";\nconsole.log(dog.speak());                         // Rex makes a sound\nconsole.log(dog.eats);                            // true (from the prototype)\nconsole.log(Object.hasOwn(dog, \"eats\"));          // false\nconsole.log(Object.getPrototypeOf(dog) === animal); // true\n\nfunction Person(name) { this.name = name; }\nPerson.prototype.greet = function () { return \"Hi \" + this.name; };\nconsole.log(new Person(\"Dina\").greet());          // Hi Dina",
+            "try": {
+              "ar": "اطبع Object.getPrototypeOf(animal) === Object.prototype.",
+              "en": "Log Object.getPrototypeOf(animal) === Object.prototype."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ class و extends",
+            "en": "class and extends"
+          },
+          "body": {
+            "ar": [
+              "الـ `class` بتعمل نفس الـ prototype اللي فوق بس بشكل مقروء. `extends` بتربط الـ prototypes، و`super` بتنادي الـ parent، والـ `#field` بتعمل private حقيقي.",
+              "لازم تعرف إن `typeof SomeClass` هي `\"function\"`: الـ class هي function من تحت."
+            ],
+            "en": [
+              "`class` builds the same prototypes as above but readably. `extends` links prototypes, `super` calls the parent, and `#field` gives truly private state.",
+              "Remember that `typeof SomeClass` is `\"function\"`: a class is a function underneath."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "class Account {\n  #balance = 0;                       // private field\n  constructor(owner) { this.owner = owner; }\n  deposit(n) { this.#balance += n; return this; }\n  get balance() { return this.#balance; }\n}\nclass Savings extends Account {\n  addInterest() { return this.deposit(this.balance * 0.1); }\n}\nconst s = new Savings(\"Nour\");\ns.deposit(100).addInterest();\nconsole.log(s.balance);               // 110\nconsole.log(s instanceof Account);    // true\nconsole.log(typeof Account);          // function\nconsole.log(Object.getPrototypeOf(Savings) === Account); // true",
+            "try": {
+              "ar": "حاول توصل لـ s.#balance من برا وشوف الـ SyntaxError.",
+              "en": "Try to access s.#balance from outside and see the SyntaxError."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كل object ليه prototype ومنه بيورّث.",
+          "الـ lookup بيمشي على الـ chain لحد `null`.",
+          "الـ `class` هي syntax فوق الـ prototypes.",
+          "`#private` بتعمل خصوصية حقيقية."
+        ],
+        "en": [
+          "Every object has a prototype to inherit from.",
+          "Lookup walks the chain up to `null`.",
+          "`class` is syntax over prototypes.",
+          "`#private` gives real privacy."
+        ]
+      },
+      "related": [
+        "js-l10"
+      ]
+    },
+    {
+      "id": "js-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Async والـ Event Loop",
+        "en": "Async and the event loop"
+      },
+      "intro": {
+        "ar": "JS بتشتغل بـ thread واحد، ومع ذلك بتعمل شغل async. الـ event loop هو السر ده.",
+        "en": "JS runs on a single thread yet handles async work. The event loop is the secret."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Sync و Async",
+            "en": "Sync vs async"
+          },
+          "body": {
+            "ar": [
+              "الكود الـ sync بيتنفذ سطر ورا سطر، وأي عملية بطيئة بتوقف كل حاجة. الكود الـ async بيبدأ العملية (timer, network) ويكمل، ولما تخلص بتنده الـ callback بتاعها.",
+              "فاضل إن JS نفسها single-threaded: الشغل البطيء الفعلي بيتعمل برا (browser / OS) ورجّع النتيجة."
+            ],
+            "en": [
+              "Sync code runs line by line, and any slow operation blocks everything. Async code starts the operation (timer, network) and moves on; when it finishes, its callback is called.",
+              "JS itself stays single-threaded: the slow work is done outside (browser / OS) and the result is handed back."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "console.log(\"1 start\");\nsetTimeout(() => console.log(\"3 timer (0ms)\"), 0);\nconsole.log(\"2 end\");\n// 1 start\n// 2 end\n// 3 timer (0ms)",
+            "try": {
+              "ar": "حتى مع 0ms الـ timer بيتنفذ بعد الكود الـ sync كله. ليه؟",
+              "en": "Even with 0ms the timer runs after all sync code. Why?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Call Stack و Queues و Event Loop",
+            "en": "Call stack, queues and the loop"
+          },
+          "body": {
+            "ar": [
+              "- الـ call stack: بيتنفذ فيه الكود الحالي.",
+              "- الـ microtask queue: callbacks بتاعة الـ Promises (`then`, `await`, `queueMicrotask`).",
+              "- الـ macrotask queue: `setTimeout`, events, I/O.",
+              "الـ event loop بيعمل: ينفذ اللي في الـ stack لحد ما يفضى، وبعدين *كل* الـ microtasks، وبعدين ياخد macrotask واحد، ويكرر. عشان كده الـ Promise دايمًا قبل الـ setTimeout."
+            ],
+            "en": [
+              "- Call stack: runs the current code.",
+              "- Microtask queue: Promise callbacks (`then`, `await`, `queueMicrotask`).",
+              "- Macrotask queue: `setTimeout`, events, I/O.",
+              "The event loop: run the stack until empty, then *all* microtasks, then one macrotask, and repeat. That is why a Promise always runs before a setTimeout."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "console.log(\"A\");\nsetTimeout(() => console.log(\"B timeout\"), 0);\nPromise.resolve().then(() => console.log(\"C promise\"));\nqueueMicrotask(() => console.log(\"D microtask\"));\nconsole.log(\"E\");\n// A\n// E\n// C promise\n// D microtask\n// B timeout",
+            "try": {
+              "ar": "ضيف then تانية جوا الأولى وتوقع مكانها.",
+              "en": "Add a nested then and predict where it prints."
+            }
+          },
+          "tip": {
+            "ar": "ده أشهر سؤال output في الـ interview: sync ثم microtasks ثم macrotasks.",
+            "en": "The classic output question: sync, then microtasks, then macrotasks."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Callbacks وجحيمها",
+            "en": "Callbacks and callback hell"
+          },
+          "body": {
+            "ar": [
+              "الـ callback هو دالة بتبعتها لدالة تانية عشان تنده عليها بعدين. المشكلة لما تتداخل (callback جوا callback) فالكود بيبقى هرم صعب القراءة ومعالجة الأخطاء فيه مرهقة. الـ Promises اتعملت عشان تحل ده."
+            ],
+            "en": [
+              "A callback is a function you hand to another function to be called later. The problem is nesting (callbacks inside callbacks), which creates a hard-to-read pyramid with painful error handling. Promises were created to solve that."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function getUser(id, cb) { setTimeout(() => cb(null, { id, name: \"Sama\" }), 10); }\nfunction getOrders(user, cb) { setTimeout(() => cb(null, [101, 102]), 10); }\n\ngetUser(1, (err, user) => {\n  if (err) return console.log(err);\n  getOrders(user, (err2, orders) => {\n    if (err2) return console.log(err2);\n    console.log(user.name, orders);   // Sama [ 101, 102 ]\n  });\n});",
+            "try": {
+              "ar": "زوّد مستوى تالت وشوف الكود بيتزحلق يمين.",
+              "en": "Add a third level and watch the code drift right."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "JS بـ thread واحد والـ async بيتعمل برا.",
+          "الترتيب: sync ثم microtasks ثم macrotask.",
+          "الـ Promises بتتنفذ قبل `setTimeout`.",
+          "الـ callbacks المتداخلة بتعمل callback hell."
+        ],
+        "en": [
+          "JS has one thread; async work happens outside.",
+          "Order: sync, microtasks, then a macrotask.",
+          "Promises run before `setTimeout`.",
+          "Nested callbacks create callback hell."
+        ]
+      },
+      "related": [
+        "js-l07",
+        "js-l13"
+      ]
+    },
+    {
+      "id": "js-c10",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Promises و async/await",
+        "en": "Promises and async/await"
+      },
+      "intro": {
+        "ar": "دلوقتي كل كود حديث بيتعامل مع API و I/O بالـ Promises، فلازم تتقنها.",
+        "en": "Modern code handles APIs and I/O with Promises, so you need to master them."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Promise وحالاته",
+            "en": "A Promise and its states"
+          },
+          "body": {
+            "ar": [
+              "الـ Promise هو object بيمثل نتيجة عملية لسه ما خلصتش. ليه 3 حالات: `pending` ثم إما `fulfilled` بقيمة أو `rejected` بخطأ، وبعد ما تستقر ما بتتغيرش.",
+              "`then` بيستقبل النجاح و`catch` الفشل و`finally` بيتنفذ في الحالتين، وكلهم بيرجعوا Promise جديدة فتقدر تسلسلهم."
+            ],
+            "en": [
+              "A Promise is an object representing the result of an operation that has not finished yet. It has 3 states: `pending`, then either `fulfilled` with a value or `rejected` with an error; once settled it never changes.",
+              "`then` receives success, `catch` failure and `finally` runs in both; each returns a new Promise so you can chain them."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const wait = (ms, value, fail) =>\n  new Promise((resolve, reject) =>\n    setTimeout(() => (fail ? reject(new Error(value)) : resolve(value)), ms));\n\nwait(10, 5)\n  .then((n) => n * 2)\n  .then((n) => { console.log(\"result\", n); return wait(5, \"boom\", true); }) // result 10\n  .catch((e) => console.log(\"caught\", e.message))                           // caught boom\n  .finally(() => console.log(\"done\"));                                      // done",
+            "try": {
+              "ar": "شيل الـ catch وشوف الـ unhandled rejection.",
+              "en": "Remove the catch and see the unhandled rejection."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "async/await",
+            "en": "async/await"
+          },
+          "body": {
+            "ar": [
+              "`async` function بترجع Promise دايمًا، و`await` بيوقف الـ function (مش الـ thread) لحد ما الـ Promise تخلص. ده بيخلي الكود الـ async شكله زي الـ sync، وبنستخدم `try/catch` للأخطاء.",
+              "انتبه: لو شغلين مستقلين متعملهمش `await` ورا بعض، شغّلهم مع بعض بـ `Promise.all` عشان توفر وقت."
+            ],
+            "en": [
+              "An `async` function always returns a Promise, and `await` pauses the function (not the thread) until the Promise settles. This makes async code look sync, and you handle errors with `try/catch`.",
+              "Careful: for independent tasks do not `await` them one after another; run them together with `Promise.all` to save time."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\n\nasync function sequential() {\n  const a = await wait(30, \"a\");\n  const b = await wait(30, \"b\");\n  return a + b;\n}\nasync function parallel() {\n  const [a, b] = await Promise.all([wait(30, \"a\"), wait(30, \"b\")]);\n  return a + b;\n}\nfor (const fn of [sequential, parallel]) {\n  const t = Date.now();\n  const r = await fn();\n  console.log(fn.name, r, Date.now() - t >= 30 ? \"ok\" : \"?\"); // prints: sequential ab ok, then: parallel ab ok\n}",
+            "try": {
+              "ar": "قارن الوقت الفعلي للاتنين بـ Date.now().",
+              "en": "Print the actual elapsed time of both."
+            }
+          },
+          "tip": {
+            "ar": "الـ await في loop بتخلي الشغل متسلسل، فكر في Promise.all.",
+            "en": "await inside a loop makes work sequential; consider Promise.all."
+          }
+        },
+        {
+          "heading": {
+            "ar": "all و allSettled و race و any",
+            "en": "all, allSettled, race and any"
+          },
+          "body": {
+            "ar": [
+              "- `all`: بتنجح لو *الكل* نجح، وبتفشل عند أول فشل.",
+              "- `allSettled`: بتستنى الكل وبترجع حالة كل واحد، ومبتفشلش أبدًا.",
+              "- `race`: بترجع أول واحد يخلص (نجاح أو فشل).",
+              "- `any`: بترجع أول *نجاح*، وبتفشل (AggregateError) لو الكل فشل."
+            ],
+            "en": [
+              "- `all`: succeeds if *all* succeed, fails at the first failure.",
+              "- `allSettled`: waits for all and reports each outcome; never rejects.",
+              "- `race`: returns the first to settle (success or failure).",
+              "- `any`: returns the first *success*, and rejects (AggregateError) only if all fail."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const ok = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\nconst bad = (ms) => new Promise((_, rej) => setTimeout(() => rej(new Error(\"x\")), ms));\n\nconsole.log(await Promise.all([ok(10, 1), ok(20, 2)]));       // [ 1, 2 ]\nconsole.log(await Promise.all([ok(10, 1), bad(5)]).catch((e) => \"all failed: \" + e.message)); // all failed: x\nconst res = await Promise.allSettled([ok(10, 1), bad(5)]);\nconsole.log(res.map((r) => r.status));                        // [ 'fulfilled', 'rejected' ]\nconsole.log(await Promise.race([ok(30, \"slow\"), ok(5, \"fast\")])); // fast\nconsole.log(await Promise.any([bad(5), ok(15, \"winner\")]));   // winner",
+            "try": {
+              "ar": "استخدم race مع timeout لعمل request timeout.",
+              "en": "Use race with a timeout to build a request timeout."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ Promise ليها 3 حالات وبتستقر مرة واحدة.",
+          "`async` بترجع Promise دايمًا.",
+          "استخدم `try/catch` مع `await`.",
+          "`all`/`allSettled`/`race`/`any` لكل منهم استخدام."
+        ],
+        "en": [
+          "A Promise has 3 states and settles once.",
+          "`async` always returns a Promise.",
+          "Use `try/catch` with `await`.",
+          "Each of `all`/`allSettled`/`race`/`any` has its use."
+        ]
+      },
+      "related": [
+        "js-l08",
+        "js-l15",
+        "js-l13"
+      ]
+    },
+    {
+      "id": "js-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Modules والـ Events",
+        "en": "Modules and events"
+      },
+      "intro": {
+        "ar": "الكود الحقيقي مقسم لملفات، وواجهات الويب بتتفاعل عن طريق events، والاتنين بيتسألوا كتير.",
+        "en": "Real code is split into files and web UIs react through events; both are asked often."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ES Modules و CommonJS",
+            "en": "ES Modules vs CommonJS"
+          },
+          "body": {
+            "ar": [
+              "- CommonJS: `require()` و`module.exports`. بتتحمل *synchronously* وبتتقيّم وقت التنفيذ. ده الأصل في Node.",
+              "- ES Modules: `import`/`export`. standard الرسمي، بتتحلل statically (فبيتعمل tree-shaking)، وبتدعم `await` على مستوى الملف و`import()` الديناميك.",
+              "الـ import في ESM بيجيب *live binding* مش نسخة، وفي CJS بتاخد نسخة من القيمة وقت الـ require."
+            ],
+            "en": [
+              "- CommonJS: `require()` and `module.exports`. Loaded *synchronously* and evaluated at runtime. The original Node way.",
+              "- ES Modules: `import`/`export`. The official standard, statically analysable (enables tree-shaking), and supports top-level `await` and dynamic `import()`.",
+              "An ESM import gives a *live binding*, while CJS copies the value at require time."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: two \"modules\" in one file using closures\nconst counterModule = (() => {\n  let count = 0;\n  return { get count() { return count; }, inc() { count++; } };\n})();\ncounterModule.inc();\nconsole.log(counterModule.count);   // 1 (a live view, like an ESM binding)\n\nconst snapshot = counterModule.count; // CJS-style copy of the value\ncounterModule.inc();\nconsole.log(snapshot);              // 1\nconsole.log(counterModule.count);   // 2\n\nconst mod = await import(\"data:text/javascript,export const x = 42;\");\nconsole.log(mod.x);                 // 42 (dynamic import)",
+            "try": {
+              "ar": "إيه الفرق بين snapshot و counterModule.count بعد inc؟",
+              "en": "What is the difference between snapshot and counterModule.count after inc?"
+            }
+          },
+          "tip": {
+            "ar": "في Node 22 ممكن تعمل require لملف ESM في حالات كتير، بس الـ ESM هو الاتجاه.",
+            "en": "Node 22 can often require() an ES module, but ESM is the direction."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Event Bubbling و Delegation",
+            "en": "Event bubbling and delegation"
+          },
+          "body": {
+            "ar": [
+              "لما يحصل event على عنصر، بيعدي على 3 مراحل: capturing (من الـ root لتحت) ثم target ثم *bubbling* (من العنصر لفوق لحد الـ document). عشان كده listener على الأب بيسمع events العناصر اللي جواه.",
+              "الـ event delegation: بدل ما تحط listener على كل عنصر، تحط واحد على الأب وتفحص `event.target`. ده أخف وبيشتغل مع العناصر اللي بتتضاف ديناميكيًا."
+            ],
+            "en": [
+              "When an event happens on an element it passes three phases: capturing (root down), target, then *bubbling* (element up to the document). That is why a listener on a parent hears events from its children.",
+              "Event delegation: instead of a listener on every element, attach one to the parent and inspect `event.target`. It is lighter and works for dynamically added elements."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: bubbling with plain objects (no DOM needed)\nfunction makeNode(name, parent) {\n  return { name, parent, handlers: [] };\n}\nfunction dispatch(node, event) {\n  event.target = event.target || node;\n  for (let n = node; n; n = n.parent) {          // bubble upward\n    n.handlers.forEach((h) => h(event, n));\n  }\n}\nconst list = makeNode(\"ul\", null);\nconst item = makeNode(\"li\", list);\nlist.handlers.push((e, current) =>\n  console.log(\"ul heard click from\", e.target.name, \"at\", current.name));\ndispatch(item, {});                              // ul heard click from li at ul",
+            "try": {
+              "ar": "ضيف handler على li وشوف الترتيب.",
+              "en": "Add a handler on li and check the order."
+            }
+          },
+          "tip": {
+            "ar": "ركز على الفرق بين `event.target` (اللي اتضغط) و`currentTarget` (اللي عليه الـ listener).",
+            "en": "Know `event.target` (what was clicked) vs `currentTarget` (where the listener sits)."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "ESM هو الـ standard وبيدعم tree-shaking و top-level await.",
+          "CJS بتتحمل sync وبتاخد نسخة.",
+          "الـ events بتـ bubble من العنصر لفوق.",
+          "الـ delegation = listener واحد على الأب."
+        ],
+        "en": [
+          "ESM is the standard, with tree-shaking and top-level await.",
+          "CJS loads synchronously and copies values.",
+          "Events bubble from the element upward.",
+          "Delegation = one listener on the parent."
+        ]
+      },
+      "related": [
+        "js-l20",
+        "js-l16"
+      ]
+    },
+    {
+      "id": "js-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "الأداء: Debounce و Throttle والـ Memory",
+        "en": "Performance: debounce, throttle and memory"
+      },
+      "intro": {
+        "ar": "الكود الصح مش كفاية، لازم يكون سريع وما يسرّبش ذاكرة. دي أسئلة senior شائعة.",
+        "en": "Correct code is not enough; it must be fast and not leak memory. These are common senior questions."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Debounce و Throttle",
+            "en": "Debounce and throttle"
+          },
+          "body": {
+            "ar": [
+              "الاتنين بيقللوا عدد مرات تنفيذ دالة بتتنده كتير (scroll, resize, كتابة في search).",
+              "- `debounce`: بينتظر لحد ما الاستدعاءات تقف فترة معينة وبعدين ينفذ مرة واحدة. مناسب لـ search-as-you-type.",
+              "- `throttle`: بينفذ مرة كل فترة مهما كانت الاستدعاءات كتيرة. مناسب لـ scroll.",
+              "الاتنين مبنيين على closure."
+            ],
+            "en": [
+              "Both reduce how often a heavily-called function runs (scroll, resize, typing in search).",
+              "- `debounce`: waits until calls stop for a given period, then runs once. Good for search-as-you-type.",
+              "- `throttle`: runs at most once per period no matter how many calls. Good for scroll.",
+              "Both are built on closures."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function debounce(fn, ms) {\n  let timer;\n  return (...args) => {\n    clearTimeout(timer);\n    timer = setTimeout(() => fn(...args), ms);\n  };\n}\nfunction throttle(fn, ms) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= ms) { last = now; fn(...args); }\n  };\n}\nconst d = debounce((q) => console.log(\"search:\", q), 20);\n[\"a\", \"ab\", \"abc\"].forEach((q) => d(q));       // (prints \"search: abc\" once, after 20ms)\nconst t = throttle((n) => console.log(\"tick\", n), 1000);\n[1, 2, 3].forEach((n) => t(n));                // tick 1",
+            "try": {
+              "ar": "غيّر الـ debounce عشان ينفذ في أول استدعاء (leading).",
+              "en": "Change debounce to fire on the first call (leading)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Memory Leaks",
+            "en": "Memory leaks"
+          },
+          "body": {
+            "ar": [
+              "JS فيها garbage collector بيمسح الـ objects اللي ما حدش بيشاور عليها (unreachable). الـ leak بيحصل لما تفضل ماسك reference لحاجة مش محتاجها فمبتتمسحش.",
+              "الأسباب الشائعة: متغيرات global بالغلط، و`setInterval` أو event listeners مش بتتشال، وكاش بيكبر من غير حد، وclosures ماسكة بيانات كبيرة. الحل: امسح الـ listeners والـ timers، واستخدم `WeakMap`/`WeakRef` للكاش."
+            ],
+            "en": [
+              "JS has a garbage collector that removes objects nothing points to (unreachable). A leak happens when you keep a reference to something you no longer need, so it is never collected.",
+              "Common causes: accidental globals, `setInterval` or event listeners never removed, unbounded caches, and closures holding large data. Fix: remove listeners and timers, and use `WeakMap`/`WeakRef` for caches."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const strongCache = new Map();\nconst weakCache = new WeakMap();\n\nfunction process(obj) {\n  strongCache.set(obj, \"meta\");   // keeps obj alive forever (leak)\n  weakCache.set(obj, \"meta\");     // obj can be collected when unused\n}\nlet big = { data: new Array(1000).fill(\"x\") };\nprocess(big);\nconsole.log(strongCache.size);    // 1\nconsole.log(weakCache.has(big));  // true\nbig = null;                       // strongCache still references the object\n\nconst id = setInterval(() => {}, 1000);\nclearInterval(id);                // always clean up timers\nconsole.log(\"cleaned\");           // cleaned",
+            "try": {
+              "ar": "إزاي تتأكد من leak؟ جرب Memory tab في DevTools.",
+              "en": "How do you confirm a leak? Try the DevTools Memory tab."
+            }
+          },
+          "tip": {
+            "ar": "قول: \"الـ leak هو reference منسي، مش إن الـ GC بايظ\".",
+            "en": "Say: \"a leak is a forgotten reference, not a broken GC\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ debounce بينتظر والـ throttle بيحدد معدل.",
+          "الاتنين بيستخدموا closure.",
+          "الـ GC بيمسح اللي مفيش reference ليه.",
+          "نضّف الـ timers والـ listeners واستخدم `WeakMap`."
+        ],
+        "en": [
+          "Debounce waits; throttle limits the rate.",
+          "Both use closures.",
+          "The GC removes what has no references.",
+          "Clean timers and listeners, and use `WeakMap`."
+        ]
+      },
+      "related": [
+        "js-l12",
+        "js-l21",
+        "js-l03"
+      ]
+    }
+  ]
+}

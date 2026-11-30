@@ -1,0 +1,1369 @@
+{
+  "trackId": "rn",
+  "intro": {
+    "ar": "React Native بيخليك تبني تطبيقات iOS و Android بـ JavaScript و React وبـ UI native حقيقي. الكورس ده بياخدك من الفكرة والأدوات (Expo, Metro, Hermes) للمكونات والـ layout والتنقل والـ state والـ native، لحد الأداء والأنيميشن والـ testing والنشر.",
+    "en": "React Native lets you build iOS and Android apps with JavaScript and React and real native UI. This course goes from the idea and tooling (Expo, Metro, Hermes) through components, layout, navigation, state and native features, up to performance, animation, testing and release."
+  },
+  "chapters": [
+    {
+      "id": "rn-c01",
+      "level": "basics",
+      "title": {
+        "ar": "إيه هو React Native وبيشتغل إزاي",
+        "en": "What React Native is and how it works"
+      },
+      "intro": {
+        "ar": "React Native بيخليك تكتب تطبيق موبايل بـ JavaScript و React، والنتيجة UI native حقيقي مش صفحة ويب جوه WebView. فهم الفكرة دي هو أساس كل حاجة بعد كده.",
+        "en": "React Native lets you build mobile apps with JavaScript and React, and the result is real native UI, not a web page inside a WebView. Understanding this idea is the base for everything else."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الفكرة الأساسية: كود JS بيوصف، والـ native بيرسم",
+            "en": "The core idea: JS describes, native draws"
+          },
+          "body": {
+            "ar": [
+              "الكود بتاعك (React components) بيشتغل على JavaScript engine اسمه Hermes. الـ React بيطلع شجرة من العناصر، وبعدين React Native بيحول كل عنصر لـ native view حقيقي: `View` بقت `UIView` على iOS و `android.view.View` على Android.",
+              "عشان كده الـ scroll والـ gestures والـ text input بيحسوا إنهم native، لأنهم فعلاً native. ده الفرق عن Ionic أو Cordova اللي بيرسموا HTML جوه WebView.",
+              "- Learn once, write anywhere: نفس المهارات (React) لكن مش نفس الكود بالظبط للويب.",
+              "- كود واحد لـ iOS و Android بنسبة كبيرة (غالباً 90%+)."
+            ],
+            "en": [
+              "Your code (React components) runs on a JavaScript engine called Hermes. React produces a tree of elements, then React Native turns each element into a real native view: `View` becomes `UIView` on iOS and `android.view.View` on Android.",
+              "That is why scrolling, gestures and text input feel native: they are native. This is the difference from Ionic or Cordova, which render HTML inside a WebView.",
+              "- Learn once, write anywhere: the same skills (React), but not the same code as the web.",
+              "- One codebase for iOS and Android, usually 90%+ shared."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: how a React element tree maps to native views\nconst nativeMap = {\n  View: { ios: 'UIView', android: 'android.view.View' },\n  Text: { ios: 'UILabel', android: 'TextView' },\n  Image: { ios: 'UIImageView', android: 'ImageView' },\n};\nconst tree = { type: 'View', children: [{ type: 'Text', children: [] }, { type: 'Image', children: [] }] };\nfunction render(node, platform, depth = 0) {\n  console.log('  '.repeat(depth) + nativeMap[node.type][platform]);\n  node.children.forEach(c => render(c, platform, depth + 1));\n}\nrender(tree, 'ios');\n// UIView\n//   UILabel\n//   UIImageView\nrender(tree, 'android');\n// android.view.View\n//   TextView\n//   ImageView",
+            "try": {
+              "ar": "غيّر الـ tree وضيف عنصر تاني وشوف الـ mapping لكل منصة.",
+              "en": "Change the tree, add another node and watch the mapping for each platform."
+            }
+          },
+          "tip": {
+            "ar": "في الانترفيو: قول إن React Native مش WebView، بيرسم native views.",
+            "en": "In the interview: say RN is not a WebView, it renders native views."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الفرق بينه وبين React للويب",
+            "en": "How it differs from React on the web"
+          },
+          "body": {
+            "ar": [
+              "الـ React نفسه (components, hooks, props, state) زي ما هو. اللي بيتغير هو الـ building blocks: مفيش `div` ولا `span` ولا `img`، فيه `View` و `Text` و `Image`. ومفيش DOM ولا CSS حقيقي.",
+              "أهم القواعد: أي نص لازم يبقى جوه `Text`. الـ styling بـ JavaScript objects مش stylesheet. ومفيش `onClick`، فيه `onPress`."
+            ],
+            "en": [
+              "React itself (components, hooks, props, state) is the same. What changes are the building blocks: there is no `div`, `span` or `img`; you use `View`, `Text` and `Image`. There is no DOM and no real CSS.",
+              "Key rules: any text must be inside `Text`. Styling uses JavaScript objects, not stylesheets. And there is no `onClick`, you use `onPress`."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { View, Text, StyleSheet, Pressable } from 'react-native';\n\nfunction App() {\n  const [count, setCount] = useState(0);\n  return (\n    <View style={styles.box}>\n      <Text style={styles.title}>Taps: {count}</Text>\n      <Pressable style={styles.btn} onPress={() => setCount(count + 1)}>\n        <Text style={styles.btnText}>Tap me</Text>\n      </Pressable>\n    </View>\n  );\n}\n\nconst styles = StyleSheet.create({\n  box: { padding: 24, alignItems: 'center' },\n  title: { fontSize: 22, marginBottom: 12 },\n  btn: { backgroundColor: '#2563eb', paddingHorizontal: 20, paddingVertical: 10, borderRadius: 8 },\n  btnText: { color: '#fff', fontWeight: '600' },\n});",
+            "try": {
+              "ar": "غيّر الألوان والأحجام. على الموبايل الحقيقي نص من غير `Text` بيعمل error.",
+              "en": "Change colors and sizes. On a real device, raw text without `Text` throws an error."
+            }
+          },
+          "tip": {
+            "ar": "الأرقام في RN هي density-independent points مش px.",
+            "en": "Numbers in RN are density-independent points, not CSS px."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "RN بيرسم native views مش WebView",
+          "JS (Hermes) بيوصف الـ UI والـ native بيرسمه",
+          "نفس React: components و hooks و state",
+          "بدل HTML: View و Text و Image، وبدل onClick: onPress"
+        ],
+        "en": [
+          "RN renders native views, not a WebView",
+          "JS (Hermes) describes the UI and native draws it",
+          "Same React: components, hooks, state",
+          "Instead of HTML: View, Text, Image; instead of onClick: onPress"
+        ]
+      },
+      "related": [
+        "rn-l01",
+        "rn-l02"
+      ]
+    },
+    {
+      "id": "rn-c02",
+      "level": "basics",
+      "title": {
+        "ar": "Expo و Metro و Hermes وإعداد المشروع",
+        "en": "Expo, Metro, Hermes and project setup"
+      },
+      "intro": {
+        "ar": "قبل ما تكتب كود لازم تعرف الأدوات اللي بتشغّل المشروع. دلوقتي الإجابة الافتراضية لأي مشروع جديد هي Expo.",
+        "en": "Before writing code you need to know the tools that run your project. Today the default answer for a new project is Expo."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Expo: الطريقة الرسمية للبدء",
+            "en": "Expo: the recommended way to start"
+          },
+          "body": {
+            "ar": [
+              "Expo هو framework فوق React Native. بيديك مشروع جاهز، مكتبات (Camera, Location, Notifications)، Expo Router للتنقل، وخدمة EAS للبيلد والنشر. مش لازم تفتح Xcode أو Android Studio في البداية.",
+              "ولو احتجت كود native مخصص تستخدم Development Builds و config plugins (أو `npx expo prebuild`) من غير ما تسيب Expo. الـ Expo Go محدود، لكن Expo نفسه مش محدود."
+            ],
+            "en": [
+              "Expo is a framework on top of React Native. It gives you a ready project, libraries (Camera, Location, Notifications), Expo Router for navigation, and EAS for building and shipping. You don't need Xcode or Android Studio at first.",
+              "If you need custom native code, use Development Builds and config plugins (or `npx expo prebuild`) without leaving Expo. Expo Go is limited, but Expo itself is not."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "npx create-expo-app@latest my-app\ncd my-app\nnpx expo start                  # dev server (press i / a / w)\nnpx expo install expo-camera    # installs a version compatible with your SDK",
+            "try": {
+              "ar": "ده الـ workflow الأساسي: create ثم start. استخدم expo install بدل npm install للمكتبات.",
+              "en": "The basic workflow: create then start. Use expo install instead of npm install for libraries."
+            }
+          },
+          "tip": {
+            "ar": "قول في الانترفيو: Expo هو التوصية الرسمية، وبقدر أضيف native code بـ prebuild.",
+            "en": "Say: Expo is the official recommendation and I can add native code through prebuild."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Metro و Hermes",
+            "en": "Metro and Hermes"
+          },
+          "body": {
+            "ar": [
+              "Metro هو الـ bundler: بيجمع ملفات JS كلها في bundle واحد، وبيعمل Fast Refresh وقت التطوير. زي Vite/Webpack للويب لكن متصمم للموبايل (platform extensions زي `.ios.js` و `.android.js`).",
+              "Hermes هو الـ JS engine الافتراضي. بيعمل compile للـ JS لـ bytecode وقت البيلد، فالتطبيق بيفتح أسرع ويستهلك ذاكرة أقل. التركيز على startup time."
+            ],
+            "en": [
+              "Metro is the bundler: it combines all your JS files into one bundle and powers Fast Refresh in development. Like Vite/Webpack for the web, but built for mobile (platform extensions like `.ios.js` and `.android.js`).",
+              "Hermes is the default JS engine. It compiles JS to bytecode at build time, so the app starts faster and uses less memory. The focus is startup time."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: Metro picks a platform-specific file by extension\nconst files = ['Button.js', 'Button.ios.js', 'Button.android.js'];\nfunction resolve(name, platform) {\n  const specific = name + '.' + platform + '.js';\n  return files.includes(specific) ? specific : name + '.js';\n}\nconsole.log(resolve('Button', 'ios'));     // Button.ios.js\nconsole.log(resolve('Button', 'android')); // Button.android.js\nconsole.log(resolve('Button', 'web'));     // Button.js",
+            "try": {
+              "ar": "شيل Button.ios.js من القايمة وشوف ios بيرجع لإيه.",
+              "en": "Remove Button.ios.js from the list and see what iOS falls back to."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "شكل المشروع وملفاته",
+            "en": "Project structure and config"
+          },
+          "body": {
+            "ar": [
+              "أهم ملف هو `app.json` (أو `app.config.ts`): اسم التطبيق، الـ bundle id، الأيقونة، الـ plugins. فولدر `app/` فيه الـ screens لو بتستخدم Expo Router.",
+              "الـ JS كله بيتشارك، لكن فولدرات `ios/` و `android/` ممكن متبقاش موجودة خالص (Continuous Native Generation) وتتولّد وقت البيلد."
+            ],
+            "en": [
+              "The key file is `app.json` (or `app.config.ts`): app name, bundle id, icon, plugins. The `app/` folder holds your screens when using Expo Router.",
+              "All the JS is shared, but the `ios/` and `android/` folders may not exist at all (Continuous Native Generation); they are generated at build time."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"expo\": {\n    \"name\": \"My App\",\n    \"slug\": \"my-app\",\n    \"ios\": { \"bundleIdentifier\": \"com.example.myapp\" },\n    \"android\": { \"package\": \"com.example.myapp\" },\n    \"plugins\": [\"expo-router\", \"expo-camera\"]\n  }\n}",
+            "try": {
+              "ar": "الـ bundle id لازم يبقى فريد ومينفعش يتغير بسهولة بعد النشر.",
+              "en": "The bundle id must be unique and is hard to change after release."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Expo هو الـ default لأي مشروع جديد",
+          "Metro = bundler و Fast Refresh",
+          "Hermes = engine بيعمل bytecode ويسرّع الـ startup",
+          "expo install بيختار نسخ متوافقة",
+          "app.json فيه إعدادات التطبيق والـ plugins"
+        ],
+        "en": [
+          "Expo is the default for new projects",
+          "Metro = bundler and Fast Refresh",
+          "Hermes = engine with bytecode for faster startup",
+          "expo install picks compatible versions",
+          "app.json holds app settings and plugins"
+        ]
+      },
+      "related": [
+        "rn-l03",
+        "rn-l05",
+        "rn-l06"
+      ]
+    },
+    {
+      "id": "rn-c03",
+      "level": "basics",
+      "title": {
+        "ar": "المكونات الأساسية والـ Styling",
+        "en": "Core components and styling"
+      },
+      "intro": {
+        "ar": "كل شاشة في RN مبنية من مجموعة صغيرة من المكونات. لما تتقنها وتفهم الـ styling، تقدر تبني أي UI.",
+        "en": "Every RN screen is built from a small set of components. Once you master them and styling, you can build any UI."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "View و Text و Image وغيرهم",
+            "en": "View, Text, Image and friends"
+          },
+          "body": {
+            "ar": [
+              "`View` هو الـ container (زي div). `Text` لأي نص، وبيدعم nesting وتوريث الـ style بين الـ Text المتداخلة بس. `Image` للصور، `ScrollView` للـ scroll، `TextInput` للإدخال، `Pressable` للضغط.",
+              "مفيش توريث style من `View` للـ `Text` اللي جواه. كل `Text` بياخد الـ style بتاعه، وده فرق كبير عن CSS."
+            ],
+            "en": [
+              "`View` is the container (like div). `Text` is for any text and supports nesting, with style inheritance only between nested Texts. `Image` is for pictures, `ScrollView` for scrolling, `TextInput` for input, `Pressable` for presses.",
+              "A `View`'s style is not inherited by the `Text` inside it. Each `Text` takes its own style, a big difference from CSS."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { View, Text } from 'react-native';\n\nfunction App() {\n  return (\n    <View style={{ padding: 20 }}>\n      <Text style={{ fontSize: 18, color: '#111' }}>\n        Hello <Text style={{ fontWeight: 'bold', color: '#dc2626' }}>React Native</Text>\n      </Text>\n      <Text numberOfLines={1} style={{ marginTop: 8, width: 160 }}>\n        This long line will be cut with an ellipsis at the end\n      </Text>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "الكلمة الحمرا Text متداخل بيورّث fontSize. شوف numberOfLines بيعمل إيه.",
+              "en": "The red word is a nested Text inheriting fontSize. See what numberOfLines does."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "StyleSheet والـ Styling",
+            "en": "StyleSheet and styling"
+          },
+          "body": {
+            "ar": [
+              "الـ style هو object بـ camelCase: `backgroundColor` مش `background-color`. بنستخدم `StyleSheet.create` للتنظيم، وممكن نمرر array من الـ styles والأخير بيكسب.",
+              "مفيش cascade ولا selectors ولا units. الأرقام points. الألوان hex/rgb/names. الـ styles الشرطية بتتعمل بـ array."
+            ],
+            "en": [
+              "A style is a camelCase object: `backgroundColor`, not `background-color`. We use `StyleSheet.create` for organization, and you can pass an array of styles where the last one wins.",
+              "There is no cascade, no selectors, no units. Numbers are points. Colors are hex/rgb/names. Conditional styles use arrays."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { View, Text, Pressable, StyleSheet } from 'react-native';\n\nfunction App() {\n  const [active, setActive] = useState(false);\n  return (\n    <View style={styles.container}>\n      <Pressable onPress={() => setActive(!active)} style={[styles.chip, active && styles.chipActive]}>\n        <Text style={[styles.label, active && { color: '#fff' }]}>\n          {active ? 'Selected' : 'Select me'}\n        </Text>\n      </Pressable>\n    </View>\n  );\n}\n\nconst styles = StyleSheet.create({\n  container: { padding: 24 },\n  chip: { borderWidth: 1, borderColor: '#2563eb', borderRadius: 20, padding: 10, alignSelf: 'flex-start' },\n  chipActive: { backgroundColor: '#2563eb' },\n  label: { color: '#2563eb' },\n});",
+            "try": {
+              "ar": "لاحظ array الـ styles: `active && styles.chipActive`. جرب تضيف حالة تالتة.",
+              "en": "Notice the style array: `active && styles.chipActive`. Try adding a third state."
+            }
+          },
+          "tip": {
+            "ar": "`StyleSheet.absoluteFill` اختصار لـ position absolute + كل الحواف 0.",
+            "en": "`StyleSheet.absoluteFill` is shorthand for absolute position with all edges 0."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "المكونات: View, Text, Image, ScrollView, TextInput, Pressable",
+          "أي نص لازم يبقى جوه Text",
+          "الـ style بيتورّث بس بين Text المتداخلة",
+          "StyleSheet.create و array للـ conditional styles"
+        ],
+        "en": [
+          "Components: View, Text, Image, ScrollView, TextInput, Pressable",
+          "Any text must be inside Text",
+          "Style is inherited only among nested Texts",
+          "StyleSheet.create and arrays for conditional styles"
+        ]
+      },
+      "related": [
+        "rn-l07",
+        "rn-l08"
+      ]
+    },
+    {
+      "id": "rn-c04",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Flexbox والـ Layout والـ Safe Areas",
+        "en": "Flexbox, layout and safe areas"
+      },
+      "intro": {
+        "ar": "الـ layout في RN كله Flexbox، بس بقواعد مختلفة شوية عن الويب. فهم الاتجاه الافتراضي هو نص المعركة.",
+        "en": "All layout in RN is Flexbox, with slightly different defaults than the web. Knowing the default direction is half the battle."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Flexbox: الافتراضات المختلفة",
+            "en": "Flexbox and its different defaults"
+          },
+          "body": {
+            "ar": [
+              "في RN كل `View` هو flex container، و `flexDirection` الافتراضي هو `column` (على الويب `row`). `justifyContent` بيوزع على المحور الرئيسي، و `alignItems` على المحور العرضي. و `flex: 1` معناها خد كل المساحة المتاحة.",
+              "مفيش `display: block/inline`. الـ `gap` مدعوم، فاستخدمه بدل margins كتير."
+            ],
+            "en": [
+              "In RN every `View` is a flex container, and the default `flexDirection` is `column` (on the web it is `row`). `justifyContent` distributes on the main axis and `alignItems` on the cross axis. `flex: 1` means take all available space.",
+              "There is no `display: block/inline`. `gap` is supported, so use it instead of many margins."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { View, Text } from 'react-native';\n\nconst Box = ({ c, children, flex }) => (\n  <View style={{ backgroundColor: c, padding: 16, flex }}>\n    <Text style={{ color: '#fff' }}>{children}</Text>\n  </View>\n);\n\nfunction App() {\n  return (\n    <View style={{ height: 220, padding: 12, gap: 8 }}>\n      <View style={{ flexDirection: 'row', gap: 8, flex: 1 }}>\n        <Box c=\"#2563eb\" flex={1}>flex 1</Box>\n        <Box c=\"#16a34a\" flex={2}>flex 2</Box>\n      </View>\n      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>\n        <Box c=\"#9333ea\">Left</Box>\n        <Box c=\"#dc2626\">Right</Box>\n      </View>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "الأخضر ياخد ضعف عرض الأزرق (flex 2 مقابل 1). غيّر الأرقام.",
+              "en": "Green takes twice the width of blue (flex 2 vs 1). Change the numbers."
+            }
+          },
+          "tip": {
+            "ar": "لو العنصر مش ظاهر: غالباً الـ parent ملوش ارتفاع. حط `flex: 1` على الـ parent.",
+            "en": "If an element is invisible, the parent likely has no height. Put `flex: 1` on the parent."
+          }
+        },
+        {
+          "heading": {
+            "ar": "مقاسات الشاشة والـ Safe Areas",
+            "en": "Screen sizes and safe areas"
+          },
+          "body": {
+            "ar": [
+              "الشاشات مختلفة (notch, status bar, home indicator). `SafeAreaView` من مكتبة `react-native-safe-area-context` بتعمل padding تلقائي عشان المحتوى ميتغطاش. الـ `SafeAreaView` المدمج في RN قديم، فاستخدم نسخة الـ context.",
+              "للمقاسات: `useWindowDimensions()` hook بيتحدث لما الشاشة تدور. وللـ responsive استخدم نسب (`width: '50%'`) و `flex` بدل أرقام ثابتة."
+            ],
+            "en": [
+              "Screens differ (notch, status bar, home indicator). `SafeAreaView` from `react-native-safe-area-context` adds padding automatically so content isn't covered. The built-in RN `SafeAreaView` is legacy, so use the context version.",
+              "For sizes: the `useWindowDimensions()` hook updates on rotation. For responsiveness, use percentages (`width: '50%'`) and `flex` instead of fixed numbers."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: choose columns from the window width (like useWindowDimensions)\nfunction columns(width) {\n  if (width >= 900) return 4;\n  if (width >= 600) return 3;\n  return 2;\n}\nconsole.log(columns(390));  // 2 (phone portrait)\nconsole.log(columns(720));  // 3 (small tablet)\nconsole.log(columns(1024)); // 4 (tablet landscape)",
+            "try": {
+              "ar": "غيّر الـ breakpoints. في RN هتجيب width من useWindowDimensions.",
+              "en": "Change the breakpoints. In RN you get width from useWindowDimensions."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ default هو column مش row",
+          "flex: 1 = خد المساحة المتاحة",
+          "gap بدل margins",
+          "SafeAreaView من safe-area-context",
+          "useWindowDimensions للـ responsive"
+        ],
+        "en": [
+          "Default is column, not row",
+          "flex: 1 = take available space",
+          "gap instead of margins",
+          "SafeAreaView from safe-area-context",
+          "useWindowDimensions for responsive layouts"
+        ]
+      },
+      "related": [
+        "rn-l09",
+        "rn-l14"
+      ]
+    },
+    {
+      "id": "rn-c05",
+      "level": "basics",
+      "title": {
+        "ar": "التفاعل: Pressable والـ TextInput والكيبورد",
+        "en": "Interaction: Pressable, TextInput and the keyboard"
+      },
+      "intro": {
+        "ar": "التطبيق بدون تفاعل مجرد صورة. هنا بنشوف الضغط والكتابة وإزاي نتعامل مع الكيبورد اللي بيغطي الحقول.",
+        "en": "An app without interaction is just a picture. Here we cover presses, typing, and handling a keyboard that covers your fields."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Pressable بدل Touchables",
+            "en": "Pressable instead of Touchables"
+          },
+          "body": {
+            "ar": [
+              "`Pressable` هو الـ API الحديث. بيديك `onPress` و `onLongPress` و `pressed` state في الـ style function، و `hitSlop` لتوسيع منطقة الضغط. الـ `TouchableOpacity` و `TouchableHighlight` القديمين لسه شغالين لكن مش الاختيار الجديد.",
+              "خلّي منطقة الضغط 44x44 على الأقل، وضيف `accessibilityRole` و `accessibilityLabel`."
+            ],
+            "en": [
+              "`Pressable` is the modern API. It gives you `onPress`, `onLongPress`, a `pressed` state in the style function, and `hitSlop` to enlarge the touch area. The old `TouchableOpacity` and `TouchableHighlight` still work but aren't the new choice.",
+              "Keep touch targets at least 44x44, and add `accessibilityRole` and `accessibilityLabel`."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { Pressable, Text, View } from 'react-native';\n\nfunction App() {\n  const [log, setLog] = useState('Nothing yet');\n  return (\n    <View style={{ padding: 24, gap: 12 }}>\n      <Pressable\n        accessibilityRole=\"button\"\n        onPress={() => setLog('Pressed')}\n        onLongPress={() => setLog('Long pressed')}\n        hitSlop={10}\n        style={({ pressed }) => ({ backgroundColor: pressed ? '#1d4ed8' : '#2563eb', padding: 14, borderRadius: 10 })}\n      >\n        <Text style={{ color: '#fff', textAlign: 'center' }}>Press or hold</Text>\n      </Pressable>\n      <Text>{log}</Text>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "الـ style function بتاخد { pressed } وتغيّر اللون وقت الضغط.",
+              "en": "The style function receives { pressed } and changes color while pressing."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "TextInput والـ Forms",
+            "en": "TextInput and forms"
+          },
+          "body": {
+            "ar": [
+              "الـ `TextInput` بيشتغل controlled: `value` + `onChangeText` (بتاخد string مباشرة مش event). خصائص مهمة: `keyboardType`, `secureTextEntry`, `autoCapitalize`, `returnKeyType`, `onSubmitEditing`.",
+              "للـ forms الكبيرة استخدم `react-hook-form` مع `Controller`، وعمل validation بـ zod."
+            ],
+            "en": [
+              "`TextInput` works controlled: `value` + `onChangeText` (it gives you the string directly, not an event). Key props: `keyboardType`, `secureTextEntry`, `autoCapitalize`, `returnKeyType`, `onSubmitEditing`.",
+              "For large forms use `react-hook-form` with `Controller`, and zod for validation."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { View, Text, TextInput } from 'react-native';\n\nfunction App() {\n  const [email, setEmail] = useState('');\n  const valid = /^\\S+@\\S+\\.\\S+$/.test(email);\n  return (\n    <View style={{ padding: 24 }}>\n      <TextInput\n        value={email}\n        onChangeText={setEmail}\n        placeholder=\"Email\"\n        keyboardType=\"email-address\"\n        autoCapitalize=\"none\"\n        style={{ borderWidth: 1, borderColor: valid ? '#16a34a' : '#ccc', borderRadius: 8, padding: 10 }}\n      />\n      <Text style={{ marginTop: 8 }}>{valid ? 'Looks valid' : 'Enter a valid email'}</Text>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "اكتب إيميل وشوف الحدود بتتحول للأخضر.",
+              "en": "Type an email and watch the border turn green."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الكيبورد اللي بيغطي الحقول",
+            "en": "When the keyboard covers fields"
+          },
+          "body": {
+            "ar": [
+              "على iOS الكيبورد بيغطي الحقول السفلية. الحل: `KeyboardAvoidingView` مع `behavior='padding'` على iOS، أو `react-native-keyboard-controller` للتحكم الأفضل. ولفّ الفورم بـ `ScrollView` مع `keyboardShouldPersistTaps='handled'` عشان الضغطة على الزرار تشتغل والكيبورد مفتوح.",
+              "وللإغلاق: `Keyboard.dismiss()`."
+            ],
+            "en": [
+              "On iOS the keyboard covers lower fields. The fix: `KeyboardAvoidingView` with `behavior='padding'` on iOS, or `react-native-keyboard-controller` for better control. Wrap the form in a `ScrollView` with `keyboardShouldPersistTaps='handled'` so taps on a button work while the keyboard is open.",
+              "To close it: `Keyboard.dismiss()`."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": false,
+            "code": "import { KeyboardAvoidingView, Platform, ScrollView, TextInput } from 'react-native';\n\nexport default function Form() {\n  return (\n    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>\n      <ScrollView keyboardShouldPersistTaps=\"handled\">\n        <TextInput placeholder=\"Name\" />\n        <TextInput placeholder=\"Message\" multiline />\n      </ScrollView>\n    </KeyboardAvoidingView>\n  );\n}",
+            "try": {
+              "ar": "مفيش كيبورد soft في المتصفح، فالمثال ده للقراءة.",
+              "en": "There is no soft keyboard in the browser, so this example is read-only."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Pressable هو الـ API الحديث للضغط",
+          "TextInput: value و onChangeText (string)",
+          "keyboardType و secureTextEntry حسب الحقل",
+          "KeyboardAvoidingView + ScrollView للفورمز",
+          "accessibilityRole للـ accessibility"
+        ],
+        "en": [
+          "Pressable is the modern press API",
+          "TextInput: value and onChangeText (a string)",
+          "keyboardType and secureTextEntry per field",
+          "KeyboardAvoidingView + ScrollView for forms",
+          "accessibilityRole for accessibility"
+        ]
+      },
+      "related": [
+        "rn-l10",
+        "rn-l12"
+      ]
+    },
+    {
+      "id": "rn-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "القوائم والصور",
+        "en": "Lists and images"
+      },
+      "intro": {
+        "ar": "القوائم والصور هي أكتر حاجة بتأثر على الأداء في أي تطبيق. اختيار المكون الصح بيفرق بين تطبيق سلس وتطبيق بيهنج.",
+        "en": "Lists and images affect performance more than anything else in an app. Choosing the right component separates a smooth app from a laggy one."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ScrollView ولا FlatList",
+            "en": "ScrollView or FlatList"
+          },
+          "body": {
+            "ar": [
+              "`ScrollView` بيرندر كل الأطفال مرة واحدة، فهو مناسب لمحتوى قليل ومعروف. `FlatList` بيعمل virtualization: بيرندر بس اللي ظاهر على الشاشة وحواليه، وبيعيد استخدام الـ views. استخدمه لأي قائمة طويلة أو جاية من API.",
+              "الـ props الأساسية: `data` و `renderItem` و `keyExtractor` (id ثابت). وكمان `ListEmptyComponent` و `onEndReached` للـ pagination و `onRefresh` للـ pull to refresh. ولو محتاج sections استخدم `SectionList`، ولقوائم ضخمة جرب `FlashList`."
+            ],
+            "en": [
+              "`ScrollView` renders all children at once, so it suits small, known content. `FlatList` virtualizes: it renders only what is on screen plus a window around it, and recycles views. Use it for any long or API-driven list.",
+              "Core props: `data`, `renderItem` and `keyExtractor` (a stable id). Also `ListEmptyComponent`, `onEndReached` for pagination, and `onRefresh` for pull to refresh. For sections use `SectionList`; for huge lists try `FlashList`."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useState } from 'react';\nimport { FlatList, Text, View } from 'react-native';\n\nconst DATA = Array.from({ length: 50 }, (_, i) => ({ id: String(i + 1), name: 'Item ' + (i + 1) }));\n\nfunction App() {\n  const [refreshing, setRefreshing] = useState(false);\n  return (\n    <View style={{ height: 300 }}>\n      <FlatList\n        data={DATA}\n        keyExtractor={item => item.id}\n        renderItem={({ item }) => (\n          <View style={{ padding: 14, borderBottomWidth: 1, borderColor: '#eee' }}>\n            <Text>{item.name}</Text>\n          </View>\n        )}\n        refreshing={refreshing}\n        onRefresh={() => { setRefreshing(true); setTimeout(() => setRefreshing(false), 800); }}\n        ListEmptyComponent={<Text>No items</Text>}\n      />\n    </View>\n  );\n}",
+            "try": {
+              "ar": "القايمة فيها 50 عنصر. FlatList مش بيرندرهم كلهم مرة واحدة على الجهاز.",
+              "en": "The list has 50 items. On a device FlatList doesn't render them all at once."
+            }
+          },
+          "tip": {
+            "ar": "مهم: متحطش FlatList جوه ScrollView بنفس الاتجاه، بيكسر الـ virtualization.",
+            "en": "Never nest a FlatList inside a ScrollView of the same direction; it breaks virtualization."
+          }
+        },
+        {
+          "heading": {
+            "ar": "إزاي تخلي القايمة سريعة",
+            "en": "Keeping lists fast"
+          },
+          "body": {
+            "ar": [
+              "الـ `renderItem` بيتنادى كتير، فخلّي الـ item component مغلّف بـ `React.memo`، ومتعملش functions جديدة جواه لو تقدر تتفاداها. حدد ارتفاع ثابت بـ `getItemLayout` لو الارتفاع معروف.",
+              "كمان `keyExtractor` لازم يرجع id ثابت (مش index) عشان الـ re-order والـ updates تشتغل صح."
+            ],
+            "en": [
+              "`renderItem` is called often, so wrap the item component in `React.memo` and avoid creating new functions inside when possible. Provide `getItemLayout` when item height is fixed.",
+              "Also `keyExtractor` must return a stable id (not the index) so reordering and updates work correctly."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: why memo + stable keys matter (count item renders)\nlet renders = 0;\nconst memoCache = new Map();\nfunction renderItem(item) {\n  const key = item.id + ':' + item.title;\n  if (memoCache.has(key)) return memoCache.get(key); // memo hit: skip work\n  renders++;\n  const el = '<Row ' + item.title + '>';\n  memoCache.set(key, el);\n  return el;\n}\nlet list = [{ id: 1, title: 'A' }, { id: 2, title: 'B' }, { id: 3, title: 'C' }];\nlist.forEach(renderItem);\nconsole.log(renders); // 3\nlist = list.map(i => (i.id === 2 ? { ...i, title: 'B2' } : i));\nlist.forEach(renderItem);\nconsole.log(renders); // 4 (only the changed row re-rendered)",
+            "try": {
+              "ar": "غيّر أكتر من عنصر وشوف عدد الـ renders.",
+              "en": "Change more than one item and watch the render count."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الصور",
+            "en": "Images"
+          },
+          "body": {
+            "ar": [
+              "الصور المحلية بـ `require('./a.png')` والـ RN بيعرف حجمها. أما الصور من الإنترنت فلازم تحدد `width` و `height` بنفسك: `source={{ uri }}`. الـ `resizeMode` (cover, contain) بيتحكم في الـ fit.",
+              "الـ Image المدمج مفيهوش caching كويس، فاستخدم `expo-image` (caching, placeholder, blurhash) في المشاريع الحقيقية."
+            ],
+            "en": [
+              "Local images use `require('./a.png')` and RN knows their size. Remote images need explicit `width` and `height`: `source={{ uri }}`. `resizeMode` (cover, contain) controls fit.",
+              "The built-in Image has weak caching, so use `expo-image` (caching, placeholder, blurhash) in real projects."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { Image, View, Text } from 'react-native';\n\nfunction App() {\n  return (\n    <View style={{ padding: 16, gap: 8, alignItems: 'center' }}>\n      <Image\n        source={{ uri: 'https://placehold.co/160x100/2563eb/ffffff/png?text=RN' }}\n        style={{ width: 160, height: 100, borderRadius: 12 }}\n        resizeMode=\"cover\"\n      />\n      <Text>Remote image needs explicit size</Text>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "شيل width/height. على الموبايل الصورة الـ remote مش هتظهر.",
+              "en": "Remove width/height. On mobile the remote image will not show."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "ScrollView للمحتوى القليل، FlatList للقوائم الطويلة",
+          "keyExtractor بـ id ثابت",
+          "React.memo للـ items",
+          "الصور الـ remote لازم مقاس صريح",
+          "expo-image أفضل في الـ caching"
+        ],
+        "en": [
+          "ScrollView for small content, FlatList for long lists",
+          "keyExtractor with a stable id",
+          "React.memo for items",
+          "Remote images need explicit size",
+          "expo-image is better for caching"
+        ]
+      },
+      "related": [
+        "rn-l11",
+        "rn-l13"
+      ]
+    },
+    {
+      "id": "rn-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "إدارة الـ State",
+        "en": "State management"
+      },
+      "intro": {
+        "ar": "كل تطبيق محتاج يحدد فين كل نوع state يعيش. الخلط بين server state و UI state هو أكتر سبب لتعقيد التطبيقات.",
+        "en": "Every app must decide where each kind of state lives. Mixing server state with UI state is the biggest cause of tangled apps."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أنواع الـ state",
+            "en": "Kinds of state"
+          },
+          "body": {
+            "ar": [
+              "- Local state: `useState` / `useReducer` جوه الـ component.",
+              "- Shared client state: بيتشارك بين شاشات (theme, auth, cart) باستخدام Context أو Zustand أو Redux Toolkit.",
+              "- Server state: داتا جاية من API، وبتتعامل بـ TanStack Query (caching, refetch, retry).",
+              "- URL/Navigation state: الـ params والـ route.",
+              "القاعدة: ابدأ بأبسط حاجة. معظم التطبيقات كفاية معاها `useState` + TanStack Query + Zustand صغير."
+            ],
+            "en": [
+              "- Local state: `useState` / `useReducer` inside a component.",
+              "- Shared client state: shared across screens (theme, auth, cart) using Context, Zustand or Redux Toolkit.",
+              "- Server state: data from an API, handled by TanStack Query (caching, refetch, retry).",
+              "- URL/Navigation state: params and the route.",
+              "Rule: start with the simplest option. Most apps are fine with `useState` + TanStack Query + a small Zustand store."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a tiny Zustand-like store with subscribe\nfunction createStore(init) {\n  let state = init;\n  const listeners = new Set();\n  return {\n    get: () => state,\n    set: patch => { state = { ...state, ...patch }; listeners.forEach(l => l(state)); },\n    subscribe: l => { listeners.add(l); return () => listeners.delete(l); },\n  };\n}\nconst cart = createStore({ items: 0 });\nconst unsubscribe = cart.subscribe(s => console.log('cart changed:', s.items));\ncart.set({ items: 1 }); // cart changed: 1\ncart.set({ items: 2 }); // cart changed: 2\nunsubscribe();\ncart.set({ items: 3 }); // (no output)\nconsole.log(cart.get().items); // 3",
+            "try": {
+              "ar": "الـ store ده هو جوهر Zustand: state + subscribe. الـ hook بيعمل subscribe ويعمل re-render.",
+              "en": "This store is the core of Zustand: state + subscribe. The hook subscribes and re-renders."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Context مقابل Store خارجي",
+            "en": "Context vs an external store"
+          },
+          "body": {
+            "ar": [
+              "الـ Context بيعمل re-render لكل المستهلكين لما القيمة تتغير، فمناسب لقيم بتتغير نادراً (theme, user). للـ state اللي بيتغير كتير استخدم store بـ selectors (Zustand) عشان كل component يشترك في الجزء اللي محتاجه بس.",
+              "استخدم `useReducer` لما الـ state فيها منطق انتقالات واضحة."
+            ],
+            "en": [
+              "Context re-renders all consumers when its value changes, so it fits rarely changing values (theme, user). For frequently changing state use a store with selectors (Zustand) so each component subscribes to only the slice it needs.",
+              "Use `useReducer` when state has clear transition logic."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useReducer } from 'react';\nimport { View, Text, Pressable } from 'react-native';\n\nfunction reducer(state, action) {\n  switch (action.type) {\n    case 'add': return { items: [...state.items, action.name] };\n    case 'clear': return { items: [] };\n    default: return state;\n  }\n}\n\nfunction App() {\n  const [state, dispatch] = useReducer(reducer, { items: [] });\n  return (\n    <View style={{ padding: 20, gap: 8 }}>\n      <Pressable onPress={() => dispatch({ type: 'add', name: 'Item ' + (state.items.length + 1) })}>\n        <Text style={{ color: '#2563eb' }}>Add item</Text>\n      </Pressable>\n      <Pressable onPress={() => dispatch({ type: 'clear' })}>\n        <Text style={{ color: '#dc2626' }}>Clear</Text>\n      </Pressable>\n      <Text>Cart: {state.items.join(', ') || 'empty'}</Text>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "ضيف action جديدة اسمها remove.",
+              "en": "Add a new action called remove."
+            }
+          },
+          "tip": {
+            "ar": "في الانترفيو: server state مش مكانه Redux، مكانه TanStack Query.",
+            "en": "In the interview: server state belongs in TanStack Query, not Redux."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "صنّف الـ state: local, shared, server, URL",
+          "TanStack Query للـ server state",
+          "Zustand/Redux للـ shared client state",
+          "Context للقيم النادرة التغيير",
+          "ابدأ بالأبسط"
+        ],
+        "en": [
+          "Classify state: local, shared, server, URL",
+          "TanStack Query for server state",
+          "Zustand/Redux for shared client state",
+          "Context for rarely changing values",
+          "Start with the simplest"
+        ]
+      },
+      "related": [
+        "rn-l17"
+      ]
+    },
+    {
+      "id": "rn-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "التنقل: Expo Router و React Navigation",
+        "en": "Navigation: Expo Router and React Navigation"
+      },
+      "intro": {
+        "ar": "الموبايل مفيهوش URLs زي الويب، فالتنقل بيدير stack من الشاشات. Expo Router بيخلي ده يشتغل زي الويب بنظام الملفات.",
+        "en": "Mobile has no URLs like the web, so navigation manages a stack of screens. Expo Router makes it feel like the web using file-based routes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "مفاهيم التنقل: Stack و Tabs",
+            "en": "Navigation concepts: Stack and Tabs"
+          },
+          "body": {
+            "ar": [
+              "الـ Stack بيحط الشاشة الجديدة فوق القديمة والـ back بيشيلها (push/pop). الـ Tabs بتبدّل بين أقسام رئيسية وكل tab ليه stack خاص بيه. الـ Drawer قايمة جانبية. وممكن تعمل nesting: Tabs جواها Stacks.",
+              "Expo Router مبني فوق React Navigation: الملفات في فولدر `app/` هي الـ routes. `_layout.tsx` بيحدد نوع الـ navigator."
+            ],
+            "en": [
+              "A Stack puts a new screen on top of the old one and back removes it (push/pop). Tabs switch between main sections, each with its own stack. A Drawer is a side menu. You can nest them: Tabs containing Stacks.",
+              "Expo Router is built on React Navigation: files in the `app/` folder are routes. `_layout.tsx` defines the navigator type."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a navigation stack\nconst stack = ['Home'];\nconst push = screen => stack.push(screen);\nconst pop = () => stack.length > 1 && stack.pop();\npush('Product');\npush('Reviews');\nconsole.log(stack.join(' > ')); // Home > Product > Reviews\npop();\nconsole.log(stack.join(' > ')); // Home > Product\nconsole.log('current:', stack[stack.length - 1]); // current: Product",
+            "try": {
+              "ar": "جرب pop أكتر من مرة وشوف إن Home مبتتشالش.",
+              "en": "Try popping more than once and note Home is never removed."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Expo Router: ملفات = routes",
+            "en": "Expo Router: files are routes"
+          },
+          "body": {
+            "ar": [
+              "بنية الملفات بتحدد الـ routes: `app/index.tsx` = `/`، و `app/product/[id].tsx` = route ديناميكي. الـ layout بيلف الشاشات اللي حواليه. الانتقال بـ `<Link href='/product/42'>` أو `router.push()`.",
+              "ده كمان بيدّيك deep links مجانًا لأن كل شاشة ليها path."
+            ],
+            "en": [
+              "The file structure defines the routes: `app/index.tsx` = `/`, and `app/product/[id].tsx` is a dynamic route. A layout wraps the screens around it. You navigate with `<Link href='/product/42'>` or `router.push()`.",
+              "This also gives you deep links for free because every screen has a path."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// app/_layout.tsx\nimport { Stack } from 'expo-router';\nexport default function Layout() {\n  return <Stack screenOptions={{ headerShown: true }} />;\n}\n\n// app/index.tsx\nimport { Link } from 'expo-router';\nimport { View } from 'react-native';\nexport default function Home() {\n  return (\n    <View>\n      <Link href=\"/product/42\">Open product 42</Link>\n    </View>\n  );\n}\n\n// app/product/[id].tsx\nimport { useLocalSearchParams, router } from 'expo-router';\nimport { Text, Button } from 'react-native';\nexport default function Product() {\n  const { id } = useLocalSearchParams<{ id: string }>();\n  return (\n    <>\n      <Text>Product {id}</Text>\n      <Button title=\"Back\" onPress={() => router.back()} />\n    </>\n  );\n}",
+            "try": {
+              "ar": "ده كود حقيقي لـ Expo Router، مبيشتغلش في الـ sandbox.",
+              "en": "Real Expo Router code; it can't run in the sandbox."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Params و Deep Links",
+            "en": "Params and deep links"
+          },
+          "body": {
+            "ar": [
+              "الـ params بتتبعت في الـ href (`/product/42?ref=ad`) وبتتقرا بـ `useLocalSearchParams`. ابعت id صغير مش object كبير، وهات الداتا في الشاشة الجديدة.",
+              "الـ Deep link هو URL بيفتح شاشة معينة في التطبيق (`myapp://product/42`). بتحدد الـ `scheme` في `app.json`، وللـ Universal Links/App Links بتحتاج دومين وملفات إثبات ملكية."
+            ],
+            "en": [
+              "Params travel in the href (`/product/42?ref=ad`) and are read with `useLocalSearchParams`. Pass a small id, not a big object, and load the data in the new screen.",
+              "A deep link is a URL that opens a specific screen (`myapp://product/42`). You set the `scheme` in `app.json`; for Universal Links/App Links you need a domain and ownership files."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: parsing a deep link into route + params\nfunction parseLink(url) {\n  const u = new URL(url);\n  const segments = u.pathname.split('/').filter(Boolean);\n  return { route: u.hostname + (segments.length ? '/' + segments[0] : ''), id: segments[1], params: Object.fromEntries(u.searchParams) };\n}\nconsole.log(parseLink('myapp://product/42?ref=ad'));\n// { route: 'product/42', id: undefined, params: { ref: 'ad' } }",
+            "try": {
+              "ar": "الـ hostname هنا هو 'product' والـ 42 في الـ pathname. عدّل الدالة تفصلهم.",
+              "en": "Here hostname is 'product' and 42 sits in the pathname. Modify the function to split them."
+            }
+          },
+          "tip": {
+            "ar": "أمان: متثقش في params جاية من deep link، اعمل validate.",
+            "en": "Security: don't trust params from a deep link, validate them."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Stack = push/pop، Tabs = أقسام رئيسية",
+          "Expo Router: الملفات هي الـ routes",
+          "[id].tsx للـ dynamic routes",
+          "useLocalSearchParams لقراءة الـ params",
+          "Deep link = scheme أو دومين"
+        ],
+        "en": [
+          "Stack = push/pop, Tabs = main sections",
+          "Expo Router: files are routes",
+          "[id].tsx for dynamic routes",
+          "useLocalSearchParams reads params",
+          "Deep link = scheme or domain"
+        ]
+      },
+      "related": [
+        "rn-l15",
+        "rn-l16"
+      ]
+    },
+    {
+      "id": "rn-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "الشبكة والتخزين على الجهاز",
+        "en": "Networking and on-device storage"
+      },
+      "intro": {
+        "ar": "أغلب التطبيقات بتكلم API وبتحفظ داتا محلية. لازم تعرف إيه المناسب لكل نوع داتا، خصوصاً التوكنز.",
+        "en": "Most apps talk to an API and save data locally. You must know which store fits each kind of data, especially tokens."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الشبكة بـ fetch والـ loading/error",
+            "en": "Networking with fetch, loading and errors"
+          },
+          "body": {
+            "ar": [
+              "`fetch` موجود جاهز. فيه فخ: `fetch` مبيعملش reject على 404/500، لازم تتأكد من `res.ok`. وكمان مفيش timeout افتراضي، استخدم `AbortController`. وفكّر دايمًا في 3 حالات: loading و error و data، وفي الأوفلاين.",
+              "للإنتاج استخدم TanStack Query فوق fetch أو axios: cache وretry وrefetch لما التطبيق يرجع للـ foreground."
+            ],
+            "en": [
+              "`fetch` is built in. A trap: `fetch` does not reject on 404/500, so you must check `res.ok`. There is also no default timeout; use `AbortController`. Always think of three states: loading, error and data, plus offline.",
+              "For production use TanStack Query on top of fetch or axios: caching, retry, and refetch when the app returns to the foreground."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: fetch wrapper with res.ok check and timeout\nconst fakeFetch = (url, { signal } = {}) => new Promise((resolve, reject) => {\n  const t = setTimeout(() => resolve({ ok: url !== '/missing', status: url === '/missing' ? 404 : 200, json: async () => ({ id: 1 }) }), 50);\n  signal && signal.addEventListener('abort', () => { clearTimeout(t); reject(new Error('timeout')); });\n});\nasync function api(url, ms = 1000) {\n  const ctrl = new AbortController();\n  const timer = setTimeout(() => ctrl.abort(), ms);\n  try {\n    const res = await fakeFetch(url, { signal: ctrl.signal });\n    if (!res.ok) throw new Error('HTTP ' + res.status);\n    return await res.json();\n  } finally { clearTimeout(timer); }\n}\nconsole.log(await api('/user'));          // { id: 1 }\nawait api('/missing').catch(e => console.log(e.message)); // HTTP 404\nawait api('/slow', 10).catch(e => console.log(e.message)); // timeout",
+            "try": {
+              "ar": "قلل الـ timeout أو غيّر الـ url وشوف كل حالة.",
+              "en": "Lower the timeout or change the url and watch each case."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "التخزين: إيه المناسب لإيه",
+            "en": "Storage: what fits what"
+          },
+          "body": {
+            "ar": [
+              "- AsyncStorage: key-value غير مشفّر وغير متزامن، مناسب لإعدادات خفيفة (theme, onboarding).",
+              "- MMKV: key-value سريع جداً ومتزامن، بديل أحسن لـ AsyncStorage.",
+              "- SecureStore / Keychain: للـ tokens والأسرار، مشفّر بنظام التشغيل.",
+              "- SQLite (expo-sqlite) أو WatermelonDB: داتا كبيرة ومترابطة وأوفلاين.",
+              "القاعدة: الـ token في SecureStore فقط، مش AsyncStorage."
+            ],
+            "en": [
+              "- AsyncStorage: unencrypted, async key-value, good for light settings (theme, onboarding).",
+              "- MMKV: very fast synchronous key-value, a better alternative to AsyncStorage.",
+              "- SecureStore / Keychain: for tokens and secrets, encrypted by the OS.",
+              "- SQLite (expo-sqlite) or WatermelonDB: large, relational, offline data.",
+              "Rule: tokens go in SecureStore only, never in AsyncStorage."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: JSON storage helper with a fallback (like AsyncStorage)\nconst mem = new Map();\nconst storage = {\n  async setItem(k, v) { mem.set(k, JSON.stringify(v)); },\n  async getItem(k, fallback = null) { return mem.has(k) ? JSON.parse(mem.get(k)) : fallback; },\n};\nawait storage.setItem('settings', { theme: 'dark', lang: 'ar' });\nconsole.log(await storage.getItem('settings')); // { theme: 'dark', lang: 'ar' }\nconsole.log(await storage.getItem('missing', { theme: 'light' })); // { theme: 'light' }",
+            "try": {
+              "ar": "AsyncStorage بيخزن strings بس، عشان كده بنعمل JSON.stringify.",
+              "en": "AsyncStorage stores strings only, which is why we JSON.stringify."
+            }
+          },
+          "tip": {
+            "ar": "في الانترفيو: قول إن AsyncStorage مش مشفّر وماينفعش للـ tokens.",
+            "en": "Say in the interview: AsyncStorage is not encrypted and not for tokens."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "fetch مبيعملش reject على 404، افحص res.ok",
+          "AbortController للـ timeout",
+          "TanStack Query للـ cache والـ retry",
+          "AsyncStorage/MMKV للإعدادات",
+          "SecureStore للـ tokens"
+        ],
+        "en": [
+          "fetch doesn't reject on 404; check res.ok",
+          "AbortController for timeouts",
+          "TanStack Query for cache and retry",
+          "AsyncStorage/MMKV for settings",
+          "SecureStore for tokens"
+        ]
+      },
+      "related": [
+        "rn-l27",
+        "rn-l18"
+      ]
+    },
+    {
+      "id": "rn-c10",
+      "level": "intermediate",
+      "title": {
+        "ar": "كود الـ Platform والـ Native والـ Permissions والإشعارات",
+        "en": "Platform code, native modules, permissions and notifications"
+      },
+      "intro": {
+        "ar": "لما تحتاج حاجة من الجهاز نفسه (كاميرا، موقع، إشعارات)، بتخرج من عالم JS لعالم الـ native. لازم تفهم الحدود دي.",
+        "en": "When you need something from the device itself (camera, location, notifications), you step out of the JS world into native. You must understand that boundary."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الكود الخاص بكل منصة",
+            "en": "Platform-specific code"
+          },
+          "body": {
+            "ar": [
+              "`Platform.OS` و `Platform.select` للاختلافات الصغيرة. للاختلافات الكبيرة استخدم ملفات بامتداد المنصة (`Header.ios.tsx` و `Header.android.tsx`) والـ Metro بيختار الصح. ومتنساش `web` لو بتدعمه.",
+              "خلّي الاختلافات صغيرة ومعزولة في مكان واحد."
+            ],
+            "en": [
+              "`Platform.OS` and `Platform.select` handle small differences. For larger ones use platform file extensions (`Header.ios.tsx` and `Header.android.tsx`) and Metro picks the right one. Don't forget `web` if you support it.",
+              "Keep differences small and isolated in one place."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of Platform.select\nconst Platform = {\n  OS: 'android',\n  select(spec) { return spec[this.OS] ?? spec.default; },\n};\nconst shadow = Platform.select({\n  ios: { shadowOpacity: 0.2, shadowRadius: 6 },\n  android: { elevation: 4 },\n  default: {},\n});\nconsole.log(shadow); // { elevation: 4 }\nPlatform.OS = 'ios';\nconsole.log(Platform.select({ ios: 'Cupertino', android: 'Material' })); // Cupertino",
+            "try": {
+              "ar": "غيّر Platform.OS لـ 'web' وشوف الـ default.",
+              "en": "Set Platform.OS to 'web' and see the default."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Native Modules",
+            "en": "Native modules"
+          },
+          "body": {
+            "ar": [
+              "الـ native module هو كود Swift/Kotlin بتنده عليه من JS. مثلاً بتحتاج API في النظام مفيهوش مكتبة جاهزة. في Expo بتكتبه بـ Expo Modules API (Swift/Kotlin بسيط)، وفي RN الأساسي بـ TurboModules (مع Codegen بيولّد الـ types من الـ spec).",
+              "قبل ما تكتب واحد، دوّر على مكتبة جاهزة. ومعظم المكتبات اللي فيها native code بتحتاج Development Build مش Expo Go."
+            ],
+            "en": [
+              "A native module is Swift/Kotlin code you call from JS, for example when you need a system API with no ready library. In Expo you write it with the Expo Modules API (simple Swift/Kotlin); in core RN with TurboModules (Codegen generates types from the spec).",
+              "Before writing one, look for an existing library. Most libraries with native code need a Development Build, not Expo Go."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Expo Modules API (Swift side shown in JS usage)\nimport { requireNativeModule } from 'expo-modules-core';\n\nconst Battery = requireNativeModule('MyBattery');\n\nexport function getLevel(): number {\n  return Battery.getLevel(); // calls Swift/Kotlin\n}",
+            "try": {
+              "ar": "الـ Swift/Kotlin بيتكتب في فولدر modules/ بتاع الـ module.",
+              "en": "The Swift/Kotlin lives in the module's modules/ folder."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Permissions والـ Push Notifications",
+            "en": "Permissions and push notifications"
+          },
+          "body": {
+            "ar": [
+              "الـ permission لازم تتطلب وقت الحاجة مش أول ما التطبيق يفتح، واشرح السبب. الحالات: granted / denied / blocked (مش هيسأل تاني، لازم تودّي المستخدم للـ Settings). وكمان لازم تكتب أسباب الاستخدام في `app.json` (مثل `NSCameraUsageDescription`).",
+              "الـ Push: التطبيق بياخد token من `expo-notifications`، وبتبعته لسيرفرك، والسيرفر بيبعت الإشعار لـ Expo Push Service (أو FCM/APNs مباشرة) وهو يوصله للجهاز. على iOS محتاج جهاز حقيقي. وفي Android 13+ لازم تطلب permission الإشعارات."
+            ],
+            "en": [
+              "Ask for a permission at the moment of need, not at app launch, and explain why. States: granted / denied / blocked (it won't ask again; send the user to Settings). You must also provide usage reasons in `app.json` (for example `NSCameraUsageDescription`).",
+              "Push: the app gets a token from `expo-notifications`, sends it to your server, the server sends the notification to the Expo Push Service (or FCM/APNs directly) which delivers it. iOS needs a real device. On Android 13+ you must request the notification permission."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: permission flow\nconst status = { value: 'undetermined', canAskAgain: true };\nasync function requestPermission() {\n  if (status.value === 'granted') return 'granted';\n  if (!status.canAskAgain) return 'blocked -> open Settings';\n  status.value = 'denied'; status.canAskAgain = false; // user taps \"Don't allow\"\n  return 'denied';\n}\nconsole.log(await requestPermission()); // denied\nconsole.log(await requestPermission()); // blocked -> open Settings",
+            "try": {
+              "ar": "لاحظ إن بعد الرفض مش هتقدر تسأل تاني.",
+              "en": "Notice you can't ask again after a denial."
+            }
+          },
+          "tip": {
+            "ar": "اطلب الـ permission في سياق (مثلاً لما يدوس زرار الكاميرا).",
+            "en": "Ask for the permission in context (e.g., when tapping the camera button)."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Platform.select و ملفات .ios/.android",
+          "Native module = Swift/Kotlin بتناديه من JS",
+          "Expo Modules API أو TurboModules",
+          "الـ permission تتطلب في السياق وتتعامل مع blocked",
+          "Push: token ثم سيرفر ثم Expo/FCM/APNs"
+        ],
+        "en": [
+          "Platform.select and .ios/.android files",
+          "Native module = Swift/Kotlin called from JS",
+          "Expo Modules API or TurboModules",
+          "Request permissions in context and handle blocked",
+          "Push: token, then server, then Expo/FCM/APNs"
+        ]
+      },
+      "related": [
+        "rn-l19",
+        "rn-l20",
+        "rn-l21",
+        "rn-l22"
+      ]
+    },
+    {
+      "id": "rn-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "المعمارية الجديدة والـ Threads",
+        "en": "The New Architecture and threads"
+      },
+      "intro": {
+        "ar": "فهم إزاي RN بيشتغل من جوه هو اللي بيفرق المحترف. هنا بنشوف الـ threads وإيه اللي اتغير في الـ New Architecture.",
+        "en": "Knowing how RN works inside separates a professional. Here we see the threads and what changed in the New Architecture."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Threads",
+            "en": "The threads"
+          },
+          "body": {
+            "ar": [
+              "- JS thread: بيشغّل كود الـ React والمنطق بتاعك.",
+              "- UI (main) thread: بيرسم الـ native views ويستقبل اللمسات.",
+              "- Background threads: layout (Shadow tree) وـ native modules.",
+              "لو الـ JS thread اتشغل بحاجة تقيلة، الـ app بيبان بيهنج وبتقل الـ FPS (الهدف 60 frame/s، يعني 16ms للفريم). الـ UI thread المحجوز بيخلي الـ scroll يقطع."
+            ],
+            "en": [
+              "- JS thread: runs your React code and logic.",
+              "- UI (main) thread: draws native views and receives touches.",
+              "- Background threads: layout (Shadow tree) and native modules.",
+              "If the JS thread is busy with heavy work, the app seems frozen and FPS drops (target 60 frames/s, so 16ms per frame). A blocked UI thread makes scrolling stutter."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a heavy synchronous task blocks everything on a single thread\nconst start = Date.now();\nsetTimeout(() => console.log('timer delayed by >= 100ms:', Date.now() - start >= 100), 0);\nfunction heavy() { const t = Date.now(); while (Date.now() - t < 100) {} }\nheavy(); // blocks the \"JS thread\" for 100ms\nconsole.log('heavy work done'); // heavy work done\n// timer delayed by >= 100ms: true",
+            "try": {
+              "ar": "ده بيوضح ليه شغل تقيل على JS thread بيأخر كل حاجة (الـ taps والـ animations).",
+              "en": "This shows why heavy work on the JS thread delays everything (taps, animations)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ New Architecture",
+            "en": "The New Architecture"
+          },
+          "body": {
+            "ar": [
+              "القديم: JS و native بيتكلموا عبر Bridge بيعمل serialize لـ JSON بشكل async، وده كان بطيء. الجديد (الافتراضي في RN الحديثة وExpo): **JSI** بيخلي JS ينده native مباشرة من غير JSON، **Fabric** الـ renderer الجديد، **TurboModules** تحميل lazy للـ modules، و **Codegen** للـ types.",
+              "النتيجة: استدعاءات sync لما تحتاج، وأداء أحسن، ودعم لـ concurrent React (Suspense, transitions)."
+            ],
+            "en": [
+              "Old: JS and native talked over a Bridge that serialized JSON asynchronously, which was slow. New (the default in modern RN and Expo): **JSI** lets JS call native directly without JSON, **Fabric** is the new renderer, **TurboModules** load modules lazily, and **Codegen** generates types.",
+              "Result: synchronous calls when needed, better performance, and support for concurrent React (Suspense, transitions)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: Bridge (serialize + async) vs JSI (direct call)\nconst nativeAdd = (a, b) => a + b;\nasync function viaBridge(a, b) {\n  const msg = JSON.stringify({ method: 'add', args: [a, b] }); // serialize\n  await Promise.resolve();                                   // async hop\n  const { args } = JSON.parse(msg);\n  return nativeAdd(...args);\n}\nfunction viaJSI(a, b) { return nativeAdd(a, b); }            // direct reference\nconsole.log(viaJSI(2, 3));          // 5\nconsole.log(await viaBridge(2, 3)); // 5",
+            "try": {
+              "ar": "الناتج واحد لكن Bridge بيدفع تكلفة serialize وانتظار.",
+              "en": "Same result, but the Bridge pays for serialization and waiting."
+            }
+          },
+          "tip": {
+            "ar": "قول في الانترفيو: JSI و Fabric و TurboModules و Codegen.",
+            "en": "Say in the interview: JSI, Fabric, TurboModules, Codegen."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تقليل الـ Re-renders",
+            "en": "Reducing re-renders"
+          },
+          "body": {
+            "ar": [
+              "الأولوية: قيس الأول بالـ Profiler. بعدين: خلّي الـ state قريب من اللي بيستخدمه، استخدم `React.memo` للـ components الغالية، و `useCallback`/`useMemo` عشان تثبّت الـ props، واستخدم selectors في الـ store. React Compiler الحديث بيعمل كتير من ده أوتوماتيك.",
+              "متعملش memo لكل حاجة: له تكلفة وممكن ميفيدش."
+            ],
+            "en": [
+              "Priority: measure first with the Profiler. Then: keep state close to where it's used, use `React.memo` for expensive components, `useCallback`/`useMemo` to stabilize props, and selectors in the store. The modern React Compiler does much of this automatically.",
+              "Don't memo everything: it has a cost and may not help."
+            ]
+          },
+          "example": {
+            "lang": "react",
+            "runnable": true,
+            "code": "import { useState, memo } from 'react';\n\nlet renders = 0;\nconst Expensive = memo(function Expensive({ label }) {\n  renders++;\n  return <div>{label} (renders: {renders})</div>;\n});\n\nfunction App() {\n  const [n, setN] = useState(0);\n  return (\n    <div style={{ padding: 16 }}>\n      <button onClick={() => setN(n + 1)}>Parent re-render: {n}</button>\n      <Expensive label=\"Stable child\" />\n    </div>\n  );\n}",
+            "try": {
+              "ar": "اضغط الزرار: الـ child متغيّرش لأن props ثابتة. شيل memo وقارن.",
+              "en": "Click the button: the child doesn't re-render since props are stable. Remove memo and compare."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "JS thread و UI thread وbackground threads",
+          "شغل تقيل على JS thread بيهنّج الـ app",
+          "الـ New Architecture: JSI, Fabric, TurboModules, Codegen",
+          "JSI بيلغي الـ JSON bridge",
+          "قيس قبل ما تعمل memo"
+        ],
+        "en": [
+          "JS thread, UI thread, background threads",
+          "Heavy work on the JS thread freezes the app",
+          "New Architecture: JSI, Fabric, TurboModules, Codegen",
+          "JSI removes the JSON bridge",
+          "Measure before using memo"
+        ]
+      },
+      "related": [
+        "rn-l04",
+        "rn-l23",
+        "rn-l24"
+      ]
+    },
+    {
+      "id": "rn-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "الأنيميشن السلس",
+        "en": "Smooth animations"
+      },
+      "intro": {
+        "ar": "الأنيميشن بيتحس فوراً لو فيه مشكلة. السر هو تشغيله على الـ UI thread بعيد عن JS.",
+        "en": "Animation exposes problems instantly. The secret is running it on the UI thread, away from JS."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Animated API و useNativeDriver",
+            "en": "The Animated API and useNativeDriver"
+          },
+          "body": {
+            "ar": [
+              "الـ `Animated` المدمج بيحرك values، و `useNativeDriver: true` بيبعت الأنيميشن كله للـ native فيشتغل من غير ما يمر على JS thread. بس بيشتغل مع `transform` و `opacity` فقط، مش width/height/colors.",
+              "التحريك بـ opacity و transform هو الأرخص دايمًا لأنه مبيعملش layout جديد."
+            ],
+            "en": [
+              "The built-in `Animated` animates values, and `useNativeDriver: true` sends the whole animation to native so it runs without touching the JS thread. It works only for `transform` and `opacity`, not width/height/colors.",
+              "Animating opacity and transform is always cheapest since it triggers no new layout."
+            ]
+          },
+          "example": {
+            "lang": "rn",
+            "runnable": true,
+            "code": "import { useRef } from 'react';\nimport { Animated, Pressable, Text, View } from 'react-native';\n\nfunction App() {\n  const opacity = useRef(new Animated.Value(0)).current;\n  const fadeIn = () =>\n    Animated.timing(opacity, { toValue: 1, duration: 600, useNativeDriver: true }).start();\n  return (\n    <View style={{ padding: 24, alignItems: 'center', gap: 16 }}>\n      <Animated.View style={{ opacity, width: 120, height: 120, borderRadius: 16, backgroundColor: '#2563eb' }} />\n      <Pressable onPress={fadeIn}><Text style={{ color: '#2563eb' }}>Fade in</Text></Pressable>\n    </View>\n  );\n}",
+            "try": {
+              "ar": "غيّر duration وجرّب Animated.spring بدل timing.",
+              "en": "Change duration and try Animated.spring instead of timing."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Reanimated والـ Gesture Handler",
+            "en": "Reanimated and Gesture Handler"
+          },
+          "body": {
+            "ar": [
+              "`react-native-reanimated` بيشغّل الأنيميشن كـ worklets على الـ UI thread، فبتقدر تحرك أي property وتربطها بـ gestures من `react-native-gesture-handler` من غير ما تستنى JS. بتستخدم `useSharedValue` و `useAnimatedStyle` و `withSpring`/`withTiming`.",
+              "للـ layout transitions السهلة فيه `entering`/`exiting` animations جاهزة."
+            ],
+            "en": [
+              "`react-native-reanimated` runs animations as worklets on the UI thread, so you can animate any property and tie it to gestures from `react-native-gesture-handler` without waiting for JS. You use `useSharedValue`, `useAnimatedStyle` and `withSpring`/`withTiming`.",
+              "For easy layout transitions there are ready `entering`/`exiting` animations."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "import Animated, { useSharedValue, useAnimatedStyle, withSpring } from 'react-native-reanimated';\nimport { Gesture, GestureDetector } from 'react-native-gesture-handler';\n\nexport default function Draggable() {\n  const x = useSharedValue(0);\n  const pan = Gesture.Pan()\n    .onChange(e => { x.value += e.changeX; })   // runs on the UI thread\n    .onEnd(() => { x.value = withSpring(0); }); // spring back\n  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));\n  return (\n    <GestureDetector gesture={pan}>\n      <Animated.View style={[{ width: 80, height: 80, backgroundColor: 'tomato' }, style]} />\n    </GestureDetector>\n  );\n}",
+            "try": {
+              "ar": "محتاج Development Build ومش بيشتغل في الـ sandbox.",
+              "en": "Needs a Development Build and can't run in the sandbox."
+            }
+          },
+          "tip": {
+            "ar": "قول: Reanimated بيخلي الأنيميشن والـ gestures على UI thread = 60fps حتى لو JS مشغول.",
+            "en": "Say: Reanimated keeps animation and gestures on the UI thread = 60fps even if JS is busy."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "شغّل الأنيميشن على الـ UI thread",
+          "useNativeDriver لـ transform و opacity بس",
+          "Reanimated للـ properties والـ gestures",
+          "اتفادى تحريك الـ layout",
+          "Gesture Handler مع Reanimated"
+        ],
+        "en": [
+          "Run animations on the UI thread",
+          "useNativeDriver for transform and opacity only",
+          "Reanimated for any property and gestures",
+          "Avoid animating layout",
+          "Gesture Handler with Reanimated"
+        ]
+      },
+      "related": [
+        "rn-l25"
+      ]
+    },
+    {
+      "id": "rn-c13",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Testing والـ Debugging والتحديثات والنشر",
+        "en": "Testing, debugging, updates and release"
+      },
+      "intro": {
+        "ar": "الكود مش بيخلص لما يشتغل على جهازك. لازم تختبره وتصلحه وتوصله للمستخدمين وتحدّثه بأمان.",
+        "en": "Code isn't done when it works on your phone. You need to test it, debug it, ship it and update it safely."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Testing",
+            "en": "Testing"
+          },
+          "body": {
+            "ar": [
+              "هرم الاختبارات: Unit tests للمنطق بـ Jest، Component tests بـ React Native Testing Library (بتختبر اللي المستخدم بيشوفه: `getByText`, `fireEvent.press`)، و E2E بـ Maestro أو Detox على جهاز/محاكي.",
+              "اختبر السلوك مش التنفيذ، ومتعملش snapshot لكل حاجة."
+            ],
+            "en": [
+              "The test pyramid: unit tests for logic with Jest, component tests with React Native Testing Library (test what the user sees: `getByText`, `fireEvent.press`), and E2E with Maestro or Detox on a device/emulator.",
+              "Test behavior, not implementation, and don't snapshot everything."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "// Component test (Jest + React Native Testing Library) - real code\nimport { render, screen, fireEvent } from '@testing-library/react-native';\nimport Counter from './Counter';\n\ntest('increments on press', () => {\n  render(<Counter />);\n  fireEvent.press(screen.getByText('Add'));\n  expect(screen.getByText('Count: 1')).toBeTruthy();\n});",
+            "try": {
+              "ar": "ده بيحتاج Jest و preset بتاع jest-expo.",
+              "en": "This needs Jest and the jest-expo preset."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Debugging والـ Profiling",
+            "en": "Debugging and profiling"
+          },
+          "body": {
+            "ar": [
+              "الأدوات: React Native DevTools (Chrome-based debugger مع Hermes)، الـ LogBox، React DevTools Profiler للـ re-renders، Flipper تم استبداله، وأدوات native زي Xcode Instruments و Android Studio Profiler للـ memory/CPU. وSentry لتتبع الـ crashes في الإنتاج.",
+              "نصيحة: صلّح الـ performance في release build مش dev، لأن dev أبطأ بكتير."
+            ],
+            "en": [
+              "Tools: React Native DevTools (Chrome-based debugger for Hermes), LogBox, the React DevTools Profiler for re-renders, Flipper has been replaced, and native tools such as Xcode Instruments and Android Studio Profiler for memory/CPU. Sentry for production crash tracking.",
+              "Tip: judge performance in a release build, not dev, because dev is much slower."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: measure a function's cost (like a quick profile)\nfunction profile(label, fn) {\n  const t = performance.now();\n  fn();\n  console.log(label + ': ' + (performance.now() - t >= 0 ? 'measured' : 'n/a'));\n}\nprofile('sort 10k items', () => Array.from({ length: 10000 }, () => Math.random()).sort());\n// sort 10k items: measured",
+            "try": {
+              "ar": "بدّل الدالة بحاجة تانية وقارن الوقت الحقيقي.",
+              "en": "Swap the function for something else and compare the real time."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ OTA Updates",
+            "en": "OTA updates"
+          },
+          "body": {
+            "ar": [
+              "الـ OTA (EAS Update) بيبعت JS bundle والـ assets الجديدة للمستخدمين من غير مراجعة المتجر. بيشتغل بس لتغييرات الـ JS، أي تغيير native (مكتبة جديدة فيها native code، permission، SDK upgrade) يحتاج build جديد وبيتربط بـ `runtimeVersion`.",
+              "ده بيسرّع الـ hotfixes، لكن لازم يلتزم بسياسات Apple/Google (متغيرش الغرض الأساسي للتطبيق)."
+            ],
+            "en": [
+              "OTA (EAS Update) sends a new JS bundle and assets to users without store review. It works only for JS changes; any native change (a new library with native code, a permission, an SDK upgrade) needs a new build and is tied to `runtimeVersion`.",
+              "This speeds up hotfixes, but you must follow Apple/Google policies (don't change the app's core purpose)."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "eas update --channel production --message \"Fix cart total\"",
+            "try": {
+              "ar": "الـ channel بيربط الـ update بنسخة معينة من البيلد.",
+              "en": "The channel links the update to a given build."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "النشر على المتاجر",
+            "en": "Releasing to the stores"
+          },
+          "body": {
+            "ar": [
+              "مع EAS: `eas build --platform all --profile production` بيبني IPA و AAB في السحابة، و `eas submit` بيرفعهم لـ App Store Connect و Google Play. محتاج حساب Apple Developer ($99/سنة) و Google Play ($25 مرة).",
+              "الخطوات: signing credentials (EAS بيديرها)، store listing (screenshots, privacy policy)، TestFlight / Internal testing، وبعدين review. وزوّد `version` و `buildNumber`/`versionCode` مع كل رفع."
+            ],
+            "en": [
+              "With EAS: `eas build --platform all --profile production` builds an IPA and AAB in the cloud, and `eas submit` uploads them to App Store Connect and Google Play. You need an Apple Developer account ($99/year) and Google Play ($25 once).",
+              "Steps: signing credentials (EAS manages them), store listing (screenshots, privacy policy), TestFlight / Internal testing, then review. Bump `version` and `buildNumber`/`versionCode` on every upload."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "eas build --platform all --profile production\neas submit --platform ios\neas submit --platform android",
+            "try": {
+              "ar": "الـ profile بيتعرّف في eas.json.",
+              "en": "The profile is defined in eas.json."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Jest + RNTL للـ unit/component، Maestro/Detox للـ E2E",
+          "اختبر السلوك مش التنفيذ",
+          "قيس الأداء في release build",
+          "OTA للـ JS فقط، native يحتاج build",
+          "EAS Build و Submit للنشر"
+        ],
+        "en": [
+          "Jest + RNTL for unit/component, Maestro/Detox for E2E",
+          "Test behavior, not implementation",
+          "Measure performance in a release build",
+          "OTA for JS only; native needs a build",
+          "EAS Build and Submit to release"
+        ]
+      },
+      "related": [
+        "rn-l26",
+        "rn-l28",
+        "rn-l29",
+        "rn-l30"
+      ]
+    }
+  ]
+}

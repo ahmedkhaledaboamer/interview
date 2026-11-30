@@ -1,0 +1,1450 @@
+{
+  "trackId": "laravel",
+  "intro": {
+    "ar": "Laravel هو أشهر PHP framework، وبيدّيك routing و Eloquent و queues و auth وكل حاجة جاهزة. الكورس ده بيمشي معاك من هيكل المشروع والـ routing، لحد الـ service container والـ queues والـ testing، مع أكواد Laravel حقيقية ومحاكاة PHP تشغّلها بنفسك.",
+    "en": "Laravel is the most popular PHP framework, with routing, Eloquent, queues, auth and more built in. This course walks from project structure and routing up to the service container, queues and testing, with real Laravel code plus runnable PHP simulations."
+  },
+  "chapters": [
+    {
+      "id": "laravel-c01",
+      "level": "basics",
+      "title": {
+        "ar": "إيه هو Laravel وإزاي المشروع متقسم",
+        "en": "What Laravel is and how a project is organised"
+      },
+      "intro": {
+        "ar": "قبل ما تكتب أي كود لازم تفهم Laravel بيحل إيه ومكان كل حاجة في المشروع.",
+        "en": "Before writing code you need to know what problem Laravel solves and where everything lives in a project."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Laravel و MVC",
+            "en": "Laravel and MVC"
+          },
+          "body": {
+            "ar": [
+              "Laravel هو PHP framework بيدّيك كل الحاجات المتكررة في أي web app جاهزة: routing, database, auth, queues, validation. إنت بتركز في الـ business logic بس.",
+              "الـ pattern الأساسي هو MVC: الـ Model بيتكلم مع الداتابيز، الـ View بيعرض HTML، والـ Controller بياخد الـ request وينسّق بينهم.",
+              "المحاكاة دي بتوضح الـ flow بدون framework."
+            ],
+            "en": [
+              "Laravel is a PHP framework that gives you the repeated parts of any web app out of the box: routing, database, auth, queues, validation. You focus on business logic.",
+              "The core pattern is MVC: the Model talks to the database, the View renders HTML, and the Controller takes the request and coordinates them.",
+              "This simulation shows the flow without a framework."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: the MVC flow in plain PHP\nclass Post {\n    public static function all(): array {\n        return [['id' => 1, 'title' => 'Hello'], ['id' => 2, 'title' => 'Laravel']];\n    }\n}\nclass PostController {\n    public function index(): string {\n        $posts = Post::all();          // Model\n        return renderView($posts);     // View\n    }\n}\nfunction renderView(array $posts): string {\n    $out = '';\n    foreach ($posts as $p) { $out .= \"<li>{$p['title']}</li>\\n\"; }\n    return \"<ul>\\n$out</ul>\";\n}\necho (new PostController)->index() . \"\\n\";\n// <ul>\n// <li>Hello</li>\n// <li>Laravel</li>\n// </ul>\n",
+            "try": {
+              "ar": "زوّد post تالت في Post::all() وشوف الـ view بتتغير.",
+              "en": "Add a third post to Post::all() and watch the view change."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو قول: Laravel بيعتمد على MVC + convention over configuration.",
+            "en": "In an interview say: Laravel follows MVC plus convention over configuration."
+          }
+        },
+        {
+          "heading": {
+            "ar": "هيكل المشروع",
+            "en": "Project structure"
+          },
+          "body": {
+            "ar": [
+              "أول ما تعمل `laravel new shop` بتلاقي كام فولدر أساسي. لازم تعرف كل واحد بيعمل إيه.",
+              "- `app/` فيه كود التطبيق (Models, Http/Controllers, Providers).",
+              "- `routes/` فيه `web.php` و `api.php` و `console.php`.",
+              "- `database/` فيه migrations و seeders و factories.",
+              "- `resources/views` للـ Blade، و `public/` هو الـ document root الوحيد المكشوف للويب.",
+              "من Laravel 11 الهيكل بقى أخف: مفيش `Http/Kernel.php` ولا `Console/Kernel.php`، والـ middleware بيتظبط في `bootstrap/app.php`."
+            ],
+            "en": [
+              "After `laravel new shop` you get a handful of core folders. Know what each one is for.",
+              "- `app/` holds your application code (Models, Http/Controllers, Providers).",
+              "- `routes/` has `web.php`, `api.php` and `console.php`.",
+              "- `database/` has migrations, seeders and factories.",
+              "- `resources/views` is for Blade, and `public/` is the only web-exposed document root.",
+              "Since Laravel 11 the skeleton is slimmer: no `Http/Kernel.php` or `Console/Kernel.php`; middleware is configured in `bootstrap/app.php`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "shop/\n├── app/\n│   ├── Http/Controllers/\n│   ├── Models/\n│   └── Providers/\n├── bootstrap/app.php     # routing + middleware + exceptions config (L11+)\n├── config/               # app.php, database.php, cache.php ...\n├── database/             # migrations, seeders, factories\n├── public/index.php      # the only entry point\n├── resources/views/      # Blade templates\n├── routes/               # web.php, api.php, console.php\n├── storage/              # logs, cache, uploads\n├── tests/\n└── .env                  # environment-specific secrets",
+            "try": {
+              "ar": "افتح مشروع Laravel وقارن الهيكل ده بيه.",
+              "en": "Open a Laravel project and compare it with this tree."
+            }
+          },
+          "tip": {
+            "ar": "الـ web server لازم يشاور على `public/` مش على root المشروع، عشان `.env` ميتسربش.",
+            "en": "Point the web server at `public/`, not the project root, so `.env` never leaks."
+          }
+        },
+        {
+          "heading": {
+            "ar": ".env و config",
+            "en": ".env and config"
+          },
+          "body": {
+            "ar": [
+              "الـ `.env` فيه القيم اللي بتختلف بين البيئات (database password, API keys). ملفات `config/*.php` بتقراها بـ `env()` وتدّيك قيم ثابتة بـ default.",
+              "في الكود بتستخدم `config(\"app.name\")` مش `env()` مباشرة. السبب: بعد `php artisan config:cache` الـ `.env` مبيتقريش تاني و `env()` بيرجع null برّه ملفات config."
+            ],
+            "en": [
+              "The `.env` file holds values that differ per environment (database password, API keys). `config/*.php` files read them via `env()` and expose stable values with defaults.",
+              "In code you call `config(\"app.name\")`, never `env()` directly. Reason: after `php artisan config:cache` the `.env` is no longer read and `env()` returns null outside config files."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: env() feeding config(), read with dot notation\n$env = ['APP_NAME' => 'Shop', 'DB_HOST' => '127.0.0.1'];\nfunction envValue(string $key, $default = null) {\n    global $env;\n    return $env[$key] ?? $default;\n}\n$config = [\n    'app' => ['name' => envValue('APP_NAME', 'Laravel')],\n    'database' => ['host' => envValue('DB_HOST'), 'port' => envValue('DB_PORT', 3306)],\n];\nfunction configValue(string $key) {\n    global $config;\n    $v = $config;\n    foreach (explode('.', $key) as $part) { $v = $v[$part] ?? null; }\n    return $v;\n}\necho configValue('app.name') . \"\\n\";      // Shop\necho configValue('database.port') . \"\\n\"; // 3306 (default used)\n",
+            "try": {
+              "ar": "ضيف DB_PORT في $env وشوف الـ default بيتجاهل.",
+              "en": "Add DB_PORT to $env and see the default being ignored."
+            }
+          },
+          "tip": {
+            "ar": "`.env` مايتعملوش commit. الـ commit بيبقى لـ `.env.example`.",
+            "en": "Never commit `.env`; commit `.env.example` instead."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Laravel = MVC + كل الأدوات الجاهزة.",
+          "`public/` هو الـ entry point الوحيد.",
+          "اقرا الـ config بـ `config()` مش `env()`.",
+          "Laravel 11+ هيكل أخف وإعدادات في `bootstrap/app.php`."
+        ],
+        "en": [
+          "Laravel = MVC plus batteries included.",
+          "`public/` is the only entry point.",
+          "Read settings with `config()`, not `env()`.",
+          "Laravel 11+ has a slimmer skeleton, with setup in `bootstrap/app.php`."
+        ]
+      },
+      "related": [
+        "laravel-l01",
+        "laravel-l04",
+        "laravel-l05"
+      ]
+    },
+    {
+      "id": "laravel-c02",
+      "level": "basics",
+      "title": {
+        "ar": "Request Lifecycle و Artisan",
+        "en": "Request lifecycle and Artisan"
+      },
+      "intro": {
+        "ar": "فهم إيه اللي بيحصل من لحظة الـ request لحد الـ response بيخليك تعرف تـ debug أي مشكلة، و Artisan هو أداتك اليومية.",
+        "en": "Knowing what happens between request and response lets you debug anything, and Artisan is your daily tool."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "رحلة الـ request",
+            "en": "The journey of a request"
+          },
+          "body": {
+            "ar": [
+              "كل request بيدخل على `public/index.php`. هناك Laravel بيعمل boot للـ application، بيحمّل الـ service providers، وبعدين بيبعت الـ request للـ router من خلال الـ global middleware.",
+              "الـ router بيلاقي الـ route، بيشغّل الـ route middleware، بينفذ الـ controller، والـ response بيرجع طالع نفس الـ middleware بالعكس."
+            ],
+            "en": [
+              "Every request enters through `public/index.php`. Laravel boots the application, loads service providers, then sends the request to the router through global middleware.",
+              "The router finds the route, runs route middleware, executes the controller, and the response travels back out through the same middleware in reverse."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: lifecycle steps of a Laravel request\n$steps = [\n    'public/index.php receives the request',\n    'bootstrap/app.php creates the application',\n    'service providers: register() then boot()',\n    'global middleware runs',\n    'router matches the route',\n    'route middleware + controller run',\n    'response returns through middleware',\n    'response is sent to the browser',\n];\nforeach ($steps as $i => $s) {\n    echo ($i + 1) . '. ' . $s . \"\\n\";\n}\n// 1. public/index.php receives the request\n// ... up to ...\n// 8. response is sent to the browser\n",
+            "try": {
+              "ar": "اكتب ترتيب الخطوات من دماغك قبل ما تشغّل.",
+              "en": "Recite the order from memory before running it."
+            }
+          },
+          "tip": {
+            "ar": "اللي الإنترفيو عايزه: HTTP Kernel، providers، middleware، router، response.",
+            "en": "Interviewers want: HTTP kernel, providers, middleware, router, response."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Artisan",
+            "en": "Artisan"
+          },
+          "body": {
+            "ar": [
+              "Artisan هو الـ CLI بتاع Laravel. بيعمل scaffolding للكود (`make:*`)، بيشغّل الـ migrations، الـ queue workers، والـ tinker.",
+              "تقدر تعمل command خاص بيك بـ `php artisan make:command`. الـ `tinker` بيفتحلك REPL تجرّب فيه الـ Eloquent على طول."
+            ],
+            "en": [
+              "Artisan is Laravel's CLI. It scaffolds code (`make:*`), runs migrations, queue workers, and tinker.",
+              "You can write your own with `php artisan make:command`. `tinker` opens a REPL where you can try Eloquent instantly."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "php artisan list                       # all commands\nphp artisan make:model Post -mfc        # model + migration + factory + controller\nphp artisan make:controller PostController --resource\nphp artisan migrate                     # run pending migrations\nphp artisan migrate:rollback            # undo last batch\nphp artisan route:list                  # inspect registered routes\nphp artisan tinker                      # interactive shell\nphp artisan queue:work                  # process queued jobs\nphp artisan optimize                    # cache config, routes, views, events",
+            "try": {
+              "ar": "جرّب route:list في أي مشروع.",
+              "en": "Run route:list in any project."
+            }
+          },
+          "tip": {
+            "ar": "`make:model Post -a` بيعمل كل حاجة مرة واحدة.",
+            "en": "`make:model Post -a` generates everything at once."
+          }
+        },
+        {
+          "heading": {
+            "ar": "إزاي command بيتسجّل",
+            "en": "How a command is registered"
+          },
+          "body": {
+            "ar": [
+              "كل command هو class فيه `$signature` و `handle()`. Artisan بيحط الـ commands في registry وبيدوّر بالاسم."
+            ],
+            "en": [
+              "Each command is a class with a `$signature` and `handle()`. Artisan keeps a registry and looks commands up by name."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: a tiny artisan command registry\n$commands = [\n    'make:model' => fn(string $name) => \"Model [app/Models/$name.php] created successfully.\",\n    'make:controller' => fn(string $name) => \"Controller [app/Http/Controllers/$name.php] created successfully.\",\n];\nfunction artisan(array $commands, array $argv): string {\n    [$name, $arg] = $argv;\n    return isset($commands[$name]) ? $commands[$name]($arg) : \"Command \\\"$name\\\" is not defined.\";\n}\necho artisan($commands, ['make:model', 'Post']) . \"\\n\";\n// Model [app/Models/Post.php] created successfully.\necho artisan($commands, ['make:foo', 'X']) . \"\\n\";\n// Command \"make:foo\" is not defined.\n",
+            "try": {
+              "ar": "زوّد command جديد للـ registry.",
+              "en": "Add a new command to the registry."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كل request بيدخل من `public/index.php`.",
+          "Providers بتتحمّل قبل الـ routing.",
+          "الـ response بيرجع بالعكس عبر الـ middleware.",
+          "Artisan = scaffolding + تشغيل + custom commands."
+        ],
+        "en": [
+          "Every request enters via `public/index.php`.",
+          "Providers load before routing.",
+          "The response returns through middleware in reverse.",
+          "Artisan = scaffolding, running tasks, custom commands."
+        ]
+      },
+      "related": [
+        "laravel-l02",
+        "laravel-l03"
+      ]
+    },
+    {
+      "id": "laravel-c03",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Routing و الـ Controllers",
+        "en": "Routing and controllers"
+      },
+      "intro": {
+        "ar": "الـ route بيربط URL بكود، والـ controller بيحافظ على الـ routes نضيفة.",
+        "en": "A route maps a URL to code, and controllers keep routes clean."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تعريف الـ routes",
+            "en": "Defining routes"
+          },
+          "body": {
+            "ar": [
+              "الـ routes في `routes/web.php` (session + CSRF) و `routes/api.php` (stateless، prefix `/api`). بتقدر تحط parameters وتسمّي الـ route وتجمّعهم في groups."
+            ],
+            "en": [
+              "Routes live in `routes/web.php` (sessions + CSRF) and `routes/api.php` (stateless, `/api` prefix). You can add parameters, name routes, and group them."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nuse App\\Http\\Controllers\\PostController;\nuse Illuminate\\Support\\Facades\\Route;\n\nRoute::get('/posts/{id}', [PostController::class, 'show'])\n    ->whereNumber('id')\n    ->name('posts.show');\n\nRoute::middleware('auth')->prefix('admin')->group(function () {\n    Route::resource('posts', PostController::class);\n});\n\n// route('posts.show', ['id' => 5])  ->  /posts/5",
+            "try": {
+              "ar": "اعمل route:list وشوف الأسماء.",
+              "en": "Run route:list and check the names."
+            }
+          },
+          "tip": {
+            "ar": "سمّي الـ routes دايمًا واستخدم `route()` بدل ما تكتب URLs.",
+            "en": "Always name routes and use `route()` instead of hard-coded URLs."
+          }
+        },
+        {
+          "heading": {
+            "ar": "إزاي الـ router بيطابق",
+            "en": "How the router matches"
+          },
+          "body": {
+            "ar": [
+              "الـ router بيحوّل `{id}` لـ regex، وبيقارن method و URI، وبيمرّر الـ parameters للـ handler. المحاكاة دي بتعمل نفس الفكرة."
+            ],
+            "en": [
+              "The router turns `{id}` into a regex, compares method and URI, and passes parameters to the handler. This simulation does the same."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: a mini router with {param} placeholders\n$routes = [];\nfunction route(string $method, string $path, callable $handler): void {\n    global $routes;\n    $routes[] = [$method, $path, $handler];\n}\nfunction dispatch(string $method, string $uri): string {\n    global $routes;\n    foreach ($routes as [$m, $path, $handler]) {\n        $regex = '#^' . preg_replace('#\\{(\\w+)\\}#', '(?P<$1>[^/]+)', $path) . '$#';\n        if ($m === $method && preg_match($regex, $uri, $matches)) {\n            $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);\n            return $handler(...$params);\n        }\n    }\n    return '404 Not Found';\n}\nroute('GET', '/posts/{id}', fn($id) => \"Post #$id\");\nroute('GET', '/users/{id}/posts/{slug}', fn($id, $slug) => \"User $id / $slug\");\necho dispatch('GET', '/posts/5') . \"\\n\";             // Post #5\necho dispatch('GET', '/users/2/posts/intro') . \"\\n\"; // User 2 / intro\necho dispatch('POST', '/posts/5') . \"\\n\";            // 404 Not Found\n",
+            "try": {
+              "ar": "زوّد route جديد بـ {slug} وجرّبه.",
+              "en": "Add a new route with {slug} and test it."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "أنواع الـ Controllers",
+            "en": "Kinds of controllers"
+          },
+          "body": {
+            "ar": [
+              "- Controller عادي بـ methods حرة.",
+              "- Resource controller بيدّيك 7 actions: index, create, store, show, edit, update, destroy.",
+              "- Single-action controller فيه `__invoke` بس.",
+              "- API resource بيشيل create و edit لأنهم صفحات HTML: `Route::apiResource`."
+            ],
+            "en": [
+              "- A plain controller with any methods you like.",
+              "- A resource controller gives 7 actions: index, create, store, show, edit, update, destroy.",
+              "- A single-action controller has only `__invoke`.",
+              "- An API resource drops create and edit since they are HTML pages: `Route::apiResource`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass PostController extends Controller\n{\n    public function index()\n    {\n        return PostResource::collection(Post::latest()->paginate(15));\n    }\n\n    public function store(StorePostRequest $request)\n    {\n        $post = Post::create($request->validated());\n        return (new PostResource($post))->response()->setStatusCode(201);\n    }\n\n    public function show(Post $post) // route model binding\n    {\n        return new PostResource($post);\n    }\n}",
+            "try": {
+              "ar": "قارن الـ 7 actions بالـ HTTP verbs.",
+              "en": "Map the 7 actions to HTTP verbs."
+            }
+          },
+          "tip": {
+            "ar": "الـ controller رفيع: validation في Form Request و logic في service.",
+            "en": "Keep controllers thin: validation in Form Requests, logic in services."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Routes في `web.php` و `api.php`.",
+          "سمّي الـ routes واستخدم `route()`.",
+          "Resource controller = 7 actions.",
+          "`apiResource` من غير create/edit."
+        ],
+        "en": [
+          "Routes go in `web.php` and `api.php`.",
+          "Name routes and use `route()`.",
+          "A resource controller = 7 actions.",
+          "`apiResource` has no create/edit."
+        ]
+      },
+      "related": [
+        "laravel-l06",
+        "laravel-l08"
+      ]
+    },
+    {
+      "id": "laravel-c04",
+      "level": "basics",
+      "title": {
+        "ar": "Middleware و الـ Validation",
+        "en": "Middleware and validation"
+      },
+      "intro": {
+        "ar": "الـ middleware بيفلتر الـ requests، والـ validation بيحمي بياناتك قبل ما توصل للداتابيز.",
+        "en": "Middleware filters requests and validation protects your data before it reaches the database."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Middleware كبصلة",
+            "en": "Middleware as an onion"
+          },
+          "body": {
+            "ar": [
+              "الـ middleware طبقات حوالين الـ controller. كل طبقة تقدر توقف الـ request أو تعدّله أو تمرّره بـ `$next($request)` وتعدّل الـ response الراجع."
+            ],
+            "en": [
+              "Middleware are layers around the controller. Each can stop the request, modify it, or pass it on with `$next($request)` and alter the returning response."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: middleware pipeline\nfunction logger(array $req, callable $next): string {\n    echo \"-> \" . $req['path'] . \"\\n\";\n    $res = $next($req);\n    echo \"<- $res\\n\";\n    return $res;\n}\nfunction auth(array $req, callable $next): string {\n    if (empty($req['user'])) return '401 Unauthorized';\n    return $next($req);\n}\n$core = fn(array $req) => '200 Hello ' . $req['user'];\nfunction runPipeline(array $middleware, callable $core, array $req): string {\n    $next = array_reduce(array_reverse($middleware), fn($next, $m) => fn($r) => $m($r, $next), $core);\n    return $next($req);\n}\nrunPipeline(['logger', 'auth'], $core, ['path' => '/dashboard', 'user' => 'Ali']);\n// -> /dashboard\n// <- 200 Hello Ali\nrunPipeline(['logger', 'auth'], $core, ['path' => '/dashboard']);\n// -> /dashboard\n// <- 401 Unauthorized\n",
+            "try": {
+              "ar": "اقلب ترتيب [logger, auth] وشوف الفرق.",
+              "en": "Swap the order of [logger, auth] and see the difference."
+            }
+          },
+          "tip": {
+            "ar": "في Laravel 11 بتسجّل الـ middleware في `bootstrap/app.php` عبر `->withMiddleware()`.",
+            "en": "In Laravel 11 you register middleware in `bootstrap/app.php` via `->withMiddleware()`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "كتابة middleware حقيقي",
+            "en": "A real middleware"
+          },
+          "body": {
+            "ar": [
+              "بتعمله بـ `make:middleware` وبتلزقه على route أو group بالاسم أو الـ class."
+            ],
+            "en": [
+              "Generate it with `make:middleware` and attach it to a route or group by alias or class."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass EnsureUserIsAdmin\n{\n    public function handle(Request $request, Closure $next): Response\n    {\n        if (! $request->user()?->is_admin) {\n            abort(403);\n        }\n        return $next($request);\n    }\n}\n\n// bootstrap/app.php\n->withMiddleware(function (Middleware $middleware) {\n    $middleware->alias(['admin' => EnsureUserIsAdmin::class]);\n})\n\n// routes/web.php\nRoute::get('/admin', AdminController::class)->middleware('admin');",
+            "try": {
+              "ar": "فكّر: ده before ولا after middleware؟",
+              "en": "Is this a before or after middleware?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Validation",
+            "en": "Validation"
+          },
+          "body": {
+            "ar": [
+              "`$request->validate([...])` بيرجّع المستخدم للفورم مع الأخطاء (أو 422 JSON في الـ API) لو في فشل. القواعد بتتكتب كـ pipe string أو array.",
+              "لما القواعد تكبر، انقلها لـ Form Request class فيه `rules()` و `authorize()`."
+            ],
+            "en": [
+              "`$request->validate([...])` sends the user back with errors (or 422 JSON for APIs) on failure. Rules are written as pipe strings or arrays.",
+              "When rules grow, move them into a Form Request class with `rules()` and `authorize()`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: rule-based validator\nfunction validate(array $data, array $rules): array {\n    $errors = [];\n    foreach ($rules as $field => $ruleString) {\n        foreach (explode('|', $ruleString) as $rule) {\n            $v = $data[$field] ?? '';\n            [$name, $arg] = array_pad(explode(':', $rule), 2, null);\n            if ($name === 'required' && $v === '') $errors[$field][] = \"$field is required\";\n            if ($name === 'email' && $v !== '' && !filter_var($v, FILTER_VALIDATE_EMAIL)) $errors[$field][] = \"$field must be a valid email\";\n            if ($name === 'min' && strlen($v) < (int)$arg) $errors[$field][] = \"$field must be at least $arg characters\";\n        }\n    }\n    return $errors;\n}\n$errors = validate(['name' => 'Al', 'email' => 'not-an-email'], ['name' => 'required|min:3', 'email' => 'required|email']);\nforeach ($errors as $f => $msgs) echo \"$f: \" . implode(', ', $msgs) . \"\\n\";\n// name: name must be at least 3 characters\n// email: email must be a valid email\n",
+            "try": {
+              "ar": "خلّي البيانات صح وشوف الأخطاء تختفي.",
+              "en": "Use valid data and watch the errors disappear."
+            }
+          },
+          "tip": {
+            "ar": "استخدم `$request->validated()` مش `all()` عشان تاخد الحقول المتحقق منها بس.",
+            "en": "Use `$request->validated()`, not `all()`, to get only validated fields."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Middleware = طبقات قبل وبعد الـ controller.",
+          "`$next($request)` بيكمّل الـ chain.",
+          "Form Request بيفصل الـ validation و authorize.",
+          "`validated()` أأمن من `all()`."
+        ],
+        "en": [
+          "Middleware = layers before and after the controller.",
+          "`$next($request)` continues the chain.",
+          "Form Requests separate validation and authorization.",
+          "`validated()` is safer than `all()`."
+        ]
+      },
+      "related": [
+        "laravel-l09",
+        "laravel-l10"
+      ]
+    },
+    {
+      "id": "laravel-c05",
+      "level": "basics",
+      "title": {
+        "ar": "Blade Templates",
+        "en": "Blade templates"
+      },
+      "intro": {
+        "ar": "Blade بيخليك تكتب الـ HTML مع منطق بسيط من غير ما تلخبط PHP الخام.",
+        "en": "Blade lets you write HTML with light logic without messy raw PHP."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ syntax الأساسي",
+            "en": "Core syntax"
+          },
+          "body": {
+            "ar": [
+              "ملفات `*.blade.php` بتتحوّل لـ PHP عادي وبتتعمل cache. `{{ $x }}` بيعمل escape تلقائي (حماية من XSS)، و `{!! $x !!}` بيطبع raw.",
+              "- `@if`, `@foreach`, `@forelse`, `@empty` للتحكم.",
+              "- `@csrf` جوّه كل form بيتبعت POST."
+            ],
+            "en": [
+              "`*.blade.php` files compile to plain PHP and are cached. `{{ $x }}` escapes automatically (XSS protection), while `{!! $x !!}` prints raw.",
+              "- `@if`, `@foreach`, `@forelse`, `@empty` for control flow.",
+              "- `@csrf` inside every POST form."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "{{-- resources/views/posts/index.blade.php --}}\n@extends('layouts.app')\n\n@section('content')\n  <h1>{{ $title }}</h1>\n\n  @forelse ($posts as $post)\n    <article>\n      <h2>{{ $post->title }}</h2>\n      <p>{!! $post->safe_html !!}</p>\n    </article>\n  @empty\n    <p>No posts yet.</p>\n  @endforelse\n\n  <form method=\"POST\" action=\"{{ route('posts.store') }}\">\n    @csrf\n    <button>Save</button>\n  </form>\n@endsection",
+            "try": {
+              "ar": "حدّد السطر اللي لو اتغيّر هيفتح ثغرة XSS.",
+              "en": "Spot the line that would open an XSS hole if misused."
+            }
+          },
+          "tip": {
+            "ar": "`{!! !!}` بس مع HTML انت واثق منه.",
+            "en": "Use `{!! !!}` only with HTML you trust."
+          }
+        },
+        {
+          "heading": {
+            "ar": "إزاي الـ escaping بيشتغل",
+            "en": "How escaping works"
+          },
+          "body": {
+            "ar": [
+              "Blade بيحوّل `{{ $x }}` لـ `e($x)` اللي بتستدعي `htmlspecialchars`. المحاكاة دي بتبني compiler صغير."
+            ],
+            "en": [
+              "Blade compiles `{{ $x }}` to `e($x)`, which calls `htmlspecialchars`. This builds a tiny compiler."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: a tiny Blade-like renderer\nfunction render(string $tpl, array $data): string {\n    $tpl = preg_replace_callback('/\\{!!\\s*\\$(\\w+)\\s*!!\\}/', fn($m) => $data[$m[1]], $tpl);   // raw\n    return preg_replace_callback('/\\{\\{\\s*\\$(\\w+)\\s*\\}\\}/', fn($m) => htmlspecialchars($data[$m[1]]), $tpl); // escaped\n}\n$tpl = '<h1>{{ $title }}</h1>' . \"\\n\" . '<div>{!! $html !!}</div>';\necho render($tpl, ['title' => '<script>alert(1)</script>', 'html' => '<b>bold</b>']) . \"\\n\";\n// <h1>&lt;script&gt;alert(1)&lt;/script&gt;</h1>\n// <div><b>bold</b></div>\n",
+            "try": {
+              "ar": "حط الـ script في html وشوف الفرق.",
+              "en": "Put the script into html and see the difference."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Layouts و Components",
+            "en": "Layouts and components"
+          },
+          "body": {
+            "ar": [
+              "بدل `@extends` القديم، Laravel الحديث بيستخدم Blade components: `<x-button>`. الـ component بيستقبل attributes و `{{ $slot }}`."
+            ],
+            "en": [
+              "Modern Laravel prefers Blade components over `@extends`: `<x-button>`. A component receives attributes and a `{{ $slot }}`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "{{-- resources/views/components/alert.blade.php --}}\n@props(['type' => 'info'])\n<div {{ $attributes->merge(['class' => \"alert alert-$type\"]) }}>\n  {{ $slot }}\n</div>\n\n{{-- usage --}}\n<x-alert type=\"danger\" class=\"mt-4\">Something went wrong</x-alert>",
+            "try": {
+              "ar": "اعمل component للـ card.",
+              "en": "Build a card component."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`{{ }}` بيعمل escape، `{!! !!}` لأ.",
+          "Blade بيتحوّل PHP ويتعمله cache.",
+          "`@csrf` لازم في الـ forms.",
+          "Components أحدث من `@extends`."
+        ],
+        "en": [
+          "`{{ }}` escapes, `{!! !!}` does not.",
+          "Blade compiles to cached PHP.",
+          "`@csrf` is required in forms.",
+          "Components are the modern alternative to `@extends`."
+        ]
+      },
+      "related": [
+        "laravel-l11"
+      ]
+    },
+    {
+      "id": "laravel-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "الداتابيز: Migrations و Seeders و Transactions",
+        "en": "Database: migrations, seeders and transactions"
+      },
+      "intro": {
+        "ar": "الـ schema لازم يتتحكم فيه بالكود عشان كل الفريق والبيئات يبقوا على نفس الشكل.",
+        "en": "The schema must be version-controlled in code so the whole team and every environment match."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Migrations",
+            "en": "Migrations"
+          },
+          "body": {
+            "ar": [
+              "الـ migration هو ملف PHP بيوصف تغيير في الـ schema، بـ `up()` للتطبيق و `down()` للتراجع. Laravel بيسجّل اللي اتنفذ في جدول `migrations` على شكل batches.",
+              "الـ Schema Builder بيترجم لـ SQL مناسب لكل داتابيز (MySQL/Postgres/SQLite)."
+            ],
+            "en": [
+              "A migration is a PHP file describing a schema change, with `up()` to apply and `down()` to revert. Laravel records executed ones in a `migrations` table in batches.",
+              "The Schema builder translates to the right SQL for each database (MySQL/Postgres/SQLite)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nreturn new class extends Migration\n{\n    public function up(): void\n    {\n        Schema::create('posts', function (Blueprint $table) {\n            $table->id();\n            $table->foreignId('user_id')->constrained()->cascadeOnDelete();\n            $table->string('title');\n            $table->text('body');\n            $table->timestamp('published_at')->nullable();\n            $table->softDeletes();\n            $table->timestamps();\n        });\n    }\n\n    public function down(): void\n    {\n        Schema::dropIfExists('posts');\n    }\n};",
+            "try": {
+              "ar": "ضيف index على published_at.",
+              "en": "Add an index on published_at."
+            }
+          },
+          "tip": {
+            "ar": "ماتعدّلش migration اتعمله deploy. اعمل migration جديد.",
+            "en": "Never edit a deployed migration; create a new one."
+          }
+        },
+        {
+          "heading": {
+            "ar": "شكل الـ Schema Builder من جوّه",
+            "en": "The schema builder inside"
+          },
+          "body": {
+            "ar": [
+              "الـ Blueprint بيجمع تعريفات الأعمدة وبعدين الـ grammar بيحوّلها لـ SQL. دي محاكاة مبسطة."
+            ],
+            "en": [
+              "The Blueprint collects column definitions, then a grammar turns them into SQL. A simplified simulation:"
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: Blueprint -> SQL\nclass Blueprint {\n    public array $cols = [];\n    public function id(): static { $this->cols[] = 'id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY'; return $this; }\n    public function string(string $n, int $len = 255): static { $this->cols[] = \"$n VARCHAR($len) NOT NULL\"; return $this; }\n    public function timestamps(): static {\n        $this->cols[] = 'created_at TIMESTAMP NULL';\n        $this->cols[] = 'updated_at TIMESTAMP NULL';\n        return $this;\n    }\n}\nfunction createTable(string $table, callable $cb): string {\n    $b = new Blueprint;\n    $cb($b);\n    return \"CREATE TABLE $table (\\n  \" . implode(\",\\n  \", $b->cols) . \"\\n);\";\n}\necho createTable('posts', function ($t) { $t->id(); $t->string('title'); $t->timestamps(); }) . \"\\n\";\n// CREATE TABLE posts (\n//   id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,\n//   title VARCHAR(255) NOT NULL,\n//   created_at TIMESTAMP NULL,\n//   updated_at TIMESTAMP NULL\n// );\n",
+            "try": {
+              "ar": "ضيف عمود slug بطول 100.",
+              "en": "Add a slug column with length 100."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Seeders و Factories",
+            "en": "Seeders and factories"
+          },
+          "body": {
+            "ar": [
+              "الـ Factory بيعرّف شكل سجل وهمي (بـ Faker) والـ Seeder بيستخدمه يعبّي الداتابيز. الاتنين بيتستخدموا في الـ dev وفي الـ tests."
+            ],
+            "en": [
+              "A factory defines a fake record shape (using Faker) and a seeder uses it to fill the database. Both are used in dev and in tests."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass PostFactory extends Factory\n{\n    public function definition(): array\n    {\n        return [\n            'user_id' => User::factory(),\n            'title' => fake()->sentence(),\n            'body' => fake()->paragraph(),\n        ];\n    }\n\n    public function published(): static\n    {\n        return $this->state(fn () => ['published_at' => now()]);\n    }\n}\n\n// DatabaseSeeder\nUser::factory(10)->has(Post::factory()->count(3)->published())->create();",
+            "try": {
+              "ar": "اكتب state اسمها draft.",
+              "en": "Write a state named draft."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Transactions",
+            "en": "Transactions"
+          },
+          "body": {
+            "ar": [
+              "الـ transaction بيخلّي مجموعة عمليات ينجحوا كلهم أو يفشلوا كلهم. `DB::transaction(fn)` بيعمل commit لو الكود خلص، و rollback أوتوماتيك لو حصل exception."
+            ],
+            "en": [
+              "A transaction makes a group of operations all succeed or all fail. `DB::transaction(fn)` commits when the closure finishes and rolls back automatically on an exception."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: transaction with rollback\n$balances = ['ali' => 100, 'sara' => 50];\nfunction transaction(callable $cb) {\n    global $balances;\n    $snapshot = $balances;\n    try {\n        $cb();\n        echo \"commit\\n\";\n    } catch (Throwable $e) {\n        $balances = $snapshot;\n        echo \"rollback: \" . $e->getMessage() . \"\\n\";\n    }\n}\nfunction transfer(string $from, string $to, int $amount): void {\n    global $balances;\n    $balances[$from] -= $amount;\n    if ($balances[$from] < 0) throw new RuntimeException('insufficient funds');\n    $balances[$to] += $amount;\n}\ntransaction(fn() => transfer('ali', 'sara', 30));   // commit\necho json_encode($balances) . \"\\n\";                 // {\"ali\":70,\"sara\":80}\ntransaction(fn() => transfer('ali', 'sara', 500));  // rollback: insufficient funds\necho json_encode($balances) . \"\\n\";                 // {\"ali\":70,\"sara\":80}\n",
+            "try": {
+              "ar": "شيل الـ rollback وشوف الرصيد بيبوظ.",
+              "en": "Remove the rollback and watch the balance corrupt."
+            }
+          },
+          "tip": {
+            "ar": "في Laravel: `DB::transaction(function () { ... })` وللـ events استخدم `afterCommit`.",
+            "en": "In Laravel: `DB::transaction(function () { ... })`, and use `afterCommit` for events and jobs."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Migration = version control للـ schema.",
+          "`up()` و `down()` لازم يتعاكسوا.",
+          "Factory + Seeder = بيانات تجريبية.",
+          "Transaction = كله أو مفيش، rollback تلقائي."
+        ],
+        "en": [
+          "A migration is version control for the schema.",
+          "`up()` and `down()` must mirror each other.",
+          "Factory + seeder = test data.",
+          "A transaction is all-or-nothing, with automatic rollback."
+        ]
+      },
+      "related": [
+        "laravel-l16",
+        "laravel-l19"
+      ]
+    },
+    {
+      "id": "laravel-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "Eloquent ORM",
+        "en": "Eloquent ORM"
+      },
+      "intro": {
+        "ar": "Eloquent هو الـ ORM اللي هتستخدمه كل يوم، وفهم الـ mass assignment والـ scopes والـ casts بيفرّق بين junior و mid.",
+        "en": "Eloquent is the ORM you will use every day; understanding mass assignment, scopes and casts separates juniors from mids."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Active Record",
+            "en": "Active Record"
+          },
+          "body": {
+            "ar": [
+              "كل model بيمثّل جدول، وكل instance بيمثّل صف. اسم الجدول بيتشتق من اسم الـ class (`Post` ← `posts`). بتعمل CRUD بـ methods زي `create`, `find`, `update`, `delete`."
+            ],
+            "en": [
+              "Each model represents a table and each instance a row. The table name derives from the class (`Post` becomes `posts`). You do CRUD with methods like `create`, `find`, `update`, `delete`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$post = Post::create(['title' => 'Hello', 'body' => '...']);\n\n$posts = Post::where('published_at', '<=', now())\n    ->orderByDesc('id')\n    ->limit(10)\n    ->get();                 // Collection of Post models\n\n$post = Post::findOrFail(5); // 404 if missing\n$post->update(['title' => 'New']);\n$post->delete();\n\nPost::chunk(500, fn ($chunk) => /* process in batches */ null);",
+            "try": {
+              "ar": "فرّق بين get() و first() و find().",
+              "en": "Compare get(), first() and find()."
+            }
+          },
+          "tip": {
+            "ar": "`get()` للـ collection و `first()` لصف واحد و `find()` بالـ primary key.",
+            "en": "`get()` returns a collection, `first()` one row, `find()` by primary key."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Mass Assignment",
+            "en": "Mass assignment"
+          },
+          "body": {
+            "ar": [
+              "`Post::create($request->all())` خطر: لو المستخدم بعت `is_admin=1` ممكن يتخزّن. علشان كده كل model لازم يحدّد `$fillable` (allow-list) أو `$guarded`."
+            ],
+            "en": [
+              "`Post::create($request->all())` is dangerous: if a user sends `is_admin=1` it could be stored. That is why each model defines `$fillable` (allow-list) or `$guarded`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: $fillable and attribute casts\nclass Model {\n    protected array $fillable = [];\n    protected array $casts = [];\n    protected array $attributes = [];\n    public function __construct(array $data = []) { $this->fill($data); }\n    public function fill(array $data): static {\n        foreach ($data as $k => $v) {\n            if (in_array($k, $this->fillable, true)) $this->attributes[$k] = $v;\n            else echo \"ignored: $k\\n\";\n        }\n        return $this;\n    }\n    public function __get(string $k) {\n        $v = $this->attributes[$k] ?? null;\n        return match ($this->casts[$k] ?? null) { 'bool' => (bool)$v, 'int' => (int)$v, default => $v };\n    }\n}\nclass User extends Model {\n    protected array $fillable = ['name', 'email'];\n    protected array $casts = ['is_admin' => 'bool'];\n}\n$u = new User(['name' => 'Ali', 'email' => 'a@x.com', 'is_admin' => 1]);\n// ignored: is_admin\necho $u->name . \"\\n\"; // Ali\nvar_dump($u->is_admin); // bool(false)\n",
+            "try": {
+              "ar": "ضيف is_admin لـ fillable وشوف النتيجة.",
+              "en": "Add is_admin to fillable and see the result."
+            }
+          },
+          "tip": {
+            "ar": "`$fillable` أأمن من `$guarded = []`.",
+            "en": "`$fillable` is safer than `$guarded = []`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Scopes و Accessors و Casts",
+            "en": "Scopes, accessors and casts"
+          },
+          "body": {
+            "ar": [
+              "الـ query scope بيحط شرط متكرر في method واحدة: `Post::published()`. الـ accessor/mutator بيعدّل القيمة وقت القراءة/الكتابة. الـ casts بتحوّل النوع تلقائي (`datetime`, `array`, `bool`, enum)."
+            ],
+            "en": [
+              "A query scope packs a repeated condition into one method: `Post::published()`. Accessors and mutators change a value when read or written. Casts convert types automatically (`datetime`, `array`, `bool`, enums)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass Post extends Model\n{\n    protected $fillable = ['title', 'body', 'status', 'meta'];\n\n    protected function casts(): array\n    {\n        return ['meta' => 'array', 'published_at' => 'datetime'];\n    }\n\n    // Laravel 9+ attribute style\n    protected function title(): Attribute\n    {\n        return Attribute::make(\n            get: fn (string $v) => ucfirst($v),\n            set: fn (string $v) => trim($v),\n        );\n    }\n\n    #[Scope]\n    protected function published(Builder $query): void  // L12 attribute scope\n    {\n        $query->whereNotNull('published_at');\n    }\n}\n// Post::published()->get();",
+            "try": {
+              "ar": "اكتب scope اسمه draft.",
+              "en": "Write a scope named draft."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Soft Deletes",
+            "en": "Soft deletes"
+          },
+          "body": {
+            "ar": [
+              "مع `SoftDeletes` الـ `delete()` بيكتب `deleted_at` بدل ما يمسح الصف، والـ queries بتتجاهل المحذوف تلقائي (global scope). بتجيبهم بـ `withTrashed()` وترجّعهم بـ `restore()`."
+            ],
+            "en": [
+              "With `SoftDeletes`, `delete()` sets `deleted_at` instead of removing the row, and queries skip trashed rows via a global scope. Fetch them with `withTrashed()` and bring them back with `restore()`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: soft deletes as a global scope + a local scope\n$posts = [\n    ['id' => 1, 'status' => 'published', 'deleted_at' => null],\n    ['id' => 2, 'status' => 'draft',     'deleted_at' => null],\n    ['id' => 3, 'status' => 'published', 'deleted_at' => '2026-01-01'],\n];\n$notTrashed = fn(array $rows) => array_filter($rows, fn($r) => $r['deleted_at'] === null); // global scope\n$published  = fn(array $rows) => array_filter($rows, fn($r) => $r['status'] === 'published'); // local scope\necho json_encode(array_column($published($notTrashed($posts)), 'id')) . \"\\n\"; // [1]\necho count($posts) . \"\\n\"; // 3 (withTrashed)\n",
+            "try": {
+              "ar": "شيل $notTrashed وشوف الناتج.",
+              "en": "Remove $notTrashed and look at the output."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Model = جدول، instance = صف.",
+          "استخدم `$fillable` علشان تمنع mass assignment.",
+          "Scopes بتشيل التكرار من الـ queries.",
+          "SoftDeletes = `deleted_at` بدل المسح."
+        ],
+        "en": [
+          "Model = table, instance = row.",
+          "Use `$fillable` to block mass assignment.",
+          "Scopes remove query duplication.",
+          "SoftDeletes sets `deleted_at` instead of deleting."
+        ]
+      },
+      "related": [
+        "laravel-l12",
+        "laravel-l15",
+        "laravel-l17",
+        "laravel-l20"
+      ]
+    },
+    {
+      "id": "laravel-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "العلاقات و N+1 و Route Model Binding",
+        "en": "Relationships, N+1 and route model binding"
+      },
+      "intro": {
+        "ar": "العلاقات هي قلب أي app حقيقي، ومشكلة N+1 هي أكتر سبب لبطء Laravel في الإنتاج.",
+        "en": "Relationships are the heart of any real app, and N+1 is the top cause of slow Laravel apps in production."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أنواع العلاقات",
+            "en": "Relationship types"
+          },
+          "body": {
+            "ar": [
+              "- `hasOne` / `belongsTo` (واحد لواحد أو واحد لكتير).",
+              "- `hasMany` (user عنده posts كتير).",
+              "- `belongsToMany` (many-to-many بجدول وسيط pivot).",
+              "- `hasManyThrough` و `morphMany` (polymorphic) للحالات الأعقد.",
+              "الـ foreign key بيكون في جدول الـ \"belongs to\" (`posts.user_id`)."
+            ],
+            "en": [
+              "- `hasOne` / `belongsTo` (one-to-one or one-to-many).",
+              "- `hasMany` (a user has many posts).",
+              "- `belongsToMany` (many-to-many through a pivot table).",
+              "- `hasManyThrough` and `morphMany` (polymorphic) for complex cases.",
+              "The foreign key lives on the \"belongs to\" table (`posts.user_id`)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass User extends Model\n{\n    public function posts(): HasMany   { return $this->hasMany(Post::class); }\n    public function roles(): BelongsToMany { return $this->belongsToMany(Role::class)->withTimestamps(); }\n}\n\nclass Post extends Model\n{\n    public function author(): BelongsTo { return $this->belongsTo(User::class, 'user_id'); }\n    public function comments(): MorphMany { return $this->morphMany(Comment::class, 'commentable'); }\n}\n\n$user->posts()->create(['title' => 'Hi']);\n$user->roles()->attach($roleId);",
+            "try": {
+              "ar": "ارسم الجداول لعلاقة user و roles.",
+              "en": "Draw the tables for users and roles."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "مشكلة N+1",
+            "en": "The N+1 problem"
+          },
+          "body": {
+            "ar": [
+              "لو جبت 100 post وبعدين في loop قلت `$post->author->name`، Laravel بيعمل query واحدة للـ posts و 100 query للـ authors. الحل: `with()` للـ eager loading بـ query واحدة إضافية."
+            ],
+            "en": [
+              "If you fetch 100 posts and then loop `$post->author->name`, Laravel runs 1 query for posts plus 100 for authors. The fix: `with()` eager loading, which adds just one extra query."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: counting queries, lazy vs eager\n$queryCount = 0;\n$authors = [1 => 'Ali', 2 => 'Sara'];\n$posts = [['id' => 1, 'author_id' => 1], ['id' => 2, 'author_id' => 2], ['id' => 3, 'author_id' => 1]];\nfunction query(callable $run) {\n    global $queryCount;\n    $queryCount++;\n    return $run();\n}\n// Lazy: one query per post\n$rows = query(fn() => $posts);\nforeach ($rows as $p) { $name = query(fn() => $authors[$p['author_id']]); }\necho \"lazy: $queryCount queries\\n\"; // lazy: 4 queries\n\n// Eager: Post::with('author')\n$queryCount = 0;\n$rows = query(fn() => $posts);\n$ids = array_unique(array_column($rows, 'author_id'));\n$map = query(fn() => array_intersect_key($authors, array_flip($ids)));\nforeach ($rows as $p) { $name = $map[$p['author_id']]; }\necho \"eager: $queryCount queries\\n\"; // eager: 2 queries\n",
+            "try": {
+              "ar": "زوّد عدد الـ posts وشوف lazy بيكبر و eager ثابت.",
+              "en": "Add more posts: lazy grows, eager stays constant."
+            }
+          },
+          "tip": {
+            "ar": "اكشف الـ N+1 بـ `Model::preventLazyLoading()` في بيئة الـ dev.",
+            "en": "Detect N+1 with `Model::preventLazyLoading()` in development."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Route Model Binding",
+            "en": "Route model binding"
+          },
+          "body": {
+            "ar": [
+              "لو الـ route فيه `{post}` والـ controller بياخد `Post $post`، Laravel بيعمل `Post::findOrFail($id)` تلقائي ويرجّع 404 لو مش موجود. تقدر تغيّر العمود (مثلاً `{post:slug}`)."
+            ],
+            "en": [
+              "If the route has `{post}` and the controller type-hints `Post $post`, Laravel runs `Post::findOrFail($id)` for you and returns 404 if missing. You can change the column (e.g. `{post:slug}`)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: route model binding\n$table = [5 => ['id' => 5, 'title' => 'Hello']];\nfunction findOrFail(array $table, int $id): array {\n    if (!isset($table[$id])) throw new Exception('404 Not Found');\n    return $table[$id];\n}\nfunction show(array $post): string { return 'Showing ' . $post['title']; }\nforeach ([5, 9] as $id) {\n    try {\n        echo show(findOrFail($table, $id)) . \"\\n\";\n    } catch (Exception $e) {\n        echo $e->getMessage() . \"\\n\";\n    }\n}\n// Showing Hello\n// 404 Not Found\n",
+            "try": {
+              "ar": "غيّر الـ key لـ slug.",
+              "en": "Switch the lookup key to a slug."
+            }
+          },
+          "tip": {
+            "ar": "`Route::get(\"/posts/{post:slug}\", ...)` بيدوّر بالـ slug.",
+            "en": "`Route::get(\"/posts/{post:slug}\", ...)` binds by slug."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "اعرف الفرق بين hasMany و belongsTo و belongsToMany.",
+          "N+1 = query لكل صف.",
+          "`with()` بيحل N+1.",
+          "Route model binding = findOrFail تلقائي."
+        ],
+        "en": [
+          "Know hasMany, belongsTo and belongsToMany.",
+          "N+1 = one query per row.",
+          "`with()` fixes N+1.",
+          "Route model binding = automatic findOrFail."
+        ]
+      },
+      "related": [
+        "laravel-l07",
+        "laravel-l13",
+        "laravel-l14"
+      ]
+    },
+    {
+      "id": "laravel-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Authentication و Authorization و الحماية",
+        "en": "Authentication, authorization and security"
+      },
+      "intro": {
+        "ar": "Authentication بيعرف انت مين، Authorization بيحدد تقدر تعمل إيه، و Laravel بيدّيك حماية جاهزة ضد أشهر الهجمات.",
+        "en": "Authentication tells who you are, authorization decides what you can do, and Laravel ships protections against the most common attacks."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Authentication",
+            "en": "Authentication"
+          },
+          "body": {
+            "ar": [
+              "Laravel بيعتمد على الـ guards (طريقة التعرف على المستخدم: session أو token) و providers (مصدر المستخدمين). للبداية السريعة فيه starter kits (Breeze) وللـ APIs فيه Sanctum.",
+              "الباسورد بيتخزّن hashed (bcrypt أو argon) أبدًا مش plain. الـ cast `hashed` بيعمل الـ hash أوتوماتيك."
+            ],
+            "en": [
+              "Laravel uses guards (how users are identified: session or token) and providers (where users come from). Starter kits (Breeze) give a quick start and Sanctum covers APIs.",
+              "Passwords are always stored hashed (bcrypt or argon), never plain. The `hashed` cast hashes automatically."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: hashing and verifying a password\n$hash = password_hash('secret123', PASSWORD_BCRYPT);\necho (strlen($hash) === 60 ? 'bcrypt hash created' : 'unexpected') . \"\\n\"; // bcrypt hash created\necho (password_verify('secret123', $hash) ? 'login ok' : 'login failed') . \"\\n\"; // login ok\necho (password_verify('wrong', $hash) ? 'login ok' : 'login failed') . \"\\n\";     // login failed\n// Real Laravel: Auth::attempt(['email' => $e, 'password' => $p]) and Hash::make($p)\n",
+            "try": {
+              "ar": "اطبع الـ $hash مرتين وشوف إنه مختلف (salt).",
+              "en": "Print $hash twice and notice it differs (salt)."
+            }
+          },
+          "tip": {
+            "ar": "`Auth::attempt()` بيتكفل بالـ hash check والـ session. ماتقارنش الباسورد بإيدك.",
+            "en": "`Auth::attempt()` handles hash checking and the session; never compare passwords yourself."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Gates و Policies",
+            "en": "Gates and policies"
+          },
+          "body": {
+            "ar": [
+              "الـ Gate هو closure بسيط لقرار واحد. الـ Policy هو class مربوط بـ model فيه methods زي `update` و `delete`. بتستخدمهم بـ `$this->authorize()` أو `@can` في Blade أو middleware `can:`."
+            ],
+            "en": [
+              "A gate is a simple closure for one decision. A policy is a class tied to a model with methods like `update` and `delete`. Use them via `$this->authorize()`, `@can` in Blade or the `can:` middleware."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: a policy deciding who can update a post\nclass User { public function __construct(public int $id, public bool $isAdmin = false) {} }\nclass Post { public function __construct(public int $userId) {} }\nclass PostPolicy {\n    public function update(User $user, Post $post): bool {\n        return $user->isAdmin || $user->id === $post->userId;\n    }\n}\n$policy = new PostPolicy;\n$post = new Post(userId: 1);\necho json_encode($policy->update(new User(1), $post)) . \"\\n\";       // true  (owner)\necho json_encode($policy->update(new User(2), $post)) . \"\\n\";       // false (stranger)\necho json_encode($policy->update(new User(3, true), $post)) . \"\\n\"; // true  (admin)\n",
+            "try": {
+              "ar": "زوّد method delete للـ policy.",
+              "en": "Add a delete method to the policy."
+            }
+          },
+          "tip": {
+            "ar": "Authentication = هو مين؟ Authorization = مسموح له؟",
+            "en": "Authentication = who is it? Authorization = are they allowed?"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الحماية المدمجة",
+            "en": "Built-in protections"
+          },
+          "body": {
+            "ar": [
+              "- CSRF: token في كل form (`@csrf`) والـ middleware بيرفض غيره بـ 419.",
+              "- XSS: `{{ }}` بيعمل escape.",
+              "- SQL Injection: Eloquent و query builder بيستخدموا prepared statements. الخطر في `DB::raw` مع input خام.",
+              "- Mass assignment: `$fillable`."
+            ],
+            "en": [
+              "- CSRF: a token in every form (`@csrf`); middleware rejects missing ones with 419.",
+              "- XSS: `{{ }}` escapes output.",
+              "- SQL injection: Eloquent and the query builder use prepared statements. The risk is `DB::raw` with raw input.",
+              "- Mass assignment: `$fillable`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: CSRF token check\n$sessionToken = bin2hex(random_bytes(16));\nfunction verifyCsrf(string $expected, string $given): string {\n    return hash_equals($expected, $given) ? 'request accepted' : '419 Page Expired';\n}\necho verifyCsrf($sessionToken, $sessionToken) . \"\\n\"; // request accepted\necho verifyCsrf($sessionToken, 'forged-token') . \"\\n\"; // 419 Page Expired\n",
+            "try": {
+              "ar": "ليه hash_equals مش ===؟ (timing attacks).",
+              "en": "Why hash_equals rather than ===? (timing attacks)."
+            }
+          },
+          "tip": {
+            "ar": "`whereRaw(\"a = ?\", [$x])` آمن، `whereRaw(\"a = $x\")` لأ.",
+            "en": "`whereRaw(\"a = ?\", [$x])` is safe; `whereRaw(\"a = $x\")` is not."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Guard + provider = إزاي بنعرف المستخدم.",
+          "الباسورد hashed دايمًا.",
+          "Policy مربوط بـ model.",
+          "CSRF و XSS و SQLi لهم حماية مدمجة."
+        ],
+        "en": [
+          "Guard + provider = how users are identified.",
+          "Passwords are always hashed.",
+          "A policy is tied to a model.",
+          "CSRF, XSS and SQLi have built-in protection."
+        ]
+      },
+      "related": [
+        "laravel-l25",
+        "laravel-l26",
+        "laravel-l27"
+      ]
+    },
+    {
+      "id": "laravel-c10",
+      "level": "advanced",
+      "title": {
+        "ar": "Service Container و Providers و Facades",
+        "en": "Service container, providers and facades"
+      },
+      "intro": {
+        "ar": "ده قلب Laravel. لو فهمته هتفهم إزاي كل حاجة متوصلة ببعض.",
+        "en": "This is the heart of Laravel. Understand it and you understand how everything is wired."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Service Container",
+            "en": "The service container"
+          },
+          "body": {
+            "ar": [
+              "الـ container هو مخزن للـ dependencies. بتقول له \"لما حد يطلب `Mailer` اديله `SmtpMailer`\" بـ `bind`، وبعدين لما بيبني class بيقرا الـ constructor type-hints ويحقن الـ dependencies تلقائي (auto-resolution بالـ Reflection)."
+            ],
+            "en": [
+              "The container stores dependencies. With `bind` you say \"when someone asks for `Mailer`, give `SmtpMailer`\", then when building a class it reads constructor type-hints and injects dependencies automatically (auto-resolution via Reflection)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: a minimal container with auto-wiring\nclass Container {\n    private array $bindings = [];\n    public function bind(string $abstract, callable $factory): void { $this->bindings[$abstract] = $factory; }\n    public function make(string $class) {\n        if (isset($this->bindings[$class])) return ($this->bindings[$class])($this);\n        $ctor = (new ReflectionClass($class))->getConstructor();\n        if (!$ctor) return new $class;\n        $deps = array_map(fn($p) => $this->make($p->getType()->getName()), $ctor->getParameters());\n        return new $class(...$deps);\n    }\n}\ninterface Mailer { public function send(string $to): string; }\nclass SmtpMailer implements Mailer {\n    public function send(string $to): string { return \"SMTP mail to $to\"; }\n}\nclass WelcomeService {\n    public function __construct(private Mailer $mailer) {}\n    public function run(): string { return $this->mailer->send('ali@x.com'); }\n}\n$c = new Container;\n$c->bind(Mailer::class, fn() => new SmtpMailer);\necho $c->make(WelcomeService::class)->run() . \"\\n\"; // SMTP mail to ali@x.com\n",
+            "try": {
+              "ar": "اعمل FakeMailer وبدّل الـ binding.",
+              "en": "Create a FakeMailer and swap the binding."
+            }
+          },
+          "tip": {
+            "ar": "ده بالظبط اللي بيخلي الـ testing سهل: بتبدّل الـ binding بـ fake.",
+            "en": "This is what makes testing easy: swap the binding for a fake."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Service Providers",
+            "en": "Service providers"
+          },
+          "body": {
+            "ar": [
+              "الـ provider هو المكان اللي بتسجّل فيه الـ bindings. عنده `register()` (سجّل bindings بس، مفيش استخدام لـ services تانية) و `boot()` (بعد ما كل الـ providers اتسجّلوا، تقدر تستخدم أي service)."
+            ],
+            "en": [
+              "A provider is where you register bindings. It has `register()` (only bind things, do not use other services) and `boot()` (runs after all providers registered, safe to use any service)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass PaymentServiceProvider extends ServiceProvider\n{\n    public function register(): void\n    {\n        $this->app->singleton(PaymentGateway::class, function ($app) {\n            return new StripeGateway(config('services.stripe.key'));\n        });\n    }\n\n    public function boot(): void\n    {\n        Gate::define('refund', fn (User $u) => $u->isAdmin());\n        Model::preventLazyLoading(! app()->isProduction());\n    }\n}\n// bootstrap/providers.php (L11+): [App\\Providers\\PaymentServiceProvider::class]",
+            "try": {
+              "ar": "فرّق بين bind و singleton.",
+              "en": "Contrast bind and singleton."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Facades",
+            "en": "Facades"
+          },
+          "body": {
+            "ar": [
+              "الـ Facade هو static واجهة لـ service جوّه الـ container. `Cache::get(\"k\")` بتتحوّل لـ `app(\"cache\")->get(\"k\")` عبر `__callStatic`. مش static حقيقي، وبيتعمله mock في الـ tests."
+            ],
+            "en": [
+              "A facade is a static-looking interface to a service in the container. `Cache::get()` becomes `app(\"cache\")->get()` through `__callStatic`. It is not truly static and can be mocked in tests."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: how a facade proxies to a service\nclass ArrayCache {\n    private array $data = [];\n    public function put(string $k, $v): void { $this->data[$k] = $v; }\n    public function get(string $k, $default = null) { return $this->data[$k] ?? $default; }\n}\n$services = ['cache' => new ArrayCache];\nclass Cache {\n    public static function __callStatic(string $method, array $args) {\n        global $services;\n        return $services['cache']->$method(...$args);\n    }\n}\nCache::put('name', 'Laravel');\necho Cache::get('name') . \"\\n\";            // Laravel\necho Cache::get('missing', 'default') . \"\\n\"; // default\n",
+            "try": {
+              "ar": "بدّل الـ cache service بـ fake وشوف الـ facade بتتغيّر.",
+              "en": "Swap the cache service and watch the facade follow."
+            }
+          },
+          "tip": {
+            "ar": "Facade vs DI: الاتنين بيوصلوا لنفس الـ service، الـ DI أوضح في الـ dependencies.",
+            "en": "Facade vs DI: both reach the same service; DI makes dependencies more explicit."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Container = بناء الـ classes وحقن الـ dependencies.",
+          "`bind` كل مرة instance جديد، `singleton` مرة واحدة.",
+          "`register` للـ bindings، `boot` للباقي.",
+          "Facade = proxy على service من الـ container."
+        ],
+        "en": [
+          "The container builds classes and injects dependencies.",
+          "`bind` makes a new instance each time, `singleton` only once.",
+          "`register` for bindings, `boot` for the rest.",
+          "A facade is a proxy to a container service."
+        ]
+      },
+      "related": [
+        "laravel-l21",
+        "laravel-l22",
+        "laravel-l23"
+      ]
+    },
+    {
+      "id": "laravel-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "Events و Queues و الـ Scheduler",
+        "en": "Events, queues and the scheduler"
+      },
+      "intro": {
+        "ar": "الشغل التقيل أو اللي ممكن يستنى لازم يطلع برّه الـ request علشان الـ response يبقى سريع.",
+        "en": "Heavy or deferrable work must leave the request so responses stay fast."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Events و Listeners و Observers",
+            "en": "Events, listeners and observers"
+          },
+          "body": {
+            "ar": [
+              "الـ Event بيعلن إن حاجة حصلت (`OrderPlaced`)، والـ Listeners بيتفاعلوا (ابعت إيميل، حدّث stock). ده بيفصل الكود (decoupling). الـ Observer هو listener لـ model events زي `created` و `updated`."
+            ],
+            "en": [
+              "An event announces something happened (`OrderPlaced`) and listeners react (send email, update stock). This decouples code. An observer groups listeners for model events like `created` and `updated`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: an event dispatcher\n$listeners = [];\nfunction listen(string $event, callable $fn): void {\n    global $listeners;\n    $listeners[$event][] = $fn;\n}\nfunction event(string $event, array $payload): void {\n    global $listeners;\n    foreach ($listeners[$event] ?? [] as $fn) $fn($payload);\n}\nlisten('OrderPlaced', fn($o) => print(\"Email sent for order #{$o['id']}\\n\"));\nlisten('OrderPlaced', fn($o) => print(\"Stock updated for order #{$o['id']}\\n\"));\nevent('OrderPlaced', ['id' => 42]);\n// Email sent for order #42\n// Stock updated for order #42\n",
+            "try": {
+              "ar": "ضيف listener تالت للـ analytics.",
+              "en": "Add a third listener for analytics."
+            }
+          },
+          "tip": {
+            "ar": "الـ listener ممكن يبقى `ShouldQueue` فيتنفذ في الـ background.",
+            "en": "A listener can implement `ShouldQueue` to run in the background."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Queues و Jobs",
+            "en": "Queues and jobs"
+          },
+          "body": {
+            "ar": [
+              "الـ job class فيه `handle()`. بتعمل `dispatch` فيتحط في الـ queue (database أو Redis)، والـ worker (`queue:work`) بياخده وينفذه. لو فشل بيحاول تاني حسب `$tries`، وبعدها بيروح `failed_jobs`."
+            ],
+            "en": [
+              "A job class has `handle()`. You `dispatch` it into a queue (database or Redis) and a worker (`queue:work`) picks it up. On failure it retries per `$tries`, then lands in `failed_jobs`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: a queue worker with retries\n$queue = [];\nfunction dispatchJob(string $name, callable $job, int $tries = 3): void {\n    global $queue;\n    $queue[] = ['name' => $name, 'job' => $job, 'tries' => $tries, 'attempts' => 0];\n    echo \"queued $name\\n\";\n}\n$calls = 0;\ndispatchJob('SendEmail', function () use (&$calls) {\n    $calls++;\n    if ($calls < 2) throw new Exception('SMTP timeout');\n    echo \"email sent\\n\";\n});\nwhile ($queue) {\n    $j = array_shift($queue);\n    $j['attempts']++;\n    try {\n        ($j['job'])();\n        echo \"{$j['name']} done after {$j['attempts']} attempt(s)\\n\";\n    } catch (Exception $e) {\n        if ($j['attempts'] < $j['tries']) { echo \"{$j['name']} failed ({$e->getMessage()}), retrying\\n\"; $queue[] = $j; }\n        else echo \"{$j['name']} moved to failed_jobs\\n\";\n    }\n}\n// queued SendEmail\n// SendEmail failed (SMTP timeout), retrying\n// email sent\n// SendEmail done after 2 attempt(s)\n",
+            "try": {
+              "ar": "خلّي $calls < 5 وشوف failed_jobs.",
+              "en": "Change to $calls < 5 and watch it reach failed_jobs."
+            }
+          },
+          "tip": {
+            "ar": "اللي بيتحط في job لازم يبقى idempotent لأنه ممكن يتنفذ أكتر من مرة.",
+            "en": "Jobs must be idempotent because they can run more than once."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Job الحقيقي والـ Scheduler",
+            "en": "The real job and the scheduler"
+          },
+          "body": {
+            "ar": [
+              "بدل cron entries كتير، بتعمل cron واحد بيشغّل `schedule:run` كل دقيقة، وتعرّف المهام في `routes/console.php`."
+            ],
+            "en": [
+              "Instead of many cron entries you add one cron that runs `schedule:run` every minute, and define tasks in `routes/console.php`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nclass SendWelcomeEmail implements ShouldQueue\n{\n    use Queueable;\n    public int $tries = 3;\n    public array $backoff = [10, 60];\n\n    public function __construct(public User $user) {}\n\n    public function handle(Mailer $mailer): void\n    {\n        $mailer->to($this->user->email)->send(new WelcomeMail($this->user));\n    }\n}\n\nSendWelcomeEmail::dispatch($user)->onQueue('emails')->afterCommit();\n\n// routes/console.php\nSchedule::command('reports:daily')->dailyAt('02:00')->withoutOverlapping();\nSchedule::job(new PruneOldRecords)->hourly();\n\n// crontab: * * * * * cd /app && php artisan schedule:run >> /dev/null 2>&1",
+            "try": {
+              "ar": "اشرح ليه afterCommit مهم.",
+              "en": "Explain why afterCommit matters."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Event = إعلان، Listener = رد فعل.",
+          "Queue بيطلّع الشغل التقيل برّه الـ request.",
+          "`$tries` و `failed_jobs` للتعامل مع الفشل.",
+          "Scheduler = cron واحد و tasks في الكود."
+        ],
+        "en": [
+          "Event = announcement, listener = reaction.",
+          "Queues move heavy work out of the request.",
+          "`$tries` and `failed_jobs` handle failures.",
+          "The scheduler = one cron entry plus tasks in code."
+        ]
+      },
+      "related": [
+        "laravel-l24",
+        "laravel-l28"
+      ]
+    },
+    {
+      "id": "laravel-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Caching و الأداء و الـ Testing",
+        "en": "Caching, performance and testing"
+      },
+      "intro": {
+        "ar": "التطبيق السريع والمتختبر هو اللي بيعدّي الإنتاج بأمان.",
+        "en": "A fast, well-tested app is what survives production."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Caching",
+            "en": "Caching"
+          },
+          "body": {
+            "ar": [
+              "`Cache::remember($key, $ttl, fn)` بيرجّع القيمة من الـ cache لو موجودة، ولو لأ بينفذ الـ closure ويخزّن. الـ drivers: file, database, Redis. الصعب الحقيقي هو الـ invalidation."
+            ],
+            "en": [
+              "`Cache::remember($key, $ttl, fn)` returns the cached value if present, else runs the closure and stores it. Drivers: file, database, Redis. The hard part is invalidation."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: Cache::remember\n$store = [];\nfunction remember(string $key, callable $compute) {\n    global $store;\n    if (array_key_exists($key, $store)) { echo \"cache hit $key\\n\"; return $store[$key]; }\n    echo \"cache miss $key\\n\";\n    return $store[$key] = $compute();\n}\n$slow = fn() => array_sum(range(1, 100));\necho remember('total', $slow) . \"\\n\";\necho remember('total', $slow) . \"\\n\";\n// cache miss total\n// 5050\n// cache hit total\n// 5050\n",
+            "try": {
+              "ar": "ضيف forget($key) وجرّب.",
+              "en": "Add forget($key) and try it."
+            }
+          },
+          "tip": {
+            "ar": "اعمل invalidate للـ cache جوّه Observer لما الـ model يتغيّر.",
+            "en": "Invalidate cache inside an observer when the model changes."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تحسين الأداء",
+            "en": "Performance"
+          },
+          "body": {
+            "ar": [
+              "- eager loading (`with`) ضد N+1، و`select` للأعمدة المطلوبة بس.",
+              "- Indexes على الأعمدة اللي في `where` و `orderBy`.",
+              "- `chunk`/`cursor` للداتا الكبيرة، و pagination دايمًا.",
+              "- في الإنتاج: `php artisan optimize` بيعمل cache للـ config, routes, views, events.",
+              "- Octane (Swoole/RoadRunner) بيخلي الـ app في الذاكرة بين الـ requests."
+            ],
+            "en": [
+              "- eager loading (`with`) against N+1, and `select` only needed columns.",
+              "- Indexes on columns used in `where` and `orderBy`.",
+              "- `chunk`/`cursor` for big data, and always paginate.",
+              "- In production `php artisan optimize` caches config, routes, views and events.",
+              "- Octane (Swoole/RoadRunner) keeps the app in memory between requests."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# deploy script essentials\ncomposer install --no-dev --optimize-autoloader\nphp artisan migrate --force\nphp artisan optimize          # config:cache + route:cache + view:cache + event:cache\nphp artisan queue:restart     # workers reload new code",
+            "try": {
+              "ar": "ليه بعد config:cache مينفعش تستخدم env() في الكود؟",
+              "en": "Why can env() not be used in code after config:cache?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Testing",
+            "en": "Testing"
+          },
+          "body": {
+            "ar": [
+              "Laravel بيدعم PHPUnit و Pest. فيه Feature tests بتختبر HTTP كامل مع الداتابيز، و Unit tests للـ classes المعزولة. `RefreshDatabase` بيرجّع الداتابيز نضيفة لكل test، والـ factories بتجهز الداتا."
+            ],
+            "en": [
+              "Laravel supports PHPUnit and Pest. Feature tests exercise HTTP with the database, while unit tests cover isolated classes. `RefreshDatabase` resets the database per test and factories prepare data."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nuse Illuminate\\Foundation\\Testing\\RefreshDatabase;\n\nuses(RefreshDatabase::class);\n\nit('lets an owner update their post', function () {\n    $user = User::factory()->create();\n    $post = Post::factory()->for($user)->create();\n\n    $this->actingAs($user)\n        ->putJson(\"/api/posts/{$post->id}\", ['title' => 'Updated'])\n        ->assertOk()\n        ->assertJsonPath('data.title', 'Updated');\n\n    $this->assertDatabaseHas('posts', ['id' => $post->id, 'title' => 'Updated']);\n});\n\nit('forbids other users', function () {\n    $post = Post::factory()->create();\n    $this->actingAs(User::factory()->create())\n        ->putJson(\"/api/posts/{$post->id}\", ['title' => 'x'])\n        ->assertForbidden();\n});",
+            "try": {
+              "ar": "اكتب test للـ validation (422).",
+              "en": "Write a test for validation (422)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "فكرة الـ test من جوّه",
+            "en": "The idea of a test runner"
+          },
+          "body": {
+            "ar": [
+              "الـ test runner بيشغّل كل test في try/catch ويطبع PASS أو FAIL. الـ assertions بترمي exception لو التوقع غلط."
+            ],
+            "en": [
+              "A test runner runs each test in try/catch and prints PASS or FAIL. Assertions throw an exception when the expectation is wrong."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: a tiny test runner\nfunction test(string $name, callable $fn): void {\n    try { $fn(); echo \"PASS $name\\n\"; }\n    catch (Throwable $e) { echo \"FAIL $name: \" . $e->getMessage() . \"\\n\"; }\n}\nfunction assertSame($expected, $actual): void {\n    if ($expected !== $actual) throw new Exception('expected ' . json_encode($expected) . ', got ' . json_encode($actual));\n}\nfunction slugify(string $s): string {\n    return strtolower(trim(preg_replace('/[^A-Za-z0-9]+/', '-', $s), '-'));\n}\ntest('slugify basic', fn() => assertSame('hello-world', slugify('Hello World!')));\ntest('slugify trims', fn() => assertSame('a-b', slugify('  A  B  ')));\ntest('broken expectation', fn() => assertSame('x', slugify('y')));\n// PASS slugify basic\n// PASS slugify trims\n// FAIL broken expectation: expected \"x\", got \"y\"\n",
+            "try": {
+              "ar": "صلّح التوقع الغلط.",
+              "en": "Fix the wrong expectation."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`Cache::remember` أشهر pattern.",
+          "Eager loading و indexes و pagination أهم تحسينات.",
+          "`php artisan optimize` في الـ deploy.",
+          "Feature tests + `RefreshDatabase` + factories."
+        ],
+        "en": [
+          "`Cache::remember` is the classic pattern.",
+          "Eager loading, indexes and pagination are the key optimisations.",
+          "Run `php artisan optimize` on deploy.",
+          "Feature tests + `RefreshDatabase` + factories."
+        ]
+      },
+      "related": [
+        "laravel-l29",
+        "laravel-l30",
+        "laravel-l14"
+      ]
+    }
+  ]
+}

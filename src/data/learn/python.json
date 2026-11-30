@@ -1,0 +1,1275 @@
+{
+  "trackId": "python",
+  "intro": {
+    "ar": "Python لغة high-level بتتميز بالبساطة وقابلية القراءة، وبتتستخدم في الـ backend والـ data والـ automation والـ AI. الكورس ده بيمشي من الـ object model والـ data structures لحد الـ OOP والـ generators والـ concurrency وإدارة الذاكرة، بالشكل اللي بيتسأل في الـ interviews.",
+    "en": "Python is a high-level language known for simplicity and readability, used in backend, data, automation and AI. This course goes from the object model and data structures through OOP, generators, concurrency and memory management, the way interviews ask about them."
+  },
+  "chapters": [
+    {
+      "id": "python-c01",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Object Model: المتغيرات والأنواع",
+        "en": "The object model: variables and types"
+      },
+      "intro": {
+        "ar": "كل حاجة في Python هي object، وفهم ده هو أساس كل اللي جاي بعد كده.",
+        "en": "Everything in Python is an object, and understanding this is the base for everything that follows."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "المتغير مجرد اسم بيشاور على object",
+            "en": "A variable is just a name pointing to an object"
+          },
+          "body": {
+            "ar": [
+              "في Python المتغير مش صندوق بنحط فيه قيمة، هو **label** بيشاور على object موجود في الذاكرة. لما تكتب `b = a` انت مش بتنسخ، انت بتخلي اسم تاني يشاور على نفس الـ object.",
+              "عشان كده لو الـ object ده list وعدلت عن طريق `b`، هتلاقي `a` اتغير كمان لأنهم الاتنين نفس الحاجة."
+            ],
+            "en": [
+              "In Python a variable is not a box holding a value. It is a **label** pointing to an object in memory. When you write `b = a` you do not copy anything; you make a second name point to the same object.",
+              "So if the object is a list and you change it through `b`, `a` changes too, because both names refer to the same thing."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "a = [1, 2, 3]\nb = a            # same object, second name\nb.append(4)\nprint(a)         # [1, 2, 3, 4]\nprint(a is b)    # True\n\nx = 10\ny = x\ny += 1           # int is immutable: y now points to a new object\nprint(x, y)      # 10 11",
+            "try": {
+              "ar": "غيّر `b = a` لـ `b = a.copy()` وشوف الفرق.",
+              "en": "Change `b = a` to `b = a.copy()` and see the difference."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الأنواع الأساسية و Dynamic Typing",
+            "en": "Core types and dynamic typing"
+          },
+          "body": {
+            "ar": [
+              "Python لغة **dynamically typed**: النوع بيتحدد للـ object مش للمتغير، فنفس الاسم ممكن يشاور على int وبعدين str. لكن هي كمان **strongly typed**: مش هتجمع `\"1\" + 1` بصمت.",
+              "الأنواع اللي هتستخدمها كل يوم:",
+              "- `int` (حجمه مفتوح، مفيش overflow) و `float` و `bool`",
+              "- `str` نص غير قابل للتعديل، و `None` معناها \"مفيش قيمة\"",
+              "- `list` و `tuple` و `dict` و `set` للتجميعات"
+            ],
+            "en": [
+              "Python is **dynamically typed**: the type belongs to the object, not the variable, so one name can point to an int and later a str. It is also **strongly typed**: it will not silently add `\"1\" + 1`.",
+              "The types you use every day:",
+              "- `int` (unbounded, no overflow), `float`, `bool`",
+              "- `str` (immutable text) and `None` meaning \"no value\"",
+              "- `list`, `tuple`, `dict`, `set` for collections"
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "print(type(42), type(3.14), type(\"hi\"), type(None))\n# <class 'int'> <class 'float'> <class 'str'> <class 'NoneType'>\nprint(2 ** 100)          # 1267650600228229401496703205376\ntry:\n    print(\"1\" + 1)\nexcept TypeError as e:\n    print(\"error:\", e)   # error: can only concatenate str (not \"int\") to str"
+          },
+          "tip": {
+            "ar": "في الـ interview: Python is dynamically but strongly typed.",
+            "en": "In interviews: Python is dynamically but strongly typed."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Mutable vs Immutable",
+            "en": "Mutable vs immutable"
+          },
+          "body": {
+            "ar": [
+              "الـ **immutable** (`int`, `str`, `tuple`, `frozenset`, `bool`) مينفعش تتعدل بعد ما تتعمل، أي \"تعديل\" بيعمل object جديد. الـ **mutable** (`list`, `dict`, `set`) بيتعدل في مكانه.",
+              "ده مهم عشان: الـ dict keys لازم تكون immutable (hashable)، والـ mutable لما تتبعت لـ function ممكن يتغير من جوه."
+            ],
+            "en": [
+              "**Immutable** types (`int`, `str`, `tuple`, `frozenset`, `bool`) cannot change after creation; any \"change\" builds a new object. **Mutable** types (`list`, `dict`, `set`) change in place.",
+              "This matters because dict keys must be immutable (hashable), and a mutable object passed to a function can be changed from inside."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "s = \"hello\"\ntry:\n    s[0] = \"H\"\nexcept TypeError as e:\n    print(\"error:\", e)   # error: 'str' object does not support item assignment\n\ndef add_item(cart):\n    cart.append(\"book\")  # mutates the caller's list\n\ncart = []\nadd_item(cart)\nprint(cart)              # ['book']\n\nt = (1, [2, 3])\nt[1].append(4)           # tuple is immutable, but its list is not\nprint(t)                 # (1, [2, 3, 4])"
+          }
+        },
+        {
+          "heading": {
+            "ar": "`is` مقابل `==`",
+            "en": "`is` vs `==`"
+          },
+          "body": {
+            "ar": [
+              "`==` بيقارن **القيمة**، و `is` بيقارن **الهوية** (هل هما نفس الـ object بالظبط). استخدم `is` بس مع `None` و `True` و `False` والـ singletons.",
+              "الـ truthiness: القيم الفاضية (`0`, `\"\"`, `[]`, `{}`, `None`) كلها `False` في الشرط."
+            ],
+            "en": [
+              "`==` compares **values**; `is` compares **identity** (are they the exact same object). Use `is` only for `None`, `True`, `False` and other singletons.",
+              "Truthiness: empty values (`0`, `\"\"`, `[]`, `{}`, `None`) are all falsy in a condition."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "a = [1, 2]\nb = [1, 2]\nprint(a == b, a is b)   # True False\nx = None\nprint(x is None)        # True\nprint(bool(0), bool(\"\"), bool([]), bool(\"0\"))  # False False False True"
+          },
+          "tip": {
+            "ar": "`if x is None` مش `if x == None`.",
+            "en": "Write `if x is None`, not `if x == None`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "المتغير label مش صندوق.",
+          "Dynamic لكن strong typing.",
+          "الـ mutable بيتعدل في مكانه، والـ immutable بيتبدل.",
+          "`==` للقيمة و `is` للهوية."
+        ],
+        "en": [
+          "A variable is a label, not a box.",
+          "Dynamic but strong typing.",
+          "Mutable changes in place; immutable is replaced.",
+          "`==` is value, `is` is identity."
+        ]
+      },
+      "related": [
+        "python-l01",
+        "python-l02",
+        "python-l03"
+      ]
+    },
+    {
+      "id": "python-c02",
+      "level": "basics",
+      "title": {
+        "ar": "النصوص والأرقام والتحكم والـ Slicing",
+        "en": "Strings, numbers, control flow and slicing"
+      },
+      "intro": {
+        "ar": "دي الأدوات اللي هتكتب بيها أي سكريبت: نصوص، شروط، لوبات، وقص sequences.",
+        "en": "These are the tools for any script: text, conditions, loops and slicing sequences."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "النصوص و f-strings والأرقام",
+            "en": "Strings, f-strings and numbers"
+          },
+          "body": {
+            "ar": [
+              "الـ f-string (`f\"...{expr}...\"`) هي الطريقة الحديثة للـ formatting، وبتسمح بـ format spec زي `:,.2f`. الـ `/` بيدي float دايماً، و `//` قسمة صحيحة، و `%` الباقي.",
+              "الـ float بيتمثل binary فبيطلع `0.1 + 0.2 != 0.3`. للفلوس استخدم `decimal.Decimal`."
+            ],
+            "en": [
+              "The f-string (`f\"...{expr}...\"`) is the modern way to format, and supports specs like `:,.2f`. `/` always returns a float, `//` is floor division, `%` is the remainder.",
+              "Floats are binary, so `0.1 + 0.2 != 0.3`. For money use `decimal.Decimal`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from decimal import Decimal\n\nname, price = \"Ahmed\", 1234.5678\nprint(f\"Hi {name}, total: {price:,.2f} EGP\")  # Hi Ahmed, total: 1,234.57 EGP\nprint(\"a,b,c\".split(\",\"))                    # ['a', 'b', 'c']\nprint(\"-\".join([\"2026\", \"01\", \"15\"]))        # 2026-01-15\nprint(\"  hi  \".strip().upper())               # HI\nprint(7 / 2, 7 // 2, 7 % 2, 2 ** 10)         # 3.5 3 1 1024\nprint(0.1 + 0.2 == 0.3)                      # False\nprint(Decimal(\"0.1\") + Decimal(\"0.2\"))       # 0.3"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الشروط واللوبات و match",
+            "en": "Conditions, loops and match"
+          },
+          "body": {
+            "ar": [
+              "`for` في Python بتلف على أي iterable. استخدم `enumerate` لو عايز الـ index و `zip` لو بتلف على أكتر من list مع بعض. اللوب ممكن يبقى له `else` بيشتغل لو مفيش `break`.",
+              "الـ `match` (من 3.10) هو structural pattern matching، أقوى من switch لأنه بيفك الـ sequences والـ dicts."
+            ],
+            "en": [
+              "`for` iterates over any iterable. Use `enumerate` for the index and `zip` to walk several lists together. A loop can have an `else` that runs when no `break` happened.",
+              "`match` (3.10+) is structural pattern matching, stronger than a switch because it can destructure sequences and dicts."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "items = [\"pen\", \"book\", \"bag\"]\nprices = [10, 20, 30]\nfor i, (item, p) in enumerate(zip(items, prices), start=1):\n    print(i, item, p)       # 1 pen 10 / 2 book 20 / 3 bag 30\n\nfor n in range(2, 10):\n    if n % 7 == 0:\n        print(\"found\", n)   # found 7\n        break\nelse:\n    print(\"not found\")\n\ndef handle(cmd):\n    match cmd.split():\n        case [\"go\", direction]:\n            return f\"going {direction}\"\n        case [\"quit\"]:\n            return \"bye\"\n        case _:\n            return \"unknown\"\n\nprint(handle(\"go north\"), handle(\"quit\"), handle(\"x\"))  # going north bye unknown"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Slicing",
+            "en": "Slicing"
+          },
+          "body": {
+            "ar": [
+              "الصيغة `seq[start:stop:step]`: الـ start داخل والـ stop **مش داخل**. الأرقام السالبة بتعد من الآخر، وأي جزء ممكن تسيبه فاضي. الـ slice بيرجع نسخة جديدة (shallow) ومبيطلعش IndexError لو بره الحدود.",
+              "`[::-1]` بتعكس أي sequence، و `[:]` بتعمل shallow copy."
+            ],
+            "en": [
+              "The form is `seq[start:stop:step]`: start is included, stop is **excluded**. Negative numbers count from the end and any part can be omitted. A slice returns a new (shallow) copy and never raises IndexError for out-of-range bounds.",
+              "`[::-1]` reverses any sequence and `[:]` makes a shallow copy."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "s = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]\nprint(s[2:5])      # [2, 3, 4]\nprint(s[:3])       # [0, 1, 2]\nprint(s[-3:])      # [7, 8, 9]\nprint(s[::2])      # [0, 2, 4, 6, 8]\nprint(s[::-1])     # [9, 8, 7, 6, 5, 4, 3, 2, 1, 0]\nprint(\"python\"[::-1])  # nohtyp\nprint(s[8:100])    # [8, 9]\ns[1:4] = [\"a\"]     # slice assignment can change the length\nprint(s)           # [0, 'a', 4, 5, 6, 7, 8, 9]"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "استخدم f-strings و Decimal للفلوس.",
+          "`enumerate` و `zip` بدل index يدوي.",
+          "`for/else` و `match` أدوات قوية.",
+          "الـ slice: stop مش داخل، ونسخة جديدة."
+        ],
+        "en": [
+          "Use f-strings and Decimal for money.",
+          "`enumerate` and `zip` instead of manual indexes.",
+          "`for/else` and `match` are powerful.",
+          "Slice: stop excluded, returns a new copy."
+        ]
+      },
+      "related": [
+        "python-l04"
+      ]
+    },
+    {
+      "id": "python-c03",
+      "level": "basics",
+      "title": {
+        "ar": "list و tuple و set و dict",
+        "en": "list, tuple, set and dict"
+      },
+      "intro": {
+        "ar": "اختيار الـ data structure الصح هو نص الحل في أي سؤال برمجة.",
+        "en": "Choosing the right data structure is half of any coding problem."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "list و tuple",
+            "en": "list and tuple"
+          },
+          "body": {
+            "ar": [
+              "الـ `list` مرتبة وmutable وبتقبل تكرار، والـ `tuple` مرتبة وimmutable (بتتستخدم لبيانات ثابتة وكـ dict key). الـ tuple unpacking بيخلي الكود أنضف.",
+              "`append` و `pop()` على آخر list سريعين O(1)، لكن `insert(0, x)` و `pop(0)` بطيئين O(n)."
+            ],
+            "en": [
+              "A `list` is ordered, mutable and allows duplicates; a `tuple` is ordered and immutable (good for fixed records and dict keys). Tuple unpacking keeps code clean.",
+              "`append` and `pop()` at the end are O(1), but `insert(0, x)` and `pop(0)` are O(n)."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "point = (30.04, 31.23)\nlat, lng = point                 # unpacking\nprint(lat, lng)                  # 30.04 31.23\n\nfirst, *middle, last = [1, 2, 3, 4, 5]\nprint(first, middle, last)       # 1 [2, 3, 4] 5\n\nstack = []\nstack.append(\"a\"); stack.append(\"b\")\nprint(stack.pop(), stack)        # b ['a']\na, b = 1, 2\na, b = b, a                      # swap with no temp\nprint(a, b)                      # 2 1"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ dict",
+            "en": "dict"
+          },
+          "body": {
+            "ar": [
+              "الـ `dict` هو hash table: بيجيب القيمة بالـ key في O(1) تقريباً. الـ keys لازم تكون hashable (immutable). من Python 3.7 الـ dict **بيحافظ على ترتيب الإدخال**.",
+              "استخدم `.get(key, default)` بدل `KeyError`، و `setdefault` أو `defaultdict` للتجميع."
+            ],
+            "en": [
+              "A `dict` is a hash table: lookup by key is about O(1). Keys must be hashable (immutable). Since Python 3.7 a dict **preserves insertion order**.",
+              "Use `.get(key, default)` to avoid `KeyError`, and `setdefault` or `defaultdict` for grouping."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "user = {\"name\": \"Sara\", \"role\": \"dev\"}\nuser[\"age\"] = 28\nprint(user.get(\"email\", \"n/a\"))       # n/a\nfor k, v in user.items():\n    print(k, v)                       # name Sara / role dev / age 28\n\nmerged = user | {\"role\": \"lead\"}      # 3.9+ merge, right side wins\nprint(merged[\"role\"])                 # lead\ntry:\n    {[1, 2]: \"x\"}\nexcept TypeError as e:\n    print(\"error:\", e)                # error: unhashable type: 'list'"
+          },
+          "tip": {
+            "ar": "الـ dict بيشتغل بالـ hash: عشان كده الـ key لازم hashable.",
+            "en": "A dict works through hashing, which is why keys must be hashable."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ set",
+            "en": "set"
+          },
+          "body": {
+            "ar": [
+              "الـ `set` مجموعة غير مرتبة وبدون تكرار، والـ membership test (`x in s`) فيها O(1) مقابل O(n) في الـ list. بتدعم عمليات المجموعات: `|` و `&` و `-` و `^`."
+            ],
+            "en": [
+              "A `set` is unordered with no duplicates, and the membership test (`x in s`) is O(1) versus O(n) for a list. It supports set operations: `|`, `&`, `-`, `^`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "a = {1, 2, 3, 4}\nb = {3, 4, 5}\nprint(a | b)     # {1, 2, 3, 4, 5}\nprint(a & b)     # {3, 4}\nprint(a - b)     # {1, 2}\nprint(sorted(set([3, 1, 3, 2, 1])))   # [1, 2, 3]\n\nblocked = {\"x\", \"y\"}\nprint(\"x\" in blocked)   # True (fast lookup)"
+          },
+          "tip": {
+            "ar": "`{}` فاضية دي dict، الـ set الفاضي هو `set()`.",
+            "en": "`{}` is an empty dict; an empty set is `set()`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "list للمرتب المتغير، tuple للثابت.",
+          "dict هو hash table ومرتب بالإدخال.",
+          "set للتفرد والـ lookup السريع.",
+          "الـ keys لازم hashable."
+        ],
+        "en": [
+          "list for ordered mutable data, tuple for fixed data.",
+          "dict is a hash table that keeps insertion order.",
+          "set for uniqueness and fast lookup.",
+          "Keys must be hashable."
+        ]
+      },
+      "related": [
+        "python-l05",
+        "python-l06"
+      ]
+    },
+    {
+      "id": "python-c04",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Comprehensions والنسخ",
+        "en": "Comprehensions and copying"
+      },
+      "intro": {
+        "ar": "الـ comprehension هي الطريقة الـ Pythonic لبناء collections، ونسخ الـ nested data بيوقع ناس كتير.",
+        "en": "Comprehensions are the Pythonic way to build collections, and copying nested data trips up many people."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "List و dict و set comprehensions",
+            "en": "List, dict and set comprehensions"
+          },
+          "body": {
+            "ar": [
+              "الصيغة: `[expr for x in iterable if cond]`. بتبني collection جديدة في سطر واحد وأسرع عادة من `append` في لوب. نفس الفكرة مع `{k: v ...}` للـ dict و `{x ...}` للـ set.",
+              "لو بقت معقدة (لوبين + شرطين) اكتبها لوب عادي. الوضوح أهم."
+            ],
+            "en": [
+              "The form is `[expr for x in iterable if cond]`. It builds a new collection in one line and is usually faster than `append` in a loop. The same idea works with `{k: v ...}` for dicts and `{x ...}` for sets.",
+              "If it gets complex (two loops plus two conditions), write a normal loop. Clarity wins."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "nums = [1, 2, 3, 4, 5, 6]\nsquares = [n * n for n in nums if n % 2 == 0]\nprint(squares)                  # [4, 16, 36]\n\nwords = [\"apple\", \"kiwi\", \"banana\"]\nlengths = {w: len(w) for w in words}\nprint(lengths)                  # {'apple': 5, 'kiwi': 4, 'banana': 6}\nprint({len(w) for w in words})  # {4, 5, 6}\n\nmatrix = [[1, 2], [3, 4]]\nprint([x for row in matrix for x in row])   # [1, 2, 3, 4]\ntotal = sum(n * n for n in nums)            # generator expression, no list built\nprint(total)                                # 91"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Shallow copy vs deep copy",
+            "en": "Shallow copy vs deep copy"
+          },
+          "body": {
+            "ar": [
+              "`copy.copy()` أو `list.copy()` أو `[:]` بيعمل نسخة **shallow**: الـ container جديد لكن العناصر اللي جواه هي نفسها. لو جواها mutable objects هتتشارك.",
+              "`copy.deepcopy()` بينسخ كل المستويات. تكلفته أعلى، فاستخدمه بس لما محتاجه."
+            ],
+            "en": [
+              "`copy.copy()`, `list.copy()` or `[:]` make a **shallow** copy: the container is new but the elements inside are the same objects. Nested mutables are shared.",
+              "`copy.deepcopy()` copies every level. It costs more, so use it only when needed."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import copy\n\norig = [[1, 2], [3, 4]]\nshallow = copy.copy(orig)\ndeep = copy.deepcopy(orig)\n\norig[0].append(99)\nprint(shallow)   # [[1, 2, 99], [3, 4]]  (shared inner list)\nprint(deep)      # [[1, 2], [3, 4]]      (independent)\nprint(orig[0] is shallow[0], orig[0] is deep[0])   # True False"
+          },
+          "tip": {
+            "ar": "`[[0]*3]*3` بيكرر نفس الـ list 3 مرات، استخدم comprehension.",
+            "en": "`[[0]*3]*3` repeats the same inner list; use a comprehension instead."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Comprehension = collection جديدة في سطر.",
+          "Generator expression مبيبنيش list.",
+          "Shallow copy بيشارك الـ nested objects.",
+          "deepcopy لما تحتاج استقلال كامل."
+        ],
+        "en": [
+          "A comprehension builds a new collection in one line.",
+          "A generator expression builds no list.",
+          "Shallow copy shares nested objects.",
+          "Use deepcopy for full independence."
+        ]
+      },
+      "related": [
+        "python-l07",
+        "python-l08"
+      ]
+    },
+    {
+      "id": "python-c05",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Functions والـ Arguments والـ Scope",
+        "en": "Functions, arguments and scope"
+      },
+      "intro": {
+        "ar": "الـ functions في Python first-class objects، وقواعد الـ arguments والـ scope بتتسأل في كل interview.",
+        "en": "Functions are first-class objects in Python, and argument and scope rules come up in every interview."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "*args و **kwargs",
+            "en": "*args and **kwargs"
+          },
+          "body": {
+            "ar": [
+              "`*args` بيجمع الـ positional arguments الزيادة في tuple، و `**kwargs` بيجمع الـ keyword arguments في dict. وبرضه بنستخدمهم عكسياً وقت الاستدعاء لفك list أو dict.",
+              "الترتيب في التعريف: positional, `*args`, keyword-only, `**kwargs`. وعلامة `/` و `*` بتحدد positional-only و keyword-only."
+            ],
+            "en": [
+              "`*args` collects extra positional arguments into a tuple and `**kwargs` collects extra keyword arguments into a dict. At call time the same stars unpack a list or dict.",
+              "Definition order: positional, `*args`, keyword-only, `**kwargs`. The markers `/` and `*` make parameters positional-only and keyword-only."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def log(level, *messages, sep=\" | \", **meta):\n    print(level, sep.join(messages), meta)\n\nlog(\"INFO\", \"started\", \"ok\", user=\"ali\")   # INFO started | ok {'user': 'ali'}\n\ndef area(w, h):\n    return w * h\n\ndims = [3, 4]\nopts = {\"w\": 5, \"h\": 6}\nprint(area(*dims), area(**opts))           # 12 30"
+          }
+        },
+        {
+          "heading": {
+            "ar": "مشكلة الـ Mutable Default Argument",
+            "en": "The mutable default argument trap"
+          },
+          "body": {
+            "ar": [
+              "القيمة الافتراضية بتتحسب **مرة واحدة** وقت تعريف الـ function، مش كل استدعاء. فلو حطيت `[]` كـ default، كل الاستدعاءات هتشارك نفس الـ list.",
+              "الحل الشهير: خلي الـ default `None` وأنشئ الـ list جوه الـ function."
+            ],
+            "en": [
+              "The default value is evaluated **once**, when the function is defined, not on every call. So with `[]` as a default, every call shares the same list.",
+              "The standard fix: use `None` as the default and create the list inside the function."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def bad(x, bucket=[]):\n    bucket.append(x)\n    return bucket\n\nprint(bad(1))    # [1]\nprint(bad(2))    # [1, 2]  (surprise: shared list)\n\ndef good(x, bucket=None):\n    if bucket is None:\n        bucket = []\n    bucket.append(x)\n    return bucket\n\nprint(good(1), good(2))   # [1] [2]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Scope وقاعدة LEGB",
+            "en": "Scope and the LEGB rule"
+          },
+          "body": {
+            "ar": [
+              "Python بتدور على الاسم بالترتيب: **L**ocal ثم **E**nclosing ثم **G**lobal ثم **B**uilt-in. لو عملت assignment لاسم جوه function بيبقى local، ولو عايز تعدل الـ outer تقول `nonlocal` أو `global`.",
+              "الأحسن تتجنب `global` وتمرر القيم كـ arguments."
+            ],
+            "en": [
+              "Python looks a name up in order: **L**ocal, **E**nclosing, **G**lobal, **B**uilt-in. Assigning to a name inside a function makes it local; to change an outer one you declare `nonlocal` or `global`.",
+              "Prefer avoiding `global` and pass values as arguments."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "x = \"global\"\n\ndef outer():\n    x = \"enclosing\"\n    def inner():\n        nonlocal x\n        x = \"changed by inner\"\n    inner()\n    return x\n\nprint(outer())   # changed by inner\nprint(x)         # global\n\ndef broken():\n    try:\n        print(counter)\n        counter = 1\n    except UnboundLocalError as e:\n        print(\"error:\", e)\n\nbroken()   # error: cannot access local variable 'counter' where it is not associated with a value"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`*args` tuple و `**kwargs` dict.",
+          "الـ default بيتحسب مرة واحدة: استخدم None.",
+          "LEGB ترتيب البحث عن الأسماء.",
+          "`nonlocal` و `global` للتعديل في outer scope."
+        ],
+        "en": [
+          "`*args` is a tuple, `**kwargs` is a dict.",
+          "Defaults are evaluated once: use None.",
+          "LEGB is the name lookup order.",
+          "`nonlocal` and `global` modify outer scope."
+        ]
+      },
+      "related": [
+        "python-l10",
+        "python-l11",
+        "python-l12"
+      ]
+    },
+    {
+      "id": "python-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "أدوات collections و itertools و functools",
+        "en": "collections, itertools and functools"
+      },
+      "intro": {
+        "ar": "الـ standard library فيها أدوات بتوفر عليك كود كتير، ومعرفتها بتفرق في الـ interview.",
+        "en": "The standard library has tools that save a lot of code, and knowing them stands out in interviews."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Counter و defaultdict و deque",
+            "en": "Counter, defaultdict and deque"
+          },
+          "body": {
+            "ar": [
+              "`Counter` بيعد العناصر، و `defaultdict` بيعمل قيمة افتراضية تلقائياً لو الـ key مش موجود، و `deque` طابور من الطرفين بـ O(1) في الإضافة والحذف (عكس list).",
+              "كمان `namedtuple` و `OrderedDict` و `ChainMap` في نفس الـ module."
+            ],
+            "en": [
+              "`Counter` counts items, `defaultdict` creates a default value automatically for a missing key, and `deque` is a double-ended queue with O(1) adds and removes at both ends (unlike a list).",
+              "The same module also has `namedtuple`, `OrderedDict` and `ChainMap`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from collections import Counter, defaultdict, deque\n\nwords = \"to be or not to be\".split()\nprint(Counter(words).most_common(2))   # [('to', 2), ('be', 2)]\n\ngroups = defaultdict(list)\nfor name, team in [(\"ali\", \"A\"), (\"sara\", \"B\"), (\"omar\", \"A\")]:\n    groups[team].append(name)\nprint(dict(groups))                    # {'A': ['ali', 'omar'], 'B': ['sara']}\n\nq = deque([1, 2, 3], maxlen=3)\nq.append(4)                            # oldest item drops out\nq.appendleft(0)\nprint(q)                               # deque([0, 2, 3], maxlen=3)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "itertools و functools",
+            "en": "itertools and functools"
+          },
+          "body": {
+            "ar": [
+              "`itertools` فيه أدوات lazy للـ iterators زي `chain` و `islice` و `groupby` و `product`. و `functools` فيه `lru_cache` للـ memoization و `partial` لتثبيت arguments و `reduce`.",
+              "`@lru_cache` بيحول recursive function بطيئة لسريعة بدون ما تغير المنطق."
+            ],
+            "en": [
+              "`itertools` has lazy iterator tools like `chain`, `islice`, `groupby` and `product`. `functools` has `lru_cache` for memoization, `partial` to fix arguments, and `reduce`.",
+              "`@lru_cache` turns a slow recursive function into a fast one without changing the logic."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from itertools import chain, islice, product\nfrom functools import lru_cache, partial\n\nprint(list(chain([1, 2], [3])))              # [1, 2, 3]\nprint(list(islice(range(100), 3)))           # [0, 1, 2]\nprint(list(product(\"ab\", [1, 2])))           # [('a', 1), ('a', 2), ('b', 1), ('b', 2)]\n\n@lru_cache(maxsize=None)\ndef fib(n):\n    return n if n < 2 else fib(n - 1) + fib(n - 2)\n\nprint(fib(80))                               # 23416728348467685\nprint(fib.cache_info().hits > 0)             # True\n\npower_of_two = partial(pow, 2)\nprint(power_of_two(10))                      # 1024"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Counter للعد، defaultdict للتجميع، deque للطوابير.",
+          "itertools بيشتغل lazy.",
+          "lru_cache للـ memoization.",
+          "partial بيثبت arguments."
+        ],
+        "en": [
+          "Counter counts, defaultdict groups, deque is for queues.",
+          "itertools works lazily.",
+          "lru_cache memoizes.",
+          "partial fixes arguments."
+        ]
+      },
+      "related": [
+        "python-l09"
+      ]
+    },
+    {
+      "id": "python-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Iterators والـ Generators",
+        "en": "Iterators and generators"
+      },
+      "intro": {
+        "ar": "الـ generators بتخليك تشتغل على داتا ضخمة بدون ما تحمّلها كلها في الذاكرة.",
+        "en": "Generators let you work on huge data without loading it all in memory."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Iterable مقابل Iterator",
+            "en": "Iterable vs iterator"
+          },
+          "body": {
+            "ar": [
+              "الـ **iterable** هو أي حاجة تقدر تلف عليها (عنده `__iter__`) زي list. الـ **iterator** هو object عنده `__next__` وبيفتكر وصل لفين، ولما يخلص بيرمي `StopIteration`.",
+              "الـ `for` loop بتاخد `iter()` من الـ iterable وبتنادي `next()` لحد الـ StopIteration. الـ iterator بيتستهلك مرة واحدة."
+            ],
+            "en": [
+              "An **iterable** is anything you can loop over (it has `__iter__`), like a list. An **iterator** has `__next__`, remembers its position and raises `StopIteration` when done.",
+              "A `for` loop calls `iter()` on the iterable and then `next()` until StopIteration. An iterator is consumed only once."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "nums = [10, 20]\nit = iter(nums)\nprint(next(it), next(it))    # 10 20\ntry:\n    next(it)\nexcept StopIteration:\n    print(\"done\")            # done\n\nclass Countdown:\n    def __init__(self, start):\n        self.n = start\n    def __iter__(self):\n        return self\n    def __next__(self):\n        if self.n <= 0:\n            raise StopIteration\n        self.n -= 1\n        return self.n + 1\n\nprint(list(Countdown(3)))   # [3, 2, 1]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Generators و yield",
+            "en": "Generators and yield"
+          },
+          "body": {
+            "ar": [
+              "الـ function اللي فيها `yield` بترجع generator: بتتوقف عند كل `yield` وبتكمل من نفس المكان. القيم بتتحسب **lazy** لما تطلبها، فالذاكرة ثابتة حتى لو الـ sequence ضخمة أو لا نهائية.",
+              "`yield from` بيفوض لـ iterable تاني، و generator expression هي النسخة المختصرة."
+            ],
+            "en": [
+              "A function containing `yield` returns a generator: it pauses at each `yield` and resumes from the same point. Values are computed **lazily** on demand, so memory stays flat even for huge or infinite sequences.",
+              "`yield from` delegates to another iterable, and a generator expression is the short form."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def read_lines(text):\n    for line in text.splitlines():\n        if line.strip():\n            yield line.upper()\n\ngen = read_lines(\"a\\n\\nb\\nc\")\nprint(next(gen))     # A\nprint(list(gen))     # ['B', 'C']  (rest of the values)\n\ndef naturals():\n    n = 1\n    while True:        # infinite, but lazy\n        yield n\n        n += 1\n\nfrom itertools import islice\nprint(list(islice(naturals(), 5)))   # [1, 2, 3, 4, 5]\nsquares = (n * n for n in range(5))\nprint(sum(squares))                  # 30"
+          },
+          "tip": {
+            "ar": "الـ generator بيتستهلك مرة واحدة: لو عايز تلف تاني اعمل واحد جديد.",
+            "en": "A generator is single-use: create a new one to loop again."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Iterable عنده `__iter__`، Iterator عنده `__next__`.",
+          "`for` بتعتمد على StopIteration.",
+          "yield بيوقف ويكمل لاحقاً.",
+          "Generators lazy وبتوفر ذاكرة."
+        ],
+        "en": [
+          "An iterable has `__iter__`, an iterator has `__next__`.",
+          "`for` relies on StopIteration.",
+          "yield pauses and resumes later.",
+          "Generators are lazy and save memory."
+        ]
+      },
+      "related": [
+        "python-l14",
+        "python-l15"
+      ]
+    },
+    {
+      "id": "python-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Closures والـ Decorators",
+        "en": "Closures and decorators"
+      },
+      "intro": {
+        "ar": "الـ decorator هو أشهر pattern في Python، وبيتبني على فكرة بسيطة: function بتاخد function.",
+        "en": "The decorator is Python's most famous pattern and it is built on a simple idea: a function that takes a function."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Closures",
+            "en": "Closures"
+          },
+          "body": {
+            "ar": [
+              "الـ function ممكن ترجع function تانية، والـ inner function بتفتكر المتغيرات من الـ scope اللي اتعرفت فيه حتى بعد ما الـ outer تخلص. دي الـ **closure**."
+            ],
+            "en": [
+              "A function can return another function, and the inner function remembers variables from the scope where it was defined even after the outer function finished. That is a **closure**."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "def make_counter():\n    count = 0\n    def inc():\n        nonlocal count\n        count += 1\n        return count\n    return inc\n\nc1, c2 = make_counter(), make_counter()\nprint(c1(), c1(), c1())   # 1 2 3\nprint(c2())               # 1  (each closure has its own state)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "كتابة decorator",
+            "en": "Writing a decorator"
+          },
+          "body": {
+            "ar": [
+              "الـ `@deco` فوق function هي اختصار لـ `f = deco(f)`. الـ decorator بيرجع wrapper بيضيف سلوك (timing, logging, caching, auth) قبل أو بعد الـ function الأصلية.",
+              "استخدم `functools.wraps` عشان تحافظ على اسم وdocstring الـ function الأصلية، ولو الـ decorator بياخد arguments محتاج طبقة زيادة."
+            ],
+            "en": [
+              "`@deco` above a function is shorthand for `f = deco(f)`. A decorator returns a wrapper that adds behavior (timing, logging, caching, auth) before or after the original function.",
+              "Use `functools.wraps` to keep the original name and docstring; a decorator that takes arguments needs one extra layer."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import functools\n\ndef retry(times):\n    def deco(fn):\n        @functools.wraps(fn)\n        def wrapper(*args, **kwargs):\n            for attempt in range(1, times + 1):\n                try:\n                    return fn(*args, **kwargs)\n                except ValueError as e:\n                    print(f\"attempt {attempt} failed: {e}\")\n            raise RuntimeError(\"all attempts failed\")\n        return wrapper\n    return deco\n\ncalls = {\"n\": 0}\n\n@retry(times=3)\ndef flaky():\n    calls[\"n\"] += 1\n    if calls[\"n\"] < 3:\n        raise ValueError(\"boom\")\n    return \"ok\"\n\nprint(flaky())        # attempt 1 failed: boom / attempt 2 failed: boom / ok\nprint(flaky.__name__) # flaky"
+          },
+          "tip": {
+            "ar": "من غير `wraps` الاسم بيبقى `wrapper` وده بيبوظ الـ debugging.",
+            "en": "Without `wraps` the name becomes `wrapper`, which hurts debugging."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Closure = inner function بتفتكر الـ outer variables.",
+          "`@deco` يعني `f = deco(f)`.",
+          "استخدم `functools.wraps`.",
+          "Decorator بـ arguments = 3 طبقات."
+        ],
+        "en": [
+          "A closure is an inner function remembering outer variables.",
+          "`@deco` means `f = deco(f)`.",
+          "Use `functools.wraps`.",
+          "A decorator with arguments has 3 layers."
+        ]
+      },
+      "related": [
+        "python-l13"
+      ]
+    },
+    {
+      "id": "python-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Classes والـ Inheritance",
+        "en": "Classes and inheritance"
+      },
+      "intro": {
+        "ar": "Python بتدعم OOP كامل، لكن بأسلوبها: صريح، مرن، وبدون access modifiers صارمة.",
+        "en": "Python supports full OOP in its own style: explicit, flexible, and without strict access modifiers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ class و self و __init__",
+            "en": "class, self and __init__"
+          },
+          "body": {
+            "ar": [
+              "الـ `__init__` بيهيئ الـ instance، و `self` هو الـ instance نفسه وبيتبعت صراحة كأول parameter. الـ attributes اللي على الـ class بتتشارك بين الكل، واللي على `self` خاصة بكل instance."
+            ],
+            "en": [
+              "`__init__` initializes the instance and `self` is the instance itself, passed explicitly as the first parameter. Attributes on the class are shared by all; those on `self` belong to each instance."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Account:\n    bank = \"NBE\"                 # class attribute, shared\n\n    def __init__(self, owner, balance=0):\n        self.owner = owner       # instance attributes\n        self.balance = balance\n\n    def deposit(self, amount):\n        self.balance += amount\n        return self\n\na = Account(\"Ali\")\nb = Account(\"Sara\", 100)\na.deposit(50).deposit(25)\nprint(a.balance, b.balance)      # 75 100\nprint(a.bank, b.bank)            # NBE NBE"
+          }
+        },
+        {
+          "heading": {
+            "ar": "instance و classmethod و staticmethod",
+            "en": "instance, classmethod and staticmethod"
+          },
+          "body": {
+            "ar": [
+              "الـ instance method بتاخد `self`. الـ `@classmethod` بتاخد `cls` وبتتستخدم كـ alternative constructor. الـ `@staticmethod` مبتاخدش حاجة وهي مجرد function منظمة جوه الـ class."
+            ],
+            "en": [
+              "An instance method takes `self`. A `@classmethod` takes `cls` and is used as an alternative constructor. A `@staticmethod` takes neither and is just a function namespaced inside the class."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class User:\n    def __init__(self, name, email):\n        self.name, self.email = name, email\n\n    @classmethod\n    def from_string(cls, text):          # alternative constructor\n        name, email = text.split(\",\")\n        return cls(name.strip(), email.strip())\n\n    @staticmethod\n    def is_valid_email(email):           # no self/cls needed\n        return \"@\" in email\n\nu = User.from_string(\"Mona, mona@x.com\")\nprint(u.name, u.email)                   # Mona mona@x.com\nprint(User.is_valid_email(u.email))      # True"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الوراثة و super() والـ MRO",
+            "en": "Inheritance, super() and the MRO"
+          },
+          "body": {
+            "ar": [
+              "الـ child class بترث من الـ parent وبتنادي عليه بـ `super()`. مع الوراثة المتعددة Python بتستخدم **MRO** (ترتيب C3) عشان تحدد مين يتنادي أول، وتقدر تشوفه بـ `Class.__mro__`.",
+              "`super()` بيمشي على الـ MRO، مش بالضرورة الـ parent المباشر. عشان كده لازم كل الـ classes تنادي `super()`."
+            ],
+            "en": [
+              "A child class inherits from its parent and calls it via `super()`. With multiple inheritance Python uses the **MRO** (C3 linearization) to decide the lookup order; see it with `Class.__mro__`.",
+              "`super()` follows the MRO, not necessarily the direct parent, so every class in the chain should call `super()`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Base:\n    def hello(self):\n        return \"Base\"\n\nclass Logger(Base):\n    def hello(self):\n        return \"Logger > \" + super().hello()\n\nclass Cache(Base):\n    def hello(self):\n        return \"Cache > \" + super().hello()\n\nclass Service(Logger, Cache):\n    def hello(self):\n        return \"Service > \" + super().hello()\n\nprint(Service().hello())   # Service > Logger > Cache > Base\nprint([c.__name__ for c in Service.__mro__])\n# ['Service', 'Logger', 'Cache', 'Base', 'object']"
+          },
+          "tip": {
+            "ar": "الـ diamond problem بتحله الـ MRO: كل class بتظهر مرة واحدة.",
+            "en": "The MRO solves the diamond problem: each class appears once."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`self` صريح، و `cls` للـ classmethod.",
+          "class attribute مشترك، instance attribute خاص.",
+          "`super()` بيمشي على الـ MRO.",
+          "staticmethod مجرد function داخل الـ class."
+        ],
+        "en": [
+          "`self` is explicit, `cls` is for classmethods.",
+          "Class attributes are shared, instance attributes are per object.",
+          "`super()` follows the MRO.",
+          "A staticmethod is just a function inside the class."
+        ]
+      },
+      "related": [
+        "python-l17",
+        "python-l18",
+        "python-l19"
+      ]
+    },
+    {
+      "id": "python-c10",
+      "level": "intermediate",
+      "title": {
+        "ar": "Dunder methods و property و dataclasses",
+        "en": "Dunder methods, property and dataclasses"
+      },
+      "intro": {
+        "ar": "دي الأدوات اللي بتخلي الـ classes بتاعتك تتصرف زي الـ built-ins وبدون boilerplate.",
+        "en": "These tools make your classes behave like built-ins, without boilerplate."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Dunder (Magic) methods",
+            "en": "Dunder (magic) methods"
+          },
+          "body": {
+            "ar": [
+              "الـ methods اللي بتبدأ وتنتهي بـ `__` بتخلي الـ object يشتغل مع syntax اللغة: `__repr__` للعرض، `__eq__` للمقارنة، `__len__` لـ `len()`، `__add__` لـ `+`، `__getitem__` للـ indexing، `__call__` عشان الـ object يتنادى زي function.",
+              "قاعدة: `__repr__` للمطورين (غير ملتبس)، `__str__` للمستخدم."
+            ],
+            "en": [
+              "Methods that start and end with `__` let an object work with language syntax: `__repr__` for display, `__eq__` for comparison, `__len__` for `len()`, `__add__` for `+`, `__getitem__` for indexing, `__call__` to call the object like a function.",
+              "Rule: `__repr__` is for developers (unambiguous), `__str__` is for users."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Vector:\n    def __init__(self, x, y):\n        self.x, self.y = x, y\n    def __repr__(self):\n        return f\"Vector({self.x}, {self.y})\"\n    def __add__(self, other):\n        return Vector(self.x + other.x, self.y + other.y)\n    def __eq__(self, other):\n        return (self.x, self.y) == (other.x, other.y)\n    def __len__(self):\n        return 2\n    def __bool__(self):\n        return bool(self.x or self.y)\n\nv = Vector(1, 2) + Vector(3, 4)\nprint(v)                          # Vector(4, 6)\nprint(v == Vector(4, 6), len(v))  # True 2\nprint(bool(Vector(0, 0)))         # False"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Encapsulation و @property",
+            "en": "Encapsulation and @property"
+          },
+          "body": {
+            "ar": [
+              "Python مفيهاش private حقيقي؛ فيه convention: `_name` معناها \"داخلي\"، و `__name` بيعمل name mangling. الأفضل تبدأ بـ attribute عادي، ولما تحتاج validation حوله لـ `@property` بدون ما تكسر الكود اللي بيستخدمه."
+            ],
+            "en": [
+              "Python has no real private; it uses conventions: `_name` means \"internal\" and `__name` triggers name mangling. Start with a plain attribute and, when you need validation, turn it into a `@property` without breaking callers."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class Temperature:\n    def __init__(self, celsius):\n        self.celsius = celsius        # goes through the setter\n\n    @property\n    def celsius(self):\n        return self._celsius\n\n    @celsius.setter\n    def celsius(self, value):\n        if value < -273.15:\n            raise ValueError(\"below absolute zero\")\n        self._celsius = value\n\n    @property\n    def fahrenheit(self):             # computed, read-only\n        return self._celsius * 9 / 5 + 32\n\nt = Temperature(100)\nprint(t.fahrenheit)                   # 212.0\ntry:\n    t.celsius = -500\nexcept ValueError as e:\n    print(\"error:\", e)                # error: below absolute zero"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Dataclasses",
+            "en": "Dataclasses"
+          },
+          "body": {
+            "ar": [
+              "الـ `@dataclass` بيولد `__init__` و `__repr__` و `__eq__` تلقائياً من الـ type annotations. استخدم `field(default_factory=list)` للـ mutable defaults، و `frozen=True` لـ immutability، و `order=True` للترتيب."
+            ],
+            "en": [
+              "`@dataclass` generates `__init__`, `__repr__` and `__eq__` from type annotations. Use `field(default_factory=list)` for mutable defaults, `frozen=True` for immutability and `order=True` for ordering."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from dataclasses import dataclass, field\n\n@dataclass(order=True, frozen=True)\nclass Point:\n    x: int\n    y: int = 0\n\n@dataclass\nclass Order:\n    id: int\n    items: list = field(default_factory=list)\n\np = Point(1, 2)\nprint(p)                          # Point(x=1, y=2)\nprint(p == Point(1, 2))           # True\nprint(Point(1, 5) < Point(2, 0))  # True\ntry:\n    p.x = 9\nexcept Exception as e:\n    print(type(e).__name__)       # FrozenInstanceError\n\no = Order(1)\no.items.append(\"pen\")\nprint(o)                          # Order(id=1, items=['pen'])"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Dunder methods بتربط الـ class بـ syntax اللغة.",
+          "`__repr__` للمطور و `__str__` للمستخدم.",
+          "`@property` للـ validation بدون تغيير الـ API.",
+          "`@dataclass` بيلغي الـ boilerplate."
+        ],
+        "en": [
+          "Dunder methods connect your class to language syntax.",
+          "`__repr__` for developers, `__str__` for users.",
+          "`@property` adds validation without changing the API.",
+          "`@dataclass` removes boilerplate."
+        ]
+      },
+      "related": [
+        "python-l20",
+        "python-l21",
+        "python-l22"
+      ]
+    },
+    {
+      "id": "python-c11",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Exceptions والـ Context Managers",
+        "en": "Exceptions and context managers"
+      },
+      "intro": {
+        "ar": "الـ error handling الصح والـ cleanup المضمون هم فرق الكود الـ production عن السكريبت.",
+        "en": "Correct error handling and guaranteed cleanup separate production code from scripts."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "try / except / else / finally",
+            "en": "try / except / else / finally"
+          },
+          "body": {
+            "ar": [
+              "`try` فيه الكود الخطر، و `except` بيمسك أنواع محددة (متمسكش `Exception` كلها أو `except:` فاضية)، و `else` بيشتغل لو مفيش error، و `finally` بيشتغل دايماً للـ cleanup.",
+              "ممكن تعمل exception خاص بيك بالوراثة من `Exception`، و `raise ... from e` بيحافظ على السبب الأصلي. الـ Python بتفضل EAFP: جرّب وامسك الخطأ بدل ما تفحص قبل."
+            ],
+            "en": [
+              "`try` holds the risky code, `except` catches specific types (avoid bare `except:` or catching all of `Exception`), `else` runs when nothing failed, and `finally` always runs for cleanup.",
+              "Define your own exception by inheriting from `Exception`; `raise ... from e` keeps the original cause. Python prefers EAFP: try it and catch the error instead of checking first."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "class InsufficientFunds(Exception):\n    pass\n\ndef withdraw(balance, amount):\n    if amount > balance:\n        raise InsufficientFunds(f\"need {amount - balance} more\")\n    return balance - amount\n\nfor amount in (80, 30):\n    try:\n        result = withdraw(50, amount)\n    except InsufficientFunds as e:\n        print(\"failed:\", e)       # failed: need 30 more (amount 80)\n    else:\n        print(\"ok:\", result)      # ok: 20\n    finally:\n        print(\"done\", amount)     # done 80 / done 30\n\ntry:\n    int(\"abc\")\nexcept ValueError as e:\n    raise_msg = f\"wrapped: {e}\"\nprint(raise_msg)                  # wrapped: invalid literal for int() with base 10: 'abc'"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Context Managers و with",
+            "en": "Context managers and with"
+          },
+          "body": {
+            "ar": [
+              "الـ `with` بتضمن إن الـ cleanup يحصل حتى لو حصل error: بتنادي `__enter__` في الأول و `__exit__` في الآخر. بنستخدمها مع الملفات والـ locks والـ DB connections.",
+              "تقدر تعمل واحد بسهولة بـ `@contextmanager` من `contextlib` (كل اللي قبل `yield` هو الـ enter، وبعده هو الـ exit)."
+            ],
+            "en": [
+              "`with` guarantees cleanup even when an error happens: it calls `__enter__` first and `__exit__` last. It is used for files, locks and DB connections.",
+              "You can build one easily with `@contextmanager` from `contextlib` (code before `yield` is enter, code after is exit)."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "from contextlib import contextmanager\nimport time\n\n@contextmanager\ndef timer(label):\n    start = time.perf_counter()\n    try:\n        yield\n    finally:\n        ms = (time.perf_counter() - start) * 1000\n        print(f\"{label} finished\")      # work finished\n\nwith timer(\"work\"):\n    total = sum(range(1000))\nprint(total)                            # 499500\n\nclass Resource:\n    def __enter__(self):\n        print(\"open\")\n        return self\n    def __exit__(self, exc_type, exc, tb):\n        print(\"close\")\n        return False                    # do not swallow the exception\n\ntry:\n    with Resource():\n        raise ValueError(\"oops\")\nexcept ValueError:\n    print(\"caught\")\n# open / close / caught"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "امسك exceptions محددة بس.",
+          "`else` للنجاح و `finally` للـ cleanup.",
+          "`with` بتضمن الـ cleanup.",
+          "`@contextmanager` أسهل طريقة لعمل واحد."
+        ],
+        "en": [
+          "Catch specific exceptions only.",
+          "`else` for success, `finally` for cleanup.",
+          "`with` guarantees cleanup.",
+          "`@contextmanager` is the easiest way to build one."
+        ]
+      },
+      "related": [
+        "python-l27",
+        "python-l16"
+      ]
+    },
+    {
+      "id": "python-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Modules والـ Virtual Environments والـ Typing والـ Testing",
+        "en": "Modules, virtual environments, typing and testing"
+      },
+      "intro": {
+        "ar": "الكود الحقيقي بيتقسم لملفات، وله dependencies معزولة، وtypes، وtests.",
+        "en": "Real code is split into files, has isolated dependencies, types and tests."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Modules والـ Packages و __name__",
+            "en": "Modules, packages and __name__"
+          },
+          "body": {
+            "ar": [
+              "أي ملف `.py` هو module، والفولدر اللي فيه `__init__.py` هو package. الـ import بيشغل الملف مرة واحدة ويخزنه في `sys.modules`. الـ `__name__ == \"__main__\"` بيفرق بين تشغيل الملف مباشرة واستيراده."
+            ],
+            "en": [
+              "Any `.py` file is a module and a folder with `__init__.py` is a package. An import runs the file once and caches it in `sys.modules`. `__name__ == \"__main__\"` tells running the file directly apart from importing it."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "# Simulation: contents of a file named utils.py\nimport sys\n\ndef greet(name):\n    return f\"Hello {name}\"\n\nif __name__ == \"__main__\":\n    # runs only when executed directly, not when imported\n    print(greet(\"Ali\"))      # Hello Ali\n\nimport json\nprint(\"json\" in sys.modules)   # True (imports are cached)\nprint(__name__)               # __main__"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Virtual Environments وإدارة الـ packages",
+            "en": "Virtual environments and package management"
+          },
+          "body": {
+            "ar": [
+              "الـ **venv** بيعزل packages كل مشروع عن التاني وعن الـ system Python، فمفيش تعارض في الـ versions. بتفعله وتثبت بـ `pip`، وتحفظ الـ dependencies في `requirements.txt` أو `pyproject.toml`. أدوات حديثة زي `uv` و `poetry` بتعمل ده أسرع مع lock file."
+            ],
+            "en": [
+              "A **venv** isolates each project's packages from other projects and from the system Python, so versions never clash. You activate it and install with `pip`, and record dependencies in `requirements.txt` or `pyproject.toml`. Modern tools like `uv` and `poetry` do this faster with a lock file."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "python -m venv .venv\nsource .venv/bin/activate          # Windows: .venv\\Scripts\\activate\npip install requests\npip freeze > requirements.txt\npip install -r requirements.txt    # reproduce on another machine"
+          },
+          "tip": {
+            "ar": "متثبتش packages على الـ global Python، اعمل venv لكل مشروع.",
+            "en": "Do not install packages globally; use one venv per project."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Type Hints والـ Testing",
+            "en": "Type hints and testing"
+          },
+          "body": {
+            "ar": [
+              "الـ type hints (`def f(x: int) -> str`) **مش بتتنفذ وقت التشغيل**، دي documentation وأدوات زي `mypy` و `pyright` بتفحصها. استخدم `list[int]` و `X | None` (3.10+).",
+              "للـ testing: `unittest` جاهز في الـ stdlib، و `pytest` هو الأشهر بـ plain `assert` و fixtures."
+            ],
+            "en": [
+              "Type hints (`def f(x: int) -> str`) are **not enforced at runtime**; they are documentation and tools like `mypy` and `pyright` check them. Use `list[int]` and `X | None` (3.10+).",
+              "For testing, `unittest` ships in the stdlib and `pytest` is the most popular, with plain `assert` and fixtures."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import unittest\n\ndef average(nums: list[float]) -> float | None:\n    return sum(nums) / len(nums) if nums else None\n\nclass TestAverage(unittest.TestCase):\n    def test_basic(self):\n        self.assertEqual(average([2, 4]), 3)\n    def test_empty(self):\n        self.assertIsNone(average([]))\n\nprint(average([\"a\"]) if False else \"hints are not enforced\")  # hints are not enforced\nsuite = unittest.defaultTestLoader.loadTestsFromTestCase(TestAverage)\nresult = unittest.TextTestRunner(verbosity=0).run(suite)\nprint(\"passed:\", result.wasSuccessful())   # passed: True"
+          },
+          "tip": {
+            "ar": "الـ type hints مش بتمنع الـ runtime errors، الـ type checker هو اللي بيمسكها.",
+            "en": "Type hints do not stop runtime errors; the type checker catches them."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "ملف = module، فولدر + `__init__.py` = package.",
+          "venv لكل مشروع.",
+          "Type hints مش بتتنفذ وقت التشغيل.",
+          "اكتب tests بـ pytest أو unittest."
+        ],
+        "en": [
+          "A file is a module, a folder with `__init__.py` is a package.",
+          "One venv per project.",
+          "Type hints are not enforced at runtime.",
+          "Write tests with pytest or unittest."
+        ]
+      },
+      "related": [
+        "python-l28",
+        "python-l29",
+        "python-l30"
+      ]
+    },
+    {
+      "id": "python-c13",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ GIL والـ Concurrency والـ asyncio",
+        "en": "The GIL, concurrency and asyncio"
+      },
+      "intro": {
+        "ar": "اختيار threading أو multiprocessing أو asyncio بيعتمد على نوع المشكلة، والـ GIL هو السبب.",
+        "en": "Choosing threading, multiprocessing or asyncio depends on the problem type, and the GIL is the reason."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ GIL",
+            "en": "The GIL"
+          },
+          "body": {
+            "ar": [
+              "الـ **GIL** (Global Interpreter Lock) في CPython بيسمح لـ thread واحد بس ينفذ Python bytecode في نفس اللحظة. السبب إن إدارة الذاكرة (reference counting) مش thread-safe.",
+              "النتيجة: الـ threads مبتسرعش الشغل **CPU-bound**، لكن بتفيد في الـ **I/O-bound** لأن الـ GIL بيتحرر وقت الانتظار. من 3.13 فيه free-threaded build تجريبي بدون GIL."
+            ],
+            "en": [
+              "The **GIL** (Global Interpreter Lock) in CPython lets only one thread run Python bytecode at a time. The reason is that memory management (reference counting) is not thread-safe.",
+              "Result: threads do not speed up **CPU-bound** work, but they help **I/O-bound** work because the GIL is released while waiting. Since 3.13 an experimental free-threaded build exists without the GIL."
+            ]
+          },
+          "tip": {
+            "ar": "الجملة الذهبية: threads للـ I/O، processes للـ CPU، asyncio لعدد كبير من الـ I/O.",
+            "en": "Golden rule: threads for I/O, processes for CPU, asyncio for lots of I/O."
+          }
+        },
+        {
+          "heading": {
+            "ar": "threading و multiprocessing",
+            "en": "threading and multiprocessing"
+          },
+          "body": {
+            "ar": [
+              "`threading` بيشارك الذاكرة وخفيف، مناسب للـ I/O مع حذر من race conditions (استخدم `Lock`). `multiprocessing` بيشغل processes منفصلة كل واحدة بـ GIL خاص بيها، فبيستفيد من كل الـ cores لكن بتكلفة أعلى ومفيش ذاكرة مشتركة.",
+              "`concurrent.futures` بيدي واجهة موحدة: `ThreadPoolExecutor` و `ProcessPoolExecutor`."
+            ],
+            "en": [
+              "`threading` shares memory and is lightweight, good for I/O, but beware of race conditions (use a `Lock`). `multiprocessing` runs separate processes, each with its own GIL, so it uses all cores but costs more and does not share memory.",
+              "`concurrent.futures` gives a unified API: `ThreadPoolExecutor` and `ProcessPoolExecutor`."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": false,
+            "code": "from concurrent.futures import ThreadPoolExecutor, ProcessPoolExecutor\nimport time\n\ndef fetch(i):\n    time.sleep(0.5)          # simulates a network call (I/O-bound)\n    return i * 10\n\ndef crunch(n):\n    return sum(i * i for i in range(n))   # CPU-bound\n\nif __name__ == \"__main__\":\n    with ThreadPoolExecutor(max_workers=4) as pool:\n        print(list(pool.map(fetch, range(4))))    # [0, 10, 20, 30]  (~0.5s total)\n    with ProcessPoolExecutor() as pool:\n        print(list(pool.map(crunch, [10**5, 10**5])))\n        # [333328333350000, 333328333350000]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ asyncio",
+            "en": "asyncio"
+          },
+          "body": {
+            "ar": [
+              "الـ **asyncio** بيشغل آلاف الـ tasks على thread واحد: كل `async def` هي coroutine، و `await` بتوقفها وتدي التحكم للـ event loop يشغل task تانية لحد ما الـ I/O يخلص. ده cooperative multitasking، فأي كود blocking (زي `time.sleep`) بيوقف الكل.",
+              "`asyncio.gather` بيشغل coroutines مع بعض، و `asyncio.sleep` هي البديل non-blocking."
+            ],
+            "en": [
+              "**asyncio** runs thousands of tasks on a single thread: each `async def` is a coroutine, and `await` pauses it and hands control to the event loop to run another task until the I/O finishes. It is cooperative multitasking, so any blocking code (like `time.sleep`) freezes everything.",
+              "`asyncio.gather` runs coroutines together, and `asyncio.sleep` is the non-blocking replacement."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import asyncio\n\nasync def fetch(name, delay):\n    await asyncio.sleep(delay)     # non-blocking wait\n    return f\"{name} done\"\n\nasync def main():\n    results = await asyncio.gather(\n        fetch(\"users\", 0.3),\n        fetch(\"orders\", 0.2),\n        fetch(\"posts\", 0.1),\n    )\n    print(results)   # ['users done', 'orders done', 'posts done']  (~0.3s total, not 0.6s)\n\nasyncio.run(main())"
+          },
+          "tip": {
+            "ar": "`gather` بيرجع النتايج بنفس ترتيب الـ coroutines مش ترتيب الانتهاء.",
+            "en": "`gather` returns results in call order, not completion order."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "GIL = thread واحد بينفذ bytecode.",
+          "threads للـ I/O، processes للـ CPU.",
+          "asyncio = event loop و coroutines على thread واحد.",
+          "الـ blocking code بيوقف الـ event loop."
+        ],
+        "en": [
+          "The GIL lets one thread run bytecode at a time.",
+          "Threads for I/O, processes for CPU.",
+          "asyncio is an event loop with coroutines on one thread.",
+          "Blocking code freezes the event loop."
+        ]
+      },
+      "related": [
+        "python-l23",
+        "python-l24",
+        "python-l25"
+      ]
+    },
+    {
+      "id": "python-c14",
+      "level": "advanced",
+      "title": {
+        "ar": "إدارة الذاكرة",
+        "en": "Memory management"
+      },
+      "intro": {
+        "ar": "فهم الـ reference counting والـ garbage collector بيفسر تصرفات كتير وبيساعدك تتجنب memory leaks.",
+        "en": "Understanding reference counting and the garbage collector explains many behaviors and helps you avoid memory leaks."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Reference Counting والـ Garbage Collector",
+            "en": "Reference counting and the garbage collector"
+          },
+          "body": {
+            "ar": [
+              "كل object في CPython عنده **reference count**: عدد الأسماء والـ containers اللي بتشاور عليه. لما العداد يوصل صفر الـ object بيتمسح فوراً. الـ **cyclic garbage collector** موجود كمان عشان يمسك الـ reference cycles (a يشاور على b و b على a) اللي العداد لوحده مش بيحلها.",
+              "الـ `weakref` بيشاور على object من غير ما يزود العداد، مفيد للـ caches."
+            ],
+            "en": [
+              "Every CPython object has a **reference count**: how many names and containers point to it. When it reaches zero the object is freed immediately. The **cyclic garbage collector** also exists to catch reference cycles (a points to b and b to a) that counting alone cannot free.",
+              "`weakref` points to an object without raising the count, which is useful for caches."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import sys, gc, weakref\n\nclass Node:\n    pass\n\na = Node()\nprint(sys.getrefcount(a) - 1)   # 1  (getrefcount adds a temporary reference)\nb = a\nprint(sys.getrefcount(a) - 1)   # 2\n\nref = weakref.ref(a)\ndel a, b\nprint(ref())                    # None  (object was freed)\n\nx, y = Node(), Node()\nx.other, y.other = y, x         # reference cycle\nrx = weakref.ref(x)\ndel x, y\nprint(rx() is not None)         # True  (cycle keeps them alive)\ngc.collect()\nprint(rx())                     # None  (cyclic GC freed them)"
+          },
+          "tip": {
+            "ar": "`del x` بيشيل الاسم بس، مش بيمسح الـ object لو فيه references تانية.",
+            "en": "`del x` removes the name only, not the object, if other references exist."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تقليل استهلاك الذاكرة",
+            "en": "Reducing memory usage"
+          },
+          "body": {
+            "ar": [
+              "Python بتحط الـ attributes في dict لكل instance. لو عندك ملايين الـ objects استخدم `__slots__` عشان تلغي الـ dict. وبرضه استخدم generators بدل lists، و `array` أو numpy للأرقام."
+            ],
+            "en": [
+              "Python stores attributes in a dict per instance. With millions of objects use `__slots__` to remove that dict. Also prefer generators over lists, and `array` or numpy for numbers."
+            ]
+          },
+          "example": {
+            "lang": "python",
+            "runnable": true,
+            "code": "import sys\n\nclass Plain:\n    def __init__(self):\n        self.x, self.y = 1, 2\n\nclass Slotted:\n    __slots__ = (\"x\", \"y\")\n    def __init__(self):\n        self.x, self.y = 1, 2\n\nprint(hasattr(Plain(), \"__dict__\"))     # True\nprint(hasattr(Slotted(), \"__dict__\"))   # False\n\nlst = [i for i in range(100_000)]\ngen = (i for i in range(100_000))\nprint(sys.getsizeof(lst) > sys.getsizeof(gen))   # True"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Reference count = 0 يعني الـ object اتمسح فوراً.",
+          "Cyclic GC بيمسك الـ cycles.",
+          "`weakref` مبيزودش العداد.",
+          "`__slots__` و generators بيوفروا ذاكرة."
+        ],
+        "en": [
+          "A reference count of 0 frees the object immediately.",
+          "The cyclic GC handles cycles.",
+          "`weakref` does not raise the count.",
+          "`__slots__` and generators save memory."
+        ]
+      },
+      "related": [
+        "python-l26"
+      ]
+    }
+  ]
+}

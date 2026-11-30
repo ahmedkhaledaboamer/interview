@@ -32,15 +32,17 @@ const LINE_STYLE = {
 // Code-looking tokens (brackets, operators, quotes) inside the hint are isolated as LTR
 // so they don't get scrambled inside Arabic sentences.
 const CODE_TOKEN = /([^\s؀-ۿ]*[[\](){}=<>;'"`|&+*/%!][^\s؀-ۿ]*)/g;
+const codeChip = (key, part) => (
+  <code key={key} dir="ltr" className="rounded bg-card-2 px-1 py-0.5 font-mono text-[0.9em]">
+    {part}
+  </code>
+);
 function renderHint(text) {
-  return text.split(CODE_TOKEN).map((part, i) =>
-    i % 2 === 1 ? (
-      <code key={i} dir="ltr" className="rounded bg-card-2 px-1 py-0.5 font-mono text-[0.9em]">
-        {part}
-      </code>
-    ) : (
-      part
-    ),
+  // `backticked` spans are code; elsewhere, code-looking tokens are detected.
+  return text.split(/`([^`]+)`/g).flatMap((chunk, i) =>
+    i % 2 === 1
+      ? [codeChip(`b${i}`, chunk)]
+      : chunk.split(CODE_TOKEN).map((part, j) => (j % 2 === 1 ? codeChip(`${i}-${j}`, part) : part)),
   );
 }
 

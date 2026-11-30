@@ -31,6 +31,7 @@ export function AppProvider({ children }) {
     }
   }, []);
   const [completed, setCompleted] = useLocalStorage('ip.completed', EMPTY_LIST);
+  const [chaptersRead, setChaptersRead] = useLocalStorage('ip.learnDone', EMPTY_LIST);
   const [bestScores, setBestScores] = useLocalStorage('ip.bestScores', EMPTY_OBJ);
   const [bestExam, setBestExam] = useLocalStorage('ip.bestExam', null);
   // Spaced-repetition queue: { [key]: { box, due, misses, added, kind, trackId } }
@@ -73,6 +74,11 @@ export function AppProvider({ children }) {
   const pick = useCallback((obj) => (obj ? (obj[lang] ?? obj.en) : ''), [lang]);
 
   const completedSet = useMemo(() => new Set(completed), [completed]);
+  const chaptersReadSet = useMemo(() => new Set(chaptersRead), [chaptersRead]);
+  const toggleChapter = useCallback(
+    (id) => setChaptersRead((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])),
+    [setChaptersRead],
+  );
 
   const toggleLesson = useCallback(
     (id) =>
@@ -130,11 +136,12 @@ export function AppProvider({ children }) {
 
   const resetProgress = useCallback(() => {
     setCompleted([]);
+    setChaptersRead([]);
     setBestScores({});
     setBestExam(null);
     setReviewQueue({});
     setReviewStats({ mastered: 0, streak: 0, lastDay: null });
-  }, [setCompleted, setBestScores, setBestExam, setReviewQueue, setReviewStats]);
+  }, [setCompleted, setChaptersRead, setBestScores, setBestExam, setReviewQueue, setReviewStats]);
 
   const value = useMemo(
     () => ({
@@ -147,6 +154,8 @@ export function AppProvider({ children }) {
       pick,
       completedSet,
       toggleLesson,
+      chaptersReadSet,
+      toggleChapter,
       bestScores,
       recordQuizScore,
       bestExam,
@@ -166,6 +175,8 @@ export function AppProvider({ children }) {
       pick,
       completedSet,
       toggleLesson,
+      chaptersReadSet,
+      toggleChapter,
       bestScores,
       recordQuizScore,
       bestExam,

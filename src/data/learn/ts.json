@@ -1,0 +1,1149 @@
+{
+  "trackId": "ts",
+  "intro": {
+    "ar": "TypeScript هي JavaScript بإضافة نظام types ثابت بيمسك الأخطاء وقت التطوير ويحسّن الـ tooling. الكورس ده بيبدأ من الأنواع الأساسية، وبيعدّي على الـ interfaces والـ generics والـ narrowing والـ utility types، وبيوصل للـ type-level programming وإعدادات tsconfig.",
+    "en": "TypeScript is JavaScript with a static type system that catches errors during development and improves tooling. This course starts from basic types, moves through interfaces, generics, narrowing and utility types, and reaches type-level programming and tsconfig setup."
+  },
+  "chapters": [
+    {
+      "id": "ts-c01",
+      "level": "basics",
+      "title": {
+        "ar": "إيه هي TypeScript وليه نستخدمها",
+        "en": "What TypeScript is and why use it"
+      },
+      "intro": {
+        "ar": "TypeScript هي JavaScript + نظام types بيمسك الأخطاء قبل ما الكود يتشغل. فهم الفكرة دي هو أساس كل حاجة بعد كده.",
+        "en": "TypeScript is JavaScript plus a type system that catches mistakes before your code runs. Understanding this idea is the base for everything else."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "TypeScript = JavaScript + types",
+            "en": "TypeScript = JavaScript + types"
+          },
+          "body": {
+            "ar": [
+              "الـ TypeScript superset من JavaScript: أي كود JS سليم هو كود TS سليم. الفرق إنك بتضيف \"annotations\" بتوصف شكل الداتا.",
+              "الـ compiler (`tsc`) بيفحص الكود وبعدين **بيمسح** الـ types ويطلع JavaScript عادي. يعني الـ types موجودة وقت التطوير بس، مش وقت التشغيل.",
+              "- بتمسك أخطاء زي typo في اسم property أو تمرير string مكان number",
+              "- بتدّيك autocomplete وrefactoring أقوى في الـ editor",
+              "- الـ types بتشتغل كـ documentation حية للكود"
+            ],
+            "en": [
+              "TypeScript is a superset of JavaScript: any valid JS is valid TS. The difference is that you add annotations that describe the shape of your data.",
+              "The compiler (`tsc`) checks your code, then **erases** the types and emits plain JavaScript. So types exist at development time only, not at runtime.",
+              "- Catches mistakes like a typo in a property name or passing a string where a number is expected",
+              "- Gives stronger autocomplete and refactoring in the editor",
+              "- Types act as living documentation"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Types are erased: this runs as plain JS.\nfunction total(price: number, qty: number): number {\n  return price * qty;\n}\nconsole.log(total(50, 3)); // 150\n// total(\"50\", 3);\n// ❌ Error: Argument of type 'string' is not assignable to parameter of type 'number'\n// At runtime JS would happily give 150 (string coerced) - TS stops it earlier.\nconsole.log(typeof total); // function",
+            "try": {
+              "ar": "غيّر الـ 50 لـ \"50\" وشوف الفرق: الـ runtime مش بيشتكي لأن الـ types اتمسحت.",
+              "en": "Change 50 to \"50\": the runtime does not complain because the types were erased."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"TypeScript بتفحص static وقت الـ compile، مش بتحمي من داتا غلط جاية من API وقت التشغيل\".",
+            "en": "Interview line: \"TS checks statically at compile time; it does not protect you from bad data arriving from an API at runtime.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Type Inference",
+            "en": "Type inference"
+          },
+          "body": {
+            "ar": [
+              "مش لازم تكتب type في كل مكان. الـ compiler بيستنتج النوع من القيمة اللي بتديها.",
+              "القاعدة العملية: اكتب types صريحة على **حدود** الكود (parameters، قيم الرجوع من الـ public functions)، وسيب الـ inference للمتغيرات المحلية."
+            ],
+            "en": [
+              "You do not need to annotate everything. The compiler infers the type from the value you assign.",
+              "Practical rule: write explicit types at the **boundaries** (parameters, return types of public functions) and let inference handle local variables."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const name = \"Ahmed\";          // inferred: \"Ahmed\" (literal, because const)\nlet age = 30;                  // inferred: number\nconst nums = [1, 2, 3];        // inferred: number[]\nconst double = (n: number) => n * 2; // return type inferred: number\nconsole.log(double(age), nums.map(double)); // 60 [ 2, 4, 6 ]\n// age = \"thirty\";\n// ❌ Error: Type 'string' is not assignable to type 'number'\nconsole.log(typeof name); // string",
+            "try": {
+              "ar": "مرّر الماوس على المتغيرات في VS Code وشوف النوع المستنتج.",
+              "en": "Hover over variables in VS Code to see the inferred type."
+            }
+          },
+          "tip": {
+            "ar": "`const` بيدّي literal type، و`let` بيوسّعه لـ `string`/`number`.",
+            "en": "`const` gives a literal type, `let` widens it to `string`/`number`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الأنواع الأساسية",
+            "en": "Primitive types"
+          },
+          "body": {
+            "ar": [
+              "الأنواع الأساسية: `string`, `number`, `boolean`, `bigint`, `symbol`, `null`, `undefined`. اكتبهم بحرف صغير؛ `String` (بحرف كبير) هو الـ wrapper object ومش اللي عايزه.",
+              "مع `strictNullChecks` (جزء من strict) الـ `null` و`undefined` مش بيتقبلوا في أي type إلا لو كتبتهم صراحة."
+            ],
+            "en": [
+              "The primitive types are `string`, `number`, `boolean`, `bigint`, `symbol`, `null`, `undefined`. Use lowercase; `String` (capital) is the wrapper object and not what you want.",
+              "With `strictNullChecks` (part of strict), `null` and `undefined` are not accepted by other types unless you say so explicitly."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "let title: string = \"Report\";\nlet pages: number = 12;\nlet done: boolean = false;\nlet maybe: string | null = null;\nconsole.log(title, pages, done, maybe); // Report 12 false null\nmaybe = \"now a string\";\nconsole.log(maybe.toUpperCase()); // NOW A STRING\n// let bad: string = null;\n// ❌ Error: Type 'null' is not assignable to type 'string' (strictNullChecks)"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "TypeScript = JavaScript + static types، والـ types بتتمسح وقت الـ compile.",
+          "الـ inference بيقلل الكتابة؛ اكتب types على الـ boundaries.",
+          "استخدم الأنواع الصغيرة `string`/`number` مش `String`/`Number`.",
+          "الـ types مش بتحمي من داتا غلط وقت التشغيل."
+        ],
+        "en": [
+          "TypeScript is JavaScript with static types, erased at compile time.",
+          "Inference reduces typing; annotate at the boundaries.",
+          "Use lowercase `string`/`number`, not `String`/`Number`.",
+          "Types do not protect against bad data at runtime."
+        ]
+      },
+      "related": [
+        "ts-l09"
+      ]
+    },
+    {
+      "id": "ts-c02",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Objects والـ Arrays والـ Functions",
+        "en": "Objects, arrays and functions"
+      },
+      "intro": {
+        "ar": "أغلب الكود الحقيقي بيتعامل مع objects وarrays وfunctions. هنا بنتعلم نوصفهم بدقة.",
+        "en": "Most real code deals with objects, arrays and functions. Here we learn to describe them precisely."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Object types وـ optional/readonly",
+            "en": "Object types, optional and readonly"
+          },
+          "body": {
+            "ar": [
+              "بتوصف شكل الـ object بـ `{ key: Type }`. الـ `?` معناها الـ property اختياري، و`readonly` معناها متتغيّرش بعد الإنشاء.",
+              "الـ TS بيعمل **structural typing**: لو الـ object شكله مطابق يبقى مقبول، حتى لو معملتوش من class معين (\"duck typing\")."
+            ],
+            "en": [
+              "You describe an object with `{ key: Type }`. `?` marks an optional property and `readonly` forbids reassignment after creation.",
+              "TS uses **structural typing**: if the shape matches, the object is accepted, even if it was not created from a specific class (\"duck typing\")."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type User = {\n  readonly id: number;\n  name: string;\n  email?: string; // optional\n};\nconst u: User = { id: 1, name: \"Sara\" };\nu.name = \"Sara A.\";\n// u.id = 2;\n// ❌ Error: Cannot assign to 'id' because it is a read-only property\nconsole.log(u); // { id: 1, name: 'Sara A.' }\nconsole.log(u.email ?? \"no email\"); // no email",
+            "try": {
+              "ar": "جرّب تضيف property مش موجودة في الـ type وشوف الـ excess property check.",
+              "en": "Try adding a property not in the type and see the excess property check."
+            }
+          },
+          "tip": {
+            "ar": "`readonly` فحص compile-time بس؛ مفيش حماية وقت التشغيل.",
+            "en": "`readonly` is compile-time only; there is no runtime protection."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Arrays وTuples",
+            "en": "Arrays and tuples"
+          },
+          "body": {
+            "ar": [
+              "الـ array بيتكتب `number[]` أو `Array<number>` (الاتنين نفس الشيء). الـ tuple هو array بطول ثابت وكل خانة ليها type مختلف.",
+              "الـ tuple مفيد لما ترجّع قيمتين مرتبطتين، زي ما `useState` بترجّع `[value, setter]`."
+            ],
+            "en": [
+              "An array is written `number[]` or `Array<number>` (same thing). A tuple is a fixed-length array where each position has its own type.",
+              "Tuples are handy when returning two related values, like `useState` returning `[value, setter]`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const scores: number[] = [90, 75, 60];\nconst pair: [string, number] = [\"Ali\", 28]; // tuple\nconst [who, years] = pair;\nconsole.log(who, years); // Ali 28\nconsole.log(scores.map((s) => s + 5)); // [ 95, 80, 65 ]\n\nfunction minMax(list: number[]): [min: number, max: number] {\n  return [Math.min(...list), Math.max(...list)];\n}\nconsole.log(minMax(scores)); // [ 60, 90 ]\n// const bad: [string, number] = [\"Ali\"];\n// ❌ Error: Source has 1 element(s) but target requires 2"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Functions",
+            "en": "Functions"
+          },
+          "body": {
+            "ar": [
+              "اكتب type لكل parameter وللقيمة الراجعة. الـ parameter الاختياري بـ `?`، وفيه default values وrest parameters.",
+              "لو الدالة مبترجّعش حاجة نوعها `void`. وممكن تكتب type لـ callback كـ `(x: number) => string`."
+            ],
+            "en": [
+              "Type each parameter and the return value. Optional parameters use `?`; default values and rest parameters work too.",
+              "A function that returns nothing has return type `void`. A callback type is written `(x: number) => string`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function greet(name: string, greeting = \"Hello\", ...extras: string[]): string {\n  return `${greeting}, ${name}${extras.length ? \" \" + extras.join(\" \") : \"\"}`;\n}\nconsole.log(greet(\"Omar\")); // Hello, Omar\nconsole.log(greet(\"Omar\", \"Hi\", \"!\", \"!\")); // Hi, Omar ! !\n\nfunction apply(nums: number[], fn: (n: number) => number): number[] {\n  return nums.map(fn);\n}\nconsole.log(apply([1, 2, 3], (n) => n * n)); // [ 1, 4, 9 ]\n// greet(42);\n// ❌ Error: Argument of type 'number' is not assignable to parameter of type 'string'"
+          },
+          "tip": {
+            "ar": "الـ callback parameter بياخد type من السياق (contextual typing) فمش لازم تكتب `(n: number)`.",
+            "en": "Callback parameters get their type from context (contextual typing), so you often do not need `(n: number)`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ object type بيوصف الشكل؛ `?` اختياري و`readonly` للقراءة بس.",
+          "TS بيستخدم structural typing.",
+          "الـ tuple = array بطول ثابت وtypes لكل خانة.",
+          "اكتب types لـ parameters والـ return؛ `void` لما مفيش قيمة راجعة."
+        ],
+        "en": [
+          "Object types describe shape; `?` is optional and `readonly` is read-only.",
+          "TS uses structural typing.",
+          "A tuple is a fixed-length array with a type per position.",
+          "Type parameters and returns; `void` means no return value."
+        ]
+      },
+      "related": []
+    },
+    {
+      "id": "ts-c03",
+      "level": "basics",
+      "title": {
+        "ar": "Union وIntersection وLiteral types",
+        "en": "Union, intersection and literal types"
+      },
+      "intro": {
+        "ar": "دي أهم أدوات التعبير في TS: بدل ما تقول \"string\"، تقول \"واحدة من القيم دي بس\".",
+        "en": "These are TS's most expressive tools: instead of \"a string\", you say \"one of exactly these values\"."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Literal types",
+            "en": "Literal types"
+          },
+          "body": {
+            "ar": [
+              "الـ literal type بيحصر القيمة في قيمة محددة: `\"admin\"` أو `42` أو `true`. لوحده مش مفيد، لكن مع الـ union بيبقى قوي جدًا."
+            ],
+            "en": [
+              "A literal type restricts a value to one specific value: `\"admin\"`, `42` or `true`. Alone it is not very useful, but combined with unions it is powerful."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Direction = \"up\" | \"down\" | \"left\" | \"right\";\nfunction move(d: Direction): string {\n  return \"moving \" + d;\n}\nconsole.log(move(\"up\")); // moving up\n// move(\"upp\");\n// ❌ Error: Argument of type '\"upp\"' is not assignable to parameter of type 'Direction'"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Union types (|)",
+            "en": "Union types (|)"
+          },
+          "body": {
+            "ar": [
+              "الـ union معناه \"أو\": القيمة ممكن تكون نوع من اتنين أو أكتر. وبما إنك مش عارف أنهي واحد، مسموحلك بس تستخدم اللي مشترك بينهم لحد ما تعمل narrowing."
+            ],
+            "en": [
+              "A union means \"or\": the value can be one of several types. Since you do not know which one, you may only use what is common to all until you narrow."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Id = string | number;\nfunction show(id: Id): string {\n  // id.toFixed(2);\n  // ❌ Error: Property 'toFixed' does not exist on type 'string'\n  return String(id).padStart(5, \"0\");\n}\nconsole.log(show(42));   // 00042\nconsole.log(show(\"A7\")); // 000A7"
+          },
+          "tip": {
+            "ar": "ممكن تستخدم union لحالات زي `T | null` و`T | undefined` للقيم اللي ممكن تكون ناقصة.",
+            "en": "Use unions like `T | null` and `T | undefined` for values that may be missing."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Intersection types (&)",
+            "en": "Intersection types (&)"
+          },
+          "body": {
+            "ar": [
+              "الـ intersection معناه \"و\": القيمة لازم تحقق كل الأنواع مع بعض. بنستخدمه بشكل أساسي في دمج object types.",
+              "خلي بالك: intersection لأنواع متعارضة (زي `string & number`) بيطلع `never`."
+            ],
+            "en": [
+              "An intersection means \"and\": the value must satisfy all types at once. It is mostly used to merge object types.",
+              "Careful: intersecting incompatible types (like `string & number`) gives `never`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Timestamps = { createdAt: Date };\ntype Named = { name: string };\ntype Post = Named & Timestamps & { body: string };\n\nconst p: Post = { name: \"Intro\", createdAt: new Date(0), body: \"Hello\" };\nconsole.log(p.name, p.createdAt.toISOString()); // Intro 1970-01-01T00:00:00.000Z\n// const bad: Post = { name: \"x\", body: \"y\" };\n// ❌ Error: Property 'createdAt' is missing in type"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ literal union بديل نضيف للـ enum.",
+          "الـ union = أو، والـ intersection = و.",
+          "مع الـ union مسموح بس الـ members المشتركة قبل الـ narrowing.",
+          "`string & number` = `never`."
+        ],
+        "en": [
+          "Literal unions are a clean alternative to enums.",
+          "Union = or, intersection = and.",
+          "With a union only shared members are allowed before narrowing.",
+          "`string & number` is `never`."
+        ]
+      },
+      "related": [
+        "ts-l05",
+        "ts-l07"
+      ]
+    },
+    {
+      "id": "ts-c04",
+      "level": "basics",
+      "title": {
+        "ar": "Interface مقابل Type alias",
+        "en": "Interface vs type alias"
+      },
+      "intro": {
+        "ar": "سؤال كلاسيكي في أي إنترفيو. الاتنين قريبين جدًا لكن فيه فروق حقيقية لازم تعرفها.",
+        "en": "A classic interview question. The two are very close but have real differences you must know."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الشكل والاستخدام",
+            "en": "Syntax and usage"
+          },
+          "body": {
+            "ar": [
+              "الاتنين بيوصفوا شكل object. الـ `interface` متخصص في الـ objects والـ classes، والـ `type` أعم: بيقدر يسمّي union وtuple وprimitive كمان.",
+              "- `interface` بيتوسّع بـ `extends`",
+              "- `type` بيتدمج بـ `&` (intersection)"
+            ],
+            "en": [
+              "Both describe object shapes. `interface` is specialised for objects and classes, while `type` is more general: it can name unions, tuples and primitives too.",
+              "- `interface` extends with `extends`",
+              "- `type` combines with `&` (intersection)"
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Animal { name: string }\ninterface Dog extends Animal { bark(): string }\n\ntype Pet = Animal & { owner: string };\ntype Status = \"idle\" | \"busy\"; // only a type alias can do this\n\nconst d: Dog = { name: \"Rex\", bark: () => \"woof\" };\nconst p: Pet = { name: \"Tom\", owner: \"Mona\" };\nconst s: Status = \"busy\";\nconsole.log(d.bark(), p.owner, s); // woof Mona busy"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Declaration merging",
+            "en": "Declaration merging"
+          },
+          "body": {
+            "ar": [
+              "الـ `interface` بالاسم نفسه لو اتعرّف مرتين بيتدمجوا تلقائيًا. الـ `type` بيدّي error لو كررت الاسم.",
+              "ده سبب إن المكتبات بتستخدم interface عشان تسمحلك توسّعها (augmentation)، زي ما بتضيف property لـ `Window` أو `Express.Request`."
+            ],
+            "en": [
+              "Two `interface` declarations with the same name merge automatically. A duplicate `type` is an error.",
+              "That is why libraries use interfaces: so you can augment them, e.g. adding a property to `Window` or `Express.Request`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Config { host: string }\ninterface Config { port: number } // merged with the one above\nconst cfg: Config = { host: \"localhost\", port: 3000 };\nconsole.log(cfg); // { host: 'localhost', port: 3000 }\n\ntype T = { a: number };\n// type T = { b: number };\n// ❌ Error: Duplicate identifier 'T'"
+          },
+          "tip": {
+            "ar": "القاعدة العملية: `interface` للـ object shapes اللي ممكن تتوسّع، و`type` للـ unions والـ compositions. والأهم تكون consistent في المشروع.",
+            "en": "Rule of thumb: `interface` for extendable object shapes, `type` for unions and compositions. Most important: be consistent in the project."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الاتنين بيوصفوا objects؛ `type` أعم (unions، tuples).",
+          "`interface` بيتدمج (declaration merging) و`type` لأ.",
+          "التوسيع: `extends` للـ interface و`&` للـ type.",
+          "اختار واحد وخلّيك consistent."
+        ],
+        "en": [
+          "Both describe objects; `type` is more general (unions, tuples).",
+          "`interface` supports declaration merging; `type` does not.",
+          "Extending: `extends` for interface, `&` for type.",
+          "Pick a convention and stay consistent."
+        ]
+      },
+      "related": [
+        "ts-l01"
+      ]
+    },
+    {
+      "id": "ts-c05",
+      "level": "basics",
+      "title": {
+        "ar": "any وunknown وnever وvoid والـ assertions",
+        "en": "any, unknown, never, void and assertions"
+      },
+      "intro": {
+        "ar": "الأنواع الخاصة دي بتظهر في كل إنترفيو. لازم تفرّق بينهم وتعرف إمتى تستخدم كل واحد.",
+        "en": "These special types appear in every interview. Know the differences and when to use each."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "any مقابل unknown",
+            "en": "any vs unknown"
+          },
+          "body": {
+            "ar": [
+              "`any` بيطفّي الـ type checking تمامًا: تقدر تعمل أي حاجة والـ compiler ساكت. ده بيرجّعك لـ JavaScript العادي وبيعدّي أي bug.",
+              "`unknown` هو البديل الآمن: ممكن تحط فيه أي قيمة، لكن **لازم تتأكد من نوعه** قبل ما تستخدمه."
+            ],
+            "en": [
+              "`any` turns type checking off completely: you can do anything and the compiler stays silent. It hides bugs.",
+              "`unknown` is the safe alternative: you can put any value in it, but you **must check its type** before using it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "let a: any = \"hello\";\n// a.foo.bar;\n// compiles with any, but throws at runtime: Cannot read properties of undefined\n\nlet u: unknown = \"hello\";\n// u.toUpperCase();\n// ❌ Error: 'u' is of type 'unknown'\nif (typeof u === \"string\") {\n  console.log(u.toUpperCase()); // HELLO\n}\nu = 42;\nconsole.log(typeof u === \"number\" ? u + 1 : 0); // 43"
+          },
+          "tip": {
+            "ar": "استخدم `unknown` للداتا الجاية من برّه (JSON, API) وبعدين validate.",
+            "en": "Use `unknown` for external data (JSON, APIs), then validate it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "never وvoid",
+            "en": "never and void"
+          },
+          "body": {
+            "ar": [
+              "`void` معناها الدالة بترجع من غير قيمة مفيدة. `never` معناها الدالة **مبترجعش أبدًا**: إما بترمي error أو loop لا نهائي.",
+              "`never` كمان بيمثّل \"حالة مستحيلة\"، وبنستخدمه في الـ exhaustive checks."
+            ],
+            "en": [
+              "`void` means the function returns without a useful value. `never` means the function **never returns**: it throws or loops forever.",
+              "`never` also represents an \"impossible state\", and we use it for exhaustive checks."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function log(msg: string): void {\n  console.log(\"LOG:\", msg);\n}\nfunction fail(msg: string): never {\n  throw new Error(msg);\n}\nlog(\"start\"); // LOG: start\ntry {\n  fail(\"boom\");\n} catch (e) {\n  console.log((e as Error).message); // boom\n}"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Type assertions (as)",
+            "en": "Type assertions (as)"
+          },
+          "body": {
+            "ar": [
+              "الـ `as` بيقول للـ compiler \"أنا أعرف النوع أكتر منك\". ده **مش casting**: مفيش أي تحويل وقت التشغيل، ولا فحص.",
+              "لو غلطت، الـ bug هيطلع وقت التشغيل. استخدمه بحذر، والأفضل narrowing أو validation.",
+              "فيه كمان `!` (non-null assertion) اللي بتقول \"ده مش null\" - نفس الخطورة."
+            ],
+            "en": [
+              "`as` tells the compiler \"I know the type better than you\". It is **not casting**: no conversion and no check happens at runtime.",
+              "If you are wrong, the bug shows up at runtime. Use carefully; prefer narrowing or validation.",
+              "There is also `!` (non-null assertion), which says \"this is not null\" - equally risky."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const raw: unknown = JSON.parse('{\"id\": 7}');\nconst obj = raw as { id: number };\nconsole.log(obj.id + 1); // 8\n\nconst wrong = \"text\" as unknown as number; // double assertion: forces it\nconsole.log(typeof wrong); // string  (still a string at runtime!)"
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"assertion مش بتغيّر القيمة، بتغيّر اللي الـ compiler فاكره بس\".",
+            "en": "Interview line: \"an assertion does not change the value, only what the compiler believes.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`any` بيقفل الفحص، و`unknown` آمن ومحتاج narrowing.",
+          "`void` = مفيش قيمة، `never` = مبترجعش أو مستحيل.",
+          "`as` مجرد وعد للـ compiler مش تحويل.",
+          "فضّل `unknown` على `any`."
+        ],
+        "en": [
+          "`any` disables checking; `unknown` is safe and requires narrowing.",
+          "`void` = no value, `never` = never returns or impossible.",
+          "`as` is a promise to the compiler, not a conversion.",
+          "Prefer `unknown` over `any`."
+        ]
+      },
+      "related": [
+        "ts-l02",
+        "ts-l08",
+        "ts-l11"
+      ]
+    },
+    {
+      "id": "ts-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "Type Narrowing",
+        "en": "Type narrowing"
+      },
+      "intro": {
+        "ar": "الـ narrowing هو اللي بيخلي الـ unions قابلة للاستخدام: بنضيّق النوع جوه الـ branches بناءً على فحص وقت التشغيل.",
+        "en": "Narrowing is what makes unions usable: we refine the type inside branches based on runtime checks."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "typeof وtruthiness وin",
+            "en": "typeof, truthiness and in"
+          },
+          "body": {
+            "ar": [
+              "الـ compiler بيفهم الفحوصات الشائعة ويضيّق النوع تلقائيًا جوه الـ `if`: `typeof`, `===`, الـ truthiness، و`in`.",
+              "فكّر فيها كـ \"control flow analysis\": TS بيتابع الكود سطر سطر ويعرف إيه اللي ممكن يكون صح في كل نقطة."
+            ],
+            "en": [
+              "The compiler understands common checks and narrows automatically inside `if`: `typeof`, `===`, truthiness and `in`.",
+              "Think of it as \"control flow analysis\": TS follows your code line by line and knows what can be true at each point."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function format(v: string | number | null): string {\n  if (v === null) return \"empty\";\n  if (typeof v === \"string\") return v.trim();      // string here\n  return v.toFixed(1);                              // number here\n}\nconsole.log(format(\"  hi \")); // hi\nconsole.log(format(3.14159)); // 3.1\nconsole.log(format(null)); // empty\n\ntype Cat = { meow(): void }; type Dog = { bark(): void };\nfunction speak(p: Cat | Dog) {\n  if (\"meow\" in p) p.meow(); else p.bark();\n}\nspeak({ bark: () => console.log(\"woof\") }); // woof"
+          }
+        },
+        {
+          "heading": {
+            "ar": "instanceof وـ type guards مخصصة",
+            "en": "instanceof and custom type guards"
+          },
+          "body": {
+            "ar": [
+              "`instanceof` بيضيّق للـ classes. ولو الفحص معقد، اكتب function بـ **type predicate**: `x is Type`.",
+              "الـ predicate هو وعد منك؛ لو الفحص غلط الـ compiler مش هيعرف."
+            ],
+            "en": [
+              "`instanceof` narrows to classes. For complex checks, write a function with a **type predicate**: `x is Type`.",
+              "The predicate is your promise; if the check is wrong, the compiler cannot know."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Product = { sku: string; price: number };\nfunction isProduct(x: unknown): x is Product {\n  return (\n    typeof x === \"object\" && x !== null &&\n    typeof (x as Product).sku === \"string\" &&\n    typeof (x as Product).price === \"number\"\n  );\n}\nconst data: unknown = JSON.parse('{\"sku\":\"A1\",\"price\":99}');\nif (isProduct(data)) {\n  console.log(data.sku, data.price * 2); // A1 198\n}\nconst err: unknown = new RangeError(\"bad\");\nif (err instanceof Error) console.log(err.name); // RangeError"
+          },
+          "tip": {
+            "ar": "الـ `catch (e)` نوعه `unknown` في strict؛ استخدم `instanceof Error` قبل `e.message`.",
+            "en": "`catch (e)` is `unknown` under strict; use `instanceof Error` before `e.message`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ narrowing بيحصل بـ typeof / === / in / instanceof / truthiness.",
+          "TS بيتابع الـ control flow.",
+          "`x is T` بتعمل custom type guard.",
+          "الـ catch variable هو `unknown`."
+        ],
+        "en": [
+          "Narrowing uses typeof / === / in / instanceof / truthiness.",
+          "TS follows control flow.",
+          "`x is T` creates a custom type guard.",
+          "The catch variable is `unknown`."
+        ]
+      },
+      "related": [
+        "ts-l04",
+        "ts-l02"
+      ]
+    },
+    {
+      "id": "ts-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "Discriminated Unions",
+        "en": "Discriminated unions"
+      },
+      "intro": {
+        "ar": "أقوى pattern في TS لتمثيل الـ state: كل حالة ليها tag، والـ compiler بيتأكد إنك غطّيت كل الحالات.",
+        "en": "The most powerful TS pattern for modelling state: each case has a tag, and the compiler verifies you handled every case."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الفكرة",
+            "en": "The idea"
+          },
+          "body": {
+            "ar": [
+              "بنعمل union من objects، وكل واحد فيه property مشتركة بقيمة literal مختلفة (الـ \"discriminant\" زي `kind` أو `status`). فحص الـ property دي بيضيّق باقي الـ object.",
+              "بيمنع الـ states المستحيلة: مثلاً `data` موجودة بس لما `status === \"success\"`."
+            ],
+            "en": [
+              "We build a union of objects, each with a shared property holding a different literal (the \"discriminant\", like `kind` or `status`). Checking it narrows the rest of the object.",
+              "It rules out impossible states: for example `data` exists only when `status === \"success\"`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Result =\n  | { status: \"loading\" }\n  | { status: \"success\"; data: string[] }\n  | { status: \"error\"; message: string };\n\nfunction render(r: Result): string {\n  switch (r.status) {\n    case \"loading\": return \"Loading...\";\n    case \"success\": return r.data.join(\", \");\n    case \"error\": return \"Error: \" + r.message;\n  }\n}\nconsole.log(render({ status: \"loading\" })); // Loading...\nconsole.log(render({ status: \"success\", data: [\"a\", \"b\"] })); // a, b\nconsole.log(render({ status: \"error\", message: \"404\" })); // Error: 404"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Exhaustiveness checking",
+            "en": "Exhaustiveness checking"
+          },
+          "body": {
+            "ar": [
+              "في الـ `default` بنحط متغير نوعه `never`. لو ضفت حالة جديدة للـ union ونسيت تتعامل معاها، هيطلع compile error بدل bug صامت."
+            ],
+            "en": [
+              "In the `default` branch we assign to a variable of type `never`. If you add a new union member and forget to handle it, you get a compile error instead of a silent bug."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Shape =\n  | { kind: \"circle\"; r: number }\n  | { kind: \"square\"; side: number };\n\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case \"circle\": return Math.round(Math.PI * s.r ** 2);\n    case \"square\": return s.side ** 2;\n    default: {\n      const _never: never = s; // errors if a case is missing\n      return _never;\n    }\n  }\n}\nconsole.log(area({ kind: \"circle\", r: 2 })); // 13\nconsole.log(area({ kind: \"square\", side: 3 })); // 9",
+            "try": {
+              "ar": "ضيف `{ kind: \"tri\"; base: number; h: number }` للـ Shape وشوف الـ error في `_never`.",
+              "en": "Add `{ kind: \"tri\"; base: number; h: number }` to Shape and see the error on `_never`."
+            }
+          },
+          "tip": {
+            "ar": "ده pattern ممتاز لـ reducers وـ API responses.",
+            "en": "Great pattern for reducers and API responses."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Discriminated union = union + property literal مشتركة.",
+          "فحص الـ tag بيضيّق باقي الـ object.",
+          "`never` في الـ default = exhaustive check.",
+          "بيمنع الـ impossible states."
+        ],
+        "en": [
+          "Discriminated union = union + a shared literal property.",
+          "Checking the tag narrows the rest of the object.",
+          "`never` in default = exhaustive check.",
+          "It prevents impossible states."
+        ]
+      },
+      "related": [
+        "ts-l10",
+        "ts-l04",
+        "ts-l08"
+      ]
+    },
+    {
+      "id": "ts-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "Generics",
+        "en": "Generics"
+      },
+      "intro": {
+        "ar": "الـ generics بتخليك تكتب كود reusable من غير ما تخسر الـ type safety. هي \"parameters للـ types\".",
+        "en": "Generics let you write reusable code without losing type safety. They are \"parameters for types\"."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه محتاجين generics",
+            "en": "Why we need generics"
+          },
+          "body": {
+            "ar": [
+              "من غير generics يا إما تكرر الدالة لكل type، يا إما تستخدم `any` وتخسر المعلومة. الـ generic `<T>` بيحافظ على العلاقة بين الـ input والـ output.",
+              "فكّر فيه زي parameter عادي: `T` بتتحدد وقت الاستدعاء (أو بتتستنتج)."
+            ],
+            "en": [
+              "Without generics you either duplicate the function per type or use `any` and lose information. A generic `<T>` preserves the relationship between input and output.",
+              "Think of it as a normal parameter: `T` is decided at call time (or inferred)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function first<T>(arr: T[]): T | undefined {\n  return arr[0];\n}\nconst n = first([10, 20]);        // T inferred as number\nconst s = first([\"a\", \"b\"]);      // T inferred as string\nconsole.log(n, s); // 10 a\nconsole.log(first<boolean>([])); // undefined\n// n.toUpperCase();\n// ❌ Error: Property 'toUpperCase' does not exist on type 'number | undefined'"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Constraints وـ defaults",
+            "en": "Constraints and defaults"
+          },
+          "body": {
+            "ar": [
+              "`T extends Something` بيحط شرط على اللي ممكن يتمرر، فتقدر تستخدم الـ members بتاعته جوه الدالة.",
+              "وتقدر تحط default: `<T = string>`."
+            ],
+            "en": [
+              "`T extends Something` restricts what can be passed, so you can use its members inside the function.",
+              "You can also set a default: `<T = string>`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function longest<T extends { length: number }>(a: T, b: T): T {\n  return a.length >= b.length ? a : b;\n}\nconsole.log(longest(\"abc\", \"de\")); // abc\nconsole.log(longest([1, 2], [1, 2, 3])); // [ 1, 2, 3 ]\n// longest(10, 20);\n// ❌ Error: Argument of type 'number' is not assignable to parameter of type '{ length: number; }'\n\nfunction getProp<T, K extends keyof T>(obj: T, key: K): T[K] {\n  return obj[key];\n}\nconsole.log(getProp({ id: 5, name: \"Z\" }, \"name\")); // Z"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Generic types وـ interfaces",
+            "en": "Generic types and interfaces"
+          },
+          "body": {
+            "ar": [
+              "الـ generics مش للدوال بس: ممكن تعمل type أو interface أو class generic. مثال شائع: شكل الـ API response."
+            ],
+            "en": [
+              "Generics are not only for functions: types, interfaces and classes can be generic too. A common example is an API response shape."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface ApiResponse<T> {\n  ok: boolean;\n  data: T;\n}\ntype User = { id: number; name: string };\n\nconst res: ApiResponse<User[]> = {\n  ok: true,\n  data: [{ id: 1, name: \"Nour\" }],\n};\nconsole.log(res.data[0].name); // Nour\n\nclass Stack<T> {\n  private items: T[] = [];\n  push(x: T) { this.items.push(x); }\n  pop(): T | undefined { return this.items.pop(); }\n}\nconst st = new Stack<number>();\nst.push(1); st.push(2);\nconsole.log(st.pop()); // 2"
+          },
+          "tip": {
+            "ar": "ما تستخدمش generic لو بيظهر مرة واحدة بس في الـ signature؛ ده مش بيعمل أي ربط.",
+            "en": "Do not use a generic that appears only once in the signature; it links nothing."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`<T>` = parameter للـ types.",
+          "`extends` بيحط constraint.",
+          "`K extends keyof T` للوصول الآمن للـ properties.",
+          "الـ generics تنفع للدوال والـ types والـ classes."
+        ],
+        "en": [
+          "`<T>` is a type parameter.",
+          "`extends` adds a constraint.",
+          "`K extends keyof T` gives safe property access.",
+          "Generics work for functions, types and classes."
+        ]
+      },
+      "related": [
+        "ts-l03"
+      ]
+    },
+    {
+      "id": "ts-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "Utility Types",
+        "en": "Utility types"
+      },
+      "intro": {
+        "ar": "TS جاية بمجموعة types جاهزة بتحوّل types موجودة. بتوفر عليك كتابة وتكرار.",
+        "en": "TS ships ready-made types that transform existing types. They save typing and duplication."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Partial وRequired وReadonly",
+            "en": "Partial, Required and Readonly"
+          },
+          "body": {
+            "ar": [
+              "`Partial<T>` بيخلي كل الـ properties optional (مفيد للـ update/patch). `Required<T>` بيعمل العكس، و`Readonly<T>` بيمنع التعديل."
+            ],
+            "en": [
+              "`Partial<T>` makes every property optional (useful for updates/patches). `Required<T>` does the opposite and `Readonly<T>` blocks mutation."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type User = { id: number; name: string; age: number };\n\nfunction update(u: User, patch: Partial<User>): User {\n  return { ...u, ...patch };\n}\nconst u: User = { id: 1, name: \"Hana\", age: 25 };\nconsole.log(update(u, { age: 26 })); // { id: 1, name: 'Hana', age: 26 }\n\nconst frozen: Readonly<User> = u;\n// frozen.name = \"x\";\n// ❌ Error: Cannot assign to 'name' because it is a read-only property\nconsole.log(frozen.name); // Hana"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Pick وOmit وRecord",
+            "en": "Pick, Omit and Record"
+          },
+          "body": {
+            "ar": [
+              "`Pick<T, K>` بيختار properties معينة، و`Omit<T, K>` بيشيلها. `Record<K, V>` بيعمل object مفاتيحه K وقيمه V."
+            ],
+            "en": [
+              "`Pick<T, K>` selects certain properties and `Omit<T, K>` removes them. `Record<K, V>` builds an object with keys K and values V."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type User = { id: number; name: string; password: string };\ntype PublicUser = Omit<User, \"password\">;\ntype Preview = Pick<User, \"id\" | \"name\">;\n\nconst pub: PublicUser = { id: 1, name: \"Karim\" };\nconst prev: Preview = pub;\nconsole.log(pub, prev.id); // { id: 1, name: 'Karim' } 1\n\ntype Role = \"admin\" | \"user\";\nconst perms: Record<Role, string[]> = {\n  admin: [\"read\", \"write\"],\n  user: [\"read\"],\n};\nconsole.log(perms.admin.length); // 2\n// If you forget a Role key, TS reports the missing property."
+          }
+        },
+        {
+          "heading": {
+            "ar": "ReturnType وAwaited وNonNullable",
+            "en": "ReturnType, Awaited and NonNullable"
+          },
+          "body": {
+            "ar": [
+              "`ReturnType<typeof fn>` بيجيب نوع اللي بترجعه الدالة، و`Parameters<typeof fn>` بيجيب الـ parameters كـ tuple. `Awaited<T>` بيفك الـ Promise، و`NonNullable<T>` بيشيل null وundefined."
+            ],
+            "en": [
+              "`ReturnType<typeof fn>` gets what a function returns and `Parameters<typeof fn>` gets its parameters as a tuple. `Awaited<T>` unwraps a Promise and `NonNullable<T>` removes null and undefined."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "async function loadUser() {\n  return { id: 1, name: \"Lina\" };\n}\ntype User = Awaited<ReturnType<typeof loadUser>>; // { id: number; name: string }\nconst u: User = await loadUser();\nconsole.log(u.name); // Lina\n\nfunction add(a: number, b: number) { return a + b; }\ntype AddArgs = Parameters<typeof add>; // [a: number, b: number]\nconst args: AddArgs = [2, 3];\nconsole.log(add(...args)); // 5\n\ntype Clean = NonNullable<string | null | undefined>; // string\nconst c: Clean = \"ok\";\nconsole.log(c); // ok"
+          },
+          "tip": {
+            "ar": "تقدر تحوّل أي object لـ type بـ `typeof obj` بدل ما تكتبه مرتين.",
+            "en": "Use `typeof obj` to derive a type from a value instead of writing it twice."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`Partial`/`Required`/`Readonly` بتغيّر الـ modifiers.",
+          "`Pick`/`Omit` بتختار أو بتشيل properties.",
+          "`Record<K,V>` لعمل dictionary بمفاتيح محددة.",
+          "`ReturnType`/`Parameters`/`Awaited` بتستخرج types من الدوال."
+        ],
+        "en": [
+          "`Partial`/`Required`/`Readonly` change modifiers.",
+          "`Pick`/`Omit` select or remove properties.",
+          "`Record<K,V>` builds a keyed dictionary.",
+          "`ReturnType`/`Parameters`/`Awaited` extract types from functions."
+        ]
+      },
+      "related": [
+        "ts-l06"
+      ]
+    },
+    {
+      "id": "ts-c10",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Enums والـ Classes وـ as const",
+        "en": "Enums, classes and as const"
+      },
+      "intro": {
+        "ar": "بعد ما فهمنا الـ types الأساسية، نشوف إزاي نمثّل ثوابت وكائنات: enum مقابل literals، والـ classes مع access modifiers.",
+        "en": "Now we look at constants and objects: enum vs literals, and classes with access modifiers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "enum مقابل union of literals",
+            "en": "enum vs union of literals"
+          },
+          "body": {
+            "ar": [
+              "الـ `enum` بيطلّع كود JavaScript حقيقي (object) وقت التشغيل، عكس الـ union of literals اللي بيتمسح تمامًا. الـ numeric enum كمان فيه reverse mapping وتصرفات غريبة.",
+              "الأغلب بيفضّل union of string literals لأنها أخف وأوضح وبتتطبع كويس في الـ debugging."
+            ],
+            "en": [
+              "An `enum` emits real JavaScript (an object) at runtime, unlike a union of literals which is fully erased. Numeric enums also have reverse mapping and odd behaviour.",
+              "Most teams prefer string literal unions: lighter, clearer and easy to debug."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "enum Color { Red, Green } // numeric enum\nconsole.log(Color.Green, Color[0]); // 1 Red  (reverse mapping)\n\ntype Level = \"low\" | \"high\";\nfunction warn(l: Level) { return l === \"high\" ? \"!!\" : \".\"; }\nconsole.log(warn(\"high\")); // !!"
+          }
+        },
+        {
+          "heading": {
+            "ar": "as const",
+            "en": "as const"
+          },
+          "body": {
+            "ar": [
+              "`as const` بيخلي الـ object أو الـ array readonly وكل قيمة literal. ده بيديك \"enum خفيف\": object ثابت وتطلع منه union بـ `keyof typeof` و`typeof X[keyof typeof X]`."
+            ],
+            "en": [
+              "`as const` makes an object or array readonly with literal values. It gives you a \"light enum\": a constant object from which you derive a union using `keyof typeof` and `typeof X[keyof typeof X]`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const Status = {\n  Active: \"active\",\n  Banned: \"banned\",\n} as const;\ntype Status = (typeof Status)[keyof typeof Status]; // \"active\" | \"banned\"\n\nfunction label(s: Status) { return s.toUpperCase(); }\nconsole.log(label(Status.Active)); // ACTIVE\nconsole.log(Object.values(Status)); // [ 'active', 'banned' ]\n// Status.Active = \"x\";\n// ❌ Error: Cannot assign to 'Active' because it is a read-only property"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Classes وـ access modifiers",
+            "en": "Classes and access modifiers"
+          },
+          "body": {
+            "ar": [
+              "TS بتضيف `public` / `private` / `protected` / `readonly` للـ classes. فيه parameter properties: كتابة `private x: number` في الـ constructor بتعمل الحقل وتعيّنه.",
+              "خلي بالك إن `private` في TS فحص compile-time بس؛ لو عايز privacy حقيقي استخدم `#field` بتاع JS."
+            ],
+            "en": [
+              "TS adds `public` / `private` / `protected` / `readonly` to classes. Parameter properties: writing `private x: number` in the constructor declares and assigns the field.",
+              "Note that TS `private` is compile-time only; for true privacy use JS `#field`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Account {\n  #pin = 1234;                       // truly private (JS)\n  private balance: number;\n  readonly owner: string;\n  constructor(owner: string, balance = 0) {\n    this.owner = owner;\n    this.balance = balance;\n  }\n  deposit(n: number) { this.balance += n; return this; }\n  get total() { return this.balance; }\n  check(pin: number) { return pin === this.#pin; }\n}\nconst a = new Account(\"Yara\");\na.deposit(100).deposit(50);\nconsole.log(a.owner, a.total, a.check(1234)); // Yara 150 true\n// a.balance;\n// ❌ Error: Property 'balance' is private and only accessible within class 'Account'"
+          },
+          "tip": {
+            "ar": "تجنّب `const enum` والـ enums لو بتستخدم Babel/isolatedModules؛ الـ union أضمن. وكمان الـ parameter properties مش متدعمة في بيئات type-stripping.",
+            "en": "Avoid `const enum` and enums with Babel/isolatedModules; unions are safer. Parameter properties are also unsupported in pure type-stripping setups."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ enum بيطلّع كود runtime؛ الـ union لأ.",
+          "`as const` + `typeof` بيدّيك بديل خفيف للـ enum.",
+          "`private` في TS compile-time، و`#x` private حقيقي.",
+          "Parameter properties بتختصر الـ constructor."
+        ],
+        "en": [
+          "Enums emit runtime code; unions do not.",
+          "`as const` + `typeof` is a light enum alternative.",
+          "TS `private` is compile-time; `#x` is truly private.",
+          "Parameter properties shorten constructors."
+        ]
+      },
+      "related": [
+        "ts-l07",
+        "ts-l05"
+      ]
+    },
+    {
+      "id": "ts-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "keyof وtypeof وـ Mapped وـ Conditional types",
+        "en": "keyof, typeof, mapped and conditional types"
+      },
+      "intro": {
+        "ar": "دي أدوات الـ \"type-level programming\": بتخليك تبني types من types تانية، وهي اللي بتشتغل تحت الـ utility types.",
+        "en": "These are the tools of type-level programming: build types from other types. They power the utility types underneath."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "keyof وtypeof وـ indexed access",
+            "en": "keyof, typeof and indexed access"
+          },
+          "body": {
+            "ar": [
+              "`keyof T` بيدّي union من أسماء الـ keys. `typeof value` بيجيب نوع قيمة موجودة (في مكان الـ type). و`T[\"key\"]` (indexed access) بيجيب نوع property."
+            ],
+            "en": [
+              "`keyof T` gives a union of key names. `typeof value` gets the type of an existing value (in type position). `T[\"key\"]` (indexed access) gets a property type."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "const settings = { theme: \"dark\", fontSize: 14, beta: false };\ntype Settings = typeof settings;       // { theme: string; fontSize: number; beta: boolean }\ntype Key = keyof Settings;             // \"theme\" | \"fontSize\" | \"beta\"\ntype FontType = Settings[\"fontSize\"];  // number\n\nfunction read<K extends Key>(k: K): Settings[K] {\n  return settings[k];\n}\nconst size: FontType = read(\"fontSize\");\nconsole.log(read(\"theme\"), size); // dark 14\nconst keys = Object.keys(settings) as Key[];\nconsole.log(keys); // [ 'theme', 'fontSize', 'beta' ]"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Mapped types",
+            "en": "Mapped types"
+          },
+          "body": {
+            "ar": [
+              "الـ mapped type بيلف على keys بتاعة type وبيبني type جديد: `{ [K in keyof T]: ... }`. ممكن تضيف أو تشيل modifiers بـ `+`/`-` على `readonly` و`?`، وتعمل rename للـ keys بـ `as`.",
+              "كده بتتعمل `Partial` و`Readonly` بإيدك."
+            ],
+            "en": [
+              "A mapped type loops over the keys of a type and builds a new one: `{ [K in keyof T]: ... }`. You can add or remove modifiers with `+`/`-` on `readonly` and `?`, and rename keys with `as`.",
+              "This is how `Partial` and `Readonly` are built."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type MyPartial<T> = { [K in keyof T]?: T[K] };\ntype Nullable<T> = { [K in keyof T]: T[K] | null };\ntype Getters<T> = {\n  [K in keyof T as `get${Capitalize<string & K>}`]: () => T[K];\n};\n\ntype P = { name: string; age: number };\nconst a: MyPartial<P> = { name: \"x\" };\nconst b: Nullable<P> = { name: null, age: 3 };\nconst g: Getters<P> = { getName: () => \"Sam\", getAge: () => 30 };\nconsole.log(a, b, g.getName(), g.getAge());\n// { name: 'x' } { name: null, age: 3 } Sam 30"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Conditional types وـ infer",
+            "en": "Conditional types and infer"
+          },
+          "body": {
+            "ar": [
+              "الـ conditional type بيتكتب `A extends B ? X : Y` زي ternary على مستوى الـ types. و`infer` بيسمحلك \"تلتقط\" جزء من النوع جوه الشرط.",
+              "لما تدّيه union بيتوزّع على كل عضو (distributive)."
+            ],
+            "en": [
+              "A conditional type is written `A extends B ? X : Y`, like a ternary at the type level. `infer` lets you \"capture\" a piece of the type inside the condition.",
+              "Given a union, it distributes over each member (distributive)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type ElementOf<T> = T extends (infer U)[] ? U : T;\ntype A = ElementOf<string[]>; // string\ntype B = ElementOf<number>;   // number\n\ntype MyReturn<F> = F extends (...a: any[]) => infer R ? R : never;\nconst fn = () => ({ ok: true });\ntype R = MyReturn<typeof fn>; // { ok: boolean }\n\nconst r: R = fn();\nconst x: A = \"hi\";\nconst y: B = 5;\nconsole.log(r.ok, x, y); // true hi 5"
+          },
+          "tip": {
+            "ar": "ما تعقّدش الـ types بلا داعي؛ لو محتاج توصل لـ conditional معقد، غالبًا فيه تصميم أبسط.",
+            "en": "Do not over-engineer types; if a conditional gets complex, a simpler design probably exists."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`keyof` / `typeof` / `T[K]` بتستخرج types من types.",
+          "Mapped types بتبني type جديد من keys.",
+          "Conditional types = ternary للـ types.",
+          "`infer` بيلتقط جزء من النوع."
+        ],
+        "en": [
+          "`keyof` / `typeof` / `T[K]` derive types from types.",
+          "Mapped types build new types over keys.",
+          "Conditional types are ternaries for types.",
+          "`infer` captures part of a type."
+        ]
+      },
+      "related": [
+        "ts-l06",
+        "ts-l03"
+      ]
+    },
+    {
+      "id": "ts-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ tsconfig وـ strict وـ satisfies وـ Template literal types",
+        "en": "tsconfig, strict, satisfies and template literal types"
+      },
+      "intro": {
+        "ar": "الـ setup الصح للمشروع مهم زي الـ types نفسها. وفيه features حديثة بتخلي الكود أدق.",
+        "en": "Correct project setup matters as much as the types. A few modern features make code more precise."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "strict وـ tsconfig",
+            "en": "strict and tsconfig"
+          },
+          "body": {
+            "ar": [
+              "الـ `\"strict\": true` بيشغّل مجموعة فحوصات: `strictNullChecks` (أهمها)، `noImplicitAny`, `strictFunctionTypes`, `strictPropertyInitialization` وغيرهم. اشتغل بيه دايمًا في أي مشروع جديد.",
+              "خيارات تانية مهمة: `target`, `module`, `moduleResolution`, `noUncheckedIndexedAccess` (بيخلي `arr[0]` نوعه `T | undefined`)، و`isolatedModules` لما تستخدم Babel/Vite."
+            ],
+            "en": [
+              "`\"strict\": true` enables a group of checks: `strictNullChecks` (the most important), `noImplicitAny`, `strictFunctionTypes`, `strictPropertyInitialization` and more. Always use it in new projects.",
+              "Other key options: `target`, `module`, `moduleResolution`, `noUncheckedIndexedAccess` (makes `arr[0]` type `T | undefined`) and `isolatedModules` when using Babel/Vite."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": false,
+            "code": "{\n  \"compilerOptions\": {\n    \"target\": \"ES2022\",\n    \"module\": \"ESNext\",\n    \"moduleResolution\": \"Bundler\",\n    \"strict\": true,\n    \"noUncheckedIndexedAccess\": true,\n    \"isolatedModules\": true,\n    \"skipLibCheck\": true,\n    \"noEmit\": true\n  },\n  \"include\": [\"src\"]\n}"
+          },
+          "tip": {
+            "ar": "ترحيل مشروع JS: ابدأ بـ `allowJs` وفعّل strict على مراحل (ملف ملف).",
+            "en": "Migrating a JS project: start with `allowJs` and enable strict gradually, file by file."
+          }
+        },
+        {
+          "heading": {
+            "ar": "satisfies",
+            "en": "satisfies"
+          },
+          "body": {
+            "ar": [
+              "`satisfies` بيتأكد إن القيمة مطابقة لـ type من غير ما يوسّع النوع المستنتج. عكس `: Type` اللي بيخسّرك الـ literal types، وعكس `as` اللي مش بيفحص."
+            ],
+            "en": [
+              "`satisfies` checks that a value matches a type without widening the inferred type. Unlike `: Type` it keeps literal types, and unlike `as` it does check."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Route = { path: string; auth?: boolean };\nconst routes = {\n  home: { path: \"/\" },\n  admin: { path: \"/admin\", auth: true },\n} satisfies Record<string, Route>;\n\n// keys and literal values are preserved:\nconsole.log(routes.admin.path, routes.admin.auth); // /admin true\nconsole.log(Object.keys(routes)); // [ 'home', 'admin' ]\n// const bad = { home: { path: 1 } } satisfies Record<string, Route>;\n// ❌ Error: Type 'number' is not assignable to type 'string'"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Template literal types",
+            "en": "Template literal types"
+          },
+          "body": {
+            "ar": [
+              "بتبني string types من أجزاء: `` `${A}-${B}` ``. لما تدمجها مع union بتطلّع كل التركيبات. مفيدة في أسماء events وـ routes وـ CSS classes."
+            ],
+            "en": [
+              "They build string types from parts: `` `${A}-${B}` ``. Combined with unions they produce every combination. Useful for event names, routes and CSS classes."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Size = \"sm\" | \"lg\";\ntype Tone = \"primary\" | \"danger\";\ntype ButtonClass = `btn-${Tone}-${Size}`; // 4 combinations\n\nconst c: ButtonClass = \"btn-danger-sm\";\nconsole.log(c); // btn-danger-sm\n// const bad: ButtonClass = \"btn-danger-md\";\n// ❌ Error: Type '\"btn-danger-md\"' is not assignable to type 'ButtonClass'\n\ntype EventName<T extends string> = `on${Capitalize<T>}`;\nconst e: EventName<\"click\"> = \"onClick\";\nconsole.log(e); // onClick"
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"الـ types بتتمسح، فلازم validation وقت التشغيل (زي Zod) للداتا الخارجية\".",
+            "en": "Interview line: \"types are erased, so external data needs runtime validation (e.g. Zod).\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "فعّل `strict: true` دايمًا.",
+          "`noUncheckedIndexedAccess` بيخلي الـ index access أكتر أمانًا.",
+          "`satisfies` بيفحص من غير ما يوسّع النوع.",
+          "Template literal types بتبني string types مركبة."
+        ],
+        "en": [
+          "Always enable `strict: true`.",
+          "`noUncheckedIndexedAccess` makes index access safer.",
+          "`satisfies` checks without widening.",
+          "Template literal types build composed string types."
+        ]
+      },
+      "related": [
+        "ts-l09",
+        "ts-l11"
+      ]
+    }
+  ]
+}

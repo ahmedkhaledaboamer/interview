@@ -1,0 +1,1546 @@
+{
+  "trackId": "php",
+  "intro": {
+    "ar": "PHP لغة server-side اتعملت للويب وبتشغّل Laravel وWordPress وملايين المواقع. الكورس ده بيمشي معاك من أساسيات اللغة (types, arrays, functions) لحد الـ OOP والأمان والـ PDO وميزات PHP 8.3 والأداء.",
+    "en": "PHP is a server-side language built for the web that powers Laravel, WordPress and millions of sites. This course goes from language fundamentals (types, arrays, functions) through OOP, security, PDO, PHP 8.3 features and performance."
+  },
+  "chapters": [
+    {
+      "id": "php-c01",
+      "level": "basics",
+      "title": {
+        "ar": "إيه هي PHP والكود بيتنفذ إزاي؟",
+        "en": "What PHP is and how code runs"
+      },
+      "intro": {
+        "ar": "PHP لغة server-side اتعملت للويب، وفهم دورة حياة الـ request هو أساس كل حاجة بعد كده.",
+        "en": "PHP is a server-side language built for the web. Understanding the request lifecycle is the base for everything else."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "PHP بتشتغل إزاي على السيرفر",
+            "en": "How PHP runs on the server"
+          },
+          "body": {
+            "ar": [
+              "PHP لغة interpreted بتتنفذ على السيرفر. المتصفح بيبعت request، السيرفر (Nginx أو Apache) بيدي الملف للـ PHP، والـ PHP بتنفذه وترجع HTML أو JSON كـ response. المتصفح عمره ما بيشوف كود الـ PHP.",
+              "الأهم: كل request بيبدأ من الصفر. مفيش متغيرات بتفضل عايشة بين request والتاني (مبدأ share-nothing)، عشان كده بنستخدم database أو session أو cache للحاجات اللي لازم تتحفظ.",
+              "- الملف لازم يبدأ بـ `<?php`، وأي حاجة برا التاجز دي بتتطبع زي ما هي كـ HTML.",
+              "- كل statement بينتهي بـ `;`، والمتغيرات بتبدأ بـ `$` ومش محتاجة تعريف نوع."
+            ],
+            "en": [
+              "PHP is an interpreted language that runs on the server. The browser sends a request, the web server (Nginx or Apache) hands the file to PHP, PHP runs it and returns HTML or JSON as the response. The browser never sees your PHP code.",
+              "Key point: every request starts from zero. No variables survive between requests (share-nothing), so anything that must persist goes into a database, session or cache.",
+              "- A file must start with `<?php`; anything outside the tags is printed as-is (HTML).",
+              "- Every statement ends with `;`, and variables start with `$` with no type declaration needed."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Variables, string interpolation and concatenation\n$name  = \"Ahmed\";\n$items = 3;\n$price = 49.5;\n\necho \"Hello $name\\n\";                          // Hello Ahmed\necho \"Total: \" . ($items * $price) . \"\\n\";      // Total: 148.5\n\n// static keeps its value only inside the SAME request\nfunction hit(): int { static $n = 0; return ++$n; }\necho hit(), hit(), hit(), \"\\n\";                 // 123",
+            "try": {
+              "ar": "غيّر قيمة $items وشوف الـ Total. لاحظ إن الـ static بيعدّ جوه الـ request بس.",
+              "en": "Change $items and watch the total. Note the static counter only counts inside this one request."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview قول: PHP بتبدأ من الصفر في كل request، وده سبب وجود الـ sessions.",
+            "en": "In an interview say: PHP starts fresh on every request, which is exactly why sessions exist."
+          }
+        },
+        {
+          "heading": {
+            "ar": "echo و print و print_r و var_dump",
+            "en": "echo, print, print_r and var_dump"
+          },
+          "body": {
+            "ar": [
+              "`echo` و `print` دول language constructs مش functions. `echo` ممكن ياخد أكتر من قيمة وملوش return، و`print` بياخد قيمة واحدة وبيرجّع `1`. عمليًا بنستخدم `echo` دايمًا.",
+              "`print_r` بتطبع array أو object بشكل مقروء للإنسان، و`var_dump` بتطبع النوع والقيمة (`string(3) \"abc\"`) فهي الأفضل في الـ debugging.",
+              "- `print_r($x, true)` بترجّع النص بدل ما تطبعه.",
+              "- `var_export` بتطبع قيمة كـ PHP code صالح."
+            ],
+            "en": [
+              "`echo` and `print` are language constructs, not functions. `echo` accepts several values and returns nothing, `print` takes one value and returns `1`. In practice we always use `echo`.",
+              "`print_r` prints an array or object in a human-readable form, while `var_dump` prints type and value (`string(3) \"abc\"`), which makes it the best debugging tool.",
+              "- `print_r($x, true)` returns the text instead of printing it.",
+              "- `var_export` prints a value as valid PHP code."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$user = [\"name\" => \"Sara\", \"age\" => 30, \"admin\" => false];\n\necho \"Name: {$user['name']}\\n\";                  // Name: Sara\necho \"A\", \"B\", \"C\", \"\\n\";                        // ABC\n\n$r = print \"printed\\n\";                          // printed\necho $r, \"\\n\";                                   // 1\n\necho print_r([1, 2], true);                      // Array ( [0] => 1 [1] => 2 ) on several lines\nvar_dump($user[\"admin\"]);                        // bool(false)\nvar_dump(\"30\" == 30, \"30\" === 30);               // bool(true) then bool(false)",
+            "try": {
+              "ar": "جرّب var_dump على قيم مختلفة (null, 1.0, \"1\") وقارن مع echo.",
+              "en": "Try var_dump on different values (null, 1.0, \"1\") and compare with echo."
+            }
+          },
+          "tip": {
+            "ar": "echo false بتطبع نص فاضي، لكن var_dump(false) بتوريك bool(false). عشان كده var_dump في الـ debugging.",
+            "en": "echo false prints an empty string, but var_dump(false) shows bool(false). Use var_dump when debugging."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "PHP بتتنفذ على السيرفر وكل request مستقل.",
+          "كل ملف يبدأ بـ `<?php` والمتغيرات بـ `$`.",
+          "`echo` للطباعة العادية، و`var_dump` للـ debugging.",
+          "أي state لازم يعدي بين الـ requests يتخزن برا الـ process."
+        ],
+        "en": [
+          "PHP runs on the server and every request is independent.",
+          "Files start with `<?php` and variables with `$`.",
+          "`echo` for normal output, `var_dump` for debugging.",
+          "State that must outlive a request is stored outside the process."
+        ]
+      },
+      "related": [
+        "php-l01",
+        "php-l04"
+      ]
+    },
+    {
+      "id": "php-c02",
+      "level": "basics",
+      "title": {
+        "ar": "أنواع البيانات والمقارنة",
+        "en": "Data types and comparison"
+      },
+      "intro": {
+        "ar": "PHP بتحوّل الأنواع تلقائيًا، وده مصدر أغلب الـ bugs اللي بتتسأل عنها في الـ interview.",
+        "en": "PHP converts types automatically, which is the source of most of the bugs interviewers ask about."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الأنواع و Type Juggling",
+            "en": "Types and type juggling"
+          },
+          "body": {
+            "ar": [
+              "الأنواع الأساسية: `int`, `float`, `string`, `bool`, `array`, `object`, `null`. الـ PHP دايناميك: النوع بيتحدد من القيمة، وبتحوّل تلقائيًا حسب العملية (ده الـ type juggling).",
+              "مثلًا `\"5\" + \"3\"` بيدي `8` لأن `+` للأرقام، و`\"5\" . \"3\"` بيدي `\"53\"` لأن `.` للنصوص. لو عايز تمنع التحويل الصامت استخدم `declare(strict_types=1);` في أول الملف مع type declarations."
+            ],
+            "en": [
+              "The main types are `int`, `float`, `string`, `bool`, `array`, `object` and `null`. PHP is dynamic: the type comes from the value, and values are converted automatically depending on the operation (type juggling).",
+              "For example `\"5\" + \"3\"` gives `8` because `+` is numeric, while `\"5\" . \"3\"` gives `\"53\"` because `.` is for strings. To stop silent conversion use `declare(strict_types=1);` at the top of the file together with type declarations."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\ndeclare(strict_types=1);\n\nvar_dump(\"5\" + \"3\");        // int(8)\nvar_dump(\"5\" . \"3\");        // string(2) \"53\"\nvar_dump((int) \"12abc\");    // int(12)\nvar_dump((bool) \"0\");       // bool(false)\n\nfunction add(int $a, int $b): int { return $a + $b; }\n\ntry {\n    echo add(\"5\", 3);       // blocked by strict_types\n} catch (TypeError $e) {\n    echo \"TypeError caught\\n\";   // TypeError caught\n}",
+            "try": {
+              "ar": "شيل سطر declare وشوف النتيجة: add(\"5\", 3) هترجّع 8 بدل الـ error.",
+              "en": "Remove the declare line: add(\"5\", 3) will return 8 instead of throwing."
+            }
+          },
+          "tip": {
+            "ar": "strict_types بتأثر على الـ calls اللي بتحصل من الملف ده بس.",
+            "en": "strict_types only affects calls made from the file that declares it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "== و === و ??",
+            "en": "== versus === and ??"
+          },
+          "body": {
+            "ar": [
+              "`==` بتقارن القيمة بعد التحويل، و`===` بتقارن القيمة والنوع. في PHP 8 اتصلّح سلوك قديم: `0 == \"a\"` بقت `false`، بس لسه `\"10\" == \"1e1\"` بتبقى `true` لأن الاتنين numeric strings.",
+              "القاعدة: استخدم `===` دايمًا إلا لو عندك سبب. و`<=>` (spaceship) بترجّع `-1` أو `0` أو `1` وبتتستخدم في الـ sorting."
+            ],
+            "en": [
+              "`==` compares values after conversion, `===` compares value and type. PHP 8 fixed an old quirk: `0 == \"a\"` is now `false`, but `\"10\" == \"1e1\"` is still `true` because both are numeric strings.",
+              "Rule: use `===` by default. The `<=>` (spaceship) operator returns `-1`, `0` or `1` and is used for sorting."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nvar_dump(0 == \"a\");          // bool(false)  (true before PHP 8)\nvar_dump(\"10\" == \"1e1\");     // bool(true)\nvar_dump(null == false);     // bool(true)\nvar_dump(null === false);    // bool(false)\nvar_dump([] == false);       // bool(true)\n\necho 1 <=> 2, \"\\n\";          // -1\n\n$users = [[\"n\" => \"Omar\", \"age\" => 31], [\"n\" => \"Ali\", \"age\" => 25]];\nusort($users, fn($a, $b) => $a[\"age\"] <=> $b[\"age\"]);\necho $users[0][\"n\"], \"\\n\";   // Ali",
+            "try": {
+              "ar": "جرّب \"abc\" == 0 و \"1\" == \"01\" و 100 == \"1e2\".",
+              "en": "Try \"abc\" == 0, \"1\" == \"01\" and 100 == \"1e2\"."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: in_array و array_search بياخدوا strict = true كـ parameter تالت، استخدمه.",
+            "en": "Interview point: in_array and array_search take a third strict = true parameter, use it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "isset و empty و is_null",
+            "en": "isset, empty and is_null"
+          },
+          "body": {
+            "ar": [
+              "`isset($x)` بترجّع `true` لو المتغير موجود **ومش null**. `empty($x)` بترجّع `true` لأي قيمة falsy: `0`, `\"\"`, `\"0\"`, `[]`, `null`, `false`. و`is_null` بتتأكد إنها `null` بس، وبتدي warning لو المتغير مش معرّف.",
+              "`array_key_exists` بتفرّق بين مفتاح موجود قيمته null ومفتاح مش موجود، عكس `isset`. وللقيم الافتراضية استخدم `??`."
+            ],
+            "en": [
+              "`isset($x)` returns `true` when the variable exists **and is not null**. `empty($x)` returns `true` for any falsy value: `0`, `\"\"`, `\"0\"`, `[]`, `null`, `false`. `is_null` only checks for `null` and warns if the variable is undefined.",
+              "`array_key_exists` tells a key with a null value apart from a missing key, unlike `isset`. For default values use `??`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$a = [\"x\" => null, \"y\" => 0, \"z\" => \"\"];\n\nvar_dump(isset($a[\"x\"]));              // bool(false)\nvar_dump(array_key_exists(\"x\", $a));   // bool(true)\nvar_dump(empty($a[\"y\"]));              // bool(true)\nvar_dump(is_null($a[\"z\"]));            // bool(false)\nvar_dump(isset($a[\"missing\"]));        // bool(false)\n\necho $a[\"missing\"] ?? \"default\", \"\\n\"; // default\n$a[\"count\"] ??= 10;                    // assign only if null or missing\necho $a[\"count\"], \"\\n\";                // 10",
+            "try": {
+              "ar": "استخدم empty(\"0\") وشوف إزاي \"0\" بتتعامل كـ فاضي.",
+              "en": "Call empty(\"0\") and see how \"0\" counts as empty."
+            }
+          },
+          "tip": {
+            "ar": "empty(\"0\") بترجّع true. لو 0 قيمة صالحة (زي الكمية) استخدم isset أو === .",
+            "en": "empty(\"0\") is true. If 0 is a valid value (like a quantity) use isset or ===."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "النوع بيتحدد من القيمة، والـ PHP بتحوّل تلقائيًا.",
+          "`strict_types=1` بيمنع التحويل الصامت في الـ function calls.",
+          "استخدم `===` و `??` كعادة.",
+          "`isset` بتتجاهل null، و`empty` بتعتبر 0 و\"0\" فاضيين."
+        ],
+        "en": [
+          "Types come from values and PHP converts automatically.",
+          "`strict_types=1` stops silent conversion in function calls.",
+          "Use `===` and `??` as a habit.",
+          "`isset` rejects null, `empty` treats 0 and \"0\" as empty."
+        ]
+      },
+      "related": [
+        "php-l02",
+        "php-l03",
+        "php-l06"
+      ]
+    },
+    {
+      "id": "php-c03",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Functions والـ Scope والـ include",
+        "en": "Functions, scope and include"
+      },
+      "intro": {
+        "ar": "الـ functions هي وحدة إعادة الاستخدام الأساسية، وفهم الـ scope والـ by-reference بيحميك من bugs غريبة.",
+        "en": "Functions are the basic unit of reuse, and understanding scope and by-reference passing protects you from strange bugs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تعريف الـ function والـ types",
+            "en": "Declaring functions with types"
+          },
+          "body": {
+            "ar": [
+              "الـ function ممكن تاخد type لكل parameter ونوع للـ return. فيه default values، و**named arguments** (من PHP 8) بتخليك تبعت parameter بالاسم من غير ما تلتزم بالترتيب، و**variadic** (`...$n`) بتجمع باقي الـ arguments في array.",
+              "`?string` معناها string أو null، و`int|string` union type. و`void` معناها مفيش return."
+            ],
+            "en": [
+              "A function can type each parameter and its return value. It supports default values, **named arguments** (PHP 8) which let you pass by name in any order, and **variadics** (`...$n`) which collect the remaining arguments into an array.",
+              "`?string` means string or null, `int|string` is a union type, and `void` means no return value."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nfunction price(float $amount, float $tax = 0.14, string $currency = \"EGP\"): string {\n    return number_format($amount * (1 + $tax), 2) . \" $currency\";\n}\necho price(100), \"\\n\";                    // 114.00 EGP\necho price(100, currency: \"USD\"), \"\\n\";   // 114.00 USD\n\nfunction sum(int ...$n): int { return array_sum($n); }\necho sum(1, 2, 3), \"\\n\";                  // 6\n\nfunction find(array $list, int $id): ?string { return $list[$id] ?? null; }\nvar_dump(find([\"a\", \"b\"], 5));            // NULL",
+            "try": {
+              "ar": "ابعت tax: 0.05 كـ named argument من غير ما تبعت currency.",
+              "en": "Pass tax: 0.05 as a named argument without passing currency."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "By Value و By Reference",
+            "en": "By value versus by reference"
+          },
+          "body": {
+            "ar": [
+              "الـ default إن الـ scalars والـ arrays بتتبعت **by value**: الـ function بتاخد نسخة، فأي تعديل جواها ميأثرش برا. لو حطيت `&` قبل الـ parameter بتتبعت by reference والتعديل بيظهر برا.",
+              "الـ objects حالة مميزة: المتغير بيشيل identifier للـ object، فتعديل خصائصه جوه الـ function بيظهر برا حتى من غير `&`. لكن لو عملت `$obj = new Other` جوه الـ function، ده ميغيّرش المتغير الأصلي."
+            ],
+            "en": [
+              "By default scalars and arrays are passed **by value**: the function gets a copy, so changes inside do not leak out. Adding `&` before the parameter passes it by reference and changes become visible outside.",
+              "Objects are a special case: the variable holds an object identifier, so changing properties inside a function is visible outside even without `&`. But assigning `$obj = new Other` inside does not change the caller variable."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nfunction addItem(array $cart, string $item): array { $cart[] = $item; return $cart; }\nfunction addItemRef(array &$cart, string $item): void { $cart[] = $item; }\n\n$cart = [\"pen\"];\naddItem($cart, \"book\");\necho count($cart), \"\\n\";   // 1  (copy was changed)\naddItemRef($cart, \"book\");\necho count($cart), \"\\n\";   // 2  (original changed)\n\nclass Box { public int $n = 0; }\nfunction inc(Box $b): void { $b->n++; }\n$b = new Box();\ninc($b);\necho $b->n, \"\\n\";          // 1  (object property changed)",
+            "try": {
+              "ar": "اعمل function جواها $b = new Box() وشوف إن الأصلي مبيتغيرش.",
+              "en": "Create a function that does $b = new Box() inside and see that the original is not replaced."
+            }
+          },
+          "tip": {
+            "ar": "PHP بتعمل copy-on-write، فالنسخة مش غالية لحد ما تعدّل فعلًا. متستخدمش & كـ optimization.",
+            "en": "PHP uses copy-on-write so passing by value is cheap until you modify. Do not use & as an optimization."
+          }
+        },
+        {
+          "heading": {
+            "ar": "include و require والـ scope",
+            "en": "include, require and scope"
+          },
+          "body": {
+            "ar": [
+              "`include` لو الملف مش موجود بتدي warning والتنفيذ بيكمّل، أما `require` بتدي fatal error وبتوقف. الـ `_once` (زي `require_once`) بتمنع تحميل نفس الملف مرتين.",
+              "الـ variables جوه function مش بتشوف اللي برا (local scope). عشان توصل لمتغير global استخدم parameter، ومتستخدمش `global` إلا للضرورة. و`static` جوه function بيحافظ على القيمة بين الـ calls.",
+              "- استخدم `require` للملفات الأساسية (config, autoload)، و`include` للحاجات الاختيارية."
+            ],
+            "en": [
+              "If the file is missing `include` raises a warning and execution continues, while `require` raises a fatal error and stops. The `_once` variants (like `require_once`) prevent loading the same file twice.",
+              "Variables inside a function do not see outer ones (local scope). To use outside data pass it as a parameter and avoid `global` unless necessary. A `static` variable inside a function keeps its value between calls.",
+              "- Use `require` for essential files (config, autoload) and `include` for optional ones."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// config.php returns an array\nreturn [\"db_host\" => \"127.0.0.1\", \"debug\" => true];\n\n// index.php\nrequire_once __DIR__ . '/vendor/autoload.php';   // fatal if missing\n$config = require __DIR__ . '/config.php';       // include returns the file's return value\ninclude __DIR__ . '/partials/banner.php';        // warning only if missing\n\necho $config[\"db_host\"];",
+            "try": {
+              "ar": "اعمل config.php واستخدم require عشان ترجّع الـ array.",
+              "en": "Create a config.php and use require to read the returned array."
+            }
+          },
+          "tip": {
+            "ar": "require_once بتكلّف stat على الملفات، فـ Composer autoload أحسن من require كتير.",
+            "en": "require_once costs file lookups, so a Composer autoloader beats many manual requires."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "استخدم types وdefault وnamed arguments عشان الـ API تبقى واضحة.",
+          "الـ arrays by value (copy-on-write)، والـ objects بيتشارك الـ identifier.",
+          "`&` بتخلي التعديل يظهر برا لكن استخدمها بحذر.",
+          "`require` للأساسي و`include` للاختياري، و`_once` تمنع التكرار."
+        ],
+        "en": [
+          "Use types, defaults and named arguments to make APIs clear.",
+          "Arrays are by value (copy-on-write), objects share an identifier.",
+          "`&` makes changes visible outside, use it carefully.",
+          "`require` for essentials, `include` for optional files, `_once` prevents duplicates."
+        ]
+      },
+      "related": [
+        "php-l05",
+        "php-l10"
+      ]
+    },
+    {
+      "id": "php-c04",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Arrays ودوال المعالجة",
+        "en": "Arrays and array functions"
+      },
+      "intro": {
+        "ar": "الـ array في PHP هو الـ data structure الأساسي: list وmap وstack في نفس الوقت، فإتقانه ضروري.",
+        "en": "The PHP array is the core data structure: list, map and stack in one, so mastering it is essential."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أنواع الـ Arrays",
+            "en": "Kinds of arrays"
+          },
+          "body": {
+            "ar": [
+              "في PHP نوع واحد اسمه array، بس بنستخدمه بثلاث أشكال: **indexed** (مفاتيح أرقام 0,1,2)، و**associative** (مفاتيح نصوص)، و**multidimensional** (arrays جوه arrays). جوّاه ordered hash map، فالترتيب محفوظ.",
+              "المفاتيح ممكن تكون int أو string بس. `\"1\"` بتتحوّل لـ `1`، و`true` لـ `1`. الـ spread operator `...` بيفك array جوه array تانية."
+            ],
+            "en": [
+              "PHP has a single array type used in three shapes: **indexed** (numeric keys 0,1,2), **associative** (string keys) and **multidimensional** (arrays inside arrays). Internally it is an ordered hash map, so insertion order is kept.",
+              "Keys can only be int or string. `\"1\"` becomes `1` and `true` becomes `1`. The spread operator `...` unpacks one array inside another."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$list = [\"a\", \"b\", \"c\"];          // indexed\n$user = [\"name\" => \"Sara\", \"city\" => \"Cairo\"];  // associative\n$orders = [\n    [\"id\" => 1, \"items\" => [\"pen\", \"book\"]],\n    [\"id\" => 2, \"items\" => [\"bag\"]],\n];\n\n$list[] = \"d\";\necho count($list), \"\\n\";                   // 4\necho $orders[0][\"items\"][1], \"\\n\";         // book\necho json_encode(array_keys($user)), \"\\n\"; // [\"name\",\"city\"]\n\n$keys = [\"1\" => \"x\", true => \"y\"];         // both keys become 1\necho json_encode($keys), \"\\n\";             // {\"1\":\"y\"}\necho json_encode([...$list, \"e\"]), \"\\n\";   // [\"a\",\"b\",\"c\",\"d\",\"e\"]",
+            "try": {
+              "ar": "حط مفتاح 1.7 وشوف إزاي بيتقطع لـ 1.",
+              "en": "Use the key 1.7 and see how it is truncated to 1."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "array_map و array_filter و array_reduce",
+            "en": "array_map, array_filter and array_reduce"
+          },
+          "body": {
+            "ar": [
+              "التلاتة بتشتغل على array من غير loop يدوي. `array_map` بتحوّل كل عنصر لعنصر جديد، `array_filter` بتحتفظ بالعناصر اللي الـ callback بترجّع لها `true`، و`array_reduce` بتجمّع الكل في قيمة واحدة.",
+              "انتبه: `array_filter` **بتحافظ على المفاتيح الأصلية**، فاستخدم `array_values` لو عايز تعيد الترقيم. وترتيب الـ parameters مختلف: `array_map(callback, array)` لكن `array_filter(array, callback)`."
+            ],
+            "en": [
+              "These three work on an array without a manual loop. `array_map` transforms each element into a new one, `array_filter` keeps elements for which the callback returns `true`, and `array_reduce` folds everything into a single value.",
+              "Watch out: `array_filter` **keeps the original keys**, so use `array_values` to renumber. The parameter order also differs: `array_map(callback, array)` but `array_filter(array, callback)`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$products = [\n    [\"name\" => \"Laptop\", \"price\" => 20000, \"qty\" => 2],\n    [\"name\" => \"Mouse\",  \"price\" => 300,   \"qty\" => 10],\n    [\"name\" => \"Cable\",  \"price\" => 50,    \"qty\" => 0],\n];\n\n$inStock = array_filter($products, fn($p) => $p[\"qty\"] > 0);\necho json_encode(array_keys($inStock)), \"\\n\";   // [0,1]\n\n$names = array_map(fn($p) => $p[\"name\"], $inStock);\necho implode(\", \", $names), \"\\n\";               // Laptop, Mouse\n\n$total = array_reduce($products, fn($c, $p) => $c + $p[\"price\"] * $p[\"qty\"], 0);\necho $total, \"\\n\";                              // 43000",
+            "try": {
+              "ar": "اعمل array_values على $inStock وشوف المفاتيح.",
+              "en": "Wrap $inStock in array_values and look at the keys."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview اذكر إن array_walk بتعدّل الـ array نفسها by reference، لكن array_map بترجّع جديدة.",
+            "en": "Mention that array_walk modifies the array itself by reference, while array_map returns a new one."
+          }
+        },
+        {
+          "heading": {
+            "ar": "array_merge مقابل +",
+            "en": "array_merge versus +"
+          },
+          "body": {
+            "ar": [
+              "`array_merge` بتدمج وبتعيد ترقيم المفاتيح الرقمية، ولو المفتاح نص متكرر **القيمة الأخيرة بتكسب**. أما `+` (union) فبتحتفظ بالمفتاح الأول لو اتكرر، يعني **القيمة الأولى بتكسب**، ومبتعيدش ترقيم.",
+              "ده بيبان في الـ lists الرقمية: `[1,2] + [3,4]` بتدي `[1,2]` لأن المفاتيح 0 و1 موجودة. استخدم `+` للـ defaults: `$options + $defaults`."
+            ],
+            "en": [
+              "`array_merge` combines and renumbers numeric keys; for a repeated string key **the last value wins**. The `+` (union) operator keeps the first key it meets, so **the first value wins**, and it does not renumber.",
+              "This shows with numeric lists: `[1,2] + [3,4]` gives `[1,2]` because keys 0 and 1 already exist. Use `+` for defaults: `$options + $defaults`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$a = [1, 2];\n$b = [3, 4];\necho json_encode(array_merge($a, $b)), \"\\n\";   // [1,2,3,4]\necho json_encode($a + $b), \"\\n\";               // [1,2]\n\n$defaults = [\"a\" => 1, \"b\" => 2];\n$custom   = [\"b\" => 9, \"c\" => 3];\necho json_encode(array_merge($defaults, $custom)), \"\\n\"; // {\"a\":1,\"b\":9,\"c\":3}\necho json_encode($custom + $defaults), \"\\n\";             // {\"b\":9,\"c\":3,\"a\":1}\necho json_encode([...$defaults, ...$custom]), \"\\n\";      // {\"a\":1,\"b\":9,\"c\":3}",
+            "try": {
+              "ar": "بدّل ترتيب التلاتة وراقب مين بيكسب.",
+              "en": "Swap the order and see which side wins."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ array هو ordered hash map: list وmap في نفس الوقت.",
+          "`array_filter` بتحافظ على المفاتيح، استخدم `array_values`.",
+          "`array_reduce` بتجمّع لقيمة واحدة، و`array_map` بتحوّل.",
+          "`array_merge` آخر قيمة تكسب، و`+` أول قيمة تكسب."
+        ],
+        "en": [
+          "The array is an ordered hash map: list and map in one.",
+          "`array_filter` keeps keys, use `array_values`.",
+          "`array_reduce` folds to one value, `array_map` transforms.",
+          "`array_merge`: last wins; `+`: first wins."
+        ]
+      },
+      "related": [
+        "php-l11",
+        "php-l12",
+        "php-l13"
+      ]
+    },
+    {
+      "id": "php-c05",
+      "level": "basics",
+      "title": {
+        "ar": "الويب: Superglobals وGET/POST والـ Sessions",
+        "en": "The web: superglobals, GET/POST and sessions"
+      },
+      "intro": {
+        "ar": "PHP اتعملت عشان الويب، فلازم تفهم إزاي بتوصلك بيانات الـ request وإزاي تفتكر المستخدم بين الـ requests.",
+        "en": "PHP was built for the web, so you must know how request data reaches you and how to remember a user across requests."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Superglobals",
+            "en": "Superglobals"
+          },
+          "body": {
+            "ar": [
+              "الـ superglobals متغيرات جاهزة متاحة في أي scope من غير `global`: `$_GET` (query string)، `$_POST` (body)، `$_REQUEST`، `$_SERVER` (headers والـ method والـ URI)، `$_COOKIE`، `$_SESSION`، `$_FILES`، و`$_ENV`.",
+              "الأهم أمنيًا: كل اللي جاي منها **input من المستخدم** ومش موثوق، فلازم تعمل validation قبل الاستخدام وescaping قبل الطباعة."
+            ],
+            "en": [
+              "Superglobals are built-in variables available in every scope without `global`: `$_GET` (query string), `$_POST` (body), `$_REQUEST`, `$_SERVER` (headers, method, URI), `$_COOKIE`, `$_SESSION`, `$_FILES` and `$_ENV`.",
+              "Security point: everything in them is **user input** and untrusted, so validate before use and escape before output."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: fill the superglobals the way a web server would\n$_SERVER[\"REQUEST_METHOD\"] = \"GET\";\n$_GET = [\"page\" => \"2\", \"q\" => \"php\"];\n\n$page = filter_var($_GET[\"page\"] ?? 1, FILTER_VALIDATE_INT, [\"options\" => [\"min_range\" => 1]]);\n$q    = trim($_GET[\"q\"] ?? \"\");\n\necho \"Method: {$_SERVER['REQUEST_METHOD']}\\n\";   // Method: GET\nvar_dump($page);                                 // int(2)\necho htmlspecialchars($q), \"\\n\";                 // php\n\nparse_str(\"q=php&tags[]=a&tags[]=b\", $parsed);\necho json_encode($parsed), \"\\n\";                 // {\"q\":\"php\",\"tags\":[\"a\",\"b\"]}",
+            "try": {
+              "ar": "خلي page قيمة \"abc\" وشوف filter_var بترجّع false.",
+              "en": "Set page to \"abc\" and see filter_var return false."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "GET مقابل POST",
+            "en": "GET versus POST"
+          },
+          "body": {
+            "ar": [
+              "`GET` للقراءة: البيانات في الـ URL، بتتخزن في الـ history والـ cache، ينفع تتعمل bookmark، وlogs السيرفر بتشوفها. لازم تكون **idempotent** (تكرارها ميغيّرش حاجة). `POST` للكتابة: البيانات في الـ body، ومش بتظهر في الـ URL.",
+              "مفيش أمان في POST بحد ذاتها، كلاهما بيتشاف في الـ network من غير HTTPS. وبعد معالجة POST اعمل redirect (نمط PRG) عشان الـ refresh ميكررش العملية."
+            ],
+            "en": [
+              "`GET` is for reading: data is in the URL, gets stored in history and caches, can be bookmarked and appears in server logs. It must be **idempotent** (repeating it changes nothing). `POST` is for writing: data is in the body and not shown in the URL.",
+              "POST is not secure by itself, both are visible on the network without HTTPS. After handling a POST, redirect (the PRG pattern) so a refresh does not repeat the action."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation of a tiny request handler\nfunction handle(string $method, array $input): string {\n    return match ($method) {\n        \"GET\"  => \"Showing form, search = \" . ($input[\"q\"] ?? \"\"),\n        \"POST\" => empty($input[\"email\"]) ? \"422 email is required\" : \"Created user \" . $input[\"email\"],\n        default => \"405 Method Not Allowed\",\n    };\n}\n\necho handle(\"GET\", [\"q\" => \"php\"]), \"\\n\";                 // Showing form, search = php\necho handle(\"POST\", []), \"\\n\";                            // 422 email is required\necho handle(\"POST\", [\"email\" => \"a@x.com\"]), \"\\n\";        // Created user a@x.com\necho handle(\"DELETE\", []), \"\\n\";                          // 405 Method Not Allowed",
+            "try": {
+              "ar": "أضف PUT وPATCH كحالات جديدة في الـ match.",
+              "en": "Add PUT and PATCH as new match arms."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: GET = safe + idempotent، POST = مش idempotent، PUT/DELETE = idempotent.",
+            "en": "Interview: GET is safe and idempotent, POST is not idempotent, PUT/DELETE are idempotent."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Sessions و Cookies",
+            "en": "Sessions and cookies"
+          },
+          "body": {
+            "ar": [
+              "الـ **cookie** بيتخزن في المتصفح (حد أقصى حوالي 4KB) والمستخدم يقدر يشوفه ويغيّره. الـ **session** بيتخزن على السيرفر، والمتصفح بيحمل بس cookie فيها session id (`PHPSESSID`).",
+              "عشان كده بنحط في الـ session الحاجات الحساسة (user id, cart) وفي الـ cookie حاجات صغيرة غير حساسة (اللغة، theme). لازم تعمل `session_regenerate_id(true)` بعد الـ login ضد session fixation.",
+              "- cookies آمنة: `httponly` (JS مش بيقراها)، `secure` (HTTPS بس)، `samesite`."
+            ],
+            "en": [
+              "A **cookie** is stored in the browser (about 4KB limit) and the user can read and change it. A **session** is stored on the server, and the browser only carries a cookie with a session id (`PHPSESSID`).",
+              "So sensitive data (user id, cart) goes in the session, and small non-sensitive data (language, theme) in cookies. Call `session_regenerate_id(true)` after login to prevent session fixation.",
+              "- Secure cookies use `httponly` (not readable by JS), `secure` (HTTPS only) and `samesite`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\nsession_set_cookie_params([\n    'httponly' => true,\n    'secure'   => true,\n    'samesite' => 'Lax',\n]);\nsession_start();\n\n// after verifying credentials\nsession_regenerate_id(true);\n$_SESSION['user_id'] = $user['id'];\n\n// a plain cookie for a harmless preference\nsetcookie('lang', 'ar', [\n    'expires'  => time() + 86400 * 30,\n    'path'     => '/',\n    'samesite' => 'Lax',\n]);\n\n// logout\n$_SESSION = [];\nsession_destroy();",
+            "try": {
+              "ar": "اقرا $_SESSION[\"user_id\"] في صفحة تانية وشوف إنها فاضلت.",
+              "en": "Read $_SESSION[\"user_id\"] on another page to see it persist."
+            }
+          },
+          "tip": {
+            "ar": "الـ session بتعتمد على session id، فلو اتسرق المستخدم بيتسرق. HTTPS وhttponly ضروريين.",
+            "en": "A session relies on its id, so a stolen id means a stolen user. HTTPS and httponly are essential."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ superglobals كلها input مش موثوق.",
+          "GET للقراءة وPOST للتعديل، وبعد POST اعمل redirect.",
+          "الـ session على السيرفر والـ cookie على المتصفح.",
+          "حمّي الـ cookies بـ httponly وsecure وsamesite."
+        ],
+        "en": [
+          "All superglobals are untrusted input.",
+          "GET reads, POST changes data, redirect after POST.",
+          "Sessions live on the server, cookies in the browser.",
+          "Protect cookies with httponly, secure and samesite."
+        ]
+      },
+      "related": [
+        "php-l07",
+        "php-l08",
+        "php-l09"
+      ]
+    },
+    {
+      "id": "php-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Closures والـ Arrow Functions والـ Generators",
+        "en": "Closures, arrow functions and generators"
+      },
+      "intro": {
+        "ar": "الـ functions في PHP قيم عادية ممكن تتبعت وتتخزن، والـ generators بتخليك تشتغل على داتا ضخمة من غير ما تملا الـ memory.",
+        "en": "Functions in PHP are ordinary values you can pass and store, and generators let you process huge data without filling memory."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Anonymous و Arrow Functions",
+            "en": "Anonymous and arrow functions"
+          },
+          "body": {
+            "ar": [
+              "الـ anonymous function (closure) هي function من غير اسم، وبتشوف المتغيرات اللي برا **بس لو كتبتها صراحة** في `use`. الـ arrow function `fn` (من PHP 7.4) اختصار بجملة واحدة، وبتلتقط متغيرات الـ parent scope **تلقائيًا by value**.",
+              "`use ($x)` بياخد نسخة وقت التعريف، و`use (&$x)` بيربط بالمتغير الأصلي فيشوف التغييرات. الـ arrow function مينفعش تعدّل متغير برا لأنها by value."
+            ],
+            "en": [
+              "An anonymous function (closure) is a function without a name. It sees outer variables **only if you list them** in `use`. The arrow function `fn` (PHP 7.4) is a one-expression shortcut that captures parent-scope variables **automatically by value**.",
+              "`use ($x)` copies the value at definition time, while `use (&$x)` binds to the original so it sees changes. An arrow function cannot modify an outer variable because it captures by value."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$taxRate = 0.14;\n$withTax = function (float $p) use ($taxRate) { return $p * (1 + $taxRate); };\n$arrow   = fn(float $p) => $p * (1 + $taxRate);\necho round($withTax(100), 2), \" \", round($arrow(100), 2), \"\\n\";   // 114 114\n\n$count = 0;\n$inc = function () use (&$count) { $count++; };\n$inc(); $inc();\necho $count, \"\\n\";                     // 2\n\n$frozen = function () use ($count) { return $count; };\n$count = 10;\necho $frozen(), \"\\n\";                  // 2  (value copied at definition)\n\n$double = fn($x) => $x * 2;\necho implode(\",\", array_map($double, [1, 2, 3])), \"\\n\";   // 2,4,6",
+            "try": {
+              "ar": "غيّر use ($count) لـ use (&$count) في $frozen وشوف النتيجة.",
+              "en": "Change use ($count) to use (&$count) in $frozen and see the result."
+            }
+          },
+          "tip": {
+            "ar": "php 8.1 ضافت first-class callable: strlen(...) بتحوّل أي function لـ Closure.",
+            "en": "PHP 8.1 added first-class callable syntax: strlen(...) turns any function into a Closure."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Generators و yield",
+            "en": "Generators and yield"
+          },
+          "body": {
+            "ar": [
+              "الـ generator هي function فيها `yield`. بدل ما تحسب كل النتايج وترجّعها في array، بترجّع قيمة واحدة كل مرة وبتتوقف لحد ما الـ loop يطلب اللي بعدها. فالـ memory ثابتة حتى لو الداتا ملايين.",
+              "استخدمها لقراءة ملفات كبيرة أو نتايج database ضخمة أو sequences لانهائية. `yield $key => $value` بيحدد المفتاح، و`yield from` بتفوّض لـ generator تاني، و`$gen->send()` بتبعت قيمة للـ generator.",
+              "- الـ generator ينفع يتعدّى مرة واحدة بس (forward-only)."
+            ],
+            "en": [
+              "A generator is a function containing `yield`. Instead of computing every result and returning an array, it produces one value at a time and pauses until the loop asks for the next. Memory stays flat even with millions of items.",
+              "Use it for big files, huge database result sets or infinite sequences. `yield $key => $value` sets the key, `yield from` delegates to another generator, and `$gen->send()` passes a value into the generator.",
+              "- A generator can only be iterated once (forward-only)."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nfunction lines(int $n): Generator {\n    for ($i = 1; $i <= $n; $i++) {\n        echo \"[producing $i]\\n\";\n        yield $i => \"line $i\";\n    }\n}\n\nforeach (lines(2) as $k => $line) {\n    echo \"$k: $line\\n\";\n}\n// [producing 1]\n// 1: line 1\n// [producing 2]\n// 2: line 2\n\nfunction countTo(int $max): Generator { for ($i = 1; $i <= $max; $i++) yield $i; }\n$sum = 0;\nforeach (countTo(1000000) as $n) { $sum += $n; }   // no 1M-element array in memory\necho $sum, \"\\n\";                                    // 500000500000",
+            "try": {
+              "ar": "جرّب range(1, 1000000) في array واستخدم memory_get_peak_usage() وقارن.",
+              "en": "Try range(1, 1000000) as an array and compare with memory_get_peak_usage()."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: generator = Iterator جاهز بـ memory O(1) بدل ما تكتب class كامل.",
+            "en": "Interview: a generator is a ready-made Iterator with O(1) memory instead of writing a full class."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ closure بتحتاج `use` عشان تشوف متغيرات برا.",
+          "`fn` بتلتقط تلقائيًا by value وللتعبير الواحد بس.",
+          "`use (&$x)` بيربط بالمتغير الأصلي.",
+          "الـ generator بترجّع قيمة بقيمة وبتوفر الـ memory."
+        ],
+        "en": [
+          "A closure needs `use` to see outer variables.",
+          "`fn` captures automatically by value and only for a single expression.",
+          "`use (&$x)` binds to the original variable.",
+          "A generator yields one value at a time and saves memory."
+        ]
+      },
+      "related": [
+        "php-l14",
+        "php-l15"
+      ]
+    },
+    {
+      "id": "php-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ OOP: Classes وVisibility والـ static",
+        "en": "OOP: classes, visibility and static"
+      },
+      "intro": {
+        "ar": "الـ OOP هي أساس الـ frameworks زي Laravel، وأسئلة self وstatic وvisibility بتتكرر في أي interview.",
+        "en": "OOP underlies frameworks like Laravel, and questions about self, static and visibility show up in every interview."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Class والـ Constructor والـ Visibility",
+            "en": "Classes, constructors and visibility"
+          },
+          "body": {
+            "ar": [
+              "الـ class قالب، والـ object نسخة منه. الـ visibility بتتحكم مين يوصل للـ member: `public` من أي مكان، `protected` من الـ class والـ children، `private` من نفس الـ class بس. القاعدة: خلّي الداتا private وافتح methods.",
+              "**Constructor promotion** (PHP 8) بتخليك تعرّف الـ property وتديها قيمة من الـ constructor في سطر واحد. وارجاع `static` أو `$this` من الـ method بيسمح بـ method chaining."
+            ],
+            "en": [
+              "A class is a blueprint and an object is an instance of it. Visibility controls who can reach a member: `public` from anywhere, `protected` from the class and its children, `private` from the same class only. Rule: keep data private and expose methods.",
+              "**Constructor promotion** (PHP 8) lets you declare and assign a property from the constructor in one line. Returning `$this` or `static` from a method enables method chaining."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nclass BankAccount {\n    public function __construct(\n        private string $owner,\n        private float $balance = 0,\n    ) {}\n\n    public function deposit(float $amount): static {\n        if ($amount <= 0) {\n            throw new InvalidArgumentException(\"Amount must be positive\");\n        }\n        $this->balance += $amount;\n        return $this;\n    }\n\n    public function balance(): float { return $this->balance; }\n}\n\n$acc = (new BankAccount(\"Sara\"))->deposit(100)->deposit(50);\necho $acc->balance(), \"\\n\";                  // 150\n\ntry { $acc->deposit(-5); }\ncatch (InvalidArgumentException $e) { echo $e->getMessage(), \"\\n\"; }  // Amount must be positive\n\ntry { echo $acc->balance; }\ncatch (Error $e) { echo \"Error: cannot access private property\\n\"; }",
+            "try": {
+              "ar": "أضف method withdraw بتمنع الرصيد من إنه يبقى سالب.",
+              "en": "Add a withdraw method that prevents the balance going negative."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "self و static و parent",
+            "en": "self, static and parent"
+          },
+          "body": {
+            "ar": [
+              "`self` بتشير للـ class اللي **كُتب فيه** الكود. `static` بتشير للـ class اللي **اتنادى منه فعليًا** (Late Static Binding). `parent` بتشير للـ class الأب. الفرق بيبان بس مع الوراثة.",
+              "عشان كده `new static` في factory method بترجّع النوع الصح للـ child، و`new self` بترجّع الـ class الأب دايمًا. الـ `::` بتستخدم للـ static members والـ constants، و`->` للـ instance."
+            ],
+            "en": [
+              "`self` refers to the class **where the code is written**. `static` refers to the class **that was actually called** (Late Static Binding). `parent` refers to the parent class. The difference only shows with inheritance.",
+              "That is why `new static` in a factory method returns the correct child type, while `new self` always returns the parent. `::` is for static members and constants, `->` for instances."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nclass Model {\n    protected static int $created = 0;\n    const TABLE = \"models\";\n\n    public static function make(): self   { self::$created++; return new self(); }\n    public static function create(): static { static::$created++; return new static(); }\n    public function table(): string { return static::TABLE; }\n    public static function created(): int { return self::$created; }\n}\nclass User extends Model {\n    const TABLE = \"users\";\n    public function describe(): string { return \"User extends \" . parent::class; }\n}\n\necho get_class(User::make()), \"\\n\";     // Model\necho get_class(User::create()), \"\\n\";   // User\necho (new User())->table(), \"\\n\";       // users\necho (new User())->describe(), \"\\n\";    // User extends Model\necho Model::created(), \"\\n\";            // 2",
+            "try": {
+              "ar": "غيّر static::TABLE لـ self::TABLE وشوف table() بترجّع إيه.",
+              "en": "Change static::TABLE to self::TABLE and see what table() returns."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview قول: static = Late Static Binding بيتحل وقت التشغيل، self بيتحل وقت الكتابة.",
+            "en": "Say in the interview: static is Late Static Binding resolved at runtime, self is resolved where it is written."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الداتا private والـ methods public هي القاعدة.",
+          "Constructor promotion بتختصر الـ boilerplate.",
+          "`self` هو الـ class المكتوب فيه، و`static` هو الـ class المنادَى.",
+          "`::` للـ static والـ constants، و`->` للـ instance."
+        ],
+        "en": [
+          "Keep data private and methods public.",
+          "Constructor promotion removes boilerplate.",
+          "`self` is the declaring class, `static` is the called class.",
+          "`::` for static and constants, `->` for instances."
+        ]
+      },
+      "related": [
+        "php-l18"
+      ]
+    },
+    {
+      "id": "php-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "Abstract وInterface وTraits والـ Magic Methods",
+        "en": "Abstract, interface, traits and magic methods"
+      },
+      "intro": {
+        "ar": "دي أدوات تصميم الـ OOP: لما تستخدم كل واحدة هو أكتر سؤال تصميم بيتسأل.",
+        "en": "These are the OOP design tools: knowing when to use each is the most common design question."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Abstract Class مقابل Interface",
+            "en": "Abstract class versus interface"
+          },
+          "body": {
+            "ar": [
+              "الـ **interface** عقد: بتحدد methods لازم تتنفذ من غير أي كود. الـ class ينفذ أكتر من interface. الـ **abstract class** ممكن يجمع state وcode مشترك مع methods مجردة، ومينفعش تعمل منه object، والـ class يرث من واحد بس.",
+              "القاعدة: interface لما عايز تحدد \"إيه اللي ممكن يتعمل\" (`Payable`)، وabstract class لما فيه سلوك مشترك فعلي بين أولاد من نفس النوع. وممكن تدمجهم."
+            ],
+            "en": [
+              "An **interface** is a contract: it lists methods that must be implemented, with no code. A class can implement many interfaces. An **abstract class** can hold shared state and code plus abstract methods, cannot be instantiated, and a class extends only one.",
+              "Rule: use an interface to say \"what can be done\" (`Payable`), and an abstract class when sibling types genuinely share behaviour. You can combine them."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\ninterface Payable { public function pay(float $amount): string; }\n\nabstract class Gateway implements Payable {\n    public function __construct(protected string $name) {}\n    abstract protected function fee(float $amount): float;\n\n    public function pay(float $amount): string {\n        return sprintf(\"%s charged %.2f\", $this->name, $amount + $this->fee($amount));\n    }\n}\n\nclass Card extends Gateway { protected function fee(float $a): float { return $a * 0.03; } }\nclass Cash extends Gateway { protected function fee(float $a): float { return 0.0; } }\n\nforeach ([new Card(\"Card\"), new Cash(\"Cash\")] as $gateway) {\n    echo $gateway->pay(100), \"\\n\";   // Card charged 103.00 then Cash charged 100.00\n}",
+            "try": {
+              "ar": "اعمل class جديد Wallet بـ fee ثابت 2 جنيه.",
+              "en": "Add a new Wallet class with a flat fee of 2."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Traits",
+            "en": "Traits"
+          },
+          "body": {
+            "ar": [
+              "الـ trait طريقة لإعادة استخدام الكود بين classes مالهاش علاقة وراثة، لأن PHP مفيهاش multiple inheritance. بتعمل `use TraitName;` جوه الـ class فبتتنسخ الـ methods والـ properties كأنها مكتوبة فيه.",
+              "لو trait تانيين فيهم نفس اسم الـ method بتحصل تعارض وبتحله بـ `insteadof` و`as`. الـ trait مش type: مينفعش تعمل type-hint عليه، فاستخدمه للكود المشترك واستخدم interface للعقد."
+            ],
+            "en": [
+              "A trait reuses code across unrelated classes, because PHP has no multiple inheritance. Writing `use TraitName;` inside a class copies its methods and properties as if written there.",
+              "If two traits define the same method name you get a conflict, solved with `insteadof` and `as`. A trait is not a type and cannot be type-hinted, so use traits for shared code and interfaces for contracts."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\ntrait Timestamps {\n    public ?string $createdAt = null;\n    public function touch(): void { $this->createdAt = \"2026-01-01\"; }\n}\ntrait Loggable {\n    public function log(string $m): void { echo \"[\" . static::class . \"] $m\\n\"; }\n}\n\nclass Post { use Timestamps, Loggable; }\nclass Comment { use Loggable; }\n\n$p = new Post();\n$p->touch();\n$p->log(\"created at \" . $p->createdAt);   // [Post] created at 2026-01-01\n(new Comment())->log(\"hello\");            // [Comment] hello",
+            "try": {
+              "ar": "اعمل trait تاني فيه log() وحل التعارض بـ insteadof.",
+              "en": "Add a second trait with log() and resolve the conflict with insteadof."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Magic Methods",
+            "en": "Magic methods"
+          },
+          "body": {
+            "ar": [
+              "الـ magic methods بتبدأ بـ `__` وPHP بتناديها تلقائيًا. أهمها: `__construct` و`__destruct`، و`__get` و`__set` لما تقرا/تكتب property مش موجودة أو private، و`__call` و`__callStatic` لـ method مش موجودة، و`__toString` لما الـ object يتحول لنص، و`__invoke` لما تنادي الـ object كـ function.",
+              "الـ Laravel بتستخدمهم كتير (Eloquent attributes بتتقرا بـ `__get`). لكنهم بيصعّبوا الـ IDE والـ static analysis فاستخدمهم بحذر."
+            ],
+            "en": [
+              "Magic methods start with `__` and PHP calls them automatically. The main ones: `__construct` and `__destruct`, `__get` and `__set` when reading or writing a missing or private property, `__call` and `__callStatic` for missing methods, `__toString` when the object is turned into a string, and `__invoke` when you call the object like a function.",
+              "Laravel uses them heavily (Eloquent attributes are read through `__get`). But they confuse IDEs and static analysis, so use them with care."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nclass Config {\n    private array $data = [];\n    public function __set(string $k, mixed $v): void { $this->data[$k] = $v; }\n    public function __get(string $k): mixed { return $this->data[$k] ?? null; }\n    public function __isset(string $k): bool { return isset($this->data[$k]); }\n    public function __call(string $m, array $args): void {\n        echo \"Calling $m(\" . implode(\", \", $args) . \")\\n\";\n    }\n    public function __toString(): string { return json_encode($this->data); }\n    public function __invoke(string $k): mixed { return $this->$k; }\n}\n\n$c = new Config();\n$c->debug = true;\n$c->env = \"prod\";\necho $c->env, \"\\n\";            // prod\nvar_dump(isset($c->debug));    // bool(true)\n$c->reload(\"now\", 5);          // Calling reload(now, 5)\necho $c, \"\\n\";                 // {\"debug\":true,\"env\":\"prod\"}\necho $c(\"env\"), \"\\n\";          // prod",
+            "try": {
+              "ar": "اطبع $c->missing وشوف __get بترجّع null.",
+              "en": "Print $c->missing and see __get return null."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "interface عقد بلا كود، وabstract class كود مشترك مع methods مجردة.",
+          "Class واحد بيرث، لكن بينفذ interfaces كتير.",
+          "الـ trait لإعادة استخدام الكود من غير وراثة.",
+          "الـ magic methods بتتنادى تلقائيًا، لكن استخدمها بحذر."
+        ],
+        "en": [
+          "An interface is a contract without code, an abstract class is shared code with abstract methods.",
+          "One class extends one parent but implements many interfaces.",
+          "A trait reuses code without inheritance.",
+          "Magic methods are called automatically, but use them sparingly."
+        ]
+      },
+      "related": [
+        "php-l16",
+        "php-l17",
+        "php-l19"
+      ]
+    },
+    {
+      "id": "php-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "Namespaces وAutoloading وComposer",
+        "en": "Namespaces, autoloading and Composer"
+      },
+      "intro": {
+        "ar": "من غير namespaces وautoloading مفيش مشروع PHP حديث، وComposer هو اللي بيربط كل ده.",
+        "en": "There is no modern PHP project without namespaces and autoloading, and Composer ties it all together."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Namespaces",
+            "en": "Namespaces"
+          },
+          "body": {
+            "ar": [
+              "الـ namespace بيدي الـ classes عنوان كامل (`App\\Models\\User`) عشان تتجنب تعارض الأسماء بين مكتبتك ومكتبات تانية. بتكتب `namespace App\\Models;` في أول الملف، وبتستورد بـ `use`.",
+              "جوه namespace، أي اسم بدون `\\` بيتفسر نسبةً للـ namespace الحالي. فلاستدعاء function أو class عامة زي `strlen` بنكتب `\\strlen` (أو `use function`). و`Foo::class` بترجّع الاسم الكامل كنص."
+            ],
+            "en": [
+              "A namespace gives classes a full address (`App\\Models\\User`) to avoid name clashes between your code and libraries. You write `namespace App\\Models;` at the top of the file and import with `use`.",
+              "Inside a namespace, any name without a leading `\\` is resolved relative to the current namespace. So global functions or classes like `strlen` are written `\\strlen` (or via `use function`). `Foo::class` returns the full name as a string."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nnamespace Shop\\Billing;\n\nclass Invoice {\n    public function total(): float { return round(100 * 1.14, 2); }\n}\nfunction helper(): string { return strtoupper(\"ok\"); }\n\necho Invoice::class, \"\\n\";           // Shop\\Billing\\Invoice\necho (new Invoice())->total(), \"\\n\"; // 114\necho \\strlen(\"abc\"), \"\\n\";           // 3\necho namespace\\helper(), \"\\n\";       // OK",
+            "try": {
+              "ar": "اعمل class باسم Exception جوه الـ namespace وشوف الفرق بينه وبين \\Exception.",
+              "en": "Declare a class named Exception inside the namespace and compare with \\Exception."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Autoloading و PSR-4",
+            "en": "Autoloading and PSR-4"
+          },
+          "body": {
+            "ar": [
+              "الـ autoloader function بتتسجل بـ `spl_autoload_register`، وPHP بتناديها أول مرة تحتاج class مش متحمل، فبتحمّل ملفه وقتها. ده بيغنيك عن مئات `require`.",
+              "**PSR-4** معيار بيربط namespace prefix بمجلد: `App\\` ← `src/`، فالـ class `App\\Models\\User` ملفه `src/Models/User.php`. الاسم الكامل بيتحول لمسار، وده اللي Composer وLaravel بيعتمدوا عليه."
+            ],
+            "en": [
+              "An autoloader is registered with `spl_autoload_register`. PHP calls it the first time it needs a class that is not loaded, and it loads the file then. This replaces hundreds of `require` lines.",
+              "**PSR-4** is a standard that maps a namespace prefix to a directory: `App\\` maps to `src/`, so class `App\\Models\\User` lives in `src/Models/User.php`. The full name becomes a path, which Composer and Laravel rely on."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: fake \"files\" instead of a real disk\n$files = [\n    'src/Models/User.php' => '<?php namespace App\\Models; class User { public function hi(): string { return \"hi from \" . static::class; } }',\n];\n\nspl_autoload_register(function (string $class) use ($files): void {\n    $prefix = 'App\\\\';\n    if (!str_starts_with($class, $prefix)) return;\n    $path = 'src/' . str_replace('\\\\', '/', substr($class, strlen($prefix))) . '.php';\n    echo \"autoload: $class -> $path\\n\";\n    if (isset($files[$path])) eval('?>' . $files[$path]);   // real code would do require $path\n});\n\n$u = new App\\Models\\User();   // autoload: App\\Models\\User -> src/Models/User.php\necho $u->hi(), \"\\n\";          // hi from App\\Models\\User",
+            "try": {
+              "ar": "اعمل new لـ class مش موجود وشوف إن الـ autoloader بينادي ومفيش ملف.",
+              "en": "Instantiate a missing class and see the autoloader run with no file found."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: الـ autoload بيتنفذ lazy، مش بيحمل كل الـ classes مرة واحدة.",
+            "en": "Interview: autoloading is lazy, it does not load all classes at once."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Composer: install مقابل update",
+            "en": "Composer: install versus update"
+          },
+          "body": {
+            "ar": [
+              "Composer هو مدير الـ dependencies. `composer.json` فيه الـ constraints (مثلًا `^10.0`)، و`composer.lock` بيسجل **الإصدارات بالظبط** اللي اتثبتت. `composer install` بيثبت من الـ lock (نفس الإصدارات عند كل الفريق والـ production)، و`composer update` بيحل الـ constraints من جديد وبيحدّث الـ lock.",
+              "قاعدة: الـ lock يتعمل له commit دايمًا. على الـ production استخدم `composer install --no-dev --optimize-autoloader`. و`composer require pkg` بيضيف ويثبت."
+            ],
+            "en": [
+              "Composer is the dependency manager. `composer.json` holds constraints (like `^10.0`), and `composer.lock` records the **exact versions** installed. `composer install` installs from the lock (same versions for the whole team and production), while `composer update` resolves constraints again and rewrites the lock.",
+              "Rule: always commit the lock file. On production use `composer install --no-dev --optimize-autoloader`. `composer require pkg` adds and installs a package."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"name\": \"acme/shop\",\n  \"require\": {\n    \"php\": \"^8.3\",\n    \"monolog/monolog\": \"^3.0\"\n  },\n  \"require-dev\": { \"phpunit/phpunit\": \"^11.0\" },\n  \"autoload\": {\n    \"psr-4\": { \"App\\\\\": \"src/\" }\n  }\n}",
+            "try": {
+              "ar": "شغّل composer dump-autoload بعد ما تغيّر الـ autoload.",
+              "en": "Run composer dump-autoload after changing the autoload section."
+            }
+          },
+          "tip": {
+            "ar": "^3.0 معناها >=3.0 و<4.0. الـ lock هو سبب إن \"بتشتغل عندي\".",
+            "en": "^3.0 means >=3.0 and <4.0. The lock file is what fixes \"works on my machine\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ namespace عنوان كامل للـ class لتفادي التعارض.",
+          "جوه namespace استخدم `\\` قدام الـ global functions والـ classes.",
+          "الـ autoloader بيحمل الـ class وقت الحاجة، وPSR-4 بيربط الاسم بالمسار.",
+          "`install` من الـ lock، و`update` بيغيّر الـ lock."
+        ],
+        "en": [
+          "A namespace is a full class address that avoids clashes.",
+          "Inside a namespace prefix global functions and classes with `\\`.",
+          "The autoloader loads classes on demand and PSR-4 maps names to paths.",
+          "`install` follows the lock, `update` rewrites it."
+        ]
+      },
+      "related": [
+        "php-l20",
+        "php-l27"
+      ]
+    },
+    {
+      "id": "php-c10",
+      "level": "intermediate",
+      "title": {
+        "ar": "الأخطاء والـ Exceptions",
+        "en": "Errors and exceptions"
+      },
+      "intro": {
+        "ar": "التعامل الصح مع الأخطاء هو الفرق بين تطبيق بيقع بصمت وتطبيق بيتصلّح بسرعة.",
+        "en": "Handling errors well is the difference between an app that fails silently and one that is fixed quickly."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Throwable و Exception و Error",
+            "en": "Throwable, Exception and Error"
+          },
+          "body": {
+            "ar": [
+              "من PHP 7 كل الأخطاء القابلة للإمساك بتنفذ الـ interface `Throwable`، وليها فرعين: `Exception` (أخطاء التطبيق اللي انت بترميها، زي `RuntimeException`) و`Error` (أخطاء اللغة نفسها: `TypeError`, `DivisionByZeroError`, `ArgumentCountError`).",
+              "بتمسك بـ `try/catch`، وممكن تمسك أكتر من نوع بـ `|`. الـ `finally` بتتنفذ دايمًا (للتنضيف). اعمل exceptions خاصة بيك بالوراثة عشان تفرّق بينهم."
+            ],
+            "en": [
+              "Since PHP 7 every catchable failure implements the `Throwable` interface, with two branches: `Exception` (application errors you throw, like `RuntimeException`) and `Error` (language errors: `TypeError`, `DivisionByZeroError`, `ArgumentCountError`).",
+              "You catch with `try/catch`, and `|` catches several types. `finally` always runs (for cleanup). Create custom exceptions by inheritance so you can tell them apart."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nclass InsufficientFunds extends RuntimeException {}\n\nfunction withdraw(float $balance, float $amount): float {\n    if ($amount > $balance) {\n        throw new InsufficientFunds(\"Need \" . ($amount - $balance) . \" more\");\n    }\n    return $balance - $amount;\n}\n\ntry {\n    withdraw(100, 150);\n} catch (InsufficientFunds $e) {\n    echo \"Caught: \", $e->getMessage(), \"\\n\";   // Caught: Need 50 more\n} finally {\n    echo \"done\\n\";                              // done\n}\n\ntry {\n    intdiv(1, 0);\n} catch (Error $e) {\n    echo get_class($e), \": \", $e->getMessage(), \"\\n\";   // DivisionByZeroError: Division by zero\n}\nvar_dump($e instanceof Throwable);   // bool(true)",
+            "try": {
+              "ar": "اعمل catch لـ Exception على intdiv وشوف إنه مش بيمسك الـ Error.",
+              "en": "Catch Exception around intdiv and see it does not catch the Error."
+            }
+          },
+          "tip": {
+            "ar": "catch (Exception) مش بيمسك TypeError. لو عايز الاتنين استخدم Throwable.",
+            "en": "catch (Exception) does not catch TypeError. Use Throwable for both."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Chaining وأفضل الممارسات",
+            "en": "Chaining and best practices"
+          },
+          "body": {
+            "ar": [
+              "لما تمسك exception وترمي واحدة بمستوى أعلى، مرّر الأصلية كـ `previous` عشان متضيعش الـ stack trace، وتقرها بـ `getPrevious()`. متبلعش الأخطاء بـ `catch` فاضي.",
+              "في production خلّي `display_errors=Off` و`log_errors=On`، وسجّل الـ exception في الـ log وارجّع رسالة عامة للمستخدم. وممكن تحوّل الـ warnings لـ exceptions بـ `set_error_handler`.",
+              "- `set_exception_handler` بتمسك أي exception محدش مسكها."
+            ],
+            "en": [
+              "When you catch an exception and throw a higher-level one, pass the original as `previous` so the trace is not lost, and read it with `getPrevious()`. Never swallow errors with an empty `catch`.",
+              "In production set `display_errors=Off` and `log_errors=On`, log the exception and return a generic message to the user. You can turn warnings into exceptions with `set_error_handler`.",
+              "- `set_exception_handler` catches any exception nobody else caught."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nfunction loadUser(int $id): array {\n    try {\n        if ($id <= 0) throw new InvalidArgumentException(\"bad id $id\");\n        return [\"id\" => $id];\n    } catch (InvalidArgumentException $e) {\n        throw new RuntimeException(\"Could not load user\", 0, $e);\n    }\n}\n\ntry {\n    loadUser(-1);\n} catch (RuntimeException | LogicException $e) {\n    echo $e->getMessage(), \" <- \", $e->getPrevious()->getMessage(), \"\\\\n\";\n    // Could not load user <- bad id -1\n}\n\nset_error_handler(function (int $no, string $msg): bool {\n    throw new ErrorException($msg, 0, $no);\n});\ntry { echo $undefined; } catch (ErrorException $e) { echo \"Warning became exception\\\\n\"; }",
+            "try": {
+              "ar": "شيل الـ previous وشوف إن الرسالة الأصلية اختفت.",
+              "en": "Remove the previous argument and see the original message disappear."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كل خطأ بيتمسك بينفذ `Throwable`، وله فرعين: `Exception` و`Error`.",
+          "`catch (Exception)` مش بيمسك الـ `TypeError`.",
+          "مرّر `previous` عشان تحافظ على السبب الأصلي.",
+          "في production: سجّل في الـ log وماتعرضش تفاصيل للمستخدم."
+        ],
+        "en": [
+          "Every catchable failure implements `Throwable`, with `Exception` and `Error` branches.",
+          "`catch (Exception)` does not catch `TypeError`.",
+          "Pass `previous` to keep the root cause.",
+          "In production log details and show the user a generic message."
+        ]
+      },
+      "related": [
+        "php-l21"
+      ]
+    },
+    {
+      "id": "php-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Database: PDO وحماية SQL Injection",
+        "en": "Databases: PDO and preventing SQL injection"
+      },
+      "intro": {
+        "ar": "كل تطبيق PHP بيكلم database، وأغلب الثغرات الخطيرة بتيجي من طريقة كتابة الـ queries.",
+        "en": "Every PHP app talks to a database, and most serious vulnerabilities come from how queries are written."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "PDO مقابل MySQLi",
+            "en": "PDO versus MySQLi"
+          },
+          "body": {
+            "ar": [
+              "`MySQLi` بيشتغل مع MySQL/MariaDB بس، وفيه شكل procedural وOOP. `PDO` طبقة موحدة بتدعم أكتر من 12 database (MySQL, PostgreSQL, SQLite...)، فتغيير الـ database بيحتاج تغيير الـ DSN مش الكود. الاتنين بيدعموا prepared statements.",
+              "PDO بتديك named placeholders (`:email`) وfetch modes مرنة. في الـ interview الإجابة المعتادة: PDO لأنها portable وأنضف. ولازم تضبط `ERRMODE_EXCEPTION` عشان الأخطاء تترمي كـ exceptions."
+            ],
+            "en": [
+              "`MySQLi` works with MySQL/MariaDB only and has procedural and OOP styles. `PDO` is a unified layer for 12+ databases (MySQL, PostgreSQL, SQLite...), so switching databases means changing the DSN, not your code. Both support prepared statements.",
+              "PDO gives named placeholders (`:email`) and flexible fetch modes. The usual interview answer: PDO because it is portable and cleaner. Set `ERRMODE_EXCEPTION` so errors are thrown as exceptions."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$pdo = new PDO(\n    'mysql:host=127.0.0.1;dbname=shop;charset=utf8mb4',\n    $user,\n    $pass,\n    [\n        PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,\n        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,\n        PDO::ATTR_EMULATE_PREPARES   => false,\n    ]\n);\n\n$stmt = $pdo->prepare('SELECT id, name FROM users WHERE email = :email AND active = :active');\n$stmt->execute(['email' => $email, 'active' => 1]);\n$user = $stmt->fetch();          // one row or false\n$all  = $stmt->fetchAll();       // array of rows",
+            "try": {
+              "ar": "غيّر الـ DSN لـ sqlite:app.db وشوف إن باقي الكود زي ما هو.",
+              "en": "Change the DSN to sqlite:app.db and notice the rest of the code stays the same."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "إزاي بيحصل SQL Injection",
+            "en": "How SQL injection happens"
+          },
+          "body": {
+            "ar": [
+              "الـ injection بيحصل لما تلصق input المستخدم جوه نص الـ SQL. المهاجم بيكتب جزء من SQL فيتحول من **داتا** لـ **كود**. مثال كلاسيكي: `' OR '1'='1` بتخلي الشرط دايمًا true.",
+              "الـ escaping اليدوي (`addslashes`) مش كفاية ومش آمن. الحل الحقيقي إن الـ query والقيم يتبعتوا **منفصلين** للـ database."
+            ],
+            "en": [
+              "Injection happens when you glue user input into the SQL text. The attacker writes part of SQL so it turns from **data** into **code**. Classic example: `' OR '1'='1` makes the condition always true.",
+              "Manual escaping (`addslashes`) is not enough and not safe. The real fix is to send the query and the values **separately** to the database."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: show what the database would receive\n$input = \"' OR '1'='1\";\n\n$unsafe = \"SELECT * FROM users WHERE name = '$input'\";\necho $unsafe, \"\\n\";\n// SELECT * FROM users WHERE name = '' OR '1'='1'   <- returns every user!\n\n// Prepared statement: template and values travel separately\n$template = \"SELECT * FROM users WHERE name = ?\";\n$params   = [$input];\necho $template, \"\\n\";                 // SELECT * FROM users WHERE name = ?\necho json_encode($params), \"\\n\";      // [\"' OR '1'='1\"]  (treated purely as a string value)",
+            "try": {
+              "ar": "حط input تاني زي \"x'; DROP TABLE users; --\" وشوف النص اللي بيتكون.",
+              "en": "Try an input like \"x'; DROP TABLE users; --\" and look at the generated text."
+            }
+          },
+          "tip": {
+            "ar": "الـ placeholders بتشتغل للقيم بس، مش لأسماء الجداول أو الأعمدة. دي تتحقق بـ whitelist.",
+            "en": "Placeholders work for values only, not table or column names. Validate those with a whitelist."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Prepared Statements والـ Transactions",
+            "en": "Prepared statements and transactions"
+          },
+          "body": {
+            "ar": [
+              "الـ prepared statement بيخلي الـ database تحلل شكل الـ query الأول، وبعدين تستقبل القيم كداتا بحتة، فمستحيل تتفسر كـ SQL. كمان بيتنفذ بسرعة لو اتكرر بقيم مختلفة.",
+              "لما عدة عمليات لازم تنجح كلها أو تفشل كلها (تحويل فلوس) استخدم transaction: `beginTransaction`, `commit`, و`rollBack` في الـ catch.",
+              "- validate الـ input (النوع والطول) **كمان** حتى مع prepared statements: دي طبقة تانية."
+            ],
+            "en": [
+              "A prepared statement makes the database parse the query shape first and then receive values as pure data, so they can never be interpreted as SQL. It is also faster when repeated with different values.",
+              "When several operations must all succeed or all fail (a money transfer) use a transaction: `beginTransaction`, `commit`, and `rollBack` in the catch.",
+              "- Validate input (type and length) **as well**, even with prepared statements: it is another layer."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\ntry {\n    $pdo->beginTransaction();\n\n    $debit = $pdo->prepare('UPDATE accounts SET balance = balance - :amt WHERE id = :id AND balance >= :amt');\n    $debit->execute(['amt' => 100, 'id' => 1]);\n    if ($debit->rowCount() === 0) {\n        throw new RuntimeException('Insufficient funds');\n    }\n\n    $credit = $pdo->prepare('UPDATE accounts SET balance = balance + :amt WHERE id = :id');\n    $credit->execute(['amt' => 100, 'id' => 2]);\n\n    $pdo->commit();\n} catch (Throwable $e) {\n    $pdo->rollBack();\n    throw $e;\n}",
+            "try": {
+              "ar": "اعمل الـ transfer ومحاكي فشل بعد الـ debit وشوف إن الـ rollBack بيرجّع الفلوس.",
+              "en": "Simulate a failure after the debit and see rollBack restore the money."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "PDO أكثر portability من MySQLi، وفعّل `ERRMODE_EXCEPTION`.",
+          "الـ injection بيحصل من لصق input جوه الـ SQL.",
+          "الحل: prepared statements بتفصل الـ query عن القيم.",
+          "Transactions بتضمن إن مجموعة عمليات تنجح كلها أو تتلغي."
+        ],
+        "en": [
+          "PDO is more portable than MySQLi, enable `ERRMODE_EXCEPTION`.",
+          "Injection comes from gluing input into SQL.",
+          "Fix: prepared statements separate query from values.",
+          "Transactions make a group of operations all-or-nothing."
+        ]
+      },
+      "related": [
+        "php-l22",
+        "php-l23"
+      ]
+    },
+    {
+      "id": "php-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "الأمان: XSS وCSRF والباسوردات ورفع الملفات",
+        "en": "Security: XSS, CSRF, passwords and uploads"
+      },
+      "intro": {
+        "ar": "الأمان سؤال ثابت في أي interview خلفية، والإجابات هنا قواعد بسيطة لازم تبقى عادة.",
+        "en": "Security is a fixed topic in any backend interview, and the answers here are simple rules that must become habits."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "XSS و Output Escaping",
+            "en": "XSS and output escaping"
+          },
+          "body": {
+            "ar": [
+              "**XSS** هو إن مهاجم يحقن JavaScript في صفحتك عن طريق input بتعرضه من غير escaping، فالسكريبت بيشتغل عند الضحية ويسرق الـ cookies أو يعمل actions باسمه. الحل: **escape عند الإخراج** حسب السياق.",
+              "في HTML استخدم `htmlspecialchars($s, ENT_QUOTES, 'UTF-8')`. في JSON استخدم `json_encode`. كمان حط `Content-Security-Policy` وخلّي الـ session cookie `httponly`."
+            ],
+            "en": [
+              "**XSS** is when an attacker injects JavaScript into your page through input you display without escaping, so the script runs in the victim browser and steals cookies or acts as them. The fix: **escape on output** according to context.",
+              "In HTML use `htmlspecialchars($s, ENT_QUOTES, 'UTF-8')`. In JSON use `json_encode`. Also add a `Content-Security-Policy` and make the session cookie `httponly`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$comment = '<script>alert(\"hacked\")</script>';\n\necho $comment, \"\\n\";   // dangerous: browser would run the script\necho htmlspecialchars($comment, ENT_QUOTES, 'UTF-8'), \"\\n\";\n// &lt;script&gt;alert(&quot;hacked&quot;)&lt;/script&gt;\n\nfunction e(string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); }\necho \"<p>Hello \" . e('Ali\"><b>') . \"</p>\\n\";   // <p>Hello Ali&quot;&gt;&lt;b&gt;</p>",
+            "try": {
+              "ar": "جرّب بدون ENT_QUOTES وشوف إن الـ single quote بتفضل زي ما هي في attribute.",
+              "en": "Try without ENT_QUOTES and see single quotes stay raw inside attributes."
+            }
+          },
+          "tip": {
+            "ar": "strip_tags مش بديل للـ escaping. الأمان بيتعمل وقت الـ output مش وقت الحفظ.",
+            "en": "strip_tags is not a replacement for escaping. Security happens at output time, not at save time."
+          }
+        },
+        {
+          "heading": {
+            "ar": "CSRF",
+            "en": "CSRF"
+          },
+          "body": {
+            "ar": [
+              "**CSRF** هو إن موقع خبيث يخلي متصفح المستخدم (وهو عامل login عندك) يبعت request لموقعك، والمتصفح بيبعت الـ cookies لوحده فالطلب بيتنفذ. الحل: **CSRF token** عشوائي في الـ session بيتحط في الـ form ويتقارن عند الاستقبال.",
+              "قارن بـ `hash_equals` (ثابت الوقت). وكمان استخدم `SameSite=Lax` على الـ cookie، ومتعملش تغيير داتا بـ GET."
+            ],
+            "en": [
+              "**CSRF** is when a malicious site makes the logged-in user browser send a request to your site; the browser attaches the cookies automatically so it succeeds. The fix: a random **CSRF token** kept in the session, placed in the form and compared on receipt.",
+              "Compare with `hash_equals` (constant time). Also use `SameSite=Lax` cookies and never change data with GET."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation of a session and a form round trip\n$session = [];\n\nfunction csrfToken(array &$session): string {\n    return $session['csrf'] ??= bin2hex(random_bytes(32));\n}\nfunction csrfValid(array $session, ?string $sent): bool {\n    return isset($session['csrf'], $sent) && hash_equals($session['csrf'], $sent);\n}\n\n$token = csrfToken($session);\necho strlen($token), \"\\n\";                          // 64\nvar_dump(csrfValid($session, $token));              // bool(true)\nvar_dump(csrfValid($session, \"forged\"));            // bool(false)\nvar_dump(csrfValid($session, null));                // bool(false)",
+            "try": {
+              "ar": "اطبع $token مرتين وشوف إنه ثابت في نفس الـ session.",
+              "en": "Print $token twice and see it is stable within a session."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "تخزين الباسوردات",
+            "en": "Storing passwords"
+          },
+          "body": {
+            "ar": [
+              "الباسورد مبيتخزنش نص عادي ولا بـ MD5/SHA1، لأن دول سريعين وبيتكسروا بـ rainbow tables وbrute force. بنستخدم algorithm **بطيء عمدًا ومعاه salt**: `password_hash` (bcrypt أو argon2) و`password_verify`.",
+              "`password_hash` بتولّد salt عشوائي وبتحطه جوه الـ hash نفسه، فكل hash مختلف حتى لنفس الباسورد. بعد الـ login استخدم `password_needs_rehash` لو غيّرت الـ cost."
+            ],
+            "en": [
+              "Never store passwords in plain text or with MD5/SHA1, because they are fast and break to rainbow tables and brute force. Use an algorithm that is **deliberately slow and salted**: `password_hash` (bcrypt or argon2) and `password_verify`.",
+              "`password_hash` generates a random salt and embeds it in the hash, so every hash is different even for the same password. After login use `password_needs_rehash` if you raise the cost."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n$hash1 = password_hash(\"S3cret!pass\", PASSWORD_DEFAULT);\n$hash2 = password_hash(\"S3cret!pass\", PASSWORD_DEFAULT);\n\nvar_dump($hash1 === $hash2);                             // bool(false)  (different salts)\nvar_dump(password_verify(\"S3cret!pass\", $hash1));        // bool(true)\nvar_dump(password_verify(\"wrong\", $hash1));              // bool(false)\necho strlen($hash1), \"\\n\";                               // 60  (bcrypt)\nvar_dump(str_starts_with($hash1, '$2y$'));               // bool(true)",
+            "try": {
+              "ar": "اطبع $hash1 وشوف الـ cost والـ salt جواه.",
+              "en": "Print $hash1 and look at the cost and salt inside it."
+            }
+          },
+          "tip": {
+            "ar": "متكتبش hash بنفسك ومتعملش salt يدوي. password_hash هي الطريقة الوحيدة.",
+            "en": "Do not roll your own hashing or manual salts. password_hash is the only way."
+          }
+        },
+        {
+          "heading": {
+            "ar": "رفع الملفات بأمان",
+            "en": "Safe file uploads"
+          },
+          "body": {
+            "ar": [
+              "الـ upload هو من أخطر النقاط: لو حد رفع `shell.php` وقدر يفتحه من الـ browser بيتنفذ على سيرفرك. القواعد: متثقش في `$_FILES[\"type\"]` ولا الاسم الأصلي.",
+              "- تأكد من `UPLOAD_ERR_OK` وحجم الملف، وافحص النوع الحقيقي بـ `finfo` ومقارنته بـ whitelist.",
+              "- ولّد اسم عشوائي بدل الاسم الأصلي، وحدد الامتداد بنفسك من الـ MIME.",
+              "- خزّن برا الـ web root (أو في مجلد مفيش فيه تنفيذ PHP)، واستخدم `move_uploaded_file`."
+            ],
+            "en": [
+              "Uploads are one of the riskiest spots: if someone uploads `shell.php` and can open it in the browser, it runs on your server. Rules: do not trust `$_FILES[\"type\"]` or the original name.",
+              "- Check `UPLOAD_ERR_OK` and the size, and inspect the real type with `finfo` against a whitelist.",
+              "- Generate a random name instead of the original one, and choose the extension yourself from the MIME type.",
+              "- Store outside the web root (or in a folder where PHP is not executed) and use `move_uploaded_file`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n$file = $_FILES['avatar'] ?? null;\nif (!$file || $file['error'] !== UPLOAD_ERR_OK) {\n    exit('Upload failed');\n}\nif ($file['size'] > 2 * 1024 * 1024) {\n    exit('File too large');\n}\n\n$mime = (new finfo(FILEINFO_MIME_TYPE))->file($file['tmp_name']);\n$allowed = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];\nif (!isset($allowed[$mime])) {\n    exit('Type not allowed');\n}\n\n$name = bin2hex(random_bytes(16)) . '.' . $allowed[$mime];\nmove_uploaded_file($file['tmp_name'], __DIR__ . '/../storage/uploads/' . $name);",
+            "try": {
+              "ar": "حاول ترفع ملف .php متغير امتداده لـ .jpg وشوف إن finfo بتكشفه.",
+              "en": "Try uploading a .php file renamed to .jpg and see finfo expose it."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "XSS: escape عند الإخراج بـ `htmlspecialchars`.",
+          "CSRF: token عشوائي ومقارنة بـ `hash_equals` مع SameSite cookies.",
+          "الباسورد: `password_hash` و`password_verify` بس.",
+          "الـ upload: تحقق من النوع الحقيقي، اسم عشوائي، وخزّن برا الـ web root."
+        ],
+        "en": [
+          "XSS: escape on output with `htmlspecialchars`.",
+          "CSRF: random token compared with `hash_equals`, plus SameSite cookies.",
+          "Passwords: only `password_hash` and `password_verify`.",
+          "Uploads: check the real type, random name, store outside the web root."
+        ]
+      },
+      "related": [
+        "php-l24",
+        "php-l25",
+        "php-l26"
+      ]
+    },
+    {
+      "id": "php-c13",
+      "level": "advanced",
+      "title": {
+        "ar": "الجديد في PHP 8 (8.0 إلى 8.3)",
+        "en": "What is new in PHP 8 (8.0 to 8.3)"
+      },
+      "intro": {
+        "ar": "PHP 8 غيّرت اللغة بشكل واضح: types أقوى وسينتاكس أقصر، وده سؤال متكرر عشان يعرفوا إنك بتواكب.",
+        "en": "PHP 8 changed the language noticeably: stronger types and shorter syntax. It is a frequent question to see if you keep up."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "PHP 8.0: match وnamed args وnullsafe",
+            "en": "PHP 8.0: match, named args and nullsafe"
+          },
+          "body": {
+            "ar": [
+              "PHP 8.0 جابت: **named arguments**، **constructor promotion**، **union types** (`int|string`)، **match** (بديل switch بيرجّع قيمة وبيقارن بـ `===` وبيرمي `UnhandledMatchError` لو مفيش تطابق)، **nullsafe** `?->`، `str_contains` و`str_starts_with`، والـ attributes `#[...]`، وJIT.",
+              "الـ match أفضل من switch لأنه expression، مفيهوش fall-through، ومش محتاج `break`."
+            ],
+            "en": [
+              "PHP 8.0 brought **named arguments**, **constructor promotion**, **union types** (`int|string`), **match** (a switch alternative that returns a value, compares with `===` and throws `UnhandledMatchError` when nothing matches), the **nullsafe** `?->` operator, `str_contains` and `str_starts_with`, attributes `#[...]`, and the JIT.",
+              "`match` beats `switch` because it is an expression, has no fall-through, and needs no `break`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nclass Address { public function __construct(public ?string $city = null) {} }\nclass User    { public function __construct(public string $name, public ?Address $address = null) {} }\n\n$u = new User(name: \"Ali\");\necho $u->address?->city ?? \"unknown\", \"\\n\";     // unknown\n\nfunction httpText(int $code): string {\n    return match (true) {\n        $code >= 500 => \"Server error\",\n        $code >= 400 => \"Client error\",\n        $code === 200 => \"OK\",\n        default => \"Other\",\n    };\n}\necho httpText(404), \"\\n\";                       // Client error\n\ntry { echo match (3) { 1 => \"a\", 2 => \"b\" }; }\ncatch (\\UnhandledMatchError $e) { echo \"no match\\n\"; }   // no match\nvar_dump(str_contains(\"laravel\", \"ara\"));       // bool(true)",
+            "try": {
+              "ar": "اكتب نفس الـ match كـ switch وقارن الطول.",
+              "en": "Rewrite the match as a switch and compare the length."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "PHP 8.1 و8.2: enums وreadonly",
+            "en": "PHP 8.1 and 8.2: enums and readonly"
+          },
+          "body": {
+            "ar": [
+              "PHP 8.1 جابت **enums** (backed بـ string أو int وفيها methods)، و**readonly properties** (تتكتب مرة واحدة)، و**first-class callable** `strlen(...)`، و**never** return type، و**fibers**. PHP 8.2 ضافت **readonly classes** وحذفت الـ dynamic properties (deprecated).",
+              "الـ enum بديل للـ constants المتناثرة: بتحصل على type safety، و`from` (بترمي لو القيمة غلط) و`tryFrom` (بترجّع null) و`cases()`."
+            ],
+            "en": [
+              "PHP 8.1 brought **enums** (backed by string or int and able to have methods), **readonly properties** (written once), **first-class callables** `strlen(...)`, the **never** return type, and **fibers**. PHP 8.2 added **readonly classes** and deprecated dynamic properties.",
+              "An enum replaces scattered constants: you get type safety, `from` (throws on a bad value), `tryFrom` (returns null) and `cases()`."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nenum Status: string {\n    case Pending = 'pending';\n    case Paid    = 'paid';\n\n    public function label(): string {\n        return match ($this) {\n            self::Pending => 'Waiting for payment',\n            self::Paid    => 'Payment received',\n        };\n    }\n}\n\necho Status::from('paid')->label(), \"\\n\";                 // Payment received\necho Status::tryFrom('x')?->label() ?? 'unknown', \"\\n\";   // unknown\necho count(Status::cases()), \"\\n\";                        // 2\n\nfinal class Money {\n    public function __construct(public readonly int $amount, public readonly string $currency) {}\n}\n$m = new Money(100, \"EGP\");\ntry { $m->amount = 5; }\ncatch (Error $e) { echo \"readonly: cannot modify\\n\"; }    // readonly: cannot modify\n\n$len = strlen(...);\necho $len(\"hello\"), \"\\n\";                                 // 5",
+            "try": {
+              "ar": "حاول تعمل Status::from(\"x\") وشوف الـ ValueError.",
+              "en": "Try Status::from(\"x\") and see the ValueError."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "PHP 8.3",
+            "en": "PHP 8.3"
+          },
+          "body": {
+            "ar": [
+              "PHP 8.3 (نوفمبر 2023) ضافت: **typed class constants** (`const string NAME = ...`)، والـ attribute `#[\\Override]` اللي بتتأكد إن الـ method فعلًا بتعمل override، و`json_validate()` للتحقق من JSON من غير decode، و`Randomizer::getBytesFromString`، وdynamic class constant fetch (`Foo::{$name}`).",
+              "الـ `readonly` properties بقت قابلة للتعديل جوه `__clone` (8.3). وفي 8.4: property hooks وasymmetric visibility، فاذكرهم لو سألوك \"إيه الجاي\"."
+            ],
+            "en": [
+              "PHP 8.3 (November 2023) added **typed class constants** (`const string NAME = ...`), the `#[\\Override]` attribute which checks that a method really overrides a parent, `json_validate()` to validate JSON without decoding, `Randomizer::getBytesFromString`, and dynamic class constant fetch (`Foo::{$name}`).",
+              "Readonly properties can now be re-initialised inside `__clone` (8.3). In 8.4 came property hooks and asymmetric visibility, so mention them if asked \"what is next\"."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\ndeclare(strict_types=1);\n\ninterface HasName { const string PREFIX = 'user_'; public function name(): string; }\n\nclass Customer implements HasName {\n    #[\\Override]\n    public function name(): string { return self::PREFIX . 'ahmed'; }\n}\n\n$raw = '{\"id\": 7, \"tags\": [\"php\", \"laravel\"]}';\nif (json_validate($raw)) {          // no decode, cheap check\n    $data = json_decode($raw, true);\n    echo $data['tags'][0];          // php\n}",
+            "try": {
+              "ar": "غلّط اسم الـ method وشوف #[Override] بيطلّع fatal error وقت التحميل.",
+              "en": "Misspell the method name and see #[Override] raise a fatal error at load time."
+            }
+          },
+          "tip": {
+            "ar": "لو عايز تشغّل 8.3 على جهازك استخدم Docker image php:8.3-cli.",
+            "en": "To run 8.3 locally use the php:8.3-cli Docker image."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "PHP 8.0: match وnamed args وnullsafe وunion types وattributes.",
+          "PHP 8.1: enums وreadonly وfirst-class callable وfibers.",
+          "PHP 8.2/8.3: readonly classes وtyped constants و`#[Override]` و`json_validate`.",
+          "الـ dynamic properties deprecated من 8.2."
+        ],
+        "en": [
+          "PHP 8.0: match, named args, nullsafe, union types, attributes.",
+          "PHP 8.1: enums, readonly, first-class callables, fibers.",
+          "PHP 8.2/8.3: readonly classes, typed constants, `#[Override]`, `json_validate`.",
+          "Dynamic properties are deprecated since 8.2."
+        ]
+      },
+      "related": [
+        "php-l28"
+      ]
+    },
+    {
+      "id": "php-c14",
+      "level": "advanced",
+      "title": {
+        "ar": "الأداء: OPcache وJIT وPHP-FPM والتحسين",
+        "en": "Performance: OPcache, JIT, PHP-FPM and tuning"
+      },
+      "intro": {
+        "ar": "الأداء بيتحسن من فهم البنية الأول، وبعدين من تعديلات صغيرة في الكود والـ queries.",
+        "en": "Performance improves first by understanding the architecture, then from small changes in code and queries."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "OPcache وJIT وPHP-FPM",
+            "en": "OPcache, JIT and PHP-FPM"
+          },
+          "body": {
+            "ar": [
+              "في كل request من غير OPcache، PHP بتقرا الملف وتعمل parse وتحوّله لـ opcodes وبعدين تنفذه. **OPcache** بيخزن الـ opcodes جاهزة في الـ shared memory فبيتخطى الـ parse، وده أكبر تحسين في الإنتاج بتكلفة صفر تقريبًا.",
+              "**JIT** (من 8.0) بيحول أجزاء من الـ opcodes لكود آلة. بيفيد الحسابات الثقيلة، لكن تطبيقات الويب (I/O bound على database) نادرًا ما تحس بفرق كبير. و**PHP-FPM** هو process manager: بيشغّل pool من الـ workers، وNginx بيبعت لها الـ requests بـ FastCGI.",
+              "- ظبط `pm.max_children` حسب الـ RAM ÷ حجم الـ worker."
+            ],
+            "en": [
+              "Without OPcache, on every request PHP reads the file, parses it, compiles to opcodes and then runs them. **OPcache** keeps ready opcodes in shared memory so parsing is skipped, which is the biggest production win at almost no cost.",
+              "**JIT** (since 8.0) compiles some opcodes to machine code. It helps heavy computation, but web apps (I/O-bound on a database) rarely feel a big difference. **PHP-FPM** is the process manager: it runs a pool of workers and Nginx sends requests to them over FastCGI.",
+              "- Tune `pm.max_children` as RAM divided by the size of one worker."
+            ]
+          },
+          "example": {
+            "lang": "ini",
+            "runnable": false,
+            "code": "; php.ini (production)\nopcache.enable=1\nopcache.memory_consumption=256\nopcache.max_accelerated_files=20000\nopcache.validate_timestamps=0   ; deploy must reset OPcache (reload php-fpm)\nopcache.jit=tracing\nopcache.jit_buffer_size=64M\n\n; php-fpm pool\npm = dynamic\npm.max_children = 40\npm.start_servers = 8\npm.min_spare_servers = 4\npm.max_spare_servers = 12",
+            "try": {
+              "ar": "بعد كل deploy اعمل reload لـ php-fpm لو validate_timestamps=0.",
+              "en": "After every deploy reload php-fpm if validate_timestamps=0."
+            }
+          },
+          "tip": {
+            "ar": "في الـ interview: OPcache بيحفظ الـ opcodes، مش نتيجة التنفيذ. للنتايج استخدم Redis أو cache.",
+            "en": "Interview: OPcache stores opcodes, not execution results. For results use Redis or another cache."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تحسين الكود والـ Queries",
+            "en": "Optimising code and queries"
+          },
+          "body": {
+            "ar": [
+              "أول مصدر بطء في تطبيقات الويب هو الـ database. أشهر مشكلة **N+1**: query لجلب القائمة وبعدين query لكل عنصر. الحل: eager loading أو `JOIN` أو `WHERE id IN (...)` في query واحدة. كمان استخدم indexes على الأعمدة اللي في `WHERE` و`JOIN` و`ORDER BY`.",
+              "قبل ما تحسّن قيس (profile) بـ Xdebug أو Blackfire أو الـ slow query log، متخمّنش."
+            ],
+            "en": [
+              "The first source of slowness in web apps is the database. The classic issue is **N+1**: one query for the list and then one query per item. Fix it with eager loading, a `JOIN`, or `WHERE id IN (...)` in a single query. Also add indexes on columns used in `WHERE`, `JOIN` and `ORDER BY`.",
+              "Measure (profile) with Xdebug, Blackfire or the slow query log before optimising, never guess."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Simulation: count how many \"queries\" each approach runs\n$queries = 0;\n$authors = [1 => \"Sara\", 2 => \"Omar\", 3 => \"Ali\"];\n$posts   = [[\"id\" => 1, \"author_id\" => 1], [\"id\" => 2, \"author_id\" => 2], [\"id\" => 3, \"author_id\" => 1]];\n\nfunction findAuthor(int $id, array $authors, int &$q): string { $q++; return $authors[$id]; }\nfunction findAuthors(array $ids, array $authors, int &$q): array {\n    $q++;\n    return array_intersect_key($authors, array_flip($ids));\n}\n\n// N+1: 1 query for posts + one per post\n$queries = 1;\nforeach ($posts as $p) { findAuthor($p[\"author_id\"], $authors, $queries); }\necho \"N+1 queries: $queries\\n\";                   // N+1 queries: 4\n\n// Eager loading: 1 query for posts + 1 for all authors\n$queries = 1;\n$map = findAuthors(array_column($posts, \"author_id\"), $authors, $queries);\necho \"Eager queries: $queries\\n\";                 // Eager queries: 2\necho $map[1], \"\\n\";                               // Sara",
+            "try": {
+              "ar": "زوّد عدد الـ posts لـ 100 وشوف إن N+1 بتكبر والـ eager ثابتة.",
+              "en": "Raise the posts to 100 and see N+1 grow while eager stays constant."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Caching وهياكل البيانات",
+            "en": "Caching and data structures"
+          },
+          "body": {
+            "ar": [
+              "كل ما تعرف إن النتيجة بتتكرر، خزّنها: memoization جوه الـ request، أو Redis/Memcached بين الـ requests، أو HTTP cache وCDN. الـ cache الصعب هو الـ invalidation، فحدد TTL أو امسحه عند التحديث.",
+              "اختيار الـ data structure مهم: البحث في array مفتاحها قيمة (`isset($map[$id])`) هو O(1)، لكن `in_array` بيعدّي على العناصر كلها O(n). واستخدم generators للداتا الكبيرة."
+            ],
+            "en": [
+              "Whenever a result repeats, cache it: memoization within a request, Redis/Memcached across requests, or HTTP cache and a CDN. The hard part of caching is invalidation, so set a TTL or clear it on update.",
+              "Data structure choice matters: lookup in a keyed array (`isset($map[$id])`) is O(1), while `in_array` scans every element, O(n). Use generators for large data."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\n// Memoization inside one request\nfunction fib(int $n, array &$memo = []): int {\n    if ($n < 2) return $n;\n    return $memo[$n] ??= fib($n - 1, $memo) + fib($n - 2, $memo);\n}\necho fib(50), \"\\n\";                         // 12586269025\n\n// O(1) lookup with array keys instead of O(n) in_array\n$ids  = range(1, 100000);\n$set  = array_flip($ids);\nvar_dump(isset($set[99999]));               // bool(true)\nvar_dump(in_array(99999, $ids, true));      // bool(true)  (same answer, scans the list)\nvar_dump(isset($set[0]));                   // bool(false)",
+            "try": {
+              "ar": "جرّب fib(50) من غير memo وشوف إنها بتتأخر.",
+              "en": "Try fib(50) without the memo and see it crawl."
+            }
+          },
+          "tip": {
+            "ar": "الـ N+1 والـ missing index هما أول حاجتين تدور عليهم في أي مشكلة بطء.",
+            "en": "N+1 and missing indexes are the first two things to look for in any slowness issue."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "OPcache بيخزن الـ opcodes، وده أكبر win في الإنتاج.",
+          "JIT بيفيد الحسابات الثقيلة أكتر من تطبيقات الويب.",
+          "PHP-FPM بيدير الـ workers، وظبط `pm.max_children` بالـ RAM.",
+          "ابدأ بالـ profiling وعالج N+1 والـ indexes وبعدين الـ cache."
+        ],
+        "en": [
+          "OPcache stores opcodes and is the biggest production win.",
+          "JIT helps heavy computation more than web apps.",
+          "PHP-FPM manages workers, tune `pm.max_children` by RAM.",
+          "Profile first, fix N+1 and indexes, then cache."
+        ]
+      },
+      "related": [
+        "php-l29",
+        "php-l30"
+      ]
+    }
+  ]
+}

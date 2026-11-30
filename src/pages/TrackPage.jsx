@@ -2,13 +2,15 @@ import { useRef } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
+import LearnPanel from '../components/LearnPanel.jsx';
 import QuizPanel from '../components/QuizPanel.jsx';
 import StudyPanel from '../components/StudyPanel.jsx';
 import { btn } from '../components/buttonStyles.js';
 import { useApp } from '../hooks/useApp.jsx';
+import { hasCourse } from '../utils/learn.js';
 import { getTrack } from '../utils/quiz.js';
 
-const TABS = ['study', 'quiz'];
+const TAB_ICON = { learn: 'terminal', study: 'book', quiz: 'target' };
 
 export default function TrackPage() {
   const { trackId } = useParams();
@@ -30,7 +32,10 @@ export default function TrackPage() {
     );
   }
 
-  const tab = params.get('tab') === 'quiz' ? 'quiz' : 'study';
+  const TABS = hasCourse(track.id) ? ['learn', 'study', 'quiz'] : ['study', 'quiz'];
+  const requested = params.get('tab');
+  const tab = TABS.includes(requested) ? requested : 'study';
+  const chapterId = params.get('chapter');
   const lessonId = params.get('lesson') ?? track.lessons[0]?.id;
   const done = track.lessons.filter((l) => completedSet.has(l.id)).length;
   const progress = track.lessons.length ? (done / track.lessons.length) * 100 : 0;
@@ -52,6 +57,17 @@ export default function TrackPage() {
         const copy = new URLSearchParams(p);
         copy.set('lesson', id);
         copy.delete('tab');
+        return copy;
+      },
+      { replace: true },
+    );
+
+  const setChapter = (id) =>
+    setParams(
+      (p) => {
+        const copy = new URLSearchParams(p);
+        copy.set('tab', 'learn');
+        copy.set('chapter', id);
         return copy;
       },
       { replace: true },
@@ -106,7 +122,7 @@ export default function TrackPage() {
         role="tablist"
         aria-label={pick(track.name)}
         onKeyDown={onTabKey}
-        className="mt-8 mb-8 inline-flex rounded-full border border-line bg-card p-1"
+        className="mt-8 mb-8 inline-flex max-w-full overflow-x-auto rounded-full border border-line bg-card p-1"
       >
         {TABS.map((name) => {
           const active = tab === name;
@@ -123,11 +139,11 @@ export default function TrackPage() {
               aria-controls={`panel-${name}`}
               tabIndex={active ? 0 : -1}
               onClick={() => setTab(name)}
-              className={`inline-flex items-center gap-2 rounded-full px-5 py-2 text-sm font-semibold transition ${
+              className={`inline-flex shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold transition sm:px-5 ${
                 active ? 'bg-accent text-accent-fg' : 'text-muted hover:text-fg'
               }`}
             >
-              <Icon name={name === 'study' ? 'book' : 'target'} className="size-4" />
+              <Icon name={TAB_ICON[name]} className="size-4" />
               {t(`track.${name}`)}
             </button>
           );
@@ -135,7 +151,15 @@ export default function TrackPage() {
       </div>
 
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'study' ? (
+        {tab === 'learn' ? (
+          <LearnPanel
+            key={track.id}
+            track={track}
+            chapterId={chapterId}
+            onChapterChange={setChapter}
+            onOpenLesson={setLesson}
+          />
+        ) : tab === 'study' ? (
           <StudyPanel
             key={track.id}
             track={track}

@@ -1,0 +1,1348 @@
+{
+  "trackId": "oop",
+  "intro": {
+    "ar": "الـ OOP هي طريقة لتصميم البرامج على شكل objects بتجمع الداتا والسلوك. الكورس ده بيمشّيك من الـ class والـ object، لأركان الـ OOP الأربعة، لـ SOLID والـ composition والـ DI، وبعدين الـ design patterns الأساسية.",
+    "en": "OOP is a way to design software as objects that bundle data and behavior. This course goes from classes and objects, through the four pillars, to SOLID, composition and DI, then the essential design patterns."
+  },
+  "chapters": [
+    {
+      "id": "oop-c01",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Class والـ Object",
+        "en": "Classes and objects"
+      },
+      "intro": {
+        "ar": "كل الـ OOP مبني على فكرة بسيطة: تجمّع الداتا والسلوك في حاجة واحدة. لو فهمت الفرق بين الـ class والـ object، باقي الكورس هيبقى أسهل بكتير.",
+        "en": "All of OOP rests on one simple idea: bundle data and behavior together. Once class vs object is clear, the rest of the course gets much easier."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Class هو القالب والـ Object هو النسخة",
+            "en": "A class is the blueprint, an object is the instance"
+          },
+          "body": {
+            "ar": [
+              "الـ class هو وصف (blueprint): بيقول الحاجة دي ليها أنهي fields وأنهي methods. مفيش فيه داتا حقيقية لحد ما تعمل منه object.",
+              "الـ object هو instance حقيقي في الـ memory، وليه قيم خاصة بيه. من نفس الـ class تقدر تعمل ألف object كل واحد بقيمه.",
+              "- الـ field/property: الداتا اللي الـ object شايلها.",
+              "- الـ method: الدالة اللي بتشتغل على الداتا دي.",
+              "- الـ `new` بتنادي على الـ constructor وبتطلعلك object جديد."
+            ],
+            "en": [
+              "A class is a description (blueprint): it says which fields and methods a thing has. It holds no real data until you create an object from it.",
+              "An object is a real instance in memory with its own values. From one class you can create thousands of objects, each with its own state.",
+              "- Field/property: the data an object holds.",
+              "- Method: a function that works on that data.",
+              "- `new` calls the constructor and gives you a fresh object."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class BankAccount {\n  constructor(public owner: string, private balance = 0) {}\n\n  deposit(amount: number): void {\n    this.balance += amount;\n  }\n  getBalance(): number {\n    return this.balance;\n  }\n}\n\nconst a = new BankAccount(\"Ahmed\", 100);\nconst b = new BankAccount(\"Sara\");\na.deposit(50);\nconsole.log(a.getBalance()); // 150\nconsole.log(b.getBalance()); // 0  (separate state)\nconsole.log(a instanceof BankAccount); // true",
+            "try": {
+              "ar": "اعمل account تالت وجرب إنه ميأثرش على الباقيين.",
+              "en": "Create a third account and check that it does not affect the others."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"الـ class نوع، والـ object قيمة من النوع ده\".",
+            "en": "In the interview: \"a class is a type, an object is a value of that type.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ this والـ constructor",
+            "en": "`this` and the constructor"
+          },
+          "body": {
+            "ar": [
+              "الـ `this` بيشاور على الـ object الحالي اللي الـ method اتنادت عليه. عشان كده نفس الـ method بتشتغل على داتا كل object لوحده.",
+              "الـ constructor وظيفته يجهّز الـ object في أول حياته (valid state). لو الـ object ممكن يتعمل وهو في حالة غلط، يبقى في bug مستني.",
+              "- في JS/TS الـ `this` بيتحدد وقت النداء، فلو فصلت الـ method عن الـ object هتضيع.",
+              "- الحل: arrow function property أو `bind`."
+            ],
+            "en": [
+              "`this` points to the current object the method was called on. That is why one method works on each object's own data.",
+              "The constructor prepares the object at birth (a valid state). If an object can be created in a broken state, a bug is waiting.",
+              "- In JS/TS `this` is decided at call time, so detaching a method from its object loses it.",
+              "- Fix: arrow function property or `bind`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Counter {\n  count = 0;\n  inc = () => { this.count++; };   // arrow keeps \"this\"\n  dec() { this.count--; }          // normal method\n}\nconst c = new Counter();\nconst { inc, dec } = c;            // detached from the object\ninc();\nconsole.log(c.count); // 1\ntry { dec(); } catch (e) { console.log(\"lost this\"); } // lost this",
+            "try": {
+              "ar": "شيل الـ arrow وشوف إيه اللي بيحصل.",
+              "en": "Replace the arrow with a normal method and see what happens."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Static مقابل instance",
+            "en": "Static vs instance members"
+          },
+          "body": {
+            "ar": [
+              "الـ `static` بتنتمي للـ class نفسه مش لأي object. مناسبة للـ helpers والـ factories والعدادات المشتركة.",
+              "لو الـ method مش محتاجة `this` ومش بتعتمد على state الـ object، يمكن تبقى static أو function عادية."
+            ],
+            "en": [
+              "A `static` member belongs to the class itself, not to any object. Good for helpers, factories and shared counters.",
+              "If a method does not need `this` or the object's state, it can be static or just a plain function."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class User {\n  static count = 0;\n  constructor(public name: string) { User.count++; }\n  static fromEmail(email: string) { return new User(email.split(\"@\")[0]); }\n}\nnew User(\"Ali\");\nconst u = User.fromEmail(\"mona@mail.com\");\nconsole.log(u.name);    // mona\nconsole.log(User.count); // 2"
+          },
+          "tip": {
+            "ar": "الـ static state المشترك بيصعّب الـ testing، فخلّي بالك.",
+            "en": "Shared static state makes testing harder, so use it carefully."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ class قالب والـ object نسخة بقيمها.",
+          "الـ `this` بيشاور على الـ object الحالي.",
+          "الـ constructor يخلّي الـ object valid من أول لحظة.",
+          "الـ static بتخص الـ class مش الـ instance."
+        ],
+        "en": [
+          "A class is a blueprint, an object is an instance with its own state.",
+          "`this` refers to the current object.",
+          "The constructor makes the object valid from the start.",
+          "Static members belong to the class, not the instance."
+        ]
+      },
+      "related": [
+        "oop-l08"
+      ]
+    },
+    {
+      "id": "oop-c02",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Encapsulation والـ Access Modifiers",
+        "en": "Encapsulation and access modifiers"
+      },
+      "intro": {
+        "ar": "الـ encapsulation معناها تخبّي التفاصيل الداخلية وتسيب واجهة صغيرة آمنة. ده اللي بيخليك تغيّر الـ internals من غير ما تكسر الكود اللي بيستخدمك.",
+        "en": "Encapsulation means hiding internals and exposing a small safe interface. It lets you change internals without breaking the code that uses you."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "إخفاء الـ state وحماية الـ invariants",
+            "en": "Hiding state and protecting invariants"
+          },
+          "body": {
+            "ar": [
+              "الفكرة مش إنك تخبي الـ fields وخلاص، الفكرة إن الـ object هو الوحيد اللي يقرر إزاي الـ state بتتغير. كده تضمن قواعد زي \"الرصيد مينفعش يبقى سالب\" في مكان واحد.",
+              "لو الـ field عامة، أي حد في المشروع يكتب فيها قيمة غلط وانت متعرفش."
+            ],
+            "en": [
+              "It is not just about hiding fields. The object alone decides how its state changes, so rules like \"balance cannot go negative\" live in one place.",
+              "If a field is public, anyone in the codebase can write a bad value and you will not know."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Wallet {\n  private balance = 0;\n  deposit(n: number) {\n    if (n <= 0) throw new Error(\"amount must be positive\");\n    this.balance += n;\n  }\n  withdraw(n: number) {\n    if (n > this.balance) throw new Error(\"insufficient funds\");\n    this.balance -= n;\n  }\n  get amount() { return this.balance; }\n}\nconst w = new Wallet();\nw.deposit(100);\ntry { w.withdraw(500); } catch (e) { console.log((e as Error).message); } // insufficient funds\nconsole.log(w.amount); // 100\n// w.balance = 999; // ❌ Error: Property 'balance' is private",
+            "try": {
+              "ar": "جرب تسحب مبلغ أصغر وشوف الرصيد.",
+              "en": "Try withdrawing a smaller amount and check the balance."
+            }
+          },
+          "tip": {
+            "ar": "\"Encapsulation = الداتا + القواعد اللي بتحميها في مكان واحد\".",
+            "en": "\"Encapsulation = data + the rules that protect it, in one place.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "public و private و protected",
+            "en": "public, private and protected"
+          },
+          "body": {
+            "ar": [
+              "- `public`: متاح لأي حد.",
+              "- `private`: داخل نفس الـ class بس.",
+              "- `protected`: داخل الـ class والـ subclasses اللي بتورث منه.",
+              "القاعدة: ابدأ بأضيق صلاحية (private) ووسّع بس لما تحتاج. الـ public API كل ما صغر كل ما كان أسهل تغيّره.",
+              "في TS الـ `private` بيتشيك وقت الـ compile بس. لو عايز privacy حقيقية وقت التشغيل استخدم `#field`."
+            ],
+            "en": [
+              "- `public`: accessible from anywhere.",
+              "- `private`: inside the same class only.",
+              "- `protected`: inside the class and its subclasses.",
+              "Rule: start with the narrowest access (private) and widen only when needed. The smaller the public API, the easier it is to change.",
+              "In TS `private` is checked at compile time only. For real runtime privacy use `#field`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Base {\n  public a = 1;\n  protected b = 2;\n  private c = 3;\n  #d = 4; // truly private at runtime\n  reveal() { return this.c + this.#d; }\n}\nclass Child extends Base {\n  peek() { return this.b; } // ok\n  // bad() { return this.c; } // ❌ Error: Property 'c' is private\n}\nconst x = new Child();\nconsole.log(x.a, x.peek(), x.reveal()); // 1 2 7\nconsole.log((x as any).c); // 3  (TS private is erased at runtime)\nconsole.log((x as any).d); // undefined (#d is really hidden)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Getters و Setters وفي PHP",
+            "en": "Getters, setters, and PHP"
+          },
+          "body": {
+            "ar": [
+              "الـ getter/setter مش هدف في نفسهم. لو عملت getter وsetter لكل field من غير أي logic فانت فعليًا كشفت الـ field. الأحسن تعمل methods بتعبر عن النية: `deposit()` بدل `setBalance()`.",
+              "في PHP 8.3 تقدر تعمل `readonly` properties و constructor promotion عشان تبني objects آمنة بكود أقل."
+            ],
+            "en": [
+              "Getters and setters are not a goal. A getter and setter for every field with no logic basically exposes the field. Prefer intention-revealing methods: `deposit()` instead of `setBalance()`.",
+              "In PHP 8.3 you can use `readonly` properties and constructor promotion to build safe objects with less code."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": true,
+            "code": "<?php\nfinal class Money {\n    public function __construct(\n        public readonly int $amount,\n        public readonly string $currency = \"EGP\",\n    ) {}\n\n    public function add(Money $other): Money {\n        return new Money($this->amount + $other->amount, $this->currency);\n    }\n}\n$m = (new Money(100))->add(new Money(50));\necho $m->amount . \" \" . $m->currency . \"\\n\"; // 150 EGP\ntry { $m->amount = 5; } catch (Error $e) { echo \"readonly!\\n\"; }"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ encapsulation = تخبي الـ state وتحمي القواعد.",
+          "ابدأ بـ private ووسّع لما تحتاج.",
+          "`private` في TS compile-time بس، `#` هو الحقيقي.",
+          "الأفضل methods بتعبّر عن النية بدل setters لكل حاجة."
+        ],
+        "en": [
+          "Encapsulation = hide state and protect rules.",
+          "Start private, widen only when needed.",
+          "TS `private` is compile-time only; `#` is truly private.",
+          "Prefer intention-revealing methods over setters everywhere."
+        ]
+      },
+      "related": [
+        "oop-l02",
+        "oop-l11"
+      ]
+    },
+    {
+      "id": "oop-c03",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Abstraction: Abstract Class و Interface",
+        "en": "Abstraction: abstract classes and interfaces"
+      },
+      "intro": {
+        "ar": "الـ abstraction معناها إنك تتعامل مع \"إيه اللي بيتعمل\" من غير ما تشغل بالك \"إزاي\". الـ interface والـ abstract class هما الأدوات اللي بتعبّر بيها عن ده.",
+        "en": "Abstraction means dealing with \"what is done\" without caring \"how\". Interfaces and abstract classes are the tools that express it."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الفرق بين Abstraction و Encapsulation",
+            "en": "Abstraction vs encapsulation"
+          },
+          "body": {
+            "ar": [
+              "الـ abstraction بتشتغل على مستوى التصميم: بتعرض الأساسيات وتخبي الغير مهم (زي زرار \"ادفع\" من غير ما تعرف الـ gateway). الـ encapsulation على مستوى التنفيذ: بتحمي الـ state بالـ access modifiers.",
+              "ببساطة: abstraction بتحل مشكلة التعقيد، encapsulation بتحل مشكلة الحماية."
+            ],
+            "en": [
+              "Abstraction works at the design level: show what matters and hide the rest (a \"pay\" button without knowing the gateway). Encapsulation works at the implementation level: protect state with access modifiers.",
+              "Simply: abstraction solves complexity, encapsulation solves protection."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface PaymentGateway {\n  charge(amountEGP: number): string;\n}\nclass FakePay implements PaymentGateway {\n  charge(a: number) { return \"charged \" + a + \" via FakePay\"; }\n}\n// the caller only knows the abstraction\nfunction checkout(gw: PaymentGateway, total: number) {\n  return gw.charge(total);\n}\nconsole.log(checkout(new FakePay(), 250)); // charged 250 via FakePay"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Interface: عقد من غير تنفيذ",
+            "en": "Interface: a contract with no implementation"
+          },
+          "body": {
+            "ar": [
+              "الـ interface بيحدد الـ methods المطلوبة بس. أي class ينفذه لازم يلتزم بالعقد. والـ class الواحد ممكن ينفذ أكتر من interface.",
+              "في TS الـ interface بيختفي وقت التشغيل (structural typing)، أي object بالشكل المطلوب بيقبل. في PHP هو حقيقي وبتكتب `implements`."
+            ],
+            "en": [
+              "An interface lists the required methods only. Any class implementing it must honor the contract, and one class can implement many interfaces.",
+              "In TS interfaces vanish at runtime (structural typing): any object of the right shape fits. In PHP it is real and you write `implements`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Logger { log(msg: string): void }\ninterface Closable { close(): void }\n\nclass FileLogger implements Logger, Closable {\n  log(msg: string) { console.log(\"[file] \" + msg); }\n  close() { console.log(\"closed\"); }\n}\n// structural typing: no \"implements\" needed in TS\nconst consoleLogger: Logger = { log: (m) => console.log(\"[console] \" + m) };\n\n[new FileLogger(), consoleLogger].forEach(l => l.log(\"hello\"));\n// [file] hello\n// [console] hello"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Abstract Class: تنفيذ جزئي",
+            "en": "Abstract class: partial implementation"
+          },
+          "body": {
+            "ar": [
+              "الـ abstract class ممكن يحتوي كود جاهز + methods لازم الـ subclass يكملها. مينفعش تعمل منه object مباشرة.",
+              "استخدمه لما في كود مشترك فعلًا بين الأنواع (template method). استخدم interface لما عايز عقد بس أو أكتر من عقد.",
+              "- Abstract class: \"is-a\" + كود مشترك + single inheritance.",
+              "- Interface: \"can-do\" + أكتر من واحد."
+            ],
+            "en": [
+              "An abstract class can hold ready code plus methods the subclass must complete. You cannot instantiate it directly.",
+              "Use it when types genuinely share code (template method). Use an interface when you only need a contract, or several of them.",
+              "- Abstract class: \"is-a\" + shared code + single inheritance.",
+              "- Interface: \"can-do\" + many allowed."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "abstract class Report {\n  // template method: fixed steps, variable parts\n  render(): string {\n    return this.header() + \" | \" + this.body();\n  }\n  protected header() { return \"REPORT\"; }\n  protected abstract body(): string;\n}\nclass SalesReport extends Report {\n  protected body() { return \"sales: 120\"; }\n}\nconsole.log(new SalesReport().render()); // REPORT | sales: 120\n// new Report(); // ❌ Error: Cannot create an instance of an abstract class"
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"interface لو محتاج عقد، abstract class لو محتاج عقد + كود مشترك\".",
+            "en": "Interview line: \"interface for a contract, abstract class for a contract plus shared code.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ abstraction بتخبي التعقيد، الـ encapsulation بتحمي الـ state.",
+          "الـ interface عقد فقط ويقبل تنفيذ متعدد.",
+          "الـ abstract class عقد + كود مشترك ومفيهوش instance.",
+          "اعتمد على الـ abstraction مش على الـ concrete class."
+        ],
+        "en": [
+          "Abstraction hides complexity, encapsulation protects state.",
+          "An interface is a contract only, with multiple implementation allowed.",
+          "An abstract class is a contract + shared code and cannot be instantiated.",
+          "Depend on abstractions, not concrete classes."
+        ]
+      },
+      "related": [
+        "oop-l03",
+        "oop-l04"
+      ]
+    },
+    {
+      "id": "oop-c04",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Inheritance",
+        "en": "Inheritance"
+      },
+      "intro": {
+        "ar": "الوراثة بتخليك تعيد استخدام كود وتعمل علاقة \"is-a\" بين الأنواع. هي قوية لكن لو استخدمتها غلط بتعمل تشابك صعب.",
+        "en": "Inheritance lets you reuse code and model an \"is-a\" relationship between types. It is powerful, but misused it creates tangled code."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "extends و super",
+            "en": "`extends` and `super`"
+          },
+          "body": {
+            "ar": [
+              "الـ subclass بياخد fields وmethods الـ parent ويقدر يضيف أو يعدّل. `super()` بينادي constructor الـ parent، ولازم يتنادى قبل أي استخدام لـ `this` في الـ subclass.",
+              "الـ method اللي بتتكتب تاني في الـ child اسمها override، وتقدر تنادي النسخة الأصلية بـ `super.method()`."
+            ],
+            "en": [
+              "A subclass gets the parent's fields and methods and can add or change them. `super()` calls the parent constructor and must run before touching `this` in the subclass.",
+              "A method rewritten in the child is an override, and you can call the original with `super.method()`."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Employee {\n  constructor(public name: string, protected base: number) {}\n  salary() { return this.base; }\n  describe() { return this.name + \" earns \" + this.salary(); }\n}\nclass Manager extends Employee {\n  constructor(name: string, base: number, private bonus: number) {\n    super(name, base);\n  }\n  salary() { return super.salary() + this.bonus; } // override\n}\nconsole.log(new Employee(\"Ali\", 1000).describe());      // Ali earns 1000\nconsole.log(new Manager(\"Mona\", 1000, 500).describe()); // Mona earns 1500"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ \"is-a\" والمشاكل",
+            "en": "\"is-a\" and its problems"
+          },
+          "body": {
+            "ar": [
+              "استخدم الوراثة لما الـ child فعلًا نوع من الـ parent وكل حاجة صح للـ parent لازم تصح للـ child (هنوصل لده في Liskov).",
+              "المشاكل الشائعة:",
+              "- Fragile base class: تعديل في الـ parent بيكسر الـ children.",
+              "- شجرة وراثة عميقة صعب تتفهم.",
+              "- الـ child مجبر ياخد كل حاجة حتى اللي مش عايزها.",
+              "لو بتفكر \"ده بيستخدم ده\" مش \"ده هو ده\"، يبقى composition أنسب."
+            ],
+            "en": [
+              "Use inheritance when the child truly is a kind of the parent and everything true for the parent holds for the child (we reach that in Liskov).",
+              "Common problems:",
+              "- Fragile base class: changing the parent breaks the children.",
+              "- Deep hierarchies are hard to follow.",
+              "- The child is forced to take everything, even what it does not want.",
+              "If you think \"uses\" rather than \"is\", composition fits better."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Bird { fly() { return \"flying\"; } }\nclass Penguin extends Bird {\n  fly(): string { throw new Error(\"penguins cannot fly\"); } // smell!\n}\nconst birds: Bird[] = [new Bird(), new Penguin()];\nfor (const b of birds) {\n  try { console.log(b.fly()); } catch (e) { console.log(\"boom\"); }\n}\n// flying\n// boom",
+            "try": {
+              "ar": "فكّر إزاي تعدل التصميم من غير ما Penguin يرث fly.",
+              "en": "Think how to redesign so Penguin does not inherit fly."
+            }
+          },
+          "tip": {
+            "ar": "الفخ الكلاسيكي في الإنترفيو: Penguin extends Bird.",
+            "en": "Classic interview trap: Penguin extends Bird."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Single و Multiple inheritance",
+            "en": "Single vs multiple inheritance"
+          },
+          "body": {
+            "ar": [
+              "JS و TS و PHP و Java كلها single inheritance: class واحد بس تورث منه. ده بيمنع مشكلة الـ diamond (لو class ورث من اتنين عندهم نفس الـ method مين يكسب؟).",
+              "البديل لتجميع سلوكيات: interfaces، وفي PHP الـ traits، وفي JS الـ mixins، أو composition."
+            ],
+            "en": [
+              "JS, TS, PHP and Java are all single inheritance: only one parent class. This avoids the diamond problem (two parents with the same method, who wins?).",
+              "To combine behaviors use interfaces, PHP traits, JS mixins, or composition."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// mixin: add behavior without a second parent\ntype Ctor<T = {}> = new (...a: any[]) => T;\nfunction Timestamped<B extends Ctor>(Base: B) {\n  return class extends Base { createdAt = \"2026-01-01\"; };\n}\nclass Post { constructor(public title: string) {} }\nconst TimedPost = Timestamped(Post);\nconst p = new TimedPost(\"Hello\");\nconsole.log(p.title, p.createdAt); // Hello 2026-01-01"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الوراثة = reuse + علاقة is-a.",
+          "`super` بينادي الـ parent، والـ override بيغيّر السلوك.",
+          "الوراثة العميقة والـ fragile base class مشاكل حقيقية.",
+          "لغات كتير single inheritance، والبدائل interfaces وtraits وmixins."
+        ],
+        "en": [
+          "Inheritance = reuse + an is-a relation.",
+          "`super` calls the parent; override changes behavior.",
+          "Deep hierarchies and the fragile base class are real problems.",
+          "Most languages are single inheritance; alternatives are interfaces, traits, mixins."
+        ]
+      },
+      "related": [
+        "oop-l01",
+        "oop-l06"
+      ]
+    },
+    {
+      "id": "oop-c05",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Polymorphism",
+        "en": "Polymorphism"
+      },
+      "intro": {
+        "ar": "الـ polymorphism هي قلب الـ OOP: نفس الـ call يتصرف بشكل مختلف حسب نوع الـ object. بيخلّيك تشيل الـ if/switch الكتير.",
+        "en": "Polymorphism is the heart of OOP: the same call behaves differently depending on the object's type. It lets you remove long if/switch chains."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Overriding: الـ runtime polymorphism",
+            "en": "Overriding: runtime polymorphism"
+          },
+          "body": {
+            "ar": [
+              "بتتعامل مع المتغير كنوع الـ parent أو الـ interface، والـ method اللي تتنفذ هي بتاعة النوع الفعلي للـ object. ده اسمه dynamic dispatch.",
+              "الفايدة: تضيف نوع جديد من غير ما تلمس الكود اللي بيستخدمه."
+            ],
+            "en": [
+              "You treat the variable as the parent type or interface, and the method that runs is the one from the object's actual type. This is dynamic dispatch.",
+              "The benefit: add a new type without touching the code that uses it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Shape { area(): number }\nclass Circle implements Shape {\n  constructor(private r: number) {}\n  area() { return Math.round(Math.PI * this.r ** 2); }\n}\nclass Rect implements Shape {\n  constructor(private w: number, private h: number) {}\n  area() { return this.w * this.h; }\n}\nconst shapes: Shape[] = [new Circle(2), new Rect(3, 4)];\nconsole.log(shapes.map(s => s.area())); // [ 13, 12 ]\nconst total = shapes.reduce((sum, s) => sum + s.area(), 0);\nconsole.log(total); // 25",
+            "try": {
+              "ar": "ضيف Triangle من غير ما تغيّر سطر في الـ reduce.",
+              "en": "Add a Triangle without changing the reduce line."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Overloading: الـ compile-time",
+            "en": "Overloading: compile-time"
+          },
+          "body": {
+            "ar": [
+              "الـ overloading هو نفس اسم الـ method بتواقيع مختلفة (عدد/نوع الـ parameters) والاختيار بيتم وقت الـ compile في Java وC#.",
+              "JS و PHP مفيهمش overloading حقيقي. في TS تكتب overload signatures فوق implementation واحد، وفي PHP بتستخدم default values أو union types أو `...$args`.",
+              "الفرق باختصار: Overriding بيغيّر سلوك موروث (runtime، نفس الـ signature). Overloading بيضيف نسخ مختلفة (compile time، signature مختلف)."
+            ],
+            "en": [
+              "Overloading is the same method name with different signatures (parameter count/type), chosen at compile time in Java and C#.",
+              "JS and PHP have no true overloading. In TS you write overload signatures above one implementation; in PHP use default values, union types, or `...$args`.",
+              "In short: overriding changes inherited behavior (runtime, same signature). Overloading adds different versions (compile time, different signature)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "function format(x: number): string;\nfunction format(x: Date): string;\nfunction format(x: number | Date): string {\n  return typeof x === \"number\" ? \"#\" + x.toFixed(2) : x.toISOString().slice(0, 10);\n}\nconsole.log(format(5));                        // #5.00\nconsole.log(format(new Date(\"2026-03-01\")));   // 2026-03-01"
+          }
+        },
+        {
+          "heading": {
+            "ar": "أنواع الـ Polymorphism وإزاي تستخدمه",
+            "en": "Kinds of polymorphism and using it well"
+          },
+          "body": {
+            "ar": [
+              "- Subtype: الـ interface/inheritance اللي شفناه.",
+              "- Parametric: generics، زي `Array<T>`.",
+              "- Ad-hoc: overloading.",
+              "لو لقيت `switch (type)` متكرر في أماكن كتير، ده غالبًا مكان لـ polymorphism: كل case يبقى class."
+            ],
+            "en": [
+              "- Subtype: the interface/inheritance we saw.",
+              "- Parametric: generics, like `Array<T>`.",
+              "- Ad-hoc: overloading.",
+              "If you see `switch (type)` repeated in many places, it is probably a spot for polymorphism: each case becomes a class."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// before: switch on type\nfunction priceSwitch(kind: string, base: number) {\n  switch (kind) { case \"vip\": return base * 0.8; case \"student\": return base * 0.5; default: return base; }\n}\n// after: polymorphism\ninterface Discount { apply(p: number): number }\nconst discounts: Record<string, Discount> = {\n  vip: { apply: p => p * 0.8 },\n  student: { apply: p => p * 0.5 },\n  regular: { apply: p => p },\n};\nconsole.log(priceSwitch(\"vip\", 100), discounts[\"vip\"].apply(100)); // 80 80"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ overriding = runtime، نفس الـ signature.",
+          "الـ overloading = compile-time، signatures مختلفة.",
+          "الـ polymorphism بيشيل الـ switch المتكرر.",
+          "Generics شكل تاني من الـ polymorphism."
+        ],
+        "en": [
+          "Overriding = runtime, same signature.",
+          "Overloading = compile time, different signatures.",
+          "Polymorphism removes repeated switches.",
+          "Generics are another form of polymorphism."
+        ]
+      },
+      "related": [
+        "oop-l05",
+        "oop-l01"
+      ]
+    },
+    {
+      "id": "oop-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "Composition over Inheritance",
+        "en": "Composition over inheritance"
+      },
+      "intro": {
+        "ar": "بدل ما تقول \"ده نوع من ده\"، قول \"ده عنده ده\". الـ composition بتديك مرونة أكبر وتشابك أقل، وده سؤال إنترفيو متكرر جدًا.",
+        "en": "Instead of \"this is a kind of that\", say \"this has that\". Composition gives more flexibility and less entanglement, and it is a very common interview question."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "المشكلة: انفجار الـ hierarchy",
+            "en": "The problem: hierarchy explosion"
+          },
+          "body": {
+            "ar": [
+              "تخيل عندك Duck وRobotDuck وRubberDuck. بتبدأ تعمل subclasses لكل تركيبة (يطير + يعوم، يطير بس، يعوم بس) وتلاقي نفسك في شجرة ضخمة وتكرار كود.",
+              "الـ composition بتقول: اعمل سلوكيات صغيرة منفصلة، وخلي كل object \"يشيل\" اللي محتاجه."
+            ],
+            "en": [
+              "Imagine Duck, RobotDuck and RubberDuck. You start subclassing every combination (fly + swim, fly only, swim only) and end up with a huge tree and duplicated code.",
+              "Composition says: build small separate behaviors and let each object \"hold\" what it needs."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface FlyBehavior { fly(): string }\ninterface SwimBehavior { swim(): string }\nconst canFly: FlyBehavior = { fly: () => \"flap flap\" };\nconst noFly: FlyBehavior = { fly: () => \"can't fly\" };\nconst canSwim: SwimBehavior = { swim: () => \"splash\" };\n\nclass Duck {\n  constructor(private f: FlyBehavior, private s: SwimBehavior) {}\n  fly() { return this.f.fly(); }\n  swim() { return this.s.swim(); }\n}\nconst mallard = new Duck(canFly, canSwim);\nconst rubber = new Duck(noFly, canSwim);\nconsole.log(mallard.fly(), \"/\", rubber.fly()); // flap flap / can't fly",
+            "try": {
+              "ar": "ضيف RocketFly وركّبه على duck من غير أي subclass.",
+              "en": "Add RocketFly and plug it into a duck without any subclass."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "تغيير السلوك وقت التشغيل",
+            "en": "Changing behavior at runtime"
+          },
+          "body": {
+            "ar": [
+              "الوراثة ثابتة: اخترت الـ parent وقت الكتابة. الـ composition بتخليك تبدّل الـ component وقت التشغيل (ده نفس الـ Strategy pattern).",
+              "كمان بتسهّل الـ testing لأنك تقدر تحط fake بدل الـ component الحقيقي."
+            ],
+            "en": [
+              "Inheritance is fixed: you picked the parent at write time. Composition lets you swap the component at runtime (this is the Strategy pattern).",
+              "It also eases testing, because you can put a fake in place of the real component."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Player {\n  constructor(private moveStyle: { move(): string }) {}\n  setStyle(s: { move(): string }) { this.moveStyle = s; }\n  move() { return this.moveStyle.move(); }\n}\nconst p = new Player({ move: () => \"walk\" });\nconsole.log(p.move()); // walk\np.setStyle({ move: () => \"run\" });\nconsole.log(p.move()); // run"
+          }
+        },
+        {
+          "heading": {
+            "ar": "إمتى أستخدم أنهي؟",
+            "en": "When to use which"
+          },
+          "body": {
+            "ar": [
+              "- Inheritance: لما فعلًا is-a، والـ hierarchy ضحلة ومستقرة، وفي كود مشترك حقيقي، ومبدأ Liskov محترم.",
+              "- Composition: افتراضيًا. لما السلوكيات بتتركّب بأشكال مختلفة، أو محتاج تبدّلها، أو محتاج تختبر بسهولة.",
+              "نصيحة الـ Gang of Four: \"favor object composition over class inheritance\"."
+            ],
+            "en": [
+              "- Inheritance: when it is truly is-a, the hierarchy is shallow and stable, there is real shared code, and Liskov holds.",
+              "- Composition: the default. When behaviors combine in different ways, must be swapped, or must be easy to test.",
+              "The Gang of Four advice: \"favor object composition over class inheritance\"."
+            ]
+          },
+          "tip": {
+            "ar": "اذكر إن composition = has-a، وinheritance = is-a، وإنك بتبدأ بـ composition.",
+            "en": "Say composition = has-a, inheritance = is-a, and that you start with composition."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Inheritance = is-a، Composition = has-a.",
+          "الـ composition بتمنع انفجار الـ subclasses.",
+          "بتسمح بتبديل السلوك وقت التشغيل وبتسهّل الـ testing.",
+          "ابدأ بـ composition وخلي الوراثة للحالات الواضحة."
+        ],
+        "en": [
+          "Inheritance = is-a, composition = has-a.",
+          "Composition prevents subclass explosion.",
+          "It allows runtime swapping and easier testing.",
+          "Start with composition; keep inheritance for clear cases."
+        ]
+      },
+      "related": [
+        "oop-l06",
+        "oop-l01"
+      ]
+    },
+    {
+      "id": "oop-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Coupling والـ Cohesion",
+        "en": "Coupling and cohesion"
+      },
+      "intro": {
+        "ar": "دول مقياسين لجودة التصميم: عايز cohesion عالي جوه الـ class وcoupling واطي بين الـ classes. معظم مبادئ التصميم الأخرى بتخدم الهدفين دول.",
+        "en": "These are two measures of design quality: high cohesion inside a class and low coupling between classes. Most other design principles serve these two goals."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Cohesion: الـ class بيعمل حاجة واحدة",
+            "en": "Cohesion: a class does one thing"
+          },
+          "body": {
+            "ar": [
+              "الـ cohesion العالي معناه إن كل fields وmethods الـ class مرتبطين ببعض ومتجهين لمسؤولية واحدة. الـ class اللي اسمه `Utils` أو `Manager` وفيه كل حاجة cohesion ضعيف.",
+              "علامة: لو الـ methods بتستخدم مجموعات fields مختلفة تمامًا، اقسمه."
+            ],
+            "en": [
+              "High cohesion means all of a class's fields and methods relate and point at one responsibility. A class named `Utils` or `Manager` that holds everything has weak cohesion.",
+              "Sign: if methods use totally different groups of fields, split it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// low cohesion: mixes unrelated jobs\nclass UserStuff {\n  save() { /* db */ }\n  sendEmail() { /* smtp */ }\n  formatPdf() { /* pdf */ }\n}\n// high cohesion: each class has one job\nclass UserRepository { save(u: string) { return \"saved \" + u; } }\nclass Mailer { send(to: string) { return \"mail to \" + to; } }\nclass PdfFormatter { format(t: string) { return \"<pdf>\" + t; } }\nconsole.log(new UserRepository().save(\"ali\"), new Mailer().send(\"ali\")); // saved ali mail to ali"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Coupling: الاعتماد بين الأجزاء",
+            "en": "Coupling: dependence between parts"
+          },
+          "body": {
+            "ar": [
+              "الـ coupling العالي معناه إن تغيير في class بيكسر classes تانية. بيزيد لما: تعمل `new` لـ concrete class جوه class تاني، أو تعتمد على تفاصيله الداخلية، أو تستخدم global state.",
+              "طرق التقليل: الاعتماد على interface، وDependency Injection، وLaw of Demeter (متتكلمش مع غرباء: `a.b.c.d()` علامة سيئة)."
+            ],
+            "en": [
+              "High coupling means a change in one class breaks others. It grows when you `new` a concrete class inside another, rely on its internals, or use global state.",
+              "Ways to reduce it: depend on an interface, Dependency Injection, and the Law of Demeter (do not talk to strangers: `a.b.c.d()` is a bad sign)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// tight: Order knows the concrete SMS class\nclass SmsService { send(m: string) { return \"SMS:\" + m; } }\nclass OrderTight {\n  private n = new SmsService();\n  place() { return this.n.send(\"placed\"); }\n}\n// loose: Order knows only an interface\ninterface Notifier { send(m: string): string }\nclass Order {\n  constructor(private n: Notifier) {}\n  place() { return this.n.send(\"placed\"); }\n}\nconsole.log(new Order({ send: m => \"EMAIL:\" + m }).place()); // EMAIL:placed"
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"high cohesion, low coupling\" هو الهدف.",
+            "en": "Interview line: \"high cohesion, low coupling\" is the goal."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Law of Demeter",
+            "en": "Law of Demeter"
+          },
+          "body": {
+            "ar": [
+              "الـ method تتكلم بس مع: الـ object نفسه، الـ parameters، الـ fields بتاعته، والـ objects اللي هي تعملهم. بدل `order.customer.address.city` اعمل `order.shippingCity()`.",
+              "كده لو شكل الـ address اتغير، بتعدّل في مكان واحد."
+            ],
+            "en": [
+              "A method should only talk to: the object itself, its parameters, its own fields, and objects it creates. Instead of `order.customer.address.city`, write `order.shippingCity()`.",
+              "Then if the address shape changes, you edit one place."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Address { constructor(public city: string) {} }\nclass Customer { constructor(private address: Address) {} city() { return this.address.city; } }\nclass Order2 {\n  constructor(private customer: Customer) {}\n  shippingCity() { return this.customer.city(); }\n}\nconsole.log(new Order2(new Customer(new Address(\"Cairo\"))).shippingCity()); // Cairo"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Cohesion عالي = الـ class مسؤوليته واحدة.",
+          "Coupling واطي = اعتماد على abstractions.",
+          "الـ DI والـ interfaces بيقللوا الـ coupling.",
+          "Law of Demeter: متعملش سلاسل `a.b.c.d`."
+        ],
+        "en": [
+          "High cohesion = one responsibility per class.",
+          "Low coupling = depend on abstractions.",
+          "DI and interfaces reduce coupling.",
+          "Law of Demeter: avoid `a.b.c.d` chains."
+        ]
+      },
+      "related": [
+        "oop-l09",
+        "oop-l10"
+      ]
+    },
+    {
+      "id": "oop-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "SOLID: الـ S والـ O",
+        "en": "SOLID part 1: S and O"
+      },
+      "intro": {
+        "ar": "الـ SOLID خمس مبادئ بتخلي الكود سهل التغيير. هنقسمهم على فصلين، والأول فيه Single Responsibility وOpen/Closed.",
+        "en": "SOLID is five principles that keep code easy to change. We split it across two chapters. The first covers Single Responsibility and Open/Closed."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "S: الـ Single Responsibility",
+            "en": "S: Single Responsibility"
+          },
+          "body": {
+            "ar": [
+              "الـ class يكون عنده \"سبب واحد للتغيير\". مش معناها \"يعمل method واحدة\"، معناها مسؤول قدام طرف واحد (business rule واحدة، أو فريق واحد).",
+              "لو الفاتورة فيها حساب + تنسيق + حفظ في الـ DB، تغيير شكل الـ PDF ممكن يكسر الحساب."
+            ],
+            "en": [
+              "A class should have \"one reason to change\". It does not mean \"one method\"; it means it answers to one actor (one business concern).",
+              "If an invoice class does calculation + formatting + saving, changing the PDF layout could break the calculation."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Invoice {\n  constructor(public items: number[]) {}\n  total() { return this.items.reduce((a, b) => a + b, 0); }\n}\nclass InvoicePrinter {\n  print(inv: Invoice) { return \"Total: \" + inv.total(); }\n}\nclass InvoiceRepo {\n  private store: Invoice[] = [];\n  save(inv: Invoice) { this.store.push(inv); return this.store.length; }\n}\nconst inv = new Invoice([10, 20, 5]);\nconsole.log(new InvoicePrinter().print(inv)); // Total: 35\nconsole.log(new InvoiceRepo().save(inv));      // 1"
+          }
+        },
+        {
+          "heading": {
+            "ar": "O: الـ Open/Closed",
+            "en": "O: Open/Closed"
+          },
+          "body": {
+            "ar": [
+              "الكود يكون مفتوح للإضافة ومقفول للتعديل: تضيف feature جديدة بإضافة كود جديد مش بتعديل كود شغال ومختبر.",
+              "الطريقة: abstraction + polymorphism. بدل `if (type === ...)` طويلة، كل نوع class بيطبق interface."
+            ],
+            "en": [
+              "Code should be open for extension but closed for modification: add a feature by adding new code, not editing tested, working code.",
+              "The way: abstraction + polymorphism. Instead of a long `if (type === ...)`, each type is a class implementing an interface."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface DiscountRule { apply(price: number): number }\nclass NoDiscount implements DiscountRule { apply(p: number) { return p; } }\nclass Ramadan implements DiscountRule { apply(p: number) { return p * 0.9; } }\n// new rule = new class, Cart is untouched\nclass BlackFriday implements DiscountRule { apply(p: number) { return p * 0.5; } }\n\nclass Cart {\n  constructor(private rule: DiscountRule) {}\n  total(price: number) { return this.rule.apply(price); }\n}\nconsole.log(new Cart(new Ramadan()).total(200));     // 180\nconsole.log(new Cart(new BlackFriday()).total(200)); // 100"
+          },
+          "tip": {
+            "ar": "متبالغش: متعملش abstraction قبل ما تحتاج تغيير فعلي (YAGNI).",
+            "en": "Do not overdo it: do not abstract before a real change shows up (YAGNI)."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "SRP: سبب واحد للتغيير.",
+          "OCP: ضيف بالكود الجديد من غير تعديل القديم.",
+          "الـ polymorphism هو أداة الـ OCP.",
+          "متعملش abstraction بدري زيادة."
+        ],
+        "en": [
+          "SRP: one reason to change.",
+          "OCP: add new code instead of editing old code.",
+          "Polymorphism is the OCP tool.",
+          "Do not abstract too early."
+        ]
+      },
+      "related": [
+        "oop-l07"
+      ]
+    },
+    {
+      "id": "oop-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "SOLID: الـ L والـ I والـ D",
+        "en": "SOLID part 2: L, I and D"
+      },
+      "intro": {
+        "ar": "التلات مبادئ دول بتكمل الصورة: الوراثة الصح، الـ interfaces الصغيرة، والاعتماد على abstractions.",
+        "en": "These three complete the picture: correct inheritance, small interfaces, and depending on abstractions."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "L: Liskov Substitution",
+            "en": "L: Liskov Substitution"
+          },
+          "body": {
+            "ar": [
+              "أي child لازم يقدر يحل محل الـ parent من غير ما البرنامج يتكسر. يعني الـ child ميشددش الـ preconditions ولا يضعف الـ postconditions ولا يرمي exceptions مش متوقعة.",
+              "مثال كلاسيكي: Square extends Rectangle. لو غيرت width الـ height لازم تتغير، فكود بيفترض إن الـ width والـ height مستقلين هيطلع غلط."
+            ],
+            "en": [
+              "Any child must be able to replace its parent without breaking the program. The child must not strengthen preconditions, weaken postconditions, or throw unexpected exceptions.",
+              "Classic example: Square extends Rectangle. Setting width also changes height, so code assuming they are independent gives wrong results."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Rectangle {\n  constructor(public w: number, public h: number) {}\n  setWidth(w: number) { this.w = w; }\n  area() { return this.w * this.h; }\n}\nclass Square extends Rectangle {\n  setWidth(w: number) { this.w = w; this.h = w; } // breaks the contract\n}\nfunction grow(r: Rectangle) { r.setWidth(5); return r.area(); } // expects 5 * h\nconsole.log(grow(new Rectangle(1, 2))); // 10\nconsole.log(grow(new Square(2, 2)));    // 25  (surprise! expected 10)",
+            "try": {
+              "ar": "اعمل Shape interface بـ area() واخليهم الاتنين ينفذوه من غير وراثة.",
+              "en": "Make a Shape interface with area() and have both implement it without inheritance."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "I: Interface Segregation",
+            "en": "I: Interface Segregation"
+          },
+          "body": {
+            "ar": [
+              "متجبرش class ينفذ methods مش محتاجها. الأحسن تقسم الـ interface الكبير لـ interfaces صغيرة.",
+              "فايدتها: الـ class مش مجبر يرمي `NotImplemented`، والـ consumer بيعتمد على اللي بيحتاجه بس."
+            ],
+            "en": [
+              "Do not force a class to implement methods it does not need. Split a fat interface into small ones.",
+              "Benefit: a class never has to throw `NotImplemented`, and a consumer depends only on what it uses."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Readable { read(): string }\ninterface Writable { write(s: string): void }\n\nclass ReadOnlyFile implements Readable { read() { return \"data\"; } }\nclass Log implements Readable, Writable {\n  private buf = \"\";\n  read() { return this.buf; }\n  write(s: string) { this.buf += s; }\n}\nfunction dump(r: Readable) { return r.read(); }\nconst log = new Log(); log.write(\"hi\");\nconsole.log(dump(new ReadOnlyFile()), dump(log)); // data hi"
+          }
+        },
+        {
+          "heading": {
+            "ar": "D: Dependency Inversion",
+            "en": "D: Dependency Inversion"
+          },
+          "body": {
+            "ar": [
+              "الـ high-level modules (business logic) متعتمدش على الـ low-level (DB، email). الاتنين يعتمدوا على abstraction، والـ abstraction يكون مملوك للـ high-level.",
+              "النتيجة: تبدّل MySQL بـ Mongo أو تعمل fake في الـ test من غير ما تلمس الـ business logic. التطبيق العملي هو Dependency Injection (الفصل 10)."
+            ],
+            "en": [
+              "High-level modules (business logic) should not depend on low-level ones (DB, email). Both depend on an abstraction owned by the high-level side.",
+              "Result: swap MySQL for Mongo or use a fake in tests without touching business logic. The practical tool is Dependency Injection (chapter 10)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface UserStore { find(id: number): string }\nclass SignupService {            // high-level\n  constructor(private store: UserStore) {}\n  welcome(id: number) { return \"Welcome \" + this.store.find(id); }\n}\nclass MySqlStore implements UserStore { find(id: number) { return \"mysql-user-\" + id; } }\nclass MemoryStore implements UserStore { find(id: number) { return \"test-user-\" + id; } }\nconsole.log(new SignupService(new MySqlStore()).welcome(1));  // Welcome mysql-user-1\nconsole.log(new SignupService(new MemoryStore()).welcome(1)); // Welcome test-user-1"
+          },
+          "tip": {
+            "ar": "DIP (مبدأ) غير DI (تقنية) غير IoC container (أداة).",
+            "en": "DIP (principle) is not DI (technique) and not an IoC container (tool)."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "LSP: الـ child يحل محل الـ parent من غير مفاجآت.",
+          "ISP: interfaces صغيرة ومحددة.",
+          "DIP: اعتمد على abstractions.",
+          "لو كسرت LSP، غالبًا الوراثة كانت الاختيار الغلط."
+        ],
+        "en": [
+          "LSP: a child replaces its parent without surprises.",
+          "ISP: small, focused interfaces.",
+          "DIP: depend on abstractions.",
+          "If you break LSP, inheritance was probably the wrong choice."
+        ]
+      },
+      "related": [
+        "oop-l07",
+        "oop-l10"
+      ]
+    },
+    {
+      "id": "oop-c10",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Dependency Injection",
+        "en": "Dependency Injection"
+      },
+      "intro": {
+        "ar": "الـ DI معناها إن الـ class ياخد اللي محتاجه من بره بدل ما يعمله بنفسه. هي الطريقة العملية لتطبيق Dependency Inversion، وأساس الـ testing الكويس في Laravel و NestJS.",
+        "en": "DI means a class receives what it needs from outside instead of creating it. It is the practical way to apply Dependency Inversion, and the base of good testing in Laravel and NestJS."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تلات أنواع من الـ injection",
+            "en": "Three kinds of injection"
+          },
+          "body": {
+            "ar": [
+              "- Constructor injection: الأفضل. الـ dependencies واضحة والـ object valid من البداية.",
+              "- Setter injection: لـ dependencies اختيارية.",
+              "- Method injection: لما الـ dependency مطلوبة لنداء واحد بس.",
+              "الـ constructor injection بيخلي الـ class صادق: بتشوف من الـ constructor كل اللي محتاجه."
+            ],
+            "en": [
+              "- Constructor injection: the best. Dependencies are explicit and the object is valid from the start.",
+              "- Setter injection: for optional dependencies.",
+              "- Method injection: when a dependency is needed for one call only.",
+              "Constructor injection keeps a class honest: its constructor shows everything it needs."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Clock { now(): string }\nclass Greeter {\n  constructor(private clock: Clock) {}   // constructor injection\n  greet() { return \"Hello, it is \" + this.clock.now(); }\n}\nconst real: Clock = { now: () => \"real time\" };\nconst fake: Clock = { now: () => \"12:00 (fixed for test)\" };\nconsole.log(new Greeter(real).greet()); // Hello, it is real time\nconsole.log(new Greeter(fake).greet()); // Hello, it is 12:00 (fixed for test)"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Container والـ Composition Root",
+            "en": "Containers and the composition root"
+          },
+          "body": {
+            "ar": [
+              "لما الـ graph يكبر، بتبقى محتاج حاجة تبني الـ objects وتوصّلها ببعض: الـ IoC container. Laravel بيعمل ده بالـ Service Container، وNestJS بالـ providers.",
+              "حتى من غير container، المكان الوحيد اللي بتعمل فيه `new` للـ concrete classes يكون واحد (composition root) عند بداية التطبيق.",
+              "الـ container بيعمل autowiring: يقرأ types الـ constructor ويحقن لوحده."
+            ],
+            "en": [
+              "When the graph grows you need something to build objects and wire them: an IoC container. Laravel does it with the Service Container, NestJS with providers.",
+              "Even without a container, keep one place (the composition root) at app startup where you `new` the concrete classes.",
+              "A container does autowiring: it reads constructor types and injects on its own."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// Simulation: a tiny IoC container\nclass Container {\n  private factories = new Map<string, () => unknown>();\n  bind<T>(key: string, f: () => T) { this.factories.set(key, f); }\n  make<T>(key: string): T { return (this.factories.get(key) as () => T)(); }\n}\nclass Mailer { send(to: string) { return \"mail to \" + to; } }\nclass Welcome { constructor(private m: Mailer) {} run() { return this.m.send(\"ali\"); } }\n\nconst c = new Container();\nc.bind(\"mailer\", () => new Mailer());\nc.bind(\"welcome\", () => new Welcome(c.make<Mailer>(\"mailer\")));\nconsole.log(c.make<Welcome>(\"welcome\").run()); // mail to ali"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Laravel و NestJS",
+            "en": "Laravel and NestJS"
+          },
+          "body": {
+            "ar": [
+              "في Laravel بتكتب type-hint في الـ constructor وهو بيحقن. وتقدر تربط interface بـ implementation في `AppServiceProvider`.",
+              "ده بيخليك تبدّل implementation في الـ config من غير ما تعدّل الـ controllers."
+            ],
+            "en": [
+              "In Laravel you type-hint the constructor and it injects. You bind an interface to an implementation in `AppServiceProvider`.",
+              "This lets you swap implementations in config without editing controllers."
+            ]
+          },
+          "example": {
+            "lang": "php",
+            "runnable": false,
+            "code": "<?php\n// AppServiceProvider::register()\n$this->app->bind(PaymentGateway::class, StripeGateway::class);\n\n// Any controller / service: Laravel injects it automatically\nclass CheckoutController extends Controller\n{\n    public function __construct(private PaymentGateway $gateway) {}\n\n    public function pay(Request $r) {\n        return $this->gateway->charge($r->amount);\n    }\n}"
+          },
+          "tip": {
+            "ar": "\"الـ service locator (`app()` جوه الكود) بيخبّي الـ dependencies، فالأفضل constructor injection\".",
+            "en": "\"A service locator (`app()` inside code) hides dependencies, so prefer constructor injection.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ DI = الـ dependencies بتيجي من بره.",
+          "الـ constructor injection هو الافتراضي.",
+          "الـ container بيبني الـ graph، والـ composition root مكان واحد للـ `new`.",
+          "بتسهّل الـ testing بـ fakes وmocks."
+        ],
+        "en": [
+          "DI = dependencies come from outside.",
+          "Constructor injection is the default.",
+          "A container builds the graph; the composition root is the one place for `new`.",
+          "It makes testing easy with fakes and mocks."
+        ]
+      },
+      "related": [
+        "oop-l10",
+        "oop-l07"
+      ]
+    },
+    {
+      "id": "oop-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "Design Patterns: Creational",
+        "en": "Creational design patterns"
+      },
+      "intro": {
+        "ar": "الـ Design Patterns حلول مجربة لمشاكل متكررة. الـ creational patterns بتتعامل مع إزاي تعمل objects بدون ما تربط الكود بـ concrete classes.",
+        "en": "Design patterns are proven solutions to recurring problems. Creational patterns deal with how to create objects without tying code to concrete classes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Singleton",
+            "en": "Singleton"
+          },
+          "body": {
+            "ar": [
+              "بيضمن instance واحد بس من class، ونقطة وصول ليه. مناسب لحاجات زي الـ config أو الـ logger.",
+              "العيوب: global state مخبّي، بيصعّب الـ testing، ويكسر الـ SRP. في التطبيقات الحديثة الأفضل تخلي الـ container هو اللي يدير \"instance واحدة\" (singleton scope) وتحقنها."
+            ],
+            "en": [
+              "It guarantees one instance of a class and a single access point. Fits things like config or a logger.",
+              "Downsides: hidden global state, harder testing, breaks SRP. In modern apps let the container manage \"one instance\" (singleton scope) and inject it."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Config {\n  private static instance: Config | null = null;\n  private constructor(public env: string) {}\n  static get(): Config {\n    return (Config.instance ??= new Config(\"production\"));\n  }\n}\nconst a = Config.get();\nconst b = Config.get();\nconsole.log(a === b, a.env); // true production"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Factory",
+            "en": "Factory"
+          },
+          "body": {
+            "ar": [
+              "بتخفي منطق اختيار وإنشاء الـ object. الـ caller بيطلب \"نوع\" والـ factory يرجع الـ implementation المناسب من غير ما الـ caller يعرف الـ concrete class.",
+              "تستخدمها لما الإنشاء معقد أو بيعتمد على config/input."
+            ],
+            "en": [
+              "It hides the logic of choosing and creating an object. The caller asks for a \"kind\" and the factory returns the right implementation without exposing the concrete class.",
+              "Use it when creation is complex or depends on config/input."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Notifier { send(msg: string): string }\nclass Email implements Notifier { send(m: string) { return \"email: \" + m; } }\nclass Sms implements Notifier { send(m: string) { return \"sms: \" + m; } }\n\nclass NotifierFactory {\n  static create(channel: \"email\" | \"sms\"): Notifier {\n    return channel === \"email\" ? new Email() : new Sms();\n  }\n}\nconsole.log(NotifierFactory.create(\"sms\").send(\"hi\"));   // sms: hi\nconsole.log(NotifierFactory.create(\"email\").send(\"hi\")); // email: hi"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Builder",
+            "en": "Builder"
+          },
+          "body": {
+            "ar": [
+              "بيبني object معقد على خطوات، خصوصًا لما الـ constructor فيه parameters كتير أو اختيارية. الـ fluent API بيخلي الكود مقروء.",
+              "في JS كتير بنستخدم object options بدله، لكن الـ builder مفيد لما في validation أو خطوات بترتيب معين (query builders زي Eloquent)."
+            ],
+            "en": [
+              "It builds a complex object step by step, especially when the constructor has many or optional parameters. A fluent API keeps code readable.",
+              "In JS an options object often replaces it, but a builder helps when there is validation or ordered steps (query builders like Eloquent)."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class QueryBuilder {\n  private table = \"\"; private conds: string[] = []; private lim?: number;\n  from(t: string) { this.table = t; return this; }\n  where(c: string) { this.conds.push(c); return this; }\n  limit(n: number) { this.lim = n; return this; }\n  build() {\n    let q = \"SELECT * FROM \" + this.table;\n    if (this.conds.length) q += \" WHERE \" + this.conds.join(\" AND \");\n    if (this.lim) q += \" LIMIT \" + this.lim;\n    return q;\n  }\n}\nconsole.log(new QueryBuilder().from(\"users\").where(\"age > 18\").limit(5).build());\n// SELECT * FROM users WHERE age > 18 LIMIT 5"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Singleton: instance واحد لكن global state.",
+          "Factory: يخفي اختيار وإنشاء الـ object.",
+          "Builder: بناء object معقد على خطوات.",
+          "الـ pattern أداة، متستخدموش من غير مشكلة فعلية."
+        ],
+        "en": [
+          "Singleton: one instance but global state.",
+          "Factory: hides choosing and creating objects.",
+          "Builder: step-by-step construction of complex objects.",
+          "A pattern is a tool; do not use one without a real problem."
+        ]
+      },
+      "related": [
+        "oop-l12"
+      ]
+    },
+    {
+      "id": "oop-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "Design Patterns: Structural و Behavioral",
+        "en": "Structural and behavioral patterns"
+      },
+      "intro": {
+        "ar": "الـ structural بتنظم إزاي الـ objects تتركب مع بعض، والـ behavioral بتنظم إزاي يتواصلوا. دي أشهر 4 patterns بتتسأل عليهم.",
+        "en": "Structural patterns organize how objects are composed; behavioral ones organize how they communicate. These are the four most commonly asked."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Strategy",
+            "en": "Strategy"
+          },
+          "body": {
+            "ar": [
+              "بتحط algorithms مختلفة ورا interface واحد وتبدّل بينهم. هي composition + polymorphism في أنضف صورة، وبتشيل الـ if/switch."
+            ],
+            "en": [
+              "Put different algorithms behind one interface and swap them. It is composition + polymorphism at its cleanest, and removes if/switch."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type ShippingStrategy = (weightKg: number) => number;\nconst standard: ShippingStrategy = w => 20 + w * 2;\nconst express: ShippingStrategy = w => 50 + w * 5;\n\nclass Order {\n  constructor(private weight: number, private strategy: ShippingStrategy) {}\n  cost() { return this.strategy(this.weight); }\n}\nconsole.log(new Order(3, standard).cost()); // 26\nconsole.log(new Order(3, express).cost());  // 65"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Observer",
+            "en": "Observer"
+          },
+          "body": {
+            "ar": [
+              "الـ subject بيعمل notify لكل الـ observers المشتركين لما حاجة تحصل، من غير ما يعرفهم. ده أساس الـ events: `addEventListener`، Laravel Events، وEventEmitter."
+            ],
+            "en": [
+              "The subject notifies every subscribed observer when something happens, without knowing them. This is the basis of events: `addEventListener`, Laravel Events, EventEmitter."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "type Listener<T> = (data: T) => void;\nclass EventBus<T> {\n  private ls: Listener<T>[] = [];\n  subscribe(l: Listener<T>) { this.ls.push(l); }\n  emit(d: T) { this.ls.forEach(l => l(d)); }\n}\nconst orderPlaced = new EventBus<string>();\norderPlaced.subscribe(id => console.log(\"send email for\", id));\norderPlaced.subscribe(id => console.log(\"update stock for\", id));\norderPlaced.emit(\"order-7\");\n// send email for order-7\n// update stock for order-7"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Decorator",
+            "en": "Decorator"
+          },
+          "body": {
+            "ar": [
+              "بيلف object بنفس الـ interface ويضيف سلوك قبل/بعد من غير وراثة. الـ middleware في Express/Laravel فكرة قريبة منه."
+            ],
+            "en": [
+              "It wraps an object with the same interface and adds behavior before/after, without inheritance. Express/Laravel middleware is a close idea."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "interface Coffee { cost(): number; label(): string }\nclass Plain implements Coffee { cost() { return 30; } label() { return \"coffee\"; } }\nclass WithMilk implements Coffee {\n  constructor(private inner: Coffee) {}\n  cost() { return this.inner.cost() + 5; }\n  label() { return this.inner.label() + \" + milk\"; }\n}\nclass WithSugar implements Coffee {\n  constructor(private inner: Coffee) {}\n  cost() { return this.inner.cost() + 2; }\n  label() { return this.inner.label() + \" + sugar\"; }\n}\nconst c = new WithSugar(new WithMilk(new Plain()));\nconsole.log(c.label(), c.cost()); // coffee + milk + sugar 37"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Adapter",
+            "en": "Adapter"
+          },
+          "body": {
+            "ar": [
+              "بيحوّل interface لـ interface تاني متوقع عشان كود قديم أو library خارجية تشتغل مع كودك. مفيد جدًا لعزل الـ third-party SDKs."
+            ],
+            "en": [
+              "It converts one interface into the one your code expects, so a legacy or external library works with your code. Very useful to isolate third-party SDKs."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// the interface our app expects\ninterface Payment { pay(egp: number): string }\n// a third-party SDK with a different shape\nclass StripeSdk { createCharge(cents: number) { return \"stripe charge \" + cents; } }\n\nclass StripeAdapter implements Payment {\n  constructor(private sdk: StripeSdk) {}\n  pay(egp: number) { return this.sdk.createCharge(egp * 100); }\n}\nconst p: Payment = new StripeAdapter(new StripeSdk());\nconsole.log(p.pay(25)); // stripe charge 2500"
+          },
+          "tip": {
+            "ar": "اشرح كل pattern بمشكلة تحلها، مش بس تعريف.",
+            "en": "Explain each pattern by the problem it solves, not just a definition."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Strategy: بدّل الـ algorithm.",
+          "Observer: events واشتراكات.",
+          "Decorator: ضيف سلوك بالـ wrapping.",
+          "Adapter: وفّق بين interfaces مختلفة."
+        ],
+        "en": [
+          "Strategy: swap the algorithm.",
+          "Observer: events and subscriptions.",
+          "Decorator: add behavior by wrapping.",
+          "Adapter: reconcile different interfaces."
+        ]
+      },
+      "related": [
+        "oop-l12",
+        "oop-l06"
+      ]
+    },
+    {
+      "id": "oop-c13",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ OOP عمليًا: Value Objects وأخطاء شائعة",
+        "en": "OOP in practice: value objects and common mistakes"
+      },
+      "intro": {
+        "ar": "بعد المبادئ، ده الجزء اللي بيفرّق مين كتب كود حقيقي: الـ immutability، والـ anemic models، وإزاي ترد على أسئلة التصميم.",
+        "en": "After the principles, this is what separates people who write real code: immutability, anemic models, and how to answer design questions."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Value Objects والـ Immutability",
+            "en": "Value objects and immutability"
+          },
+          "body": {
+            "ar": [
+              "الـ value object بيتعرّف بقيمته مش بهويته (Money، Email، DateRange). بيكون immutable: أي تغيير بيرجع object جديد. ده بيمنع bugs بتيجي من تعديل مخفي، وبيحط الـ validation في مكان واحد."
+            ],
+            "en": [
+              "A value object is defined by its value, not identity (Money, Email, DateRange). It is immutable: any change returns a new object. This prevents hidden-mutation bugs and puts validation in one place."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "class Email {\n  private constructor(public readonly value: string) {}\n  static of(v: string): Email {\n    if (!/^[^@\\s]+@[^@\\s]+$/.test(v)) throw new Error(\"invalid email: \" + v);\n    return new Email(v.toLowerCase());\n  }\n  equals(o: Email) { return this.value === o.value; }\n}\nconst e1 = Email.of(\"Ali@Mail.com\");\nconsole.log(e1.value, e1.equals(Email.of(\"ali@mail.com\"))); // ali@mail.com true\ntry { Email.of(\"nope\"); } catch (e) { console.log((e as Error).message); } // invalid email: nope"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Anemic Model و Tell, Don't Ask",
+            "en": "Anemic model and Tell, Don't Ask"
+          },
+          "body": {
+            "ar": [
+              "الـ anemic model هو class فيه getters/setters بس، واللوجيك كله في services برّه. ده procedural متخفي في شكل OOP.",
+              "المبدأ: قول للـ object يعمل (tell) بدل ما تسأله عن state وتقرر انت (ask)."
+            ],
+            "en": [
+              "An anemic model is a class with only getters/setters while all logic lives in outside services. It is procedural code dressed as OOP.",
+              "The principle: tell the object to do something rather than asking for its state and deciding yourself."
+            ]
+          },
+          "example": {
+            "lang": "ts",
+            "runnable": true,
+            "code": "// ask (anemic)\nclass AccountA { constructor(public balance: number) {} }\nconst a = new AccountA(100);\nif (a.balance >= 40) a.balance -= 40;     // caller owns the rule\n\n// tell (rich)\nclass AccountB {\n  constructor(private balance: number) {}\n  withdraw(n: number) {\n    if (n > this.balance) throw new Error(\"insufficient\");\n    this.balance -= n;\n    return this.balance;\n  }\n}\nconsole.log(new AccountB(100).withdraw(40)); // 60"
+          }
+        },
+        {
+          "heading": {
+            "ar": "أخطاء شائعة وإزاي تجاوب في الإنترفيو",
+            "en": "Common mistakes and answering in interviews"
+          },
+          "body": {
+            "ar": [
+              "- Over-engineering: patterns وinterfaces لكل حاجة من غير داعي.",
+              "- God class: class بيعمل كل حاجة.",
+              "- وراثة عشان reuse بس بدون is-a.",
+              "- Singleton/static في كل مكان.",
+              "- حفظ تعريفات من غير مثال.",
+              "طريقة الإجابة: عرّف في جملة، اديله مثال من شغلك (Laravel/Nest/React)، وقول إمتى متستخدموش."
+            ],
+            "en": [
+              "- Over-engineering: patterns and interfaces for everything for no reason.",
+              "- God class: one class that does everything.",
+              "- Inheritance just for reuse with no is-a.",
+              "- Singletons/statics everywhere.",
+              "- Memorizing definitions with no example.",
+              "How to answer: define it in one sentence, give an example from your work (Laravel/Nest/React), and say when not to use it."
+            ]
+          },
+          "tip": {
+            "ar": "\"أنا بدوّر على أبسط تصميم يحل المشكلة، وبضيف abstraction لما التغيير يثبت إنه محتاجه\".",
+            "en": "\"I look for the simplest design that solves the problem, and add abstraction when change proves it is needed.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ value objects immutable وبتتقارن بالقيمة.",
+          "Tell, Don't Ask بيمنع الـ anemic models.",
+          "تجنب over-engineering وGod classes.",
+          "في الإنترفيو: تعريف + مثال + إمتى متستخدموش."
+        ],
+        "en": [
+          "Value objects are immutable and compared by value.",
+          "Tell, Don't Ask prevents anemic models.",
+          "Avoid over-engineering and God classes.",
+          "In interviews: definition + example + when not to use it."
+        ]
+      },
+      "related": [
+        "oop-l07",
+        "oop-l09",
+        "oop-l06"
+      ]
+    }
+  ]
+}

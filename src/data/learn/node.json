@@ -1,0 +1,1483 @@
+{
+  "trackId": "node",
+  "intro": {
+    "ar": "Node.js هو runtime بيشغّل JavaScript على السيرفر باستخدام V8 وlibuv. الكورس ده بيمشي معاك من الأساسيات (modules, npm, async, event loop) لحد الـ streams وExpress والأمان والـ scaling.",
+    "en": "Node.js is a runtime that runs JavaScript on the server using V8 and libuv. This course goes from the basics (modules, npm, async, the event loop) to streams, Express, security and scaling."
+  },
+  "chapters": [
+    {
+      "id": "node-c01",
+      "level": "basics",
+      "title": {
+        "ar": "يعني إيه Node.js؟",
+        "en": "What Node.js is"
+      },
+      "intro": {
+        "ar": "لازم تفهم Node.js هو إيه بالظبط قبل أي حاجة: مش لغة ومش framework، ده runtime.",
+        "en": "You must know what Node.js really is first: not a language, not a framework, a runtime."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Runtime مش لغة",
+            "en": "A runtime, not a language"
+          },
+          "body": {
+            "ar": [
+              "الـ JavaScript لغة، وكانت بتشتغل في المتصفح بس. Node.js خدت محرك V8 بتاع Chrome وحطته جوه برنامج على السيرفر، فبقيت تشغّل JS برا المتصفح.",
+              "- الـ V8 بيحوّل كود JS لـ machine code بسرعة.",
+              "- الـ libuv مكتبة C++ بتتعامل مع الـ I/O (ملفات، شبكة) بشكل async.",
+              "- الـ Node APIs زي `fs` و `http` و `path` هي اللي بتدّيك قدرات السيرفر.",
+              "مفيش `window` ولا `document` في Node؛ بدلهم عندك `process` و `global`."
+            ],
+            "en": [
+              "JavaScript used to run only in the browser. Node.js took Chrome's V8 engine and embedded it in a program on the server, so JS runs outside the browser.",
+              "- V8 compiles JS to machine code quickly.",
+              "- libuv is a C++ library that handles I/O (files, network) asynchronously.",
+              "- Node APIs such as `fs`, `http` and `path` give you server abilities.",
+              "There is no `window` or `document` in Node; you get `process` and `global` instead."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: detecting the environment\nconst env = typeof window === 'undefined' ? 'node-like' : 'browser';\nconsole.log(env === 'browser' ? 'window exists' : 'no window');\nconsole.log(typeof globalThis); // object\nconsole.log(typeof setTimeout); // function\n// In real Node you would also have: process.version, process.argv, __dirname",
+            "try": {
+              "ar": "جرّب تطبع typeof document.",
+              "en": "Try printing typeof document."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو قول: Node.js هو runtime مبني على V8 + libuv، مش لغة.",
+            "en": "In the interview: Node.js is a runtime built on V8 + libuv, not a language."
+          }
+        },
+        {
+          "heading": {
+            "ar": "أول سكربت وأول سيرفر",
+            "en": "Your first script and server"
+          },
+          "body": {
+            "ar": [
+              "السكربت بيتشغّل بـ `node file.js`. أصغر سيرفر HTTP محتاج module `http` الجاهز بس.",
+              "الـ callback بيتنادى مع كل request، وبياخد `req` و `res`."
+            ],
+            "en": [
+              "A script runs with `node file.js`. The smallest HTTP server needs only the built-in `http` module.",
+              "The callback runs on every request and receives `req` and `res`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// server.js - run with: node server.js\nimport http from 'node:http';\n\nconst server = http.createServer((req, res) => {\n  res.writeHead(200, { 'Content-Type': 'application/json' });\n  res.end(JSON.stringify({ message: 'Hello from Node', url: req.url }));\n});\n\nserver.listen(3000, () => console.log('Listening on http://localhost:3000'));",
+            "try": {
+              "ar": "شغّله وافتح localhost:3000 في المتصفح.",
+              "en": "Run it and open localhost:3000 in the browser."
+            }
+          },
+          "tip": {
+            "ar": "استخدم prefix `node:` مع الـ built-in modules عشان يبقى واضح إنها مش من npm.",
+            "en": "Use the `node:` prefix for built-in modules so it is clear they are not from npm."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ global و process",
+            "en": "The global object and process"
+          },
+          "body": {
+            "ar": [
+              "`process` object بيدّيك معلومات عن البرنامج: الـ arguments، الـ environment variables، وبتقدر تقفل البرنامج بـ `process.exit()`.",
+              "الـ configuration (زي الـ port وكلمة سر الـ DB) بتيجي من `process.env` مش من الكود."
+            ],
+            "en": [
+              "The `process` object gives you info about the program: arguments, environment variables, and `process.exit()` to stop it.",
+              "Configuration (port, DB password) should come from `process.env`, not from the code."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: reading config from env vars with defaults\nconst env = { PORT: '8080' }; // in Node this is process.env\nconst port = Number(env.PORT ?? 3000);\nconst mode = env.NODE_ENV ?? 'development';\nconsole.log(port); // 8080\nconsole.log(mode); // development\n// env values are always strings, so convert them yourself\nconsole.log(typeof env.PORT); // string",
+            "try": {
+              "ar": "شيل PORT من الـ object وشوف الـ default.",
+              "en": "Remove PORT from the object and see the default."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Node.js = V8 + libuv + Node APIs",
+          "مفيش window/document في Node",
+          "بتشغّل الملف بـ node file.js",
+          "الـ config من process.env"
+        ],
+        "en": [
+          "Node.js = V8 + libuv + Node APIs",
+          "No window/document in Node",
+          "Run a file with node file.js",
+          "Config comes from process.env"
+        ]
+      },
+      "related": [
+        "node-l01",
+        "node-l20"
+      ]
+    },
+    {
+      "id": "node-c02",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Modules: CommonJS و ES Modules",
+        "en": "Modules: CommonJS and ES Modules"
+      },
+      "intro": {
+        "ar": "كل ملف في Node هو module. فيه نظامين: `require` القديم و `import` الحديث.",
+        "en": "Every file in Node is a module. There are two systems: old `require` and modern `import`."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "CommonJS: require و module.exports",
+            "en": "CommonJS: require and module.exports"
+          },
+          "body": {
+            "ar": [
+              "CommonJS هو النظام الأصلي. `require()` بتشتغل synchronous، يعني بتحمّل الملف وقت ما السطر يتنفذ، وبتقدر تناديها جوه if.",
+              "النتيجة بتتخزن في cache، فلو عملت require لنفس الملف مرتين تاخد نفس الـ object."
+            ],
+            "en": [
+              "CommonJS is the original system. `require()` is synchronous: it loads the file when the line runs, and you can call it inside an `if`.",
+              "The result is cached, so requiring the same file twice returns the same object."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a tiny CommonJS loader with cache\nconst files = { './math': (module) => { console.log('loading math'); module.exports = { add: (a, b) => a + b }; } };\nconst cache = {};\nfunction myRequire(path) {\n  if (cache[path]) return cache[path].exports;\n  const module = { exports: {} };\n  cache[path] = module;\n  files[path](module);\n  return module.exports;\n}\nconsole.log(myRequire('./math').add(2, 3)); // loading math, then 5\nconsole.log(myRequire('./math') === myRequire('./math')); // true (cached)",
+            "try": {
+              "ar": "شيل الـ cache وشوف \"loading math\" بتتطبع كام مرة.",
+              "en": "Remove the cache and count how often \"loading math\" prints."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "ES Modules: import و export",
+            "en": "ES Modules: import and export"
+          },
+          "body": {
+            "ar": [
+              "ESM هو المعيار الرسمي للغة. الـ `import` static: بيتحلل قبل التنفيذ، وده بيسمح بـ tree-shaking، وبيدعم top-level `await`.",
+              "عشان Node يعتبر الملف ESM: استخدم امتداد `.mjs` أو حط `\"type\": \"module\"` في package.json. الفرق: مفيش `__dirname`، استخدم `import.meta.dirname` (Node 22)."
+            ],
+            "en": [
+              "ESM is the official language standard. `import` is static: it is analysed before execution, which allows tree-shaking and top-level `await`.",
+              "To make Node treat a file as ESM use the `.mjs` extension or set `\"type\": \"module\"` in package.json. There is no `__dirname`; use `import.meta.dirname` (Node 22)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// package.json: { \"type\": \"module\" }\n// math.js\nexport const add = (a, b) => a + b;\nexport default function multiply(a, b) { return a * b; }\n\n// app.js\nimport multiply, { add } from './math.js'; // extension is required in ESM\nimport { readFile } from 'node:fs/promises';\n\nconst text = await readFile(import.meta.dirname + '/data.txt', 'utf8'); // top-level await\nconsole.log(add(1, 2), multiply(2, 3));",
+            "try": {
+              "ar": "جرّب تشيل .js من الـ import وشوف الـ error.",
+              "en": "Remove the .js from the import and see the error."
+            }
+          },
+          "tip": {
+            "ar": "الفرق الأساسي: require بيتنفذ runtime وsync، import بيتحلل static ومعاه live bindings.",
+            "en": "Core difference: require runs at runtime and is sync; import is static with live bindings."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الفروق اللي بتتسأل عليها",
+            "en": "Differences you get asked about"
+          },
+          "body": {
+            "ar": [
+              "- `require` مرنة (conditional)، `import` لازم في top level (أو `import()` الديناميك).",
+              "- الـ ESM بيدّيك live bindings: لو القيمة اتغيرت في الملف الأصلي بتتغير عندك. الـ CJS بياخد نسخة.",
+              "- الـ ESM بيشتغل async ومعاه top-level await.",
+              "- Node 22 بيسمح بـ `require()` لملفات ESM البسيطة (من غير top-level await)."
+            ],
+            "en": [
+              "- `require` is flexible (conditional); `import` must be at top level (or dynamic `import()`).",
+              "- ESM gives live bindings: if the value changes in the source file you see it. CJS copies the value.",
+              "- ESM loads asynchronously and supports top-level await.",
+              "- Node 22 allows `require()` of simple ESM files (without top-level await)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: copy (CJS-style) vs live binding (ESM-style)\nconst moduleState = { count: 0 };\nconst cjsCopy = moduleState.count;        // value copied at require time\nconst esmLive = () => moduleState.count;  // reads the current value\nmoduleState.count++;\nconsole.log(cjsCopy);  // 0\nconsole.log(esmLive()); // 1",
+            "try": {
+              "ar": "زوّد count تاني وقارن.",
+              "en": "Increment count again and compare."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كل ملف module",
+          "require = sync + cache",
+          "import = static + live bindings + top-level await",
+          "\"type\":\"module\" بيفعّل ESM"
+        ],
+        "en": [
+          "Every file is a module",
+          "require = sync + cached",
+          "import = static + live bindings + top-level await",
+          "\"type\":\"module\" enables ESM"
+        ]
+      },
+      "related": [
+        "node-l10"
+      ]
+    },
+    {
+      "id": "node-c03",
+      "level": "basics",
+      "title": {
+        "ar": "npm و package.json",
+        "en": "npm and package.json"
+      },
+      "intro": {
+        "ar": "أي مشروع Node بيعتمد على packages. لازم تفهم الملفات اللي بتحكمها.",
+        "en": "Every Node project depends on packages. You need to understand the files that govern them."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "package.json",
+            "en": "package.json"
+          },
+          "body": {
+            "ar": [
+              "ده الـ manifest بتاع المشروع: الاسم، الـ scripts، والـ dependencies. بيتكتب بإيدك أو بـ `npm init`.",
+              "- `dependencies`: اللي التطبيق محتاجه وقت التشغيل في production (express).",
+              "- `devDependencies`: أدوات التطوير بس (jest, eslint, typescript).",
+              "- `scripts`: اختصارات زي `npm run dev`."
+            ],
+            "en": [
+              "It is the project manifest: name, scripts, and dependencies. You write it by hand or with `npm init`.",
+              "- `dependencies`: what the app needs at runtime in production (express).",
+              "- `devDependencies`: development tools only (jest, eslint, typescript).",
+              "- `scripts`: shortcuts like `npm run dev`."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"name\": \"orders-api\",\n  \"version\": \"1.0.0\",\n  \"type\": \"module\",\n  \"scripts\": { \"start\": \"node src/server.js\", \"dev\": \"node --watch src/server.js\", \"test\": \"node --test\" },\n  \"dependencies\": { \"express\": \"^4.21.0\" },\n  \"devDependencies\": { \"eslint\": \"^9.0.0\" },\n  \"engines\": { \"node\": \">=22\" }\n}",
+            "try": {
+              "ar": "جرّب npm run dev: الـ --watch بيعيد التشغيل لما تعدّل.",
+              "en": "Try npm run dev: --watch restarts when you edit."
+            }
+          },
+          "tip": {
+            "ar": "في production شغّل `npm ci --omit=dev` عشان الـ devDependencies متتنزلش.",
+            "en": "In production run `npm ci --omit=dev` so devDependencies are not installed."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Semver والـ lock file",
+            "en": "Semver and the lock file"
+          },
+          "body": {
+            "ar": [
+              "الإصدار بيتكتب MAJOR.MINOR.PATCH. علامة `^1.2.3` تسمح بتحديثات minor و patch، و `~1.2.3` patch بس.",
+              "`package-lock.json` بيسجّل النسخة المظبوطة لكل package (وكل اللي تحتها). يتعمله commit عشان كل الفريق والـ CI يتنزّل عندهم نفس الشجرة. `npm ci` بيثبّت منه بالظبط."
+            ],
+            "en": [
+              "A version is MAJOR.MINOR.PATCH. `^1.2.3` allows minor and patch updates; `~1.2.3` allows patch only.",
+              "`package-lock.json` records the exact version of every package (and its sub-dependencies). Commit it so the team and CI get the same tree. `npm ci` installs exactly from it."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: does a version satisfy a caret range?\nfunction satisfiesCaret(version, range) {\n  const [M, m, p] = version.split('.').map(Number);\n  const [rM, rm, rp] = range.replace('^', '').split('.').map(Number);\n  if (M !== rM) return false;\n  return m > rm || (m === rm && p >= rp);\n}\nconsole.log(satisfiesCaret('1.5.0', '^1.2.3')); // true\nconsole.log(satisfiesCaret('2.0.0', '^1.2.3')); // false\nconsole.log(satisfiesCaret('1.2.2', '^1.2.3')); // false",
+            "try": {
+              "ar": "اكتب range بـ ~ وعدّل الدالة.",
+              "en": "Add support for ~ ranges."
+            }
+          },
+          "tip": {
+            "ar": "package.json = اللي عايزه، package-lock.json = اللي اتنزّل فعلاً.",
+            "en": "package.json = what you want, package-lock.json = what was actually installed."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "dependencies للـ runtime وdevDependencies للتطوير",
+          "^ و ~ بيتحكموا في التحديثات",
+          "اعمل commit للـ lock file",
+          "npm ci في الـ CI"
+        ],
+        "en": [
+          "dependencies for runtime, devDependencies for development",
+          "^ and ~ control updates",
+          "Commit the lock file",
+          "Use npm ci in CI"
+        ]
+      },
+      "related": [
+        "node-l11",
+        "node-l12"
+      ]
+    },
+    {
+      "id": "node-c04",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Async: Callbacks و Promises و async/await",
+        "en": "Async: callbacks, promises, async/await"
+      },
+      "intro": {
+        "ar": "Node كله async. فهمك لتطور الأسلوب ده بيخليك تكتب كود نضيف وتتفادى الـ bugs.",
+        "en": "Node is async all the way. Understanding how the style evolved helps you write clean code and avoid bugs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Callbacks والـ error-first",
+            "en": "Callbacks and error-first"
+          },
+          "body": {
+            "ar": [
+              "الأسلوب القديم: بتبعت function تتنادى لما الشغل يخلص. في Node الـ convention إن الـ callback ياخد `(err, data)` وأول parameter هو الـ error.",
+              "المشكلة لما تتداخل كذا callback: \"callback hell\" والـ error handling بيتكرر."
+            ],
+            "en": [
+              "The old style: pass a function to be called when the work finishes. In Node the convention is `(err, data)`, with the error first.",
+              "The problem appears when callbacks nest: \"callback hell\", with repeated error handling."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of an error-first async API\nfunction readUser(id, cb) {\n  setTimeout(() => {\n    if (id <= 0) return cb(new Error('Invalid id'));\n    cb(null, { id, name: 'Ahmed' });\n  }, 10);\n}\nreadUser(1, (err, user) => {\n  if (err) return console.log('error:', err.message);\n  console.log(user.name); // Ahmed\n});\nreadUser(0, (err) => console.log('error:', err.message)); // error: Invalid id",
+            "try": {
+              "ar": "اعمل readUser تاني جوه الـ callback وشوف التداخل.",
+              "en": "Call readUser again inside the callback and see the nesting."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Promises و async/await",
+            "en": "Promises and async/await"
+          },
+          "body": {
+            "ar": [
+              "الـ Promise object بيمثّل قيمة هتجي في المستقبل (pending ثم fulfilled أو rejected). `async/await` هو syntax ألطف فوقها بيخلّي الكود شكله sequential.",
+              "لو العمليات مش معتمدة على بعض استخدم `Promise.all` عشان تشتغل بالتوازي بدل ما تستنى واحدة واحدة."
+            ],
+            "en": [
+              "A Promise represents a future value (pending, then fulfilled or rejected). `async/await` is nicer syntax on top that makes the code look sequential.",
+              "If operations are independent use `Promise.all` to run them in parallel instead of waiting one by one."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const wait = (ms, v) => new Promise((r) => setTimeout(() => r(v), ms));\n\nasync function sequential() {\n  const a = await wait(30, 'A');\n  const b = await wait(30, 'B');\n  return [a, b]; // ~60ms\n}\nasync function parallel() {\n  return Promise.all([wait(30, 'A'), wait(30, 'B')]); // ~30ms\n}\nlet t = Date.now();\nconsole.log(await sequential(), Date.now() - t >= 55); // [ 'A', 'B' ] true\nt = Date.now();\nconsole.log(await parallel(), Date.now() - t < 55);   // [ 'A', 'B' ] true",
+            "try": {
+              "ar": "غيّر الـ delays وراقب الفرق.",
+              "en": "Change the delays and watch the difference."
+            }
+          },
+          "tip": {
+            "ar": "الغلطة الأشهر: await جوه for loop لعمليات مستقلة. استخدم Promise.all.",
+            "en": "Classic mistake: await inside a for loop for independent operations. Use Promise.all."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تحويل callback لـ Promise",
+            "en": "Promisifying a callback API"
+          },
+          "body": {
+            "ar": [
+              "`util.promisify` بيحوّل أي function error-first لـ Promise. ومعظم الـ built-ins ليها نسخة promises جاهزة زي `fs/promises`."
+            ],
+            "en": [
+              "`util.promisify` turns any error-first function into a Promise. Most built-ins already have a promise version like `fs/promises`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of util.promisify\nconst promisify = (fn) => (...args) =>\n  new Promise((resolve, reject) =>\n    fn(...args, (err, data) => (err ? reject(err) : resolve(data))));\n\nconst readUser = (id, cb) => setTimeout(() => cb(null, { id }), 5);\nconst readUserP = promisify(readUser);\nconsole.log(await readUserP(7)); // { id: 7 }",
+            "try": {
+              "ar": "خلّي readUser ترجّع error وامسكه بـ try/catch.",
+              "en": "Make readUser return an error and catch it with try/catch."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "callback error-first هو الأصل",
+          "Promise = قيمة مستقبلية",
+          "async/await syntax فوق الـ Promises",
+          "Promise.all للتوازي"
+        ],
+        "en": [
+          "Error-first callback is the original",
+          "Promise = future value",
+          "async/await is syntax over Promises",
+          "Promise.all for parallelism"
+        ]
+      },
+      "related": [
+        "node-l05",
+        "node-l04"
+      ]
+    },
+    {
+      "id": "node-c05",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Event Loop و الـ Blocking",
+        "en": "The Event Loop and blocking"
+      },
+      "intro": {
+        "ar": "ده أهم موضوع في Node. بيفسر ليه Node سريع في الـ I/O وليه بيتعطّل لو حطيت حساب تقيل.",
+        "en": "The most important Node topic. It explains why Node is fast at I/O and why it freezes with heavy computation."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Thread واحد للـ JS، وناس تانية بتشتغل في الخلفية",
+            "en": "One thread for JS, helpers in the background"
+          },
+          "body": {
+            "ar": [
+              "كود الـ JS بتاعك بيشتغل على thread واحد. لكن الـ I/O (ملفات، DNS، شبكة) بيتسلّم لـ libuv والـ OS، وlibuv عنده thread pool (افتراضي 4 threads) للعمليات اللي ملهاش async في الـ OS.",
+              "لما العملية تخلص، الـ callback بتاعها بيتحط في طابور، والـ **Event Loop** بيسحبه وينفذه لما الـ call stack يفضى."
+            ],
+            "en": [
+              "Your JS code runs on one thread. I/O (files, DNS, network) is handed to libuv and the OS, and libuv has a thread pool (4 threads by default) for operations the OS cannot do asynchronously.",
+              "When the operation finishes its callback is queued, and the **Event Loop** pulls it and runs it when the call stack is empty."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: the stack runs first, callbacks wait in a queue\nconsole.log('1: start');\nsetTimeout(() => console.log('4: timer callback'), 0);\nPromise.resolve().then(() => console.log('3: promise callback'));\nconsole.log('2: end of main script');\n// Output order: 1, 2, 3, 4",
+            "try": {
+              "ar": "زوّد setTimeout تاني بـ 10ms وراقب الترتيب.",
+              "en": "Add another setTimeout with 10ms and watch the order."
+            }
+          },
+          "tip": {
+            "ar": "Node مش single-threaded بالكامل: الـ JS thread واحد، لكن الـ I/O والـ thread pool بيشتغلوا معاه.",
+            "en": "Node is not entirely single-threaded: one JS thread, but I/O and the thread pool work alongside it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "مراحل الـ Event Loop والـ microtasks",
+            "en": "Loop phases and microtasks"
+          },
+          "body": {
+            "ar": [
+              "كل دورة فيها مراحل: timers (setTimeout) ثم poll (الـ I/O) ثم check (`setImmediate`) ثم close callbacks.",
+              "بين كل خطوة، Node بيفضّي الـ microtasks الأول: `process.nextTick` الأول، وبعدين الـ Promise callbacks.",
+              "- `setTimeout(fn, 0)` مش فوري: بيتنفذ في مرحلة timers.",
+              "- `setImmediate` بيتنفذ في مرحلة check، يعني بعد الـ poll مباشرة.",
+              "- من جوه I/O callback، `setImmediate` دايماً قبل `setTimeout`."
+            ],
+            "en": [
+              "Each cycle has phases: timers (setTimeout), poll (I/O), check (`setImmediate`), then close callbacks.",
+              "Between steps Node drains microtasks first: `process.nextTick` first, then Promise callbacks.",
+              "- `setTimeout(fn, 0)` is not immediate: it runs in the timers phase.",
+              "- `setImmediate` runs in the check phase, right after poll.",
+              "- Inside an I/O callback, `setImmediate` always fires before `setTimeout`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of the priority order using queues\nconst nextTickQ = [], microQ = [], timerQ = [], immediateQ = [];\nconst log = [];\nnextTickQ.push(() => log.push('nextTick'));\nmicroQ.push(() => log.push('promise'));\ntimerQ.push(() => log.push('setTimeout'));\nimmediateQ.push(() => log.push('setImmediate'));\n// Rules: after main script -> nextTick, microtasks, then loop phases\n[...nextTickQ, ...microQ, ...timerQ, ...immediateQ].forEach((f) => f());\nconsole.log(log.join(' > ')); // nextTick > promise > setTimeout > setImmediate",
+            "try": {
+              "ar": "بدّل ترتيب الـ queues وشوف إن الـ rules لازم تتطبق.",
+              "en": "Reorder the queues and note that the rules must still apply."
+            }
+          },
+          "tip": {
+            "ar": "في Node الحقيقي: process.nextTick قبل الـ Promise، والاتنين قبل أي مرحلة تانية.",
+            "en": "In real Node: process.nextTick runs before Promises, and both before any other phase."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Blocking: ليه Node بيتعطّل",
+            "en": "Blocking: why Node freezes"
+          },
+          "body": {
+            "ar": [
+              "أي كود synchronous تقيل (loop كبير، `JSON.parse` لملف ضخم، `fs.readFileSync`) بيمسك الـ thread الوحيد. فكل الـ requests التانية بتستنى.",
+              "الحل: استخدم النسخ الـ async، قسّم الشغل على أجزاء، أو انقله لـ Worker Thread."
+            ],
+            "en": [
+              "Heavy synchronous code (a big loop, `JSON.parse` of a huge file, `fs.readFileSync`) holds the only thread, so every other request waits.",
+              "The fix: use async versions, split the work into chunks, or move it to a Worker Thread."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a blocking loop delays a 0ms timer\nconst start = Date.now();\nsetTimeout(() => console.log('timer waited >= 100ms:', Date.now() - start >= 100), 0); // true\nwhile (Date.now() - start < 100) { /* busy loop blocks everything */ }\nconsole.log('loop finished');\n// Output: loop finished, then timer waited >= 100ms: true",
+            "try": {
+              "ar": "خلّي الـ loop 1000ms وشوف المتصفح بيتأخر.",
+              "en": "Make the loop 1000ms and notice the page lag."
+            }
+          },
+          "tip": {
+            "ar": "الـ Blocking هو قاتل الـ performance رقم 1 في Node. متحطش sync functions في الـ request handlers.",
+            "en": "Blocking is performance killer number 1 in Node. Never put sync functions inside request handlers."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "JS thread واحد + libuv thread pool",
+          "nextTick > Promise > timers > poll > setImmediate",
+          "sync تقيل بيوقف كل الـ requests",
+          "الـ I/O async مش بيعطّل"
+        ],
+        "en": [
+          "One JS thread + libuv thread pool",
+          "nextTick > Promise > timers > poll > setImmediate",
+          "Heavy sync code stalls every request",
+          "Async I/O does not block"
+        ]
+      },
+      "related": [
+        "node-l02",
+        "node-l03",
+        "node-l06",
+        "node-l07"
+      ]
+    },
+    {
+      "id": "node-c06",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ EventEmitter والـ Buffer",
+        "en": "EventEmitter and Buffer"
+      },
+      "intro": {
+        "ar": "نصف Node مبني على EventEmitter (streams, http, process)، والـ Buffer هو طريقة التعامل مع الـ binary data.",
+        "en": "Half of Node is built on EventEmitter (streams, http, process), and Buffer is how you handle binary data."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ EventEmitter",
+            "en": "EventEmitter"
+          },
+          "body": {
+            "ar": [
+              "ده pattern الـ publish/subscribe: كائن بيعمل `emit('event', data)` وأي حد عمل `on('event', fn)` بيتنادى عليه. الـ listeners بتتنفذ synchronous بالترتيب اللي اتسجلوا بيه.",
+              "- `on` تسجّل listener، `once` تتنفذ مرة واحدة، `off` تشيله.",
+              "- لو عملت emit لـ event اسمه `error` ومفيش له listener، Node بيرمي exception ويوقف البرنامج."
+            ],
+            "en": [
+              "This is the publish/subscribe pattern: an object calls `emit('event', data)` and anyone who registered with `on('event', fn)` is called. Listeners run synchronously in registration order.",
+              "- `on` registers, `once` runs one time, `off` removes.",
+              "- If you emit an `error` event with no listener, Node throws and crashes the program."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of a minimal EventEmitter\nclass Emitter {\n  #events = {};\n  on(name, fn) { (this.#events[name] ??= []).push(fn); return this; }\n  once(name, fn) { const w = (...a) => { this.off(name, w); fn(...a); }; return this.on(name, w); }\n  off(name, fn) { this.#events[name] = (this.#events[name] ?? []).filter((f) => f !== fn); }\n  emit(name, ...args) { (this.#events[name] ?? []).slice().forEach((f) => f(...args)); }\n}\nconst orders = new Emitter();\norders.on('created', (o) => console.log('email sent for', o.id)); // email sent for 1\norders.once('created', (o) => console.log('first order only', o.id)); // first order only 1\norders.emit('created', { id: 1 });\norders.emit('created', { id: 2 }); // email sent for 2",
+            "try": {
+              "ar": "سجّل listener تالت وشوف الترتيب.",
+              "en": "Register a third listener and see the order."
+            }
+          },
+          "tip": {
+            "ar": "الـ listeners اللي مش بتتشال هي مصدر شائع للـ memory leaks (تحذير MaxListeners).",
+            "en": "Listeners that are never removed are a common memory-leak source (MaxListeners warning)."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Buffer",
+            "en": "Buffer"
+          },
+          "body": {
+            "ar": [
+              "الـ Buffer هو مصفوفة bytes بحجم ثابت بتتخزن برا الـ V8 heap. بتحتاجه لما تتعامل مع ملفات، صور، TCP، أو تحويل encodings (utf8, base64, hex).",
+              "الـ Buffer هو subclass من `Uint8Array`."
+            ],
+            "en": [
+              "A Buffer is a fixed-size array of bytes stored outside the V8 heap. You need it for files, images, TCP, or converting encodings (utf8, base64, hex).",
+              "Buffer is a subclass of `Uint8Array`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "const buf = Buffer.from('Héllo', 'utf8');\nconsole.log(buf);                    // <Buffer 48 c3 a9 6c 6c 6f>\nconsole.log(buf.length);             // 6 (bytes, not characters)\nconsole.log(buf.toString('base64')); // SMOpbGxv\nconsole.log(buf.toString('hex'));    // 48c3a96c6c6f\n\nconst zero = Buffer.alloc(4);        // zero-filled, safe\nconsole.log(zero);                   // <Buffer 00 00 00 00>",
+            "try": {
+              "ar": "جرّب كلمة عربي وشوف عدد الـ bytes.",
+              "en": "Try an Arabic word and check the byte count."
+            }
+          },
+          "tip": {
+            "ar": "Buffer.alloc آمن (بيصفّر الذاكرة)، أما allocUnsafe أسرع بس ممكن يحتوي بيانات قديمة.",
+            "en": "Buffer.alloc is safe (zero-filled); allocUnsafe is faster but may contain old data."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Buffer في المتصفح (محاكاة)",
+            "en": "Buffer in the browser (simulation)"
+          },
+          "body": {
+            "ar": [
+              "في المتصفح عندك `TextEncoder` و `Uint8Array` اللي بيعملوا نفس الفكرة، فنقدر نشوف الـ bytes."
+            ],
+            "en": [
+              "In the browser `TextEncoder` and `Uint8Array` do the same job, so we can see the bytes."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: bytes of a string, like Buffer.from(str)\nconst bytes = new TextEncoder().encode('Héllo');\nconsole.log(bytes.length); // 6\nconsole.log([...bytes].map((b) => b.toString(16)).join(' ')); // 48 c3 a9 6c 6c 6f\nconsole.log(new TextDecoder().decode(bytes)); // Héllo\nconsole.log(btoa(String.fromCharCode(...bytes))); // SMOpbGxv",
+            "try": {
+              "ar": "شوف عدد bytes كلمة بحرف عربي.",
+              "en": "Count bytes for a word with an Arabic letter."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "EventEmitter = pub/sub، الـ listeners sync",
+          "emit('error') من غير listener بيوقع البرنامج",
+          "Buffer = bytes برا الـ heap",
+          "حدّد الـ encoding عند التحويل"
+        ],
+        "en": [
+          "EventEmitter = pub/sub, listeners run synchronously",
+          "emit('error') with no listener crashes",
+          "Buffer = bytes outside the heap",
+          "Always specify the encoding when converting"
+        ]
+      },
+      "related": [
+        "node-l16",
+        "node-l17"
+      ]
+    },
+    {
+      "id": "node-c07",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Streams",
+        "en": "Streams"
+      },
+      "intro": {
+        "ar": "الـ Streams بتخليك تتعامل مع داتا ضخمة قطعة قطعة من غير ما تحمّلها كلها في الذاكرة.",
+        "en": "Streams let you process huge data piece by piece without loading it all into memory."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الفكرة والأنواع",
+            "en": "The idea and the types"
+          },
+          "body": {
+            "ar": [
+              "تخيّل حنفية مية: بدل ما تنقل البحيرة كلها في وعاء، بتسيب المية تجري. نفس الشيء مع ملف 5GB: بتقراه chunks صغيرة.",
+              "- **Readable**: مصدر الداتا (`fs.createReadStream`، الـ `req`).",
+              "- **Writable**: وجهة الداتا (`fs.createWriteStream`، الـ `res`).",
+              "- **Duplex**: الاتنين (TCP socket).",
+              "- **Transform**: duplex بيعدّل الداتا في النص (gzip).",
+              "الـ streams كلها EventEmitters."
+            ],
+            "en": [
+              "Think of a water tap: instead of moving the whole lake in a bucket, you let water flow. Same for a 5GB file: you read it in small chunks.",
+              "- **Readable**: data source (`fs.createReadStream`, `req`).",
+              "- **Writable**: data destination (`fs.createWriteStream`, `res`).",
+              "- **Duplex**: both (TCP socket).",
+              "- **Transform**: a duplex that modifies data in the middle (gzip).",
+              "All streams are EventEmitters."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { createReadStream, createWriteStream } from 'node:fs';\nimport { createGzip } from 'node:zlib';\nimport { pipeline } from 'node:stream/promises';\n\n// Compress a big file using constant memory\nawait pipeline(\n  createReadStream('big.log'),\n  createGzip(),\n  createWriteStream('big.log.gz'),\n);\nconsole.log('done');",
+            "try": {
+              "ar": "قارن الذاكرة المستخدمة مع readFile على ملف كبير.",
+              "en": "Compare memory against readFile on a big file."
+            }
+          },
+          "tip": {
+            "ar": "استخدم pipeline مش pipe: بتنظّف الـ streams وبتمرّر الـ errors.",
+            "en": "Prefer pipeline over pipe: it cleans up streams and forwards errors."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Backpressure",
+            "en": "Backpressure"
+          },
+          "body": {
+            "ar": [
+              "لو الـ Readable أسرع من الـ Writable، الداتا بتتراكم في الذاكرة. الـ **backpressure** هو إن الـ Writable يقول \"استنى\". `write()` بترجّع `false` لما الـ buffer الداخلي يمتلي، وبعدها تستنى حدث `drain`.",
+              "`pipe` و `pipeline` بيعملوا ده تلقائي."
+            ],
+            "en": [
+              "If the Readable is faster than the Writable, data piles up in memory. **Backpressure** is the Writable saying \"wait\". `write()` returns `false` when its internal buffer is full, and you wait for the `drain` event.",
+              "`pipe` and `pipeline` do this automatically."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: producer respects a consumer buffer limit\nconst highWaterMark = 3;\nlet buffered = 0, produced = 0, paused = 0;\nfunction write() { buffered++; return buffered < highWaterMark; }\nwhile (produced < 7) {\n  produced++;\n  if (!write()) { paused++; buffered = 0; /* 'drain' emitted */ }\n}\nconsole.log(produced, paused); // 7 2\n// Without the check, all 7 chunks would pile up in memory",
+            "try": {
+              "ar": "زوّد الـ highWaterMark وشوف عدد مرات الإيقاف.",
+              "en": "Raise highWaterMark and see how many pauses happen."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Transform stream بنفسك",
+            "en": "Writing a Transform"
+          },
+          "body": {
+            "ar": [
+              "الـ Transform بياخد chunk وبيطلّع chunk معدّل. ده مثال لتحويل لـ uppercase (محاكاة بـ async generators لأنها نفس الفكرة)."
+            ],
+            "en": [
+              "A Transform takes a chunk and outputs a modified chunk. Here is uppercase conversion (simulated with async generators, which follow the same idea)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "async function* source() { yield 'hello '; yield 'node '; yield 'streams'; }\nasync function* upper(chunks) { for await (const c of chunks) yield c.toUpperCase(); }\n\nlet out = '';\nfor await (const chunk of upper(source())) out += chunk;\nconsole.log(out); // HELLO NODE STREAMS",
+            "try": {
+              "ar": "أضف transform تاني بيحط prefix.",
+              "en": "Add a second transform that adds a prefix."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Streams = داتا على chunks",
+          "4 أنواع: Readable/Writable/Duplex/Transform",
+          "backpressure بيمنع امتلاء الذاكرة",
+          "استخدم pipeline"
+        ],
+        "en": [
+          "Streams = data in chunks",
+          "4 types: Readable/Writable/Duplex/Transform",
+          "Backpressure prevents memory blow-up",
+          "Use pipeline"
+        ]
+      },
+      "related": [
+        "node-l08",
+        "node-l16"
+      ]
+    },
+    {
+      "id": "node-c08",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Core modules: fs و path و http",
+        "en": "Core modules: fs, path, http"
+      },
+      "intro": {
+        "ar": "Node معاه مكتبات جاهزة قوية. لازم تعرف الأساسيات منهم من غير ما تحتاج npm.",
+        "en": "Node ships powerful built-in libraries. You should know the essentials without needing npm."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "fs و path",
+            "en": "fs and path"
+          },
+          "body": {
+            "ar": [
+              "`fs/promises` للتعامل مع الملفات بشكل async. استخدم `path.join` بدل ما تجمع الـ paths بـ `+` عشان الفرق بين Windows و Linux.",
+              "تجنب `readFileSync` داخل الـ server handlers. استخدمه بس وقت الـ startup."
+            ],
+            "en": [
+              "`fs/promises` handles files asynchronously. Use `path.join` instead of concatenating paths with `+` because of Windows vs Linux differences.",
+              "Avoid `readFileSync` inside server handlers. Use it only at startup."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import { readFile, writeFile, mkdir } from 'node:fs/promises';\nimport path from 'node:path';\n\nconst dir = path.join(import.meta.dirname, 'data');\nawait mkdir(dir, { recursive: true });\nawait writeFile(path.join(dir, 'user.json'), JSON.stringify({ name: 'Ahmed' }));\nconst user = JSON.parse(await readFile(path.join(dir, 'user.json'), 'utf8'));\nconsole.log(user.name, path.extname('photo.png')); // Ahmed .png",
+            "try": {
+              "ar": "جرّب path.basename و path.resolve.",
+              "en": "Try path.basename and path.resolve."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "فهم http بالـ routing اليدوي",
+            "en": "Understanding http with manual routing"
+          },
+          "body": {
+            "ar": [
+              "من غير Express، أنت اللي بتبص على `req.method` و `req.url` وتقرر ترد بإيه. ده بالظبط اللي Express بيعمله لك بشكل منظم.",
+              "محاكاة بسيطة لـ router بدون شبكة:"
+            ],
+            "en": [
+              "Without Express you inspect `req.method` and `req.url` and decide what to reply. That is exactly what Express does for you in an organised way.",
+              "A simple router simulation without a network:"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: manual routing like a raw http handler\nfunction handle(req) {\n  if (req.method === 'GET' && req.url === '/health') return { status: 200, body: 'ok' };\n  if (req.method === 'GET' && req.url.startsWith('/users/')) {\n    return { status: 200, body: { id: req.url.split('/')[2] } };\n  }\n  return { status: 404, body: 'Not found' };\n}\nconsole.log(handle({ method: 'GET', url: '/health' })); // { status: 200, body: 'ok' }\nconsole.log(handle({ method: 'GET', url: '/users/42' })); // { status: 200, body: { id: '42' } }\nconsole.log(handle({ method: 'POST', url: '/x' })); // { status: 404, body: 'Not found' }",
+            "try": {
+              "ar": "أضف route لـ POST /users.",
+              "en": "Add a route for POST /users."
+            }
+          },
+          "tip": {
+            "ar": "Node 22 معاه كمان fetch و test runner (`node --test`) و `--watch` جاهزين.",
+            "en": "Node 22 also ships fetch, a test runner (`node --test`) and `--watch` built in."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "استخدم fs/promises",
+          "path.join للـ paths",
+          "http الخام بيوضّح اللي Express بيعمله",
+          "fetch و node --test جاهزين"
+        ],
+        "en": [
+          "Use fs/promises",
+          "path.join for paths",
+          "Raw http shows what Express does",
+          "fetch and node --test are built in"
+        ]
+      },
+      "related": [
+        "node-l04",
+        "node-l08"
+      ]
+    },
+    {
+      "id": "node-c09",
+      "level": "intermediate",
+      "title": {
+        "ar": "Express والـ Middleware",
+        "en": "Express and middleware"
+      },
+      "intro": {
+        "ar": "Express هو أشهر framework لـ Node. وفكرته المركزية هي الـ middleware pipeline.",
+        "en": "Express is the most popular Node framework. Its core idea is the middleware pipeline."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تطبيق Express الأساسي",
+            "en": "A basic Express app"
+          },
+          "body": {
+            "ar": [
+              "الـ `app` بتعرّف routes بـ `app.get/post/...`. كل handler بياخد `req` و `res`. الـ `express.json()` هو middleware بيحوّل الـ body لـ `req.body`."
+            ],
+            "en": [
+              "`app` defines routes with `app.get/post/...`. Each handler gets `req` and `res`. `express.json()` is middleware that parses the body into `req.body`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import express from 'express';\nconst app = express();\napp.use(express.json());\n\nconst users = [{ id: 1, name: 'Ahmed' }];\n\napp.get('/users/:id', (req, res) => {\n  const user = users.find((u) => u.id === Number(req.params.id));\n  if (!user) return res.status(404).json({ error: 'User not found' });\n  res.json(user);\n});\n\napp.post('/users', (req, res) => {\n  const user = { id: users.length + 1, name: req.body.name };\n  users.push(user);\n  res.status(201).json(user);\n});\n\napp.listen(3000);",
+            "try": {
+              "ar": "ابعت POST بـ curl وجرّب بدون name.",
+              "en": "Send a POST with curl and try it without name."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Middleware: pipeline بـ next()",
+            "en": "Middleware: a pipeline with next()"
+          },
+          "body": {
+            "ar": [
+              "الـ middleware هي function بياخد `(req, res, next)`. ممكن تعدّل الـ request، ترد وتقفل الدورة، أو تنادي `next()` عشان تكمّل للي بعده. الترتيب مهم جداً: بيتنفذوا بنفس ترتيب التسجيل.",
+              "- Application-level: `app.use(fn)`.",
+              "- Router-level: على `express.Router()`.",
+              "- Error-handling: بـ 4 parameters `(err, req, res, next)`.",
+              "- Built-in وthird-party: `express.json`, `cors`, `helmet`."
+            ],
+            "en": [
+              "Middleware is a function `(req, res, next)`. It can modify the request, respond and end the cycle, or call `next()` to continue. Order matters: they run in registration order.",
+              "- Application-level: `app.use(fn)`.",
+              "- Router-level: on `express.Router()`.",
+              "- Error-handling: 4 parameters `(err, req, res, next)`.",
+              "- Built-in and third-party: `express.json`, `cors`, `helmet`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a mini Express middleware runner\nfunction createApp() {\n  const stack = [];\n  return {\n    use: (fn) => stack.push(fn),\n    handle(req) {\n      const res = { send: (b) => console.log('response:', b), done: false };\n      let i = 0;\n      const next = () => { const fn = stack[i++]; if (fn) fn(req, res, next); };\n      next();\n    },\n  };\n}\nconst app = createApp();\napp.use((req, res, next) => { console.log('log:', req.url); next(); });   // log: /profile\napp.use((req, res, next) => (req.user ? next() : res.send('401 Unauthorized')));\napp.use((req, res) => res.send('Hello ' + req.user));\napp.handle({ url: '/profile' });              // response: 401 Unauthorized\napp.handle({ url: '/profile', user: 'Ali' }); // response: Hello Ali",
+            "try": {
+              "ar": "شيل next() من أول middleware وشوف إيه بيحصل.",
+              "en": "Remove next() from the first middleware and see what happens."
+            }
+          },
+          "tip": {
+            "ar": "Middleware اللي مش بيرد ومش بينادي next() هيخلّي الـ request معلّق للأبد.",
+            "en": "A middleware that neither responds nor calls next() leaves the request hanging forever."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Middleware حقيقي: auth و logging",
+            "en": "Real middleware: auth and logging"
+          },
+          "body": {
+            "ar": [
+              "ده نمط مستخدم كتير: middleware بيتحقق من الـ token ويحط الـ user على الـ `req` وبعدين الـ routes تستخدمه."
+            ],
+            "en": [
+              "A common pattern: middleware verifies the token, attaches the user to `req`, then routes use it."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "const requestLogger = (req, res, next) => {\n  const start = Date.now();\n  res.on('finish', () => console.log(req.method, req.url, res.statusCode, Date.now() - start + 'ms'));\n  next();\n};\n\nconst requireAuth = (req, res, next) => {\n  const token = req.headers.authorization?.split(' ')[1];\n  if (!token) return res.status(401).json({ error: 'Missing token' });\n  req.user = verifyToken(token); // your JWT verification\n  next();\n};\n\napp.use(requestLogger);\napp.get('/me', requireAuth, (req, res) => res.json(req.user));",
+            "try": {
+              "ar": "اربط requireAuth بـ router كامل.",
+              "en": "Attach requireAuth to a whole router."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Express = routes + middleware",
+          "middleware(req,res,next)",
+          "الترتيب مهم",
+          "error middleware ليه 4 parameters"
+        ],
+        "en": [
+          "Express = routes + middleware",
+          "middleware(req,res,next)",
+          "Order matters",
+          "Error middleware takes 4 parameters"
+        ]
+      },
+      "related": [
+        "node-l09",
+        "node-l13"
+      ]
+    },
+    {
+      "id": "node-c10",
+      "level": "intermediate",
+      "title": {
+        "ar": "التعامل مع الأخطاء",
+        "en": "Error handling"
+      },
+      "intro": {
+        "ar": "الأخطاء في Node بتيجي بأشكال مختلفة (sync, callback, promise). لو متعاملتش معاها صح السيرفر بيقع.",
+        "en": "Errors in Node come in different shapes (sync, callback, promise). Handled badly, the server crashes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أنواع الأخطاء وطرق الإمساك بيها",
+            "en": "Error types and how to catch them"
+          },
+          "body": {
+            "ar": [
+              "- Sync: `try/catch`.",
+              "- Callback: أول parameter `err`.",
+              "- Promise/async: `.catch()` أو `try/catch` مع `await`.",
+              "- EventEmitter: listener لـ `error` event.",
+              "والمهم نفرّق بين **operational errors** (الـ DB وقعت، الـ input غلط: متوقعة، تتعامل معاها) و**programmer errors** (bug: undefined is not a function: الأفضل تسجّلها وتعيد تشغيل العملية).",
+              "`try/catch` عادي مش بيمسك error جوه callback async، لأن الـ stack بتاعه خلص."
+            ],
+            "en": [
+              "- Sync: `try/catch`.",
+              "- Callback: first parameter `err`.",
+              "- Promise/async: `.catch()` or `try/catch` with `await`.",
+              "- EventEmitter: a listener for the `error` event.",
+              "The key distinction: **operational errors** (DB down, bad input: expected, handle them) vs **programmer errors** (bugs like undefined is not a function: log and restart the process).",
+              "A plain `try/catch` does not catch an error inside an async callback, because its stack is already gone."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// try/catch only sees errors thrown synchronously in its own stack\ntry {\n  Promise.reject(new Error('lost')).catch(() => {}); // a promise error never reaches this catch\n  console.log('try block finished without catching');\n} catch (e) {\n  console.log('never reached');\n}\n// But await + try/catch works with promises:\nconst fail = () => new Promise((_, rej) => setTimeout(() => rej(new Error('db down')), 5));\ntry {\n  await fail();\n} catch (e) {\n  console.log('caught:', e.message); // caught: db down\n}",
+            "try": {
+              "ar": "شيل الـ throw جوه setTimeout قبل التشغيل (هو بيطبع error في الـ console).",
+              "en": "Note the setTimeout throw shows as an uncaught error in the console."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: فرّق بين operational و programmer errors.",
+            "en": "In the interview: distinguish operational from programmer errors."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Error middleware في Express",
+            "en": "Express error middleware"
+          },
+          "body": {
+            "ar": [
+              "في Express الـ error middleware بيتعرّف آخر حاجة وبياخد 4 parameters. في Express 4 الـ async handler اللي بيرمي error لازم تمرّره لـ `next(err)`. Express 5 بيمسك الـ rejected promises تلقائياً.",
+              "حط custom class للـ errors فيها `statusCode` عشان الـ middleware يرد بالـ status الصح."
+            ],
+            "en": [
+              "In Express the error middleware is defined last and takes 4 parameters. In Express 4 an async handler must pass errors to `next(err)`. Express 5 catches rejected promises automatically.",
+              "Use a custom error class with `statusCode` so the middleware replies with the right status."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "class AppError extends Error {\n  constructor(message, statusCode = 500) {\n    super(message);\n    this.statusCode = statusCode;\n    this.isOperational = true;\n  }\n}\n\napp.get('/users/:id', async (req, res, next) => {\n  try {\n    const user = await db.findUser(req.params.id);\n    if (!user) throw new AppError('User not found', 404);\n    res.json(user);\n  } catch (err) { next(err); } // Express 4 needs this\n});\n\n// must be registered LAST, with 4 params\napp.use((err, req, res, next) => {\n  res.status(err.statusCode ?? 500).json({ error: err.isOperational ? err.message : 'Internal error' });\n});",
+            "try": {
+              "ar": "ارمي error عادي (مش AppError) وشوف الرد.",
+              "en": "Throw a plain Error (not AppError) and see the response."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ uncaughtException والـ unhandledRejection",
+            "en": "uncaughtException and unhandledRejection"
+          },
+          "body": {
+            "ar": [
+              "لو error وصل لأعلى من غير ما حد يمسكه، Node بيطلّع `uncaughtException`. وrejected promise من غير catch بيطلّع `unhandledRejection` (وفي Node 15+ بيوقّع العملية افتراضياً).",
+              "الصح: سجّل الـ error، اقفل الـ connections بشكل نضيف (graceful shutdown)، واخرج بـ `process.exit(1)` وسيب الـ process manager (PM2 / Docker) يعيد التشغيل. متكمّلش شغل بعد uncaughtException لأن الحالة ممكن تبقى فاسدة."
+            ],
+            "en": [
+              "If an error bubbles to the top uncaught, Node emits `uncaughtException`. A rejected promise with no catch emits `unhandledRejection` (and since Node 15 it crashes the process by default).",
+              "The right approach: log the error, close connections gracefully, exit with `process.exit(1)` and let the process manager (PM2 / Docker) restart it. Do not keep running after uncaughtException because state may be corrupted."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "process.on('unhandledRejection', (reason) => { throw reason; }); // escalate to uncaughtException\n\nprocess.on('uncaughtException', (err) => {\n  console.error('FATAL', err);\n  server.close(() => process.exit(1)); // stop accepting, finish in-flight requests\n  setTimeout(() => process.exit(1), 10_000).unref(); // force exit after 10s\n});",
+            "try": {
+              "ar": "اعمل Promise.reject من غير catch وشوف.",
+              "en": "Create a Promise.reject without catch and watch."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "sync=try/catch، callback=err، promise=await/catch",
+          "operational vs programmer errors",
+          "Error middleware بـ 4 params",
+          "بعد uncaughtException اعمل restart"
+        ],
+        "en": [
+          "sync=try/catch, callback=err, promise=await/catch",
+          "operational vs programmer errors",
+          "Error middleware with 4 params",
+          "Restart after uncaughtException"
+        ]
+      },
+      "related": [
+        "node-l13",
+        "node-l09"
+      ]
+    },
+    {
+      "id": "node-c11",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Scaling: Cluster و Worker Threads",
+        "en": "Scaling: Cluster and Worker Threads"
+      },
+      "intro": {
+        "ar": "Node بيستخدم core واحد افتراضياً. عشان تستغل الجهاز كله أو تعمل حسابات تقيلة محتاج Cluster أو Workers.",
+        "en": "Node uses one core by default. To use the whole machine or run heavy computation you need Cluster or Workers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Cluster module",
+            "en": "The Cluster module"
+          },
+          "body": {
+            "ar": [
+              "الـ Cluster بيعمل **عدة processes** (workers) من نفس التطبيق، كل واحد على core، وكلهم بيشاركوا نفس الـ port. الـ primary process بيوزّع الـ connections (round-robin على Linux).",
+              "كل worker له ذاكرته الخاصة، يعني مفيش state مشترك: استخدم Redis أو DB لو محتاج تشارك."
+            ],
+            "en": [
+              "Cluster forks **multiple processes** (workers) of the same app, one per core, all sharing the same port. The primary process distributes connections (round-robin on Linux).",
+              "Each worker has its own memory, so no shared state: use Redis or a DB to share."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import cluster from 'node:cluster';\nimport http from 'node:http';\nimport { availableParallelism } from 'node:os';\n\nif (cluster.isPrimary) {\n  for (let i = 0; i < availableParallelism(); i++) cluster.fork();\n  cluster.on('exit', (worker) => {\n    console.log('worker', worker.process.pid, 'died, restarting');\n    cluster.fork();\n  });\n} else {\n  http.createServer((req, res) => res.end('handled by ' + process.pid)).listen(3000);\n}",
+            "try": {
+              "ar": "افتح localhost:3000 كذا مرة وراقب الـ pid.",
+              "en": "Hit localhost:3000 several times and watch the pid."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Worker Threads",
+            "en": "Worker Threads"
+          },
+          "body": {
+            "ar": [
+              "الـ Worker Threads بتشغّل JS في **thread** منفصل جوه نفس الـ process. بتناسب الـ CPU-bound (ضغط صور، حسابات، parsing تقيل) لأن الـ thread الرئيسي بيفضل حر.",
+              "الاتصال بالرسائل (`postMessage`)، وممكن تشارك ذاكرة بـ `SharedArrayBuffer`.",
+              "- Cluster: processes، لزيادة الـ throughput للـ I/O (scale الـ server).",
+              "- Workers: threads، لحسابات تقيلة من غير ما تعطّل الـ event loop."
+            ],
+            "en": [
+              "Worker Threads run JS in a separate **thread** inside the same process. They suit CPU-bound work (image processing, calculation, heavy parsing) because the main thread stays free.",
+              "They communicate by messages (`postMessage`) and can share memory with `SharedArrayBuffer`.",
+              "- Cluster: processes, to raise I/O throughput (scale the server).",
+              "- Workers: threads, for heavy computation without blocking the event loop."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "// main.js\nimport { Worker } from 'node:worker_threads';\nconst worker = new Worker('./fib-worker.js', { workerData: 40 });\nworker.on('message', (result) => console.log('fib(40) =', result)); // fib(40) = 102334155\n\n// fib-worker.js\nimport { parentPort, workerData } from 'node:worker_threads';\nconst fib = (n) => (n < 2 ? n : fib(n - 1) + fib(n - 2));\nparentPort.postMessage(fib(workerData));",
+            "try": {
+              "ar": "اشغّل الـ server وبعدين اطلب route تاني أثناء الحساب.",
+              "en": "Run it inside a server and hit another route during the calculation."
+            }
+          },
+          "tip": {
+            "ar": "الـ pool: متعملش Worker جديد لكل request، استخدم pool زي piscina.",
+            "en": "Use a pool: do not spawn a Worker per request; use something like piscina."
+          }
+        },
+        {
+          "heading": {
+            "ar": "محاكاة: round-robin بين workers",
+            "en": "Simulation: round-robin between workers"
+          },
+          "body": {
+            "ar": [
+              "ده الشكل المبسط للي الـ primary بيعمله:"
+            ],
+            "en": [
+              "A simplified view of what the primary does:"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: primary distributes connections round-robin\nconst workers = ['worker-1', 'worker-2', 'worker-3'];\nlet next = 0;\nconst dispatch = (req) => workers[next++ % workers.length] + ' <- ' + req;\n['/a', '/b', '/c', '/d'].forEach((r) => console.log(dispatch(r)));\n// worker-1 <- /a\n// worker-2 <- /b\n// worker-3 <- /c\n// worker-1 <- /d",
+            "try": {
+              "ar": "اشطب worker وشوف التوزيع.",
+              "en": "Remove a worker and see the distribution."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Cluster = processes متعددة",
+          "Workers = threads للـ CPU",
+          "الـ workers في Cluster مش بتشارك ذاكرة",
+          "استخدم pool للـ workers"
+        ],
+        "en": [
+          "Cluster = multiple processes",
+          "Workers = threads for CPU work",
+          "Cluster workers do not share memory",
+          "Use a pool of workers"
+        ]
+      },
+      "related": [
+        "node-l14",
+        "node-l15",
+        "node-l02"
+      ]
+    },
+    {
+      "id": "node-c12",
+      "level": "advanced",
+      "title": {
+        "ar": "أمان تطبيقات Node.js",
+        "en": "Securing Node.js apps"
+      },
+      "intro": {
+        "ar": "الأمان مش feature اختياري. الإنترفيو بيتوقع منك تعرف أهم التهديدات وطرق الحماية.",
+        "en": "Security is not optional. Interviews expect you to know the main threats and how to defend."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Validation والـ Injection",
+            "en": "Validation and injection"
+          },
+          "body": {
+            "ar": [
+              "اعتبر أي input من برا (body, query, params, headers) غير موثوق. اعمل validation بمكتبة زي Zod أو Joi، واستخدم **parameterised queries** عشان تمنع SQL/NoSQL injection. متدمجش input في query كـ string.",
+              "وإياك `eval` أو `child_process.exec` بـ input من المستخدم (command injection)."
+            ],
+            "en": [
+              "Treat all outside input (body, query, params, headers) as untrusted. Validate with a library like Zod or Joi and use **parameterised queries** to prevent SQL/NoSQL injection. Never concatenate input into a query string.",
+              "Avoid `eval` or `child_process.exec` with user input (command injection)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: string concatenation vs parameterised query\nconst userInput = \"1' OR '1'='1\";\nconst unsafe = \"SELECT * FROM users WHERE id = '\" + userInput + \"'\";\nconsole.log(unsafe); // SELECT * FROM users WHERE id = '1' OR '1'='1'  (matches every row!)\n\nconst safe = { text: 'SELECT * FROM users WHERE id = $1', values: [userInput] };\nconsole.log(safe.values); // [ \"1' OR '1'='1\" ]  (sent separately, treated as data)",
+            "try": {
+              "ar": "جرّب input فيه ; DROP TABLE.",
+              "en": "Try an input containing ; DROP TABLE."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Headers والـ Rate limiting و CORS",
+            "en": "Headers, rate limiting and CORS"
+          },
+          "body": {
+            "ar": [
+              "- `helmet`: بيضيف security headers (CSP, HSTS, X-Content-Type-Options).",
+              "- `express-rate-limit`: يحدّ عدد الـ requests لمنع brute-force و DoS.",
+              "- `cors`: حدّد origins بعينها، متحطش `*` مع credentials.",
+              "- حط حد أقصى لحجم الـ body: `express.json({ limit: '100kb' })`.",
+              "- شغّل HTTPS، واستخدم cookies بـ `httpOnly` و `secure` و `sameSite`."
+            ],
+            "en": [
+              "- `helmet`: adds security headers (CSP, HSTS, X-Content-Type-Options).",
+              "- `express-rate-limit`: caps requests to stop brute-force and DoS.",
+              "- `cors`: allow specific origins, never `*` with credentials.",
+              "- Limit body size: `express.json({ limit: '100kb' })`.",
+              "- Use HTTPS and cookies with `httpOnly`, `secure` and `sameSite`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "import express from 'express';\nimport helmet from 'helmet';\nimport cors from 'cors';\nimport rateLimit from 'express-rate-limit';\n\nconst app = express();\napp.use(helmet());\napp.use(cors({ origin: ['https://myapp.com'], credentials: true }));\napp.use(rateLimit({ windowMs: 15 * 60 * 1000, limit: 100 }));\napp.use(express.json({ limit: '100kb' }));",
+            "try": {
+              "ar": "ابعت 101 request وشوف 429.",
+              "en": "Send 101 requests and look for 429."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "كلمات السر والـ secrets والـ dependencies",
+            "en": "Passwords, secrets and dependencies"
+          },
+          "body": {
+            "ar": [
+              "- متخزّنش password نص عادي: استخدم `bcrypt` أو `argon2` (hash + salt).",
+              "- الـ secrets في environment variables أو secret manager، مش في الكود ولا git.",
+              "- شغّل `npm audit` بانتظام وحدّث الـ packages، وخلّي بالك من الـ supply-chain (packages خبيثة).",
+              "- JWT: توقيع قوي، مدة صلاحية قصيرة، متحطش بيانات حساسة جواه."
+            ],
+            "en": [
+              "- Never store plain passwords: use `bcrypt` or `argon2` (hash + salt).",
+              "- Keep secrets in environment variables or a secret manager, not in code or git.",
+              "- Run `npm audit` regularly, update packages, and watch the supply chain (malicious packages).",
+              "- JWT: strong signing, short expiry, no sensitive data inside."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: why salted hashing matters (toy hash, NOT secure)\nconst toyHash = (s) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) % 100000, 7);\nconst pw = 'secret123';\nconsole.log(toyHash(pw) === toyHash(pw));                // true  (same input, same hash)\nconsole.log(toyHash('salt1' + pw) === toyHash('salt2' + pw)); // false (salt changes the hash)\n// Real apps: await bcrypt.hash(pw, 12) and await bcrypt.compare(pw, hash)",
+            "try": {
+              "ar": "اشرح ليه المهاجم مش بيقدر يستخدم rainbow tables مع salt.",
+              "en": "Explain why salts defeat rainbow tables."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: اذكر helmet, rate limit, validation, parameterised queries, hashing, npm audit.",
+            "en": "In the interview: mention helmet, rate limiting, validation, parameterised queries, hashing, npm audit."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "validate كل input",
+          "parameterised queries",
+          "helmet + rate limit + CORS",
+          "hash الباسوردات وادّي بالك من الـ dependencies"
+        ],
+        "en": [
+          "Validate every input",
+          "Parameterised queries",
+          "helmet + rate limit + CORS",
+          "Hash passwords and watch dependencies"
+        ]
+      },
+      "related": [
+        "node-l18"
+      ]
+    },
+    {
+      "id": "node-c13",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Memory Leaks والـ Performance وإمتى تستخدم Node",
+        "en": "Memory leaks, performance, and when to use Node"
+      },
+      "intro": {
+        "ar": "السيرفر اللي بيشتغل أيام لازم يكون ثابت في الذاكرة، ولازم تعرف نقاط قوة Node وضعفه.",
+        "en": "A server that runs for days must keep stable memory, and you must know Node's strengths and weaknesses."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "أسباب الـ memory leaks",
+            "en": "Causes of memory leaks"
+          },
+          "body": {
+            "ar": [
+              "الـ Leak هو إن الـ garbage collector مش قادر يحرّر object لأن لسه فيه reference ليه. الأسباب الشائعة:",
+              "- متغيرات global أو caches بتكبر من غير حد.",
+              "- event listeners بتتضاف ومتتشالش.",
+              "- closures بتمسك objects كبيرة.",
+              "- timers (`setInterval`) مش بتتمسح.",
+              "الأعراض: الـ heap بيطلع باستمرار وفي الآخر `JavaScript heap out of memory`."
+            ],
+            "en": [
+              "A leak is when the garbage collector cannot free an object because something still references it. Common causes:",
+              "- Globals or caches that grow without a limit.",
+              "- Event listeners added but never removed.",
+              "- Closures holding large objects.",
+              "- Timers (`setInterval`) never cleared.",
+              "Symptoms: the heap keeps growing and eventually `JavaScript heap out of memory`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: an unbounded cache vs a bounded one\nconst leaky = new Map();\nfor (let i = 0; i < 5; i++) leaky.set('key' + i, new Array(1000).fill(i));\nconsole.log(leaky.size); // 5  (grows forever with new keys)\n\nclass LRU {\n  constructor(max) { this.max = max; this.map = new Map(); }\n  set(k, v) {\n    this.map.delete(k);\n    this.map.set(k, v);\n    if (this.map.size > this.max) this.map.delete(this.map.keys().next().value);\n  }\n}\nconst bounded = new LRU(3);\nfor (let i = 0; i < 5; i++) bounded.set('key' + i, i);\nconsole.log([...bounded.map.keys()]); // [ 'key2', 'key3', 'key4' ]",
+            "try": {
+              "ar": "استخدم WeakMap بدل Map وفكّر إيه بيتغير.",
+              "en": "Use a WeakMap instead of a Map and think what changes."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "إزاي تشخّص وتتجنب",
+            "en": "Diagnosing and avoiding"
+          },
+          "body": {
+            "ar": [
+              "- ابدأ بـ `process.memoryUsage()` وراقب `heapUsed` مع الوقت.",
+              "- خد heap snapshots بـ `node --inspect` وChrome DevTools وقارن بينهم.",
+              "- استخدم `WeakMap`/`WeakRef` للـ caches اللي مرتبطة بعمر object.",
+              "- استخدم `AbortController` وشيل الـ listeners والـ timers في الـ cleanup.",
+              "- زوّد الحد بـ `--max-old-space-size` كحل مؤقت، مش علاج."
+            ],
+            "en": [
+              "- Start with `process.memoryUsage()` and watch `heapUsed` over time.",
+              "- Take heap snapshots with `node --inspect` and Chrome DevTools and diff them.",
+              "- Use `WeakMap`/`WeakRef` for caches tied to an object's lifetime.",
+              "- Use `AbortController` and remove listeners and timers during cleanup.",
+              "- Raising `--max-old-space-size` is a temporary patch, not a cure."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": false,
+            "code": "setInterval(() => {\n  const { heapUsed, rss } = process.memoryUsage();\n  console.log('heap MB:', (heapUsed / 1048576).toFixed(1), 'rss MB:', (rss / 1048576).toFixed(1));\n}, 5000);\n// run with: node --inspect server.js  then open chrome://inspect",
+            "try": {
+              "ar": "اعمل leak متعمد وراقب heapUsed.",
+              "en": "Create a deliberate leak and watch heapUsed."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "إمتى تستخدم Node وإمتى لأ",
+            "en": "When to use Node and when not"
+          },
+          "body": {
+            "ar": [
+              "Node ممتاز في: APIs، real-time (WebSocket, chat)، microservices، streaming، أدوات CLI، والـ BFF. القوة هنا إن الشغل I/O-bound وبتشارك اللغة (JS) مع الـ frontend.",
+              "مش الأنسب في: حسابات CPU تقيلة (ML، video encoding، scientific computing) لأنها بتعطّل الـ event loop، إلا لو استخدمت Workers أو service منفصل بلغة تانية (Go, Python, Rust)."
+            ],
+            "en": [
+              "Node is great for: APIs, real-time apps (WebSocket, chat), microservices, streaming, CLI tools, and BFFs. The strength is I/O-bound work plus sharing JS with the frontend.",
+              "It is not ideal for: heavy CPU work (ML, video encoding, scientific computing) because it blocks the event loop, unless you use Workers or a separate service in another language (Go, Python, Rust)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: choosing a stack by workload type\nconst advise = (w) => (w.cpuBound ? 'use workers or another language' : w.io ? 'Node.js fits well' : 'any stack');\nconsole.log(advise({ io: true, cpuBound: false }));  // Node.js fits well\nconsole.log(advise({ io: false, cpuBound: true }));  // use workers or another language",
+            "try": {
+              "ar": "زوّد حالة real-time واعمل لها رد.",
+              "en": "Add a real-time case and give it a reply."
+            }
+          },
+          "tip": {
+            "ar": "الجواب الناضج: \"Node للـ I/O-bound، والـ CPU-bound أنقله لـ worker أو service تاني\".",
+            "en": "Mature answer: \"Node for I/O-bound; move CPU-bound work to a worker or another service\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Leak = reference لسه موجود",
+          "الأسباب: caches, listeners, timers, closures",
+          "heap snapshots للتشخيص",
+          "Node للـ I/O مش للـ CPU"
+        ],
+        "en": [
+          "Leak = a reference still exists",
+          "Causes: caches, listeners, timers, closures",
+          "Heap snapshots to diagnose",
+          "Node for I/O, not CPU"
+        ]
+      },
+      "related": [
+        "node-l19",
+        "node-l20"
+      ]
+    }
+  ]
+}
