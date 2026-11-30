@@ -3,7 +3,11 @@
 // The same builders are used by the app (inside the sandbox) and by the content checker (Node/Python).
 
 export const MARK = '__T__';
-export const CHALLENGE_LANGS = ['js', 'ts', 'python', 'php'];
+export const CHALLENGE_LANGS = ['js', 'ts', 'python', 'php', 'sql'];
+const SQLJS = 'https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/';
+
+/** The sandbox runtime a challenge language runs on (SQL tests are driven from JavaScript). */
+export const runnerLang = (lang) => (lang === 'sql' ? 'js' : lang);
 const TEST_TIMEOUT_MS = 3000;
 
 const indent = (code, pad) =>
@@ -81,7 +85,7 @@ const __report = (o) => {
 };
 `;
 
-function buildJs(code, tests) {
+function buildJs(code, tests, prelude = '') {
   const list = tests
     .map((t, i) => `  [${JSON.stringify(t.name)}, async () => {\n${indent(t.code, '    ')}\n  }], // ${i}`)
     .join('\n');
@@ -89,6 +93,13 @@ function buildJs(code, tests) {
 ;
 ${JS_RUNNER}
 ;(async () => {
+  try {
+${prelude}
+  } catch (e) {
+    __report({ i: 0, name: 'setup', ok: false, msg: 'Setup failed: ' + (e && e.message) });
+    __report('END');
+    return;
+  }
   const __tests = [
 ${list}
   ];
@@ -208,8 +219,38 @@ __report('END');
 `;
 }
 
-/** Returns the full program (user code + tests) for one challenge language. */
-export function buildTestProgram(lang, code, tests) {
+// SQL: the user's query runs on a fresh SQLite database (sql.js) for every call.
+// Tests use: await runQuery(extraSql?) → { columns, rows } of the user's last statement,
+//            await runAfter(checkSql, extraSql?) → runs the user's SQL, then returns checkSql's result (for INSERT/UPDATE/DELETE),
+//            sortRows(rows) for order-insensitive comparisons.
+function buildSql(code, tests, setup = '') {
+  const helpers = `
+const __SQL_SETUP = ${JSON.stringify(setup)};
+const __SQL_USER = ${JSON.stringify(code)};
+let __sqlLib = null;
+const __lastResult = (res) => { const last = res[res.length - 1]; return last ? { columns: last.columns, rows: last.values } : { columns: [], rows: [] }; };
+const __withDb = (fn) => { const db = new __sqlLib.Database(); try { db.run(__SQL_SETUP); return fn(db); } finally { db.close(); } };
+async function runQuery(extra = '') {
+  return __withDb((db) => { if (extra) db.run(extra); if (!__SQL_USER.trim()) throw new Error('Write a query first'); return __lastResult(db.exec(__SQL_USER)); });
+}
+async function runAfter(check, extra = '') {
+  return __withDb((db) => { if (extra) db.run(extra); if (!__SQL_USER.trim()) throw new Error('Write a query first'); db.exec(__SQL_USER); return __lastResult(db.exec(check)); });
+}
+const sortRows = (rows) => [...rows].sort((a, b) => (JSON.stringify(a) < JSON.stringify(b) ? -1 : JSON.stringify(a) > JSON.stringify(b) ? 1 : 0));
+`;
+  const prelude = `
+    let init = globalThis.initSqlJs;
+    if (!init) {
+      await new Promise((res, rej) => { const s = document.createElement('script'); s.src = ${JSON.stringify(SQLJS + 'sql-wasm.js')}; s.onload = res; s.onerror = () => rej(new Error('Could not load SQLite. Check your internet connection.')); document.head.appendChild(s); });
+      init = globalThis.initSqlJs;
+    }
+    __sqlLib = await init(typeof window !== 'undefined' ? { locateFile: (f) => ${JSON.stringify(SQLJS)} + f } : undefined);`;
+  return buildJs(helpers, tests, prelude);
+}
+
+/** Returns the full program (user code + tests) for one challenge language. `opts.setup` is the SQL schema/data. */
+export function buildTestProgram(lang, code, tests, opts = {}) {
+  if (lang === 'sql') return buildSql(code, tests, opts.setup);
   if (lang === 'python') return buildPython(code, tests);
   if (lang === 'php') return buildPhp(code, tests);
   return buildJs(code, tests); // js and ts (Babel strips the types)

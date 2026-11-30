@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { buildSrcdoc } from './sandbox.js';
 
 // Languages that report their own end. The rest are "done" after a quiet period.
-const SIGNALS_DONE = ['python', 'php'];
+const SIGNALS_DONE = ['python', 'php', 'sql'];
 const QUIET_MS = 1200;
 const MAX_LINES = 500;
 

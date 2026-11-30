@@ -6,7 +6,7 @@ const trackFiles = new Set(Object.keys(loaders).map((path) => path.match(/([\w-]
 let all = null;
 let pending = null;
 
-const TRACK_ORDER = ['js', 'ts', 'oop', 'react', 'next', 'rn', 'node', 'nest', 'php', 'laravel', 'python'];
+const TRACK_ORDER = ['js', 'ts', 'oop', 'react', 'next', 'rn', 'node', 'nest', 'php', 'laravel', 'python', 'sql', 'http', 'sysdesign'];
 const LEVEL_ORDER = { easy: 0, medium: 1, hard: 2 };
 export const LEVELS = ['easy', 'medium', 'hard'];
 

@@ -1,0 +1,1014 @@
+[
+  {
+    "id": "sysdesign-ch01",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "APIs",
+      "en": "APIs"
+    },
+    "title": {
+      "ar": "Base62 encode/decode لـ URL shortener",
+      "en": "Base62 encode/decode for a URL shortener"
+    },
+    "prompt": {
+      "ar": [
+        "في الـ URL shortener بنحوّل الـ id الرقمي بتاع الـ row (من counter أو sequence) لكود قصير زي `aZ3k`. اكتب `encode(n)` و `decode(s)` بالـ alphabet ده بالظبط:",
+        "`0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ` (يعني `0`=0، `a`=10، `A`=36، `Z`=61).",
+        "- `encode(0)` → `\"0\"`",
+        "- `encode(61)` → `\"Z\"` و `encode(62)` → `\"10\"`",
+        "- `decode(\"10\")` → `62` و `decode(encode(n)) === n` لأي integer لحد `Number.MAX_SAFE_INTEGER`.",
+        "- `encode` لرقم سالب أو مش integer → `throw new Error('invalid id')`.",
+        "- `decode` لـ string فاضي أو فيه حرف مش في الـ alphabet (زي `-` أو `_`) → `throw new Error('invalid code')`."
+      ],
+      "en": [
+        "A URL shortener turns the numeric row id (from a counter or sequence) into a short code like `aZ3k`. Write `encode(n)` and `decode(s)` using exactly this alphabet:",
+        "`0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ` (so `0`=0, `a`=10, `A`=36, `Z`=61).",
+        "- `encode(0)` → `\"0\"`",
+        "- `encode(61)` → `\"Z\"` and `encode(62)` → `\"10\"`",
+        "- `decode(\"10\")` → `62`, and `decode(encode(n)) === n` for any integer up to `Number.MAX_SAFE_INTEGER`.",
+        "- `encode` of a negative or non-integer number → `throw new Error('invalid id')`.",
+        "- `decode` of an empty string or one containing a character outside the alphabet (like `-` or `_`) → `throw new Error('invalid code')`."
+      ]
+    },
+    "starter": "const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';\n\nfunction encode(n) {\n  // TODO: repeatedly take n % 62 as the next (rightmost) digit\n}\n\nfunction decode(s) {\n  // TODO: value = value * 62 + indexOf(char)\n}\n",
+    "solution": "const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';\n\nfunction encode(n) {\n  if (!Number.isSafeInteger(n) || n < 0) throw new Error('invalid id');\n  if (n === 0) return ALPHABET[0];\n  let out = '';\n  while (n > 0) {\n    out = ALPHABET[n % 62] + out;\n    n = Math.floor(n / 62);\n  }\n  return out;\n}\n\nfunction decode(s) {\n  if (typeof s !== 'string' || s.length === 0) throw new Error('invalid code');\n  let value = 0;\n  for (const ch of s) {\n    const d = ALPHABET.indexOf(ch);\n    if (d === -1) throw new Error('invalid code');\n    value = value * 62 + d;\n  }\n  return value;\n}\n",
+    "tests": [
+      {
+        "name": "encode(0) → \"0\", encode(61) → \"Z\"",
+        "code": "expect(encode(0)).toBe('0');\nexpect(encode(10)).toBe('a');\nexpect(encode(61)).toBe('Z');"
+      },
+      {
+        "name": "encode(62) → \"10\", encode(3843) → \"ZZ\"",
+        "code": "expect(encode(62)).toBe('10');\nexpect(encode(3843)).toBe('ZZ');\nexpect(encode(3844)).toBe('100');"
+      },
+      {
+        "name": "decode is the inverse of encode",
+        "code": "expect(decode('10')).toBe(62);\nexpect(decode('ZZ')).toBe(3843);\nfor (const n of [1, 9, 125, 99999, 123456789, 56800235583]) expect(decode(encode(n))).toBe(n);"
+      },
+      {
+        "name": "round-trips Number.MAX_SAFE_INTEGER",
+        "code": "const big = Number.MAX_SAFE_INTEGER;\nexpect(decode(encode(big))).toBe(big);\nexpect(encode(big).length).toBe(9);"
+      },
+      {
+        "name": "invalid ids throw",
+        "code": "expect(() => encode(-1)).toThrow('invalid id');\nexpect(() => encode(1.5)).toThrow('invalid id');"
+      },
+      {
+        "name": "invalid codes throw",
+        "code": "expect(() => decode('')).toThrow('invalid code');\nexpect(() => decode('ab-c')).toThrow('invalid code');\nexpect(() => decode('a_b')).toThrow('invalid code');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "زي ما بتحوّل رقم لـ binary بالظبط، بس الـ base هنا 62 مش 2.",
+        "في الـ encode: `n % 62` هو آخر digit، وبعدين `n = Math.floor(n / 62)` وكمّل لحد ما `n` يبقى 0. خلي بالك من حالة `0` نفسها.",
+        "في الـ decode: ابدأ بـ `value = 0` ولكل حرف `value = value * 62 + ALPHABET.indexOf(ch)`، ولو الـ index بـ `-1` اعمل throw."
+      ],
+      "en": [
+        "It is exactly like converting a number to binary, but the base is 62 instead of 2.",
+        "Encode: `n % 62` is the last digit, then `n = Math.floor(n / 62)` and repeat until `n` is 0. Handle `0` itself separately.",
+        "Decode: start with `value = 0` and for each char `value = value * 62 + ALPHABET.indexOf(ch)`; throw when the index is `-1`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ base62 هو مجرد تمثيل للرقم بـ 62 رمز بدل 10، فـ 7 حروف بتكفّي `62^7 ≈ 3.5 تريليون` لينك. ده اللي بيخلي الكود قصير.",
+        "الغلطة الشائعة: تنسى حالة `0` (الـ loop مش بيلف خالص فبترجع string فاضي)، أو تبني الـ digits بالعكس وتنسى تقلبها.",
+        "الـ interviewer عايز يشوف إنك فاهم إن الـ short code **مش hash**: ده encoding لـ id فريد، فمفيش collisions أصلًا. المشكلة الحقيقية بتبقى إزاي تطلع id فريد في distributed system (counter في Redis، ranges لكل سيرفر، أو Snowflake).",
+        "خلي بالك إن الـ ids المتتالية بتطلع codes متتالية (سهل حد يخمّن اللينكات). لو ده مهم، اعمل shuffle للـ id (مثلًا multiply بعدد أولي mod 62^7) قبل الـ encode.",
+        "**سؤال متابعة:** لو عايز اللينك القصير يبقى ثابت 7 حروف دايمًا، تعمل إيه؟ (padding بـ `0` من الشمال أو تبدأ الـ counter من `62^6`)."
+      ],
+      "en": [
+        "Base62 just represents the number with 62 symbols instead of 10, so 7 characters cover `62^7 ≈ 3.5 trillion` links. That is what keeps codes short.",
+        "Common mistakes: forgetting `0` (the loop never runs and you return an empty string), or building digits in reverse and forgetting to flip them.",
+        "The interviewer wants to see that a short code is **not a hash**: it is an encoding of a unique id, so there are no collisions. The real problem is generating unique ids in a distributed system (a Redis counter, id ranges per server, or Snowflake ids).",
+        "Note that sequential ids produce sequential codes (easy to enumerate). If that matters, scramble the id (e.g. multiply by a prime mod 62^7) before encoding.",
+        "**Follow-up:** how do you make every code exactly 7 characters? (left-pad with `0`, or start the counter at `62^6`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(log₆₂ n) والمساحة O(log₆₂ n)",
+      "en": "Time O(log₆₂ n), space O(log₆₂ n)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "sysdesign-ch02",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Data partitioning",
+      "en": "Data partitioning"
+    },
+    "title": {
+      "ar": "Consistent hashing ring بـ virtual nodes",
+      "en": "Consistent hashing ring with virtual nodes"
+    },
+    "prompt": {
+      "ar": [
+        "اعمل class اسمه `HashRing` بيوزّع الـ keys على cache servers بـ consistent hashing، عشان لما نضيف أو نشيل سيرفر مايتنقلش غير جزء صغير من الـ keys.",
+        "- `new HashRing(vnodes = 100)`: كل سيرفر بيتحط على الـ ring `vnodes` مرة.",
+        "- `addNode(name)`: لكل `i` من `0` لـ `vnodes - 1` حط نقطة عند `hash(name + '#' + i)` (نفس الشكل ده بالظبط). إضافة سيرفر موجود قبل كده ماتعملش حاجة.",
+        "- `removeNode(name)`: شيل كل نقط السيرفر ده.",
+        "- `getNode(key)`: احسب `hash(key)` وارجع صاحب **أول نقطة قيمتها `>=` الـ hash** وانت ماشي clockwise؛ لو مفيش، لف وارجع صاحب أصغر نقطة. لو الـ ring فاضي → `null`.",
+        "الـ function `hash` موجودة في الـ starter (unsigned 32-bit) واستخدمها زي ما هي.",
+        "- ring فيه `A` بس → `getNode('user:1')` → `'A'`",
+        "- بعد `addNode('D')` أي key إما فضل مكانه أو اتنقل لـ `D` بس."
+      ],
+      "en": [
+        "Build a class `HashRing` that spreads keys over cache servers with consistent hashing, so adding or removing a server moves only a small share of keys.",
+        "- `new HashRing(vnodes = 100)`: each server is placed on the ring `vnodes` times.",
+        "- `addNode(name)`: for each `i` from `0` to `vnodes - 1`, put a point at `hash(name + '#' + i)` (exactly this format). Adding an existing server does nothing.",
+        "- `removeNode(name)`: remove all of that server's points.",
+        "- `getNode(key)`: compute `hash(key)` and return the owner of the **first point with value `>=` the hash** going clockwise; if none, wrap around to the smallest point. Empty ring → `null`.",
+        "The `hash` function is given in the starter (unsigned 32-bit); use it as is.",
+        "- ring with only `A` → `getNode('user:1')` → `'A'`",
+        "- after `addNode('D')` every key either stays where it was or moves to `D`."
+      ]
+    },
+    "starter": "// 32-bit FNV-1a + a final mix step (given, do not change)\nfunction hash(str) {\n  let h = 0x811c9dc5;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 0x01000193);\n  }\n  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);\n  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);\n  h ^= h >>> 16;\n  return h >>> 0;\n}\n\nclass HashRing {\n  constructor(vnodes = 100) {\n    this.vnodes = vnodes;\n    // TODO: keep a sorted list of { point, node }\n  }\n  addNode(name) {\n    // TODO\n  }\n  removeNode(name) {\n    // TODO\n  }\n  getNode(key) {\n    // TODO: binary search for the first point >= hash(key), wrap around\n    return null;\n  }\n}\n",
+    "solution": "// 32-bit FNV-1a + a final mix step (given, do not change)\nfunction hash(str) {\n  let h = 0x811c9dc5;\n  for (let i = 0; i < str.length; i++) {\n    h ^= str.charCodeAt(i);\n    h = Math.imul(h, 0x01000193);\n  }\n  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b);\n  h ^= h >>> 13; h = Math.imul(h, 0xc2b2ae35);\n  h ^= h >>> 16;\n  return h >>> 0;\n}\n\nclass HashRing {\n  constructor(vnodes = 100) {\n    this.vnodes = vnodes;\n    this.points = []; // sorted by point\n    this.nodes = new Set();\n  }\n  addNode(name) {\n    if (this.nodes.has(name)) return;\n    this.nodes.add(name);\n    for (let i = 0; i < this.vnodes; i++) this.points.push({ point: hash(name + '#' + i), node: name });\n    this.points.sort((a, b) => a.point - b.point);\n  }\n  removeNode(name) {\n    if (!this.nodes.delete(name)) return;\n    this.points = this.points.filter((p) => p.node !== name);\n  }\n  getNode(key) {\n    if (this.points.length === 0) return null;\n    const h = hash(key);\n    let lo = 0, hi = this.points.length; // first index with point >= h\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (this.points[mid].point < h) lo = mid + 1;\n      else hi = mid;\n    }\n    return this.points[lo === this.points.length ? 0 : lo].node;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "empty ring → null, single node owns everything",
+        "code": "const r = new HashRing();\nexpect(r.getNode('user:1')).toBeNull();\nr.addNode('A');\nfor (let i = 0; i < 50; i++) expect(r.getNode('user:' + i)).toBe('A');"
+      },
+      {
+        "name": "matches the clockwise rule (incl. wrap-around)",
+        "code": "const r = new HashRing(5);\n['A', 'B', 'C'].forEach((n) => r.addNode(n));\nconst pts = [];\nfor (const n of ['A', 'B', 'C']) for (let i = 0; i < 5; i++) pts.push([hash(n + '#' + i), n]);\npts.sort((a, b) => a[0] - b[0]);\nfor (let k = 0; k < 300; k++) {\n  const key = 'key-' + k;\n  const h = hash(key);\n  const hit = pts.find((p) => p[0] >= h) || pts[0];\n  expect(r.getNode(key)).toBe(hit[1]);\n}"
+      },
+      {
+        "name": "same key → same node every time",
+        "code": "const r = new HashRing();\n['A', 'B', 'C'].forEach((n) => r.addNode(n));\nconst first = r.getNode('order:42');\nfor (let i = 0; i < 20; i++) expect(r.getNode('order:42')).toBe(first);\nexpect(['A', 'B', 'C']).toContain(first);"
+      },
+      {
+        "name": "adding a node only moves keys to the new node",
+        "code": "const r = new HashRing();\n['A', 'B', 'C'].forEach((n) => r.addNode(n));\nconst before = {};\nfor (let i = 0; i < 2000; i++) before[i] = r.getNode('k' + i);\nr.addNode('D');\nlet moved = 0;\nfor (let i = 0; i < 2000; i++) {\n  const now = r.getNode('k' + i);\n  if (now !== before[i]) { moved++; expect(now).toBe('D'); }\n}\nexpect(moved).toBeGreaterThan(200);\nexpect(moved).toBeLessThan(900);"
+      },
+      {
+        "name": "removing a node only moves that node's keys",
+        "code": "const r = new HashRing();\n['A', 'B', 'C', 'D'].forEach((n) => r.addNode(n));\nconst before = {};\nfor (let i = 0; i < 2000; i++) before[i] = r.getNode('k' + i);\nr.removeNode('B');\nfor (let i = 0; i < 2000; i++) {\n  const now = r.getNode('k' + i);\n  if (before[i] !== 'B') expect(now).toBe(before[i]);\n  else expect(now).not.toBe('B');\n}"
+      },
+      {
+        "name": "virtual nodes give a fair spread; re-adding is a no-op",
+        "code": "const r = new HashRing(100);\n['A', 'B', 'C', 'D'].forEach((n) => r.addNode(n));\nr.addNode('A');\nconst count = { A: 0, B: 0, C: 0, D: 0 };\nfor (let i = 0; i < 8000; i++) count[r.getNode('user:' + i)]++;\nfor (const n of Object.keys(count)) {\n  expect(count[n]).toBeGreaterThan(8000 * 0.15);\n  expect(count[n]).toBeLessThan(8000 * 0.35);\n}"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فكّر في الـ ring كـ array من النقط مترتبة تصاعدي، وكل نقطة عارفة هي بتاعة أنهي سيرفر.",
+        "`getNode` = ابحث عن أول نقطة `>=` الـ hash (binary search)، ولو وصلت لآخر الـ array ارجع لأول عنصر (wrap-around).",
+        "`addNode`: ضيف `vnodes` نقطة بـ `hash(name + '#' + i)` واعمل sort. `removeNode`: filter. خلي بالك من الإضافة المكررة (استخدم Set)."
+      ],
+      "en": [
+        "Think of the ring as an array of points sorted ascending, each point knowing which server it belongs to.",
+        "`getNode` = find the first point `>=` the hash (binary search); if you fall off the end, wrap to index 0.",
+        "`addNode`: push `vnodes` points at `hash(name + '#' + i)` and sort. `removeNode`: filter. Guard against duplicate adds (use a Set)."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "مع `hash(key) % N` العادي، لو N اتغيرت من 3 لـ 4 تقريبًا **75%** من الـ keys بتتنقل، والـ cache كله بيبقى miss مرة واحدة. في الـ consistent hashing اللي بيتنقل بس حوالي `1/N` من الـ keys، ودايمًا للسيرفر الجديد.",
+        "الـ virtual nodes مهمة: من غيرها كل سيرفر عنده نقطة واحدة والـ ring بيتقسم أجزاء مش متساوية خالص، وكمان لما سيرفر يقع كل الـ load بتاعه بيروح لجار واحد. بـ 100–200 vnode التوزيع بيبقى قريب من العدل والـ load بيتوزع على الكل.",
+        "الـ lookup هو binary search فـ `O(log V)` حيث V عدد كل النقط. الإضافة هنا `O(V log V)` بسبب الـ sort، وده مقبول لأن الإضافة نادرة.",
+        "الـ interviewer بيدوّر على: wrap-around صح، `>=` مش `>`، وإنك تعرف ليه الـ vnodes موجودة. Cassandra و DynamoDB و Redis clients (ketama) بيستخدموا نفس الفكرة.",
+        "**سؤال متابعة:** إزاي تدي سيرفر أقوى نصيب أكبر؟ (vnodes أكتر له، يعني weight). **وسؤال تاني:** إيه الفرق بينه وبين الـ hash slots بتاعة Redis Cluster (16384 slot ثابتة)؟"
+      ],
+      "en": [
+        "With plain `hash(key) % N`, going from 3 to 4 servers moves about **75%** of keys and the whole cache misses at once. With consistent hashing only about `1/N` of keys move, and always to the new server.",
+        "Virtual nodes matter: with one point per server the ring is split into very uneven arcs, and when a server dies all its load lands on a single neighbour. With 100–200 vnodes the spread is close to even and the load is shared by everyone.",
+        "Lookup is a binary search, `O(log V)` where V is the total number of points. Adding is `O(V log V)` here because of the sort, which is fine since membership changes are rare.",
+        "The interviewer looks for: correct wrap-around, `>=` not `>`, and knowing why vnodes exist. Cassandra, DynamoDB and Redis clients (ketama) use the same idea.",
+        "**Follow-up:** how do you give a bigger server a bigger share? (more vnodes, i.e. a weight). **Another:** how does this differ from Redis Cluster's fixed 16384 hash slots?"
+      ]
+    },
+    "complexity": {
+      "ar": "الـ getNode بـ O(log V)، والـ addNode بـ O(V log V)",
+      "en": "getNode O(log V); addNode O(V log V)"
+    },
+    "minutes": 30
+  },
+  {
+    "id": "sysdesign-ch03",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Rate limiting",
+      "en": "Rate limiting"
+    },
+    "title": {
+      "ar": "Token bucket rate limiter بساعة متحقنة",
+      "en": "Token-bucket rate limiter with an injected clock"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب class اسمه `TokenBucket` يسمح بـ bursts قصيرة لكن يحدد المعدل على المدى الطويل.",
+        "- `new TokenBucket({ capacity, refillPerSec, now })`: الـ `now()` بترجع الوقت بالـ ms (بنحقنها عشان الـ tests تتحكم في الوقت). الـ bucket بيبدأ **مليان**.",
+        "- الـ tokens بتتملى **بشكل مستمر**: كل ms بيضيف `refillPerSec / 1000` token (كسور مسموحة)، ومايعديش `capacity` أبدًا.",
+        "- `tryRemove(cost = 1)`: لو فيه `>= cost` tokens اخصمهم وارجع `true`، غير كده ارجع `false` ومتخصمش حاجة.",
+        "- capacity 3, rate 1/s: 3 طلبات ورا بعض → `true, true, true` والرابع `false`.",
+        "- بعد 500ms بـ rate 2/s → token واحد رجع.",
+        "- بعد ساعة idle → لسه `capacity` بس، مش أكتر."
+      ],
+      "en": [
+        "Write a class `TokenBucket` that allows short bursts but limits the long-term rate.",
+        "- `new TokenBucket({ capacity, refillPerSec, now })`: `now()` returns the time in ms (injected so tests control time). The bucket starts **full**.",
+        "- Tokens refill **continuously**: each ms adds `refillPerSec / 1000` tokens (fractions allowed), never above `capacity`.",
+        "- `tryRemove(cost = 1)`: if there are `>= cost` tokens, subtract them and return `true`; otherwise return `false` and subtract nothing.",
+        "- capacity 3, rate 1/s: three requests in a row → `true, true, true`, the fourth → `false`.",
+        "- after 500ms at 2/s → one token is back.",
+        "- after an hour idle → still only `capacity`, not more."
+      ]
+    },
+    "starter": "class TokenBucket {\n  constructor({ capacity, refillPerSec, now }) {\n    // TODO\n  }\n  tryRemove(cost = 1) {\n    // TODO: refill based on elapsed time, then try to take tokens\n    return true;\n  }\n}\n",
+    "solution": "class TokenBucket {\n  constructor({ capacity, refillPerSec, now }) {\n    this.capacity = capacity;\n    this.rate = refillPerSec / 1000; // tokens per ms\n    this.now = now;\n    this.tokens = capacity;\n    this.last = now();\n  }\n  refill() {\n    const t = this.now();\n    this.tokens = Math.min(this.capacity, this.tokens + (t - this.last) * this.rate);\n    this.last = t;\n  }\n  tryRemove(cost = 1) {\n    this.refill();\n    if (this.tokens < cost) return false;\n    this.tokens -= cost;\n    return true;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "allows a burst up to capacity, then denies",
+        "code": "let t = 0;\nconst b = new TokenBucket({ capacity: 3, refillPerSec: 1, now: () => t });\nexpect([b.tryRemove(), b.tryRemove(), b.tryRemove(), b.tryRemove()]).toEqual([true, true, true, false]);"
+      },
+      {
+        "name": "refills one token after 500ms at 2/s",
+        "code": "let t = 0;\nconst b = new TokenBucket({ capacity: 2, refillPerSec: 2, now: () => t });\nb.tryRemove(); b.tryRemove();\nexpect(b.tryRemove()).toBe(false);\nt = 499;\nexpect(b.tryRemove()).toBe(false);\nt = 500;\nexpect(b.tryRemove()).toBe(true);\nexpect(b.tryRemove()).toBe(false);"
+      },
+      {
+        "name": "never exceeds capacity after a long idle",
+        "code": "let t = 0;\nconst b = new TokenBucket({ capacity: 3, refillPerSec: 10, now: () => t });\nt = 3600000;\nlet ok = 0;\nfor (let i = 0; i < 10; i++) if (b.tryRemove()) ok++;\nexpect(ok).toBe(3);"
+      },
+      {
+        "name": "fractional refill accumulates across calls",
+        "code": "let t = 0;\nconst b = new TokenBucket({ capacity: 1, refillPerSec: 1, now: () => t });\nexpect(b.tryRemove()).toBe(true);\nfor (const step of [250, 500, 750]) { t = step; expect(b.tryRemove()).toBe(false); }\nt = 1000;\nexpect(b.tryRemove()).toBe(true);"
+      },
+      {
+        "name": "cost > 1 and a denied request takes nothing",
+        "code": "let t = 0;\nconst b = new TokenBucket({ capacity: 5, refillPerSec: 1, now: () => t });\nexpect(b.tryRemove(4)).toBe(true);\nexpect(b.tryRemove(2)).toBe(false);\nexpect(b.tryRemove(1)).toBe(true);\nexpect(b.tryRemove(1)).toBe(false);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "مش محتاج timer يملى الـ bucket كل ثانية. احسب الـ refill وقت ما الطلب يوصل (lazy refill).",
+        "خزّن `tokens` و `last` (آخر وقت عملت فيه refill). عند كل طلب: `tokens = min(capacity, tokens + (now - last) * rate)` وبعدين `last = now`.",
+        "بعد الـ refill: لو `tokens < cost` ارجع false من غير ما تخصم، غير كده اخصم وارجع true. خلي الـ rate بالـ ms: `refillPerSec / 1000`."
+      ],
+      "en": [
+        "You don't need a timer to refill every second. Compute the refill when a request arrives (lazy refill).",
+        "Store `tokens` and `last` (last refill time). On each request: `tokens = min(capacity, tokens + (now - last) * rate)`, then `last = now`.",
+        "After refilling: if `tokens < cost` return false without subtracting; otherwise subtract and return true. Keep the rate per ms: `refillPerSec / 1000`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ token bucket بيخزّن حاجتين بس لكل user (`tokens` و `last`)، فالـ memory `O(1)` والحساب `O(1)`. ده اللي بيخليه الاختيار الافتراضي في API gateways (AWS API Gateway و Stripe وغيرهم).",
+        "الـ lazy refill هو الفكرة المهمة: بدل background job يملى ملايين الـ buckets، بتحسب اللي المفروض يكون اتملى من آخر مرة.",
+        "الغلطات الشائعة: تنسى الـ `min(capacity)` فالـ user اللي غاب ساعة يعمل burst ضخم، أو تخصم tokens من طلب اترفض، أو تقرّب الـ tokens لـ integer فتضيع الكسور.",
+        "حقن الساعة (`now`) مش رفاهية: ده اللي بيخلي الكود قابل للـ test بشكل deterministic من غير `sleep` حقيقي.",
+        "**سؤال متابعة:** إزاي تعمله على أكتر من سيرفر؟ (تخزّن الـ state في Redis وتعمل الـ refill + الخصم atomic في Lua script عشان مايحصلش race)."
+      ],
+      "en": [
+        "A token bucket stores only two values per user (`tokens` and `last`), so memory and time are `O(1)`. That is why it is the default in API gateways (AWS API Gateway, Stripe and others).",
+        "Lazy refill is the key idea: instead of a background job filling millions of buckets, you compute what should have been added since last time.",
+        "Common mistakes: forgetting `min(capacity)` so a user idle for an hour gets a huge burst, subtracting tokens for a rejected request, or rounding tokens to integers and losing fractions.",
+        "Injecting the clock (`now`) is not a luxury: it makes the code deterministically testable without real `sleep`.",
+        "**Follow-up:** how do you run it across many servers? (keep the state in Redis and do refill + take atomically in a Lua script to avoid races)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) والمساحة O(1) لكل bucket",
+      "en": "Time O(1), space O(1) per bucket"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "sysdesign-ch04",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Rate limiting",
+      "en": "Rate limiting"
+    },
+    "title": {
+      "ar": "Sliding window log rate limiter",
+      "en": "Sliding-window-log rate limiter"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `SlidingWindowLog`: rate limiter دقيق بيسمح بـ `limit` طلب بالظبط في أي فترة طولها `windowMs`، لكل user لوحده.",
+        "- `new SlidingWindowLog({ limit, windowMs, now })` و `allow(userId)` → `true` / `false`.",
+        "- طلب في الوقت `t` بيعدّ الطلبات المقبولة اللي وقتها في الفترة `(t - windowMs, t]`. يعني طلب عند `t - windowMs` بالظبط **خلاص خرج** من الـ window.",
+        "- الطلبات المرفوضة **ماتتسجلش** في الـ log.",
+        "- امسح الـ timestamps القديمة عشان الـ memory ماتكبرش. `size(userId)` ترجع عدد الـ timestamps المتخزنة للـ user ده دلوقتي (بعد التنضيف بالنسبة لـ `now()`).",
+        "- limit 2, window 1000: طلبات عند 0, 10, 20 → `true, true, false`، وعند 1000 → `true` (طلب الـ 0 خرج)."
+      ],
+      "en": [
+        "Write `SlidingWindowLog`: an exact rate limiter that allows at most `limit` requests in any period of length `windowMs`, per user.",
+        "- `new SlidingWindowLog({ limit, windowMs, now })` and `allow(userId)` → `true` / `false`.",
+        "- A request at time `t` counts the accepted requests whose time is in `(t - windowMs, t]`. So a request at exactly `t - windowMs` has **already left** the window.",
+        "- Rejected requests are **not recorded** in the log.",
+        "- Drop old timestamps so memory doesn't grow. `size(userId)` returns how many timestamps are currently stored for that user (after pruning relative to `now()`).",
+        "- limit 2, window 1000: requests at 0, 10, 20 → `true, true, false`; at 1000 → `true` (the request at 0 has left)."
+      ]
+    },
+    "starter": "class SlidingWindowLog {\n  constructor({ limit, windowMs, now }) {\n    // TODO\n  }\n  allow(userId) {\n    // TODO\n    return true;\n  }\n  size(userId) {\n    // TODO\n    return 0;\n  }\n}\n",
+    "solution": "class SlidingWindowLog {\n  constructor({ limit, windowMs, now }) {\n    this.limit = limit;\n    this.windowMs = windowMs;\n    this.now = now;\n    this.logs = new Map(); // userId -> sorted timestamps\n  }\n  prune(userId, t) {\n    const log = this.logs.get(userId) || [];\n    while (log.length && log[0] <= t - this.windowMs) log.shift();\n    this.logs.set(userId, log);\n    return log;\n  }\n  allow(userId) {\n    const t = this.now();\n    const log = this.prune(userId, t);\n    if (log.length >= this.limit) return false;\n    log.push(t);\n    return true;\n  }\n  size(userId) {\n    return this.prune(userId, this.now()).length;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "allows up to limit inside the window",
+        "code": "let t = 0;\nconst rl = new SlidingWindowLog({ limit: 2, windowMs: 1000, now: () => t });\nconst out = [];\nfor (const at of [0, 10, 20]) { t = at; out.push(rl.allow('u1')); }\nexpect(out).toEqual([true, true, false]);"
+      },
+      {
+        "name": "a request exactly windowMs later is allowed",
+        "code": "let t = 0;\nconst rl = new SlidingWindowLog({ limit: 2, windowMs: 1000, now: () => t });\nrl.allow('u1'); t = 10; rl.allow('u1');\nt = 999; expect(rl.allow('u1')).toBe(false);\nt = 1000; expect(rl.allow('u1')).toBe(true);\nt = 1001; expect(rl.allow('u1')).toBe(false);\nt = 1010; expect(rl.allow('u1')).toBe(true);"
+      },
+      {
+        "name": "no burst across a window edge (unlike fixed window)",
+        "code": "let t = 0;\nconst rl = new SlidingWindowLog({ limit: 3, windowMs: 1000, now: () => t });\nt = 990; for (let i = 0; i < 3; i++) expect(rl.allow('u')).toBe(true);\nt = 1005; expect(rl.allow('u')).toBe(false);"
+      },
+      {
+        "name": "users are limited independently",
+        "code": "let t = 0;\nconst rl = new SlidingWindowLog({ limit: 1, windowMs: 1000, now: () => t });\nexpect(rl.allow('ali')).toBe(true);\nexpect(rl.allow('ali')).toBe(false);\nexpect(rl.allow('mona')).toBe(true);"
+      },
+      {
+        "name": "rejected requests are not logged",
+        "code": "let t = 0;\nconst rl = new SlidingWindowLog({ limit: 1, windowMs: 1000, now: () => t });\nrl.allow('u');\nfor (let i = 1; i <= 5; i++) { t = i * 100; rl.allow('u'); }\nt = 1000;\nexpect(rl.allow('u')).toBe(true);"
+      },
+      {
+        "name": "old timestamps are pruned (size)",
+        "code": "let t = 0;\nconst rl = new SlidingWindowLog({ limit: 5, windowMs: 1000, now: () => t });\nfor (let i = 0; i < 4; i++) { t = i * 100; rl.allow('u'); }\nexpect(rl.size('u')).toBe(4);\nt = 1250;\nexpect(rl.size('u')).toBe(1);\nt = 5000;\nexpect(rl.size('u')).toBe(0);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن لكل user array بأوقات الطلبات المقبولة، وهي طبيعي بتبقى مترتبة لأن الوقت بيزيد.",
+        "قبل أي قرار: شيل من أول الـ array أي timestamp `<= t - windowMs`. اللي فاضل هو اللي جوه الـ window.",
+        "لو الطول `>= limit` ارجع false من غير push؛ غير كده `push(t)` وارجع true. `size` = نفس التنضيف وبعدين `length`."
+      ],
+      "en": [
+        "Keep, per user, an array of accepted request times; it is naturally sorted because time only grows.",
+        "Before deciding: drop from the front every timestamp `<= t - windowMs`. What remains is inside the window.",
+        "If the length is `>= limit` return false without pushing; else `push(t)` and return true. `size` = the same pruning, then `length`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ sliding window log هو **أدق** algorithm: بيضمن إن مفيش أي فترة طولها `windowMs` فيها أكتر من `limit`. الـ fixed window ممكن يسمح بـ `2 × limit` حوالين حدود الـ window (التست التالت بيوضح ده).",
+        "التمن: الـ memory `O(limit)` لكل user، لأنك بتخزّن كل timestamp. مع ملايين users و limit كبير ده بيبقى غالي، وعشان كده فيه **sliding window counter** اللي بيقرّب بـ counterين بس.",
+        "في الإنتاج بيتعمل في Redis بـ sorted set: `ZREMRANGEBYSCORE` للقديم، `ZCARD` للعد، `ZADD` للجديد، وكله في Lua script أو `MULTI` عشان يبقى atomic.",
+        "الـ boundary مهم: `(t - windowMs, t]` معناها الـ timestamp اللي `<= t - windowMs` يتشال. الـ interviewer بيحب يشوفك تحدد الحدود دي بوضوح.",
+        "**سؤال متابعة:** قارن بين token bucket و sliding window log و sliding window counter من ناحية الدقة والـ memory والـ bursts."
+      ],
+      "en": [
+        "The sliding window log is the **most exact** algorithm: no period of length `windowMs` ever holds more than `limit` requests. A fixed window can allow `2 × limit` around a window edge (the third test shows this).",
+        "The price is memory: `O(limit)` per user, because every timestamp is stored. With millions of users and a big limit it gets expensive, which is why the **sliding window counter** approximates it with just two counters.",
+        "In production it is done in Redis with a sorted set: `ZREMRANGEBYSCORE` for old entries, `ZCARD` to count, `ZADD` for the new one, all inside a Lua script or `MULTI` to stay atomic.",
+        "The boundary matters: `(t - windowMs, t]` means timestamps `<= t - windowMs` are removed. Interviewers like to see you define edges explicitly.",
+        "**Follow-up:** compare token bucket, sliding window log and sliding window counter on accuracy, memory and bursts."
+      ]
+    },
+    "complexity": {
+      "ar": "الـ allow بـ O(limit) في أسوأ حالة، والمساحة O(limit) لكل user",
+      "en": "allow O(limit) worst case; space O(limit) per user"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "sysdesign-ch05",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Caching",
+      "en": "Caching"
+    },
+    "title": {
+      "ar": "LRU cache بـ TTL وساعة متحقنة",
+      "en": "LRU cache with TTL (injected clock)"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `TTLCache`: cache في الـ memory بحد أقصى للعناصر (LRU eviction) وكل عنصر ليه عمر (TTL).",
+        "- `new TTLCache({ capacity, ttlMs, now })`، و `now()` بترجع الوقت بالـ ms.",
+        "- `set(key, value, ttlMs?)`: بيخزّن/بيحدّث القيمة؛ الـ TTL الافتراضي `ttlMs` ولو اتبعت تالت argument يبقى هو الـ TTL للعنصر ده. الـ set بيجدد الـ TTL وبيخلي العنصر الأحدث استخدامًا.",
+        "- العنصر بيعتبر **منتهي** لما `now() >= وقت الـ set + ttl`.",
+        "- `get(key)`: يرجع القيمة ويخلي العنصر الأحدث استخدامًا (من غير ما يجدد الـ TTL). لو مش موجود أو منتهي → `undefined` (والمنتهي يتمسح).",
+        "- لو `set` لـ key **جديد** والـ cache مليان: امسح الأول أي عناصر منتهية، ولو لسه مليان امسح الأقدم استخدامًا (LRU).",
+        "- `size()`: عدد العناصر اللي لسه مش منتهية."
+      ],
+      "en": [
+        "Write `TTLCache`: an in-memory cache with a maximum number of entries (LRU eviction) where every entry has a lifetime (TTL).",
+        "- `new TTLCache({ capacity, ttlMs, now })`; `now()` returns the time in ms.",
+        "- `set(key, value, ttlMs?)`: stores/updates the value; the default TTL is `ttlMs`, and an optional third argument overrides it for that entry. A set renews the TTL and makes the entry most-recently used.",
+        "- An entry is **expired** when `now() >= setTime + ttl`.",
+        "- `get(key)`: returns the value and makes the entry most-recently used (without renewing the TTL). Missing or expired → `undefined` (and the expired entry is removed).",
+        "- When `set` adds a **new** key and the cache is full: first remove any expired entries; if still full, evict the least-recently used one.",
+        "- `size()`: number of entries that are not expired."
+      ]
+    },
+    "starter": "class TTLCache {\n  constructor({ capacity, ttlMs, now }) {\n    // TODO\n  }\n  get(key) {\n    // TODO\n  }\n  set(key, value, ttlMs) {\n    // TODO\n  }\n  size() {\n    // TODO\n    return 0;\n  }\n}\n",
+    "solution": "class TTLCache {\n  constructor({ capacity, ttlMs, now }) {\n    this.capacity = capacity;\n    this.ttlMs = ttlMs;\n    this.now = now;\n    this.map = new Map(); // insertion order = recency order (oldest first)\n  }\n  isExpired(entry) {\n    return this.now() >= entry.expiresAt;\n  }\n  purgeExpired() {\n    for (const [k, e] of this.map) if (this.isExpired(e)) this.map.delete(k);\n  }\n  get(key) {\n    const e = this.map.get(key);\n    if (!e) return undefined;\n    if (this.isExpired(e)) {\n      this.map.delete(key);\n      return undefined;\n    }\n    this.map.delete(key); // move to most-recent\n    this.map.set(key, e);\n    return e.value;\n  }\n  set(key, value, ttlMs = this.ttlMs) {\n    if (this.map.has(key)) this.map.delete(key);\n    else if (this.map.size >= this.capacity) {\n      this.purgeExpired();\n      if (this.map.size >= this.capacity) this.map.delete(this.map.keys().next().value);\n    }\n    this.map.set(key, { value, expiresAt: this.now() + ttlMs });\n  }\n  size() {\n    this.purgeExpired();\n    return this.map.size;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "get returns stored values, missing → undefined",
+        "code": "let t = 0;\nconst c = new TTLCache({ capacity: 3, ttlMs: 1000, now: () => t });\nc.set('a', 1); c.set('b', 2);\nexpect(c.get('a')).toBe(1);\nexpect(c.get('zzz')).toBeUndefined();\nexpect(c.size()).toBe(2);"
+      },
+      {
+        "name": "entries expire exactly at ttl",
+        "code": "let t = 0;\nconst c = new TTLCache({ capacity: 3, ttlMs: 1000, now: () => t });\nc.set('a', 1);\nt = 999; expect(c.get('a')).toBe(1);\nt = 1000; expect(c.get('a')).toBeUndefined();\nexpect(c.size()).toBe(0);"
+      },
+      {
+        "name": "evicts the least-recently used (get refreshes recency)",
+        "code": "let t = 0;\nconst c = new TTLCache({ capacity: 2, ttlMs: 10000, now: () => t });\nc.set('a', 1); c.set('b', 2);\nc.get('a');\nc.set('c', 3);\nexpect(c.get('b')).toBeUndefined();\nexpect(c.get('a')).toBe(1);\nexpect(c.get('c')).toBe(3);"
+      },
+      {
+        "name": "updating an existing key does not evict and renews TTL",
+        "code": "let t = 0;\nconst c = new TTLCache({ capacity: 2, ttlMs: 1000, now: () => t });\nc.set('a', 1); c.set('b', 2);\nt = 800;\nc.set('a', 10);\nexpect(c.size()).toBe(2);\nt = 1500;\nexpect(c.get('b')).toBeUndefined();\nexpect(c.get('a')).toBe(10);"
+      },
+      {
+        "name": "get does not renew the TTL",
+        "code": "let t = 0;\nconst c = new TTLCache({ capacity: 2, ttlMs: 1000, now: () => t });\nc.set('a', 1);\nt = 900; expect(c.get('a')).toBe(1);\nt = 1000; expect(c.get('a')).toBeUndefined();"
+      },
+      {
+        "name": "per-entry TTL override",
+        "code": "let t = 0;\nconst c = new TTLCache({ capacity: 3, ttlMs: 1000, now: () => t });\nc.set('session', 's1', 5000);\nc.set('otp', '1234', 100);\nt = 100; expect(c.get('otp')).toBeUndefined();\nt = 4000; expect(c.get('session')).toBe('s1');"
+      },
+      {
+        "name": "expired entries are dropped before evicting a live LRU entry",
+        "code": "let t = 0;\nconst c = new TTLCache({ capacity: 2, ttlMs: 10000, now: () => t });\nc.set('live', 1);\nc.set('short', 2, 50);\nt = 100;\nc.set('new', 3);\nexpect(c.get('live')).toBe(1);\nexpect(c.get('new')).toBe(3);\nexpect(c.size()).toBe(2);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ `Map` في JS بيحافظ على ترتيب الإضافة، فممكن تستخدمه كـ LRU: أول key فيه = الأقدم استخدامًا.",
+        "عشان تخلي عنصر \"الأحدث\": `delete` وبعدين `set` تاني. خزّن مع القيمة `expiresAt = now() + ttl` وقارن `now() >= expiresAt`.",
+        "في الـ `set` لـ key جديد والـ cache مليان: لف على العناصر وامسح المنتهي، ولو لسه مليان امسح `map.keys().next().value`. الـ `get` لعنصر منتهي يمسحه ويرجع undefined."
+      ],
+      "en": [
+        "A JS `Map` keeps insertion order, so it can act as an LRU: the first key is the least recently used.",
+        "To mark an entry most-recent: `delete` then `set` again. Store `expiresAt = now() + ttl` with the value and compare `now() >= expiresAt`.",
+        "On `set` of a new key when full: loop and delete expired entries; if still full delete `map.keys().next().value`. A `get` of an expired entry deletes it and returns undefined."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ LRU التقليدي بيتعمل بـ hash map + doubly linked list عشان الـ get والـ set يبقوا `O(1)`. في JS الـ `Map` بيعمل الاتنين مع بعض لأنه بيحفظ ترتيب الإضافة، والـ delete+set بيرجّع العنصر للآخر.",
+        "الـ TTL بيتعمل **lazy**: مش محتاج timer لكل عنصر. لما حد يطلب عنصر منتهي بتمسحه. ده نفس اللي Redis بيعمله (lazy expiry + sampling دوري).",
+        "الغلطة الشائعة: تجدد الـ TTL في الـ `get` (فعنصر بيتقرا كتير مايموتش أبدًا ويفضل stale)، أو تعمل evict لعنصر لسه شغال وفيه عناصر منتهية واخدة مكان.",
+        "الـ interviewer بيختبر إنك تفرّق بين **recency** (مين يطلع لما المكان يخلص) و **freshness** (البيانات لسه صالحة ولا لأ). دول سياستين مختلفتين.",
+        "**سؤال متابعة:** إمتى تختار LFU بدل LRU؟ وإزاي تمنع إن scan واحد كبير يمسح الـ cache كله (scan resistance)؟"
+      ],
+      "en": [
+        "A classic LRU uses a hash map + doubly linked list so get and set are `O(1)`. In JS a `Map` does both because it keeps insertion order, and delete+set moves an entry to the end.",
+        "TTL is handled **lazily**: no timer per entry. When someone reads an expired entry you delete it. Redis does the same (lazy expiry + periodic sampling).",
+        "Common mistakes: renewing the TTL on `get` (a hot entry never dies and stays stale), or evicting a live entry while expired ones still occupy slots.",
+        "The interviewer is testing that you separate **recency** (who leaves when space runs out) from **freshness** (is the data still valid). Those are two different policies.",
+        "**Follow-up:** when would you choose LFU over LRU? How do you stop one big scan from flushing the whole cache (scan resistance)?"
+      ]
+    },
+    "complexity": {
+      "ar": "الـ get بـ O(1)، والـ set بـ O(1) غالبًا و O(n) لما يحتاج يمسح المنتهي",
+      "en": "get O(1); set O(1) usually, O(n) when purging expired entries"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "sysdesign-ch06",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "APIs",
+      "en": "APIs"
+    },
+    "title": {
+      "ar": "Cursor-based pagination بترتيب ثابت",
+      "en": "Cursor-based pagination with stable ordering"
+    },
+    "prompt": {
+      "ar": [
+        "الـ feed بتاعنا بيترتب بالأحدث الأول. اكتب `paginate(items, { limit, cursor })` بـ cursor-based pagination بدل `OFFSET`.",
+        "- كل item شكله `{ id, createdAt }` (أرقام). الـ `items` جاية **مش مترتبة** ومتعدلش فيها (no mutation).",
+        "- الترتيب: `createdAt` تنازلي، ولو اتساووا `id` تنازلي (tie-breaker عشان الترتيب يبقى ثابت).",
+        "- بترجع `{ items: [...], nextCursor }`. الـ `nextCursor` هو string (opaque) بيمثل آخر item في الصفحة، أو `null` لو مفيش صفحة بعدها.",
+        "- لو اتبعت `cursor`: رجّع الـ items اللي بتيجي **بعد** الـ item ده في الترتيب بالظبط (حتى لو اتضافت items جديدة في الأول بين الصفحات).",
+        "- اكتب كمان `encodeCursor({ createdAt, id })` → string و `decodeCursor(str)` → object. cursor مش صالح → `throw new Error('invalid cursor')`.",
+        "- لو آخر صفحة طولها `limit` بالظبط ومفيش بعدها حاجة → `nextCursor: null`."
+      ],
+      "en": [
+        "Our feed is sorted newest first. Write `paginate(items, { limit, cursor })` using cursor-based pagination instead of `OFFSET`.",
+        "- Each item is `{ id, createdAt }` (numbers). `items` arrive **unsorted** and must not be mutated.",
+        "- Order: `createdAt` descending, ties broken by `id` descending (so the order is stable).",
+        "- Return `{ items: [...], nextCursor }`. `nextCursor` is an opaque string representing the last item of the page, or `null` when there is no next page.",
+        "- When `cursor` is given: return the items that come strictly **after** that item in the order (even if new items were added at the top between pages).",
+        "- Also write `encodeCursor({ createdAt, id })` → string and `decodeCursor(str)` → object. An invalid cursor → `throw new Error('invalid cursor')`.",
+        "- If the last page has exactly `limit` items and nothing follows → `nextCursor: null`."
+      ]
+    },
+    "starter": "function encodeCursor({ createdAt, id }) {\n  // TODO: opaque string, e.g. base64 of JSON\n}\n\nfunction decodeCursor(cursor) {\n  // TODO\n}\n\nfunction paginate(items, { limit, cursor } = {}) {\n  // TODO\n  return { items: [], nextCursor: null };\n}\n",
+    "solution": "function encodeCursor({ createdAt, id }) {\n  return btoa(JSON.stringify([createdAt, id]));\n}\n\nfunction decodeCursor(cursor) {\n  try {\n    const [createdAt, id] = JSON.parse(atob(cursor));\n    if (typeof createdAt !== 'number' || typeof id !== 'number') throw new Error();\n    return { createdAt, id };\n  } catch {\n    throw new Error('invalid cursor');\n  }\n}\n\n// a comes before b in the feed order?\nconst before = (a, b) => a.createdAt > b.createdAt || (a.createdAt === b.createdAt && a.id > b.id);\n\nfunction paginate(items, { limit, cursor } = {}) {\n  const sorted = [...items].sort((a, b) => b.createdAt - a.createdAt || b.id - a.id);\n  const after = cursor ? decodeCursor(cursor) : null;\n  const rest = after ? sorted.filter((it) => before(after, it)) : sorted;\n  const page = rest.slice(0, limit);\n  const hasMore = rest.length > limit;\n  return { items: page, nextCursor: hasMore ? encodeCursor(page[page.length - 1]) : null };\n}\n",
+    "tests": [
+      {
+        "name": "first page is sorted newest first, ties by id desc",
+        "code": "const items = [{ id: 1, createdAt: 100 }, { id: 2, createdAt: 300 }, { id: 3, createdAt: 200 }, { id: 4, createdAt: 300 }];\nconst r = paginate(items, { limit: 3 });\nexpect(r.items.map((x) => x.id)).toEqual([4, 2, 3]);\nexpect(typeof r.nextCursor).toBe('string');"
+      },
+      {
+        "name": "cursor round-trips",
+        "code": "const c = encodeCursor({ createdAt: 1700000000000, id: 42 });\nexpect(typeof c).toBe('string');\nexpect(decodeCursor(c)).toEqual({ createdAt: 1700000000000, id: 42 });"
+      },
+      {
+        "name": "walking all pages: no duplicates, none missing (ties across pages)",
+        "code": "const items = [];\nfor (let i = 1; i <= 23; i++) items.push({ id: i, createdAt: 1000 + Math.floor(i / 4) * 10 });\nconst copy = JSON.stringify(items);\nconst seen = [];\nlet cursor = undefined, pages = 0;\ndo {\n  const r = paginate(items, { limit: 5, cursor });\n  seen.push(...r.items.map((x) => x.id));\n  cursor = r.nextCursor;\n  pages++;\n} while (cursor && pages < 20);\nexpect(pages).toBe(5);\nexpect(new Set(seen).size).toBe(23);\nconst expected = [...items].sort((a, b) => b.createdAt - a.createdAt || b.id - a.id).map((x) => x.id);\nexpect(seen).toEqual(expected);\nexpect(JSON.stringify(items)).toBe(copy);"
+      },
+      {
+        "name": "new items at the top do not shift the next page",
+        "code": "const items = [];\nfor (let i = 1; i <= 6; i++) items.push({ id: i, createdAt: i * 10 });\nconst p1 = paginate(items, { limit: 3 });\nexpect(p1.items.map((x) => x.id)).toEqual([6, 5, 4]);\nitems.push({ id: 7, createdAt: 70 }, { id: 8, createdAt: 80 });\nconst p2 = paginate(items, { limit: 3, cursor: p1.nextCursor });\nexpect(p2.items.map((x) => x.id)).toEqual([3, 2, 1]);\nexpect(p2.nextCursor).toBeNull();"
+      },
+      {
+        "name": "exact last page → nextCursor null; empty input",
+        "code": "const items = [{ id: 1, createdAt: 5 }, { id: 2, createdAt: 6 }];\nexpect(paginate(items, { limit: 2 }).nextCursor).toBeNull();\nexpect(paginate([], { limit: 10 })).toEqual({ items: [], nextCursor: null });"
+      },
+      {
+        "name": "invalid cursor throws",
+        "code": "expect(() => paginate([{ id: 1, createdAt: 1 }], { limit: 1, cursor: 'not-a-cursor!!' })).toThrow('invalid cursor');\nexpect(() => decodeCursor(btoa('\"hello\"'))).toThrow('invalid cursor');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ cursor مش رقم صفحة. هو \"آخر حاجة شفتها\": `(createdAt, id)` بتاعة آخر item في الصفحة.",
+        "رتّب نسخة (`[...items].sort`) بـ `b.createdAt - a.createdAt || b.id - a.id`، وبعدين خد اللي بعد الـ cursor: `createdAt` أصغر، أو نفس الـ `createdAt` و `id` أصغر.",
+        "عشان تعرف فيه صفحة بعدها ولا لأ، شوف لو الباقي أطول من `limit` (زي `LIMIT limit + 1` في SQL). الـ encode = `btoa(JSON.stringify(...))` والـ decode جوه `try/catch`."
+      ],
+      "en": [
+        "The cursor is not a page number. It is \"the last thing I saw\": the `(createdAt, id)` of the page's last item.",
+        "Sort a copy (`[...items].sort`) with `b.createdAt - a.createdAt || b.id - a.id`, then keep items after the cursor: smaller `createdAt`, or equal `createdAt` and smaller `id`.",
+        "To know if there is another page, check whether what remains is longer than `limit` (like `LIMIT limit + 1` in SQL). Encode = `btoa(JSON.stringify(...))`; decode inside `try/catch`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `OFFSET` فيه مشكلتين: الأداء (الـ DB لازم تعدّي على كل الصفوف اللي قبل الـ offset، فالصفحة 10000 بطيئة جدًا)، والثبات (لو item جديد اتضاف في الأول، كل حاجة بتتزق وبتشوف نفس الـ item مرتين).",
+        "الـ cursor (أو keyset pagination) بيقول \"هات اللي بعد النقطة دي\"، وفي SQL ده `WHERE (created_at, id) < (?, ?) ORDER BY created_at DESC, id DESC LIMIT 21` مع index على `(created_at, id)`، فكل صفحة بنفس السرعة.",
+        "الـ tie-breaker (`id`) إجباري: من غيره عناصر بنفس الـ `createdAt` ممكن تتكرر أو تضيع عند حدود الصفحات. التست التالت معمول عشان يمسك ده.",
+        "الـ cursor بيبقى opaque (base64) عشان الـ client مايعتمدش على شكله، وتقدر تغيّر محتواه بعدين. في الإنتاج كمان بتعمله sign عشان محدش يلعب فيه.",
+        "**سؤال متابعة:** cursor pagination مش بيسمح بـ \"روح للصفحة 57\"؛ إمتى ده مقبول وإمتى لأ؟ وإزاي تعمل `prevCursor`؟"
+      ],
+      "en": [
+        "`OFFSET` has two problems: performance (the DB must walk all rows before the offset, so page 10000 is very slow) and stability (if a new item is added at the top, everything shifts and you see an item twice).",
+        "A cursor (keyset pagination) says \"give me what comes after this point\"; in SQL that is `WHERE (created_at, id) < (?, ?) ORDER BY created_at DESC, id DESC LIMIT 21` with an index on `(created_at, id)`, so every page is equally fast.",
+        "The tie-breaker (`id`) is mandatory: without it, items sharing a `createdAt` can be duplicated or skipped at page edges. The third test is built to catch that.",
+        "The cursor is opaque (base64) so clients don't depend on its shape and you can change its content later. In production you also sign it so nobody tampers with it.",
+        "**Follow-up:** cursor pagination cannot \"jump to page 57\" — when is that acceptable? How would you add a `prevCursor`?"
+      ]
+    },
+    "complexity": {
+      "ar": "هنا O(n log n) بسبب الـ sort؛ في DB بـ index بتبقى O(log n + limit)",
+      "en": "O(n log n) here because of the sort; with a DB index it is O(log n + limit)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "sysdesign-ch07",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Reliability",
+      "en": "Reliability"
+    },
+    "title": {
+      "ar": "Idempotency-key store للمدفوعات",
+      "en": "Idempotency-key store for payments"
+    },
+    "prompt": {
+      "ar": [
+        "الموبايل بيبعت `POST /payments` ومعاه header `Idempotency-Key`. لو الشبكة قطعت والـ client عمل retry، لازم مانخصمش الفلوس مرتين. اكتب class اسمه `IdempotencyStore` فيه `async execute(key, body, handler)`:",
+        "- أول مرة للـ key: نادي `handler(body)` (async)، خزّن النتيجة، ورجّعها.",
+        "- نفس الـ key ونفس الـ body: رجّع **نفس النتيجة المتخزنة** من غير ما تنادي الـ handler تاني.",
+        "- نفس الـ key بـ body مختلف → `throw new Error('idempotency key reused with different body')`. الـ body بيتقارن بالمحتوى: `{ a: 1, b: 2 }` و `{ b: 2, a: 1 }` نفس الحاجة.",
+        "- طلبين بنفس الـ key في نفس الوقت (الأول لسه شغال): الـ handler يتنادى **مرة واحدة** والاتنين ياخدوا نفس النتيجة.",
+        "- لو الـ handler عمل throw: الخطأ يوصل للي نادى، و**ماتخزنش** حاجة، عشان الـ retry اللي بعده يجرب تاني."
+      ],
+      "en": [
+        "A mobile app sends `POST /payments` with an `Idempotency-Key` header. If the network drops and the client retries, we must not charge twice. Write a class `IdempotencyStore` with `async execute(key, body, handler)`:",
+        "- First time for a key: call `handler(body)` (async), store the result, return it.",
+        "- Same key and same body: return **the same stored result** without calling the handler again.",
+        "- Same key with a different body → `throw new Error('idempotency key reused with different body')`. Bodies are compared by content: `{ a: 1, b: 2 }` and `{ b: 2, a: 1 }` are the same.",
+        "- Two concurrent requests with the same key (the first still running): the handler runs **once** and both get the same result.",
+        "- If the handler throws: the error reaches the caller and **nothing is stored**, so the next retry tries again."
+      ]
+    },
+    "starter": "class IdempotencyStore {\n  constructor() {\n    // TODO\n  }\n  async execute(key, body, handler) {\n    // TODO\n    return handler(body);\n  }\n}\n",
+    "solution": "// Stable JSON: object keys sorted so { a, b } equals { b, a }\nfunction canonical(value) {\n  if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';\n  if (value && typeof value === 'object') {\n    return '{' + Object.keys(value).sort().map((k) => JSON.stringify(k) + ':' + canonical(value[k])).join(',') + '}';\n  }\n  return JSON.stringify(value);\n}\n\nclass IdempotencyStore {\n  constructor() {\n    this.records = new Map(); // key -> { fingerprint, promise }\n  }\n  async execute(key, body, handler) {\n    const fingerprint = canonical(body);\n    const existing = this.records.get(key);\n    if (existing) {\n      if (existing.fingerprint !== fingerprint) throw new Error('idempotency key reused with different body');\n      return existing.promise; // in-flight or completed\n    }\n    const promise = Promise.resolve().then(() => handler(body));\n    this.records.set(key, { fingerprint, promise });\n    try {\n      return await promise;\n    } catch (err) {\n      this.records.delete(key); // failed attempts are not remembered\n      throw err;\n    }\n  }\n}\n",
+    "tests": [
+      {
+        "name": "first call runs the handler and returns its result",
+        "code": "const store = new IdempotencyStore();\nlet calls = 0;\nconst charge = async (b) => { calls++; return { paymentId: 'p_' + calls, amount: b.amount }; };\nawait expect(store.execute('k1', { amount: 100 }, charge)).resolves.toEqual({ paymentId: 'p_1', amount: 100 });\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "retry with same key + body returns the stored response",
+        "code": "const store = new IdempotencyStore();\nlet calls = 0;\nconst charge = async (b) => { calls++; return { paymentId: 'p_' + calls }; };\nconst a = await store.execute('k1', { amount: 100, currency: 'EGP' }, charge);\nconst b = await store.execute('k1', { currency: 'EGP', amount: 100 }, charge);\nexpect(b).toEqual(a);\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "different keys are independent",
+        "code": "const store = new IdempotencyStore();\nlet calls = 0;\nconst charge = async () => ({ n: ++calls });\nawait store.execute('k1', { amount: 1 }, charge);\nawait store.execute('k2', { amount: 1 }, charge);\nexpect(calls).toBe(2);"
+      },
+      {
+        "name": "same key with a different body is rejected",
+        "code": "const store = new IdempotencyStore();\nconst charge = async (b) => ({ ok: true, amount: b.amount });\nawait store.execute('k1', { amount: 100 }, charge);\nawait expect(store.execute('k1', { amount: 999 }, charge)).rejects.toThrow('idempotency key reused with different body');"
+      },
+      {
+        "name": "concurrent requests with one key run the handler once",
+        "code": "const store = new IdempotencyStore();\nlet calls = 0;\nconst charge = async () => { calls++; await sleep(30); return { paymentId: 'p_' + calls }; };\nconst results = await Promise.all([1, 2, 3].map(() => store.execute('k1', { amount: 5 }, charge)));\nexpect(calls).toBe(1);\nexpect(results).toEqual([{ paymentId: 'p_1' }, { paymentId: 'p_1' }, { paymentId: 'p_1' }]);"
+      },
+      {
+        "name": "a failed attempt is not stored, so a retry runs again",
+        "code": "const store = new IdempotencyStore();\nlet calls = 0;\nconst flaky = async () => { calls++; if (calls === 1) throw new Error('bank timeout'); return { paymentId: 'p_ok' }; };\nawait expect(store.execute('k1', { amount: 5 }, flaky)).rejects.toThrow('bank timeout');\nawait expect(store.execute('k1', { amount: 5 }, flaky)).resolves.toEqual({ paymentId: 'p_ok' });\nexpect(calls).toBe(2);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج `Map` من الـ key لـ record فيه حاجتين: بصمة الـ body، والنتيجة.",
+        "خزّن الـ **Promise** نفسها مش القيمة، وحطها في الـ Map **قبل** ما تستنى. كده الطلب التاني اللي جه والأول شغال هياخد نفس الـ Promise.",
+        "البصمة: JSON بالـ keys مترتبة (function recursive تعمل sort لـ `Object.keys`). لو الـ promise عملت reject امسح الـ record وارمي الخطأ تاني."
+      ],
+      "en": [
+        "You need a `Map` from key to a record holding two things: the body fingerprint and the result.",
+        "Store the **Promise** itself, not the value, and put it in the Map **before** awaiting. A second request arriving while the first runs then gets the same Promise.",
+        "Fingerprint: JSON with sorted keys (a recursive function sorting `Object.keys`). If the promise rejects, delete the record and rethrow."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ retries ضرورية في أي distributed system، بس الـ retry بيبقى آمن بس لو العملية **idempotent**. الدفع مش idempotent بطبيعته، فالـ idempotency key هو اللي بيحوّله لـ idempotent: نفس الـ key = نفس النتيجة.",
+        "أهم نقطة هي الـ in-flight: لو بتخزن النتيجة بعد ما الـ handler يخلص بس، طلبين متزامنين (double-click، أو retry بعد timeout والأول لسه شغال) هيعملوا charge مرتين. تخزين الـ Promise فورًا بيقفل الـ race ده في process واحد.",
+        "التحقق من الـ body بيمنع bug خطير: client بيعيد استخدام key بالغلط لعملية تانية، فبدل ما ترجعله نتيجة عملية مختلفة بترفض (Stripe بيرجع 422 في الحالة دي).",
+        "في الإنتاج الـ store بيبقى DB أو Redis مش memory: بتعمل `INSERT ... ON CONFLICT DO NOTHING` (أو `SET NX`) بحالة `in_progress` قبل التنفيذ، وبتحفظ الـ response بعده، وبتحط TTL (مثلًا 24 ساعة).",
+        "**سؤال متابعة:** لو السيرفر وقع بعد ما البنك خصم وقبل ما تحفظ الـ response، تعمل إيه؟ (تبعت نفس الـ idempotency key للبنك كمان، وتعمل reconciliation للحالات العالقة في `in_progress`)."
+      ],
+      "en": [
+        "Retries are essential in any distributed system, but a retry is safe only if the operation is **idempotent**. A payment is not naturally idempotent; the idempotency key makes it so: same key = same result.",
+        "The key point is in-flight requests: if you store the result only after the handler finishes, two concurrent requests (a double click, or a retry after a timeout while the first still runs) will charge twice. Storing the Promise immediately closes that race within one process.",
+        "Checking the body prevents a nasty bug: a client accidentally reuses a key for another operation; instead of returning another operation's result you refuse (Stripe returns 422 here).",
+        "In production the store is a DB or Redis, not memory: `INSERT ... ON CONFLICT DO NOTHING` (or `SET NX`) with status `in_progress` before running, save the response after, and set a TTL (e.g. 24 hours).",
+        "**Follow-up:** the server crashes after the bank charged but before you saved the response — what now? (pass the same idempotency key to the bank too, and reconcile records stuck in `in_progress`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(حجم الـ body) لحساب البصمة، والمساحة O(عدد الـ keys)",
+      "en": "Time O(body size) for the fingerprint; space O(number of keys)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "sysdesign-ch08",
+    "track": "sysdesign",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Reliability",
+      "en": "Reliability"
+    },
+    "title": {
+      "ar": "Retry بـ exponential backoff و jitter",
+      "en": "Retry with exponential backoff and jitter"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `async retry(fn, options)` بتنادي `fn()` (async) ولو فشلت تستنى وتجرب تاني.",
+        "- الـ options: `{ retries, baseMs, maxMs, random = Math.random, sleep, shouldRetry = () => true }`. الـ `random` والـ `sleep` متحقنين عشان الـ tests.",
+        "- `retries` = عدد المحاولات **الإضافية** بعد الأولى، يعني `fn` تتنادى `retries + 1` مرة كحد أقصى.",
+        "- قبل المحاولة رقم `attempt + 1` (و `attempt` بيبدأ من 0 بعد أول فشل) استنى `await sleep(random() * Math.min(maxMs, baseMs * 2 ** attempt))` (full jitter).",
+        "- لو `fn` نجحت رجّع قيمتها. لو المحاولات خلصت ارمي **آخر** error. لو `shouldRetry(err)` رجعت `false` ارمي الـ error فورًا من غير انتظار.",
+        "- `random = () => 1`، `baseMs: 100`, `maxMs: 1000`, `retries: 5` وكل المحاولات فشلت → الانتظارات `[100, 200, 400, 800, 1000]`."
+      ],
+      "en": [
+        "Write `async retry(fn, options)` that calls `fn()` (async) and, if it fails, waits and tries again.",
+        "- Options: `{ retries, baseMs, maxMs, random = Math.random, sleep, shouldRetry = () => true }`. `random` and `sleep` are injected for tests.",
+        "- `retries` = number of **extra** attempts after the first, so `fn` is called at most `retries + 1` times.",
+        "- Before attempt `attempt + 1` (`attempt` starts at 0 after the first failure) wait `await sleep(random() * Math.min(maxMs, baseMs * 2 ** attempt))` (full jitter).",
+        "- If `fn` succeeds, return its value. When attempts run out, throw the **last** error. If `shouldRetry(err)` returns `false`, throw immediately without waiting.",
+        "- `random = () => 1`, `baseMs: 100`, `maxMs: 1000`, `retries: 5`, every attempt failing → waits `[100, 200, 400, 800, 1000]`."
+      ]
+    },
+    "starter": "async function retry(fn, { retries, baseMs, maxMs, random = Math.random, sleep, shouldRetry = () => true }) {\n  // TODO\n  return fn();\n}\n",
+    "solution": "async function retry(fn, { retries, baseMs, maxMs, random = Math.random, sleep, shouldRetry = () => true }) {\n  for (let attempt = 0; ; attempt++) {\n    try {\n      return await fn();\n    } catch (err) {\n      if (attempt >= retries || !shouldRetry(err)) throw err;\n      const cap = Math.min(maxMs, baseMs * 2 ** attempt);\n      await sleep(random() * cap); // full jitter\n    }\n  }\n}\n",
+    "tests": [
+      {
+        "name": "returns immediately on success",
+        "code": "const waits = [];\nconst v = await retry(async () => 'ok', { retries: 3, baseMs: 100, maxMs: 1000, sleep: async (ms) => { waits.push(ms); } });\nexpect(v).toBe('ok');\nexpect(waits).toEqual([]);"
+      },
+      {
+        "name": "succeeds on the 3rd attempt",
+        "code": "let calls = 0;\nconst waits = [];\nconst fn = async () => { calls++; if (calls < 3) throw new Error('503'); return 'done'; };\nconst v = await retry(fn, { retries: 5, baseMs: 100, maxMs: 1000, random: () => 1, sleep: async (ms) => { waits.push(ms); } });\nexpect(v).toBe('done');\nexpect(calls).toBe(3);\nexpect(waits).toEqual([100, 200]);"
+      },
+      {
+        "name": "exponential delays capped by maxMs",
+        "code": "const waits = [];\nlet calls = 0;\nconst fn = async () => { calls++; throw new Error('fail ' + calls); };\nawait expect(retry(fn, { retries: 5, baseMs: 100, maxMs: 1000, random: () => 1, sleep: async (ms) => { waits.push(ms); } })).rejects.toThrow('fail 6');\nexpect(calls).toBe(6);\nexpect(waits).toEqual([100, 200, 400, 800, 1000]);"
+      },
+      {
+        "name": "full jitter scales the delay by random()",
+        "code": "const waits = [];\nconst fn = async () => { throw new Error('x'); };\nawait expect(retry(fn, { retries: 3, baseMs: 100, maxMs: 10000, random: () => 0.25, sleep: async (ms) => { waits.push(ms); } })).rejects.toThrow('x');\nexpect(waits).toEqual([25, 50, 100]);"
+      },
+      {
+        "name": "shouldRetry=false stops at once",
+        "code": "let calls = 0;\nconst waits = [];\nconst fn = async () => { calls++; const e = new Error('400 bad request'); e.status = 400; throw e; };\nawait expect(retry(fn, { retries: 5, baseMs: 100, maxMs: 1000, sleep: async (ms) => { waits.push(ms); }, shouldRetry: (e) => e.status >= 500 })).rejects.toThrow('400 bad request');\nexpect(calls).toBe(1);\nexpect(waits).toEqual([]);"
+      },
+      {
+        "name": "retries: 0 means a single attempt",
+        "code": "let calls = 0;\nawait expect(retry(async () => { calls++; throw new Error('nope'); }, { retries: 0, baseMs: 100, maxMs: 1000, sleep: async () => {} })).rejects.toThrow('nope');\nexpect(calls).toBe(1);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "loop فيها `try { return await fn() } catch`. الـ `await` مهم عشان الـ catch يمسك الـ rejection.",
+        "في الـ catch: لو `attempt >= retries` أو `!shouldRetry(err)` ارمي الـ err. غير كده احسب الـ delay.",
+        "الـ delay = `random() * Math.min(maxMs, baseMs * 2 ** attempt)`، و `await sleep(delay)` وبعدين `attempt++` ولف تاني."
+      ],
+      "en": [
+        "A loop with `try { return await fn() } catch`. The `await` matters so the catch sees the rejection.",
+        "In the catch: if `attempt >= retries` or `!shouldRetry(err)`, rethrow. Otherwise compute the delay.",
+        "Delay = `random() * Math.min(maxMs, baseMs * 2 ** attempt)`; `await sleep(delay)`, then `attempt++` and loop."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ exponential backoff بيدي للسيرفر الواقع وقت يتنفس بدل ما نضربه بطلبات كل 100ms. والـ cap (`maxMs`) بيمنع الانتظار يبقى دقايق.",
+        "الـ jitter هو الجزء اللي الناس بتنساه: لو 10,000 client فشلوا في نفس اللحظة ومن غير jitter، هيعملوا retry كلهم في نفس اللحظات (thundering herd) والسيرفر يقع تاني. الـ full jitter (`random() * cap`) بيفرّقهم على الوقت.",
+        "مش كل error يستاهل retry: الـ `400` أو `401` أو validation error مش هيتصلحوا لوحدهم. اعمل retry على timeouts و `429` و `5xx` بس، والعملية لازم تبقى idempotent.",
+        "الـ interviewer بيدوّر على: الـ `await` جوه الـ try، رمي **آخر** error، والعدد الصح للمحاولات (`retries + 1`).",
+        "**سؤال متابعة:** لو كل layer في الـ stack (client → gateway → service → DB) بيعمل 3 retries، إيه اللي بيحصل؟ (retry amplification: 3×3×3 = 27 ضعف الـ load؛ الحل retry في layer واحد + retry budget + circuit breaker)."
+      ],
+      "en": [
+        "Exponential backoff gives a struggling server room to recover instead of hammering it every 100ms, and the cap (`maxMs`) keeps waits from growing to minutes.",
+        "Jitter is the part people forget: if 10,000 clients fail at the same moment and retry without jitter, they all retry at the same instants (thundering herd) and the server falls again. Full jitter (`random() * cap`) spreads them out over time.",
+        "Not every error deserves a retry: `400`, `401` or validation errors won't fix themselves. Retry only timeouts, `429` and `5xx`, and only idempotent operations.",
+        "The interviewer looks for: `await` inside the try, rethrowing the **last** error, and the right number of attempts (`retries + 1`).",
+        "**Follow-up:** what happens if every layer (client → gateway → service → DB) retries 3 times? (retry amplification: 3×3×3 = 27× load; fix with retries in one layer + a retry budget + a circuit breaker)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(retries) محاولة، والمساحة O(1)",
+      "en": "O(retries) attempts, O(1) space"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "sysdesign-ch09",
+    "track": "sysdesign",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Caching",
+      "en": "Caching"
+    },
+    "title": {
+      "ar": "صلّح الـ cache stampede",
+      "en": "Fix the cache stampede"
+    },
+    "prompt": {
+      "ar": [
+        "الـ `CachedLoader` ده بيحط cache قدام query تقيلة على الـ DB (cache-aside). في الـ load test لما 100 request جم في نفس اللحظة على product مش في الـ cache، الـ DB استقبلت 100 query بدل واحدة ووقعت.",
+        "المطلوب:",
+        "- الطلبات المتزامنة على نفس الـ key الـ cold لازم تنادي الـ `loader` **مرة واحدة** وكلهم ياخدوا نفس القيمة.",
+        "- keys مختلفة يتحمّلوا كل واحد لوحده، وبعد التحميل الـ key يفضل في الـ cache.",
+        "- لو الـ loader فشل: كل اللي مستنيين ياخدوا الـ error، والطلب اللي بعد كده يجرب يحمّل تاني (الفشل مايتخزنش)."
+      ],
+      "en": [
+        "This `CachedLoader` puts a cache in front of a heavy DB query (cache-aside). In a load test, when 100 requests arrived at once for a product not in the cache, the DB received 100 queries instead of one and fell over.",
+        "Requirements:",
+        "- Concurrent requests for the same cold key must call `loader` **once**, and all get the same value.",
+        "- Different keys load independently, and after loading a key stays cached.",
+        "- If the loader fails: everyone waiting gets the error, and a later request tries to load again (failures are not cached)."
+      ]
+    },
+    "starter": "class CachedLoader {\n  constructor(loader) {\n    this.loader = loader; // async (key) => value\n    this.cache = new Map();\n  }\n\n  async get(key) {\n    if (this.cache.has(key)) return this.cache.get(key);\n    const value = await this.loader(key);\n    this.cache.set(key, value);\n    return value;\n  }\n}\n",
+    "solution": "class CachedLoader {\n  constructor(loader) {\n    this.loader = loader; // async (key) => value\n    this.cache = new Map();\n    this.inflight = new Map(); // key -> Promise of a load in progress\n  }\n\n  async get(key) {\n    if (this.cache.has(key)) return this.cache.get(key);\n    if (this.inflight.has(key)) return this.inflight.get(key); // fix: join the running load\n    const p = this.loader(key)\n      .then((value) => { this.cache.set(key, value); return value; })\n      .finally(() => this.inflight.delete(key));\n    this.inflight.set(key, p);\n    return p;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "a single get loads and caches",
+        "code": "let calls = 0;\nconst c = new CachedLoader(async (k) => { calls++; await sleep(5); return 'v:' + k; });\nexpect(await c.get('p1')).toBe('v:p1');\nexpect(await c.get('p1')).toBe('v:p1');\nexpect(calls).toBe(1);"
+      },
+      {
+        "name": "50 concurrent gets for a cold key → loader called once",
+        "code": "let calls = 0;\nconst c = new CachedLoader(async (k) => { calls++; await sleep(20); return { id: k, price: 99 }; });\nconst res = await Promise.all(Array.from({ length: 50 }, () => c.get('p1')));\nexpect(calls).toBe(1);\nexpect(res.every((r) => r.price === 99)).toBe(true);"
+      },
+      {
+        "name": "different keys load independently",
+        "code": "const calls = [];\nconst c = new CachedLoader(async (k) => { calls.push(k); await sleep(10); return k.toUpperCase(); });\nconst res = await Promise.all([c.get('a'), c.get('b'), c.get('a'), c.get('b')]);\nexpect(res).toEqual(['A', 'B', 'A', 'B']);\nexpect(calls.sort()).toEqual(['a', 'b']);"
+      },
+      {
+        "name": "a failure reaches all waiters and is not cached",
+        "code": "let calls = 0;\nconst c = new CachedLoader(async () => { calls++; await sleep(10); if (calls === 1) throw new Error('db down'); return 'ok'; });\nconst r = await Promise.allSettled([c.get('k'), c.get('k'), c.get('k')]);\nexpect(r.map((x) => x.status)).toEqual(['rejected', 'rejected', 'rejected']);\nexpect(calls).toBe(1);\nexpect(await c.get('k')).toBe('ok');\nexpect(calls).toBe(2);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "المشكلة في الفترة اللي بين أول miss ولحد ما القيمة تتحط في الـ cache: كل اللي بيوصل فيها بيشوف miss.",
+        "محتاج تفتكر إن فيه تحميل **شغال حاليًا** للـ key ده، والطلبات الجديدة تستناه بدل ما تبدأ واحد جديد.",
+        "خزّن الـ Promise بتاعة التحميل في `Map` تانية (`inflight`) قبل أي `await`، وامسحها في `finally` عشان الفشل مايتخزنش."
+      ],
+      "en": [
+        "The problem is the gap between the first miss and the moment the value lands in the cache: everyone arriving in that gap sees a miss.",
+        "You need to remember that a load is **already running** for this key, so new requests wait for it instead of starting another.",
+        "Store the load's Promise in a second `Map` (`inflight`) before any `await`, and delete it in `finally` so failures aren't cached."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده اسمه **cache stampede** (أو dog-piling / thundering herd): key مشهور بيخلص أو مش موجود، فكل الطلبات بتعمل miss في نفس الوقت وبتضرب الـ DB مع بعض، والـ DB بتقع في أسوأ وقت.",
+        "الحل هنا اسمه **request coalescing** (أو single-flight): أول طلب بيبدأ التحميل والباقي بيـ `await` نفس الـ Promise. لازم الـ Promise تتسجل **قبل** أي `await`، وإلا الـ race بيفضل موجود.",
+        "الـ `finally` بيمسح الـ inflight سواء نجح أو فشل، والـ cache بيتحط فيه بس في حالة النجاح، فالـ error مش بيتخزن كأنه قيمة.",
+        "ده بيحل المشكلة جوه process واحد. مع 20 سيرفر لسه ممكن 20 تحميل؛ الحلول على مستوى الـ cluster: lock في Redis (`SET key NX PX`)، أو تجديد مبكر احتمالي قبل الـ TTL (probabilistic early refresh)، أو stale-while-revalidate.",
+        "**سؤال متابعة:** إزاي تمنع إن كل الـ keys تخلص في نفس اللحظة بعد deploy؟ (TTL jitter: `ttl + random(0..10%)`)."
+      ],
+      "en": [
+        "This is a **cache stampede** (dog-piling / thundering herd): a popular key expires or is missing, every request misses at the same time and hits the DB together, and the DB falls over at the worst moment.",
+        "The fix is **request coalescing** (single-flight): the first request starts the load and the rest `await` the same Promise. The Promise must be registered **before** any `await`, or the race remains.",
+        "`finally` clears the in-flight entry on success or failure, and the cache is written only on success, so an error is never cached as a value.",
+        "This solves it within one process. With 20 servers you can still get 20 loads; cluster-wide fixes: a Redis lock (`SET key NX PX`), probabilistic early refresh before the TTL, or stale-while-revalidate.",
+        "**Follow-up:** how do you stop all keys from expiring at the same moment after a deploy? (TTL jitter: `ttl + random(0..10%)`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) لكل get، والمساحة O(keys)",
+      "en": "O(1) per get; O(keys) space"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "sysdesign-ch10",
+    "track": "sysdesign",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Rate limiting",
+      "en": "Rate limiting"
+    },
+    "title": {
+      "ar": "صلّح حدود الـ fixed window",
+      "en": "Fix the fixed-window boundary"
+    },
+    "prompt": {
+      "ar": [
+        "الـ `FixedWindowLimiter` ده بيسمح بـ `limit` طلب لكل user في كل window ثابتة متقسمة على الساعة: `[0, 1000)`, `[1000, 2000)`, ... (لو `windowMs = 1000`).",
+        "الـ users بيشتكوا: \"استنيت لحد ما الدقيقة الجديدة بدأت بالظبط وبرضه اترفضت\". في الـ logs: user خلص الـ limit في الـ window الأولى، والطلب اللي عند `t = 1000` بالظبط اترفض، مع إن `t = 1001` اتقبل.",
+        "صلّح الـ limiter عشان أي طلب عند بداية window جديدة بالظبط يتحسب في الـ window الجديدة.",
+        "- limit 2: طلبات عند `0, 1, 2` → `true, true, false`؛ وعند `1000` → `true`."
+      ],
+      "en": [
+        "This `FixedWindowLimiter` allows `limit` requests per user in each fixed, clock-aligned window: `[0, 1000)`, `[1000, 2000)`, ... (for `windowMs = 1000`).",
+        "Users complain: \"I waited until the new minute started exactly and still got rejected\". The logs show a user exhausting the limit in the first window, then a request at exactly `t = 1000` rejected, while `t = 1001` was accepted.",
+        "Fix the limiter so a request at the exact start of a new window counts in the new window.",
+        "- limit 2: requests at `0, 1, 2` → `true, true, false`; at `1000` → `true`."
+      ]
+    },
+    "starter": "class FixedWindowLimiter {\n  constructor({ limit, windowMs, now }) {\n    this.limit = limit;\n    this.windowMs = windowMs;\n    this.now = now;\n    this.windows = new Map(); // userId -> { start, count }\n  }\n\n  allow(userId) {\n    const t = this.now();\n    let w = this.windows.get(userId);\n    if (!w || t > w.start + this.windowMs) {\n      w = { start: t - (t % this.windowMs), count: 0 };\n      this.windows.set(userId, w);\n    }\n    if (w.count >= this.limit) return false;\n    w.count++;\n    return true;\n  }\n}\n",
+    "solution": "class FixedWindowLimiter {\n  constructor({ limit, windowMs, now }) {\n    this.limit = limit;\n    this.windowMs = windowMs;\n    this.now = now;\n    this.windows = new Map(); // userId -> { start, count }\n  }\n\n  allow(userId) {\n    const t = this.now();\n    let w = this.windows.get(userId);\n    if (!w || t >= w.start + this.windowMs) { // fix: the window is [start, start + windowMs)\n      w = { start: t - (t % this.windowMs), count: 0 };\n      this.windows.set(userId, w);\n    }\n    if (w.count >= this.limit) return false;\n    w.count++;\n    return true;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "limit 2: third request in a window is denied",
+        "code": "let t = 0;\nconst rl = new FixedWindowLimiter({ limit: 2, windowMs: 1000, now: () => t });\nconst out = [];\nfor (const at of [0, 1, 2]) { t = at; out.push(rl.allow('u')); }\nexpect(out).toEqual([true, true, false]);"
+      },
+      {
+        "name": "request at exactly t = 1000 starts a new window",
+        "code": "let t = 0;\nconst rl = new FixedWindowLimiter({ limit: 2, windowMs: 1000, now: () => t });\nrl.allow('u'); rl.allow('u');\nt = 999; expect(rl.allow('u')).toBe(false);\nt = 1000; expect(rl.allow('u')).toBe(true);\nexpect(rl.allow('u')).toBe(true);\nexpect(rl.allow('u')).toBe(false);"
+      },
+      {
+        "name": "windows are clock-aligned, not per first request",
+        "code": "let t = 1500;\nconst rl = new FixedWindowLimiter({ limit: 1, windowMs: 1000, now: () => t });\nexpect(rl.allow('u')).toBe(true);\nt = 1999; expect(rl.allow('u')).toBe(false);\nt = 2000; expect(rl.allow('u')).toBe(true);"
+      },
+      {
+        "name": "users are independent; later windows work",
+        "code": "let t = 3000;\nconst rl = new FixedWindowLimiter({ limit: 1, windowMs: 1000, now: () => t });\nexpect(rl.allow('a')).toBe(true);\nexpect(rl.allow('b')).toBe(true);\nexpect(rl.allow('a')).toBe(false);\nt = 4000; expect(rl.allow('a')).toBe(true);\nt = 6000; expect(rl.allow('b')).toBe(true);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "المشكلة بتحصل عند لحظة واحدة بس: بداية الـ window بالظبط. دوّر على مقارنة فيها حدود.",
+        "الـ window من `start` لحد `start + windowMs` **من غير** ما تشمل النهاية. يعني `start + windowMs` نفسها تبع الـ window اللي بعدها.",
+        "بص على الشرط اللي بيقرر إمتى تبدأ window جديدة: `>` ولا `>=`؟"
+      ],
+      "en": [
+        "The failure happens at a single instant: the exact start of a window. Look for a boundary comparison.",
+        "A window runs from `start` to `start + windowMs`, **excluding** the end. So `start + windowMs` itself belongs to the next window.",
+        "Look at the condition that decides when to start a new window: `>` or `>=`?"
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ window نصف مفتوحة `[start, start + windowMs)`. الشرط `t > start + windowMs` بيعتبر اللحظة `start + windowMs` لسه جوه الـ window القديمة، فطلب عند `1000` بالظبط بيتحسب على `[0, 1000)` اللي خلصت. الصح `>=`.",
+        "الـ off-by-one في الحدود ده من أشهر bugs الـ rate limiters والـ billing والـ reports، وصعب يظهر في الـ testing العادي لأنه بيحصل في ms واحدة. عشان كده الساعة المتحقنة مهمة: بتخليك تختبر الحدود بالظبط.",
+        "خلي بالك إن الـ fixed window نفسه ليه عيب معروف حتى بعد التصليح: user ممكن يبعت `limit` طلب عند `999` و `limit` تاني عند `1000`، يعني `2 × limit` في 2ms. الـ sliding window أو الـ token bucket بيحلوا ده.",
+        "في Redis الـ fixed window بيتعمل ببساطة: `INCR rate:{user}:{windowStart}` و `EXPIRE` بطول الـ window، وده سبب إنه شائع: رخيص جدًا.",
+        "**سؤال متابعة:** إزاي الـ sliding window counter بيقرّب الـ sliding window بـ counterين بس؟ (`prev × (1 - elapsed/window) + current`)."
+      ],
+      "en": [
+        "The window is half-open `[start, start + windowMs)`. The condition `t > start + windowMs` treats the instant `start + windowMs` as still inside the old window, so a request at exactly `1000` is charged to `[0, 1000)`, which has ended. The fix is `>=`.",
+        "Boundary off-by-ones are among the most common bugs in rate limiters, billing and reports, and they rarely show up in normal testing because they happen in a single ms. That is why the injected clock matters: you can test the edges exactly.",
+        "Note that a fixed window has a known flaw even when fixed: a user can send `limit` requests at `999` and another `limit` at `1000`, i.e. `2 × limit` in 2ms. Sliding windows or a token bucket solve that.",
+        "In Redis a fixed window is just `INCR rate:{user}:{windowStart}` plus `EXPIRE` for the window length, which is why it is popular: it is very cheap.",
+        "**Follow-up:** how does the sliding window counter approximate a sliding window with only two counters? (`prev × (1 - elapsed/window) + current`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(1) والمساحة O(1) لكل user",
+      "en": "Time O(1), space O(1) per user"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "sysdesign-ch11",
+    "track": "sysdesign",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Data partitioning",
+      "en": "Data partitioning"
+    },
+    "title": {
+      "ar": "صلّح الـ shard key اللي مش ثابت",
+      "en": "Fix the unstable shard key"
+    },
+    "prompt": {
+      "ar": [
+        "الـ `ShardRouter` ده بيوزّع الـ users على كذا shard (كل shard هنا `Map`). حد ضاف \"salt\" للـ hash عشان \"يوزّع الـ hot keys أحسن\". من ساعتها:",
+        "- `find(id)` بعد `save(user)` بيرجع `null` في أغلب الأحيان، والـ user موجود فعلًا في shard تاني.",
+        "- وكمان بعض الـ ids (خصوصًا الطويلة) بتعمل crash بـ `Cannot read properties of undefined`.",
+        "صلّح الكود عشان نفس الـ `userId` يروح لنفس الـ shard **دايمًا**، وكل الـ ids تشتغل، والتوزيع يفضل على كل الـ shards."
+      ],
+      "en": [
+        "This `ShardRouter` spreads users across several shards (each shard here is a `Map`). Someone added a \"salt\" to the hash to \"spread hot keys better\". Since then:",
+        "- `find(id)` after `save(user)` returns `null` most of the time, while the user really exists on another shard.",
+        "- Some ids (especially long ones) also crash with `Cannot read properties of undefined`.",
+        "Fix the code so the same `userId` **always** maps to the same shard, every id works, and keys stay spread over all shards."
+      ]
+    },
+    "starter": "function hashKey(key) {\n  let h = 0;\n  for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) | 0; // 32-bit signed\n  return h;\n}\n\nclass ShardRouter {\n  constructor(shardCount) {\n    this.shards = Array.from({ length: shardCount }, () => new Map());\n  }\n\n  shardFor(userId) {\n    const salt = Math.random().toString(36).slice(2, 6); // spread hot keys\n    const h = hashKey(userId + ':' + salt);\n    return this.shards[h % this.shards.length];\n  }\n\n  save(user) {\n    this.shardFor(user.id).set(user.id, user);\n  }\n\n  find(userId) {\n    return this.shardFor(userId).get(userId) ?? null;\n  }\n}\n",
+    "solution": "function hashKey(key) {\n  let h = 0;\n  for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) | 0; // 32-bit signed\n  return h;\n}\n\nclass ShardRouter {\n  constructor(shardCount) {\n    this.shards = Array.from({ length: shardCount }, () => new Map());\n  }\n\n  shardFor(userId) {\n    const h = hashKey(userId); // fix 1: deterministic, no random salt\n    return this.shards[Math.abs(h % this.shards.length)]; // fix 2: % can be negative in JS\n  }\n\n  save(user) {\n    this.shardFor(user.id).set(user.id, user);\n  }\n\n  find(userId) {\n    return this.shardFor(userId).get(userId) ?? null;\n  }\n}\n",
+    "tests": [
+      {
+        "name": "find after save returns the user",
+        "code": "const r = new ShardRouter(4);\nfor (let i = 0; i < 100; i++) r.save({ id: 'u' + i, name: 'User ' + i });\nfor (let i = 0; i < 100; i++) expect(r.find('u' + i)?.name).toBe('User ' + i);"
+      },
+      {
+        "name": "same id → same shard every time",
+        "code": "const r = new ShardRouter(8);\nconst s = r.shardFor('user-123');\nfor (let i = 0; i < 30; i++) expect(r.shardFor('user-123')).toBe(s);"
+      },
+      {
+        "name": "ids with a negative hash work",
+        "code": "const r = new ShardRouter(5);\nconst neg = [];\nfor (let i = 0; neg.length < 5 && i < 10000; i++) if (hashKey('customer-email-' + i + '@example.com') < 0) neg.push('customer-email-' + i + '@example.com');\nexpect(neg.length).toBe(5);\nfor (const id of neg) {\n  expect(r.shardFor(id)).toBeInstanceOf(Map);\n  r.save({ id });\n  expect(r.find(id)).toEqual({ id });\n}"
+      },
+      {
+        "name": "keys are spread over all shards",
+        "code": "const r = new ShardRouter(4);\nfor (let i = 0; i < 400; i++) r.save({ id: 'order-' + i });\nconst sizes = r.shards.map((m) => m.size);\nexpect(sizes.reduce((a, b) => a + b, 0)).toBe(400);\nfor (const n of sizes) expect(n).toBeGreaterThan(40);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ routing لازم يبقى **pure function** من الـ key: نفس الـ input → نفس الـ shard. دوّر على أي حاجة بتتغير من نداء للتاني.",
+        "فيه bug تاني: الـ hash بـ `| 0` ممكن يطلع سالب، و `%` في JS بيرجع رقم سالب لو الطرف الشمال سالب (`-7 % 4 === -3`).",
+        "شيل الـ salt العشوائي خالص، وخلّي الـ index موجب (مثلًا `Math.abs(h % n)` أو `((h % n) + n) % n`)."
+      ],
+      "en": [
+        "Routing must be a **pure function** of the key: same input → same shard. Look for anything that changes between calls.",
+        "There is a second bug: a hash built with `| 0` can be negative, and JS `%` returns a negative result for a negative left side (`-7 % 4 === -3`).",
+        "Remove the random salt entirely, and make the index non-negative (e.g. `Math.abs(h % n)` or `((h % n) + n) % n`)."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Bug 1:** الـ salt العشوائي بيخلي كل نداء لـ `shardFor` يروح لـ shard مختلف، فالكتابة في shard والقراية من shard تاني. الـ shard key لازم يبقى deterministic؛ أي `Math.random()` أو `Date.now()` أو حتى hash بيتغير بين versions/processes بيكسر الـ routing.",
+        "**Bug 2:** `hashKey` بترجع signed 32-bit، فنص القيم تقريبًا سالبة، و `-3 % 4` في JS بـ `-3`، و `shards[-3]` بـ `undefined` → crash. الحل `Math.abs(h % n)` أو تحويل الـ hash لـ unsigned (`h >>> 0`).",
+        "لو عايز تحل مشكلة الـ hot keys بجد (user واحد عليه traffic ضخم)، الـ salt بيتعمل بشكل **محسوب**: key + suffix من 0 لـ N-1 في الكتابة، والقراية بتعمل scatter-gather على الـ N دول. ده تمن معروف، مش random في الـ lookup.",
+        "خلي بالك كمان إن `hash % N` بيتكسر لما N تتغير (تقريبًا كل الـ keys بتتنقل)، وعشان كده الأنظمة الكبيرة بتستخدم consistent hashing أو عدد slots ثابت (زي 16384 في Redis Cluster).",
+        "**سؤال متابعة:** إزاي تختار shard key كويس لجدول orders؟ (high cardinality، توزيع متساوي، وأغلب الـ queries تعرفه، زي `customer_id` بدل `created_at` اللي بيعمل hot shard)."
+      ],
+      "en": [
+        "**Bug 1:** the random salt sends every `shardFor` call to a different shard, so writes land on one shard and reads look in another. A shard key must be deterministic; any `Math.random()`, `Date.now()`, or even a hash that differs between versions/processes breaks routing.",
+        "**Bug 2:** `hashKey` returns a signed 32-bit value, so about half the hashes are negative, `-3 % 4` is `-3` in JS, and `shards[-3]` is `undefined` → crash. Fix with `Math.abs(h % n)` or by making the hash unsigned (`h >>> 0`).",
+        "If you really need to spread a hot key (one user with huge traffic), salting is done **deliberately**: key + a suffix 0..N-1 on writes, and reads scatter-gather over those N. That is a known trade-off, not randomness in the lookup.",
+        "Also note `hash % N` breaks when N changes (almost every key moves), which is why big systems use consistent hashing or a fixed number of slots (like Redis Cluster's 16384).",
+        "**Follow-up:** how do you pick a good shard key for an orders table? (high cardinality, even spread, present in most queries — e.g. `customer_id` rather than `created_at`, which creates a hot shard)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(طول الـ key) والمساحة O(1)",
+      "en": "Time O(key length), space O(1)"
+    },
+    "minutes": 8
+  }
+]

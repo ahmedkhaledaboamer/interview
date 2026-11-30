@@ -1,0 +1,1592 @@
+[
+  {
+    "id": "sql-ch01",
+    "track": "sql",
+    "kind": "code",
+    "level": "easy",
+    "lang": "sql",
+    "topic": {
+      "ar": "Filtering",
+      "en": "Filtering"
+    },
+    "title": {
+      "ar": "أغلى 3 منتجات Electronics متاحة",
+      "en": "Top 3 in-stock Electronics"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `products(id, name, category, price, stock)`.",
+        "صفحة الـ homepage محتاجة أغلى 3 منتجات من قسم `'Electronics'` **الموجودة في المخزن** بس (`stock > 0`).",
+        "- الأعمدة بالظبط: `name`, `price`.",
+        "- الترتيب: `price` من الأكبر للأصغر، ولو سعرين متساويين رتّب بالـ `name` أبجديًا (A→Z).",
+        "- رجّع 3 صفوف بالكتير.",
+        "- مع الداتا الحالية → `Laptop 1200`, `Monitor 300`, `Headphones 150` (الـ Phone مش ظاهر لأن الـ stock بتاعه 0، والـ Desk مش Electronics).",
+        "التستات بتضيف منتجات بسعر متساوي ومنتجات خلصانة من المخزن."
+      ],
+      "en": [
+        "Table: `products(id, name, category, price, stock)`.",
+        "The homepage needs the 3 most expensive products from the `'Electronics'` category that are **in stock** (`stock > 0`).",
+        "- Exact columns: `name`, `price`.",
+        "- Order: `price` descending; ties broken by `name` ascending (A→Z).",
+        "- Return at most 3 rows.",
+        "- With the current data → `Laptop 1200`, `Monitor 300`, `Headphones 150` (Phone is out of stock, Desk is not Electronics).",
+        "Tests add products with equal prices and out-of-stock products."
+      ]
+    },
+    "setup": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price REAL NOT NULL, stock INTEGER NOT NULL);\nINSERT INTO products VALUES\n  (1, 'Laptop', 'Electronics', 1200, 5),\n  (2, 'Phone', 'Electronics', 800, 0),\n  (3, 'Monitor', 'Electronics', 300, 12),\n  (4, 'Headphones', 'Electronics', 150, 30),\n  (5, 'Mouse', 'Electronics', 25, 100),\n  (6, 'SQL Guide', 'Books', 40, 20),\n  (7, 'Novel', 'Books', 15, 50),\n  (8, 'Cookbook', 'Books', 30, 0),\n  (9, 'Desk', 'Furniture', 350, 4),\n  (10, 'Chair', 'Furniture', 180, 9);\n",
+    "starter": "-- TODO: top 3 in-stock Electronics by price\nSELECT name, price\nFROM products;\n",
+    "solution": "SELECT name, price\nFROM products\nWHERE category = 'Electronics'\n  AND stock > 0\nORDER BY price DESC, name ASC\nLIMIT 3;\n",
+    "tests": [
+      {
+        "name": "columns are name, price",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"name\",\"price\"]);"
+      },
+      {
+        "name": "base data → Laptop, Monitor, Headphones",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Laptop\",1200],[\"Monitor\",300],[\"Headphones\",150]]);"
+      },
+      {
+        "name": "out-of-stock products are ignored",
+        "code": "const r = await runQuery(\"INSERT INTO products VALUES (11, 'Tablet', 'Electronics', 2000, 0);\");\nexpect(r.rows).toEqual([[\"Laptop\",1200],[\"Monitor\",300],[\"Headphones\",150]]);"
+      },
+      {
+        "name": "other categories are ignored",
+        "code": "const r = await runQuery(\"INSERT INTO products VALUES (11, 'Sofa', 'Furniture', 5000, 3);\");\nexpect(r.rows).toEqual([[\"Laptop\",1200],[\"Monitor\",300],[\"Headphones\",150]]);"
+      },
+      {
+        "name": "equal prices are ordered by name",
+        "code": "const r = await runQuery(\"INSERT INTO products VALUES (11, 'Camera', 'Electronics', 300, 2);\");\nexpect(r.rows).toEqual([[\"Laptop\",1200],[\"Camera\",300],[\"Monitor\",300]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج `WHERE` فيها شرطين مربوطين بـ `AND`.",
+        "الترتيب بأكتر من عمود: `ORDER BY price DESC, name`.",
+        "في الآخر `LIMIT 3` بعد الـ `ORDER BY`."
+      ],
+      "en": [
+        "You need a `WHERE` with two conditions joined by `AND`.",
+        "Sort by more than one column: `ORDER BY price DESC, name`.",
+        "Finish with `LIMIT 3` after the `ORDER BY`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ query بتتنفذ منطقيًا بالترتيب ده: `FROM` → `WHERE` → `SELECT` → `ORDER BY` → `LIMIT`. فالفلترة بتحصل الأول، وبعدين الترتيب، وبعدين بناخد أول 3.",
+        "**الغلطة الشائعة:** تنسى الـ tie-breaker. من غير `name` في الـ `ORDER BY` ترتيب الصفوف المتساوية مش مضمون، والنتيجة ممكن تتغير من run للتاني.",
+        "الانترفيور بيشوف إنك بتفكر في الـ edge cases (التعادل، المخزن الفاضي) مش بس الـ happy path.",
+        "**سؤال متابعة:** إزاي تعمل pagination للصفحة التانية؟ (`LIMIT 3 OFFSET 3`، وفي الجداول الكبيرة الأحسن keyset pagination: `WHERE (price, name) < (?, ?)`).",
+        "**سؤال متابعة:** في MySQL/PostgreSQL نفس الكلام، وفي SQL Server بتكتب `TOP 3` أو `FETCH FIRST 3 ROWS ONLY`."
+      ],
+      "en": [
+        "Logical execution order: `FROM` → `WHERE` → `SELECT` → `ORDER BY` → `LIMIT`. Filter first, then sort, then take the first 3.",
+        "**Common mistake:** forgetting the tie-breaker. Without `name` in `ORDER BY` the order of equal rows is not guaranteed and can change between runs.",
+        "The interviewer checks that you think about edge cases (ties, zero stock), not only the happy path.",
+        "**Follow-up:** how do you get page 2? (`LIMIT 3 OFFSET 3`; on big tables prefer keyset pagination: `WHERE (price, name) < (?, ?)`).",
+        "**Follow-up:** MySQL/PostgreSQL are the same; SQL Server uses `TOP 3` or `FETCH FIRST 3 ROWS ONLY`."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n log n) للترتيب، أو أسرع بـ index على (category, price)",
+      "en": "O(n log n) for the sort, faster with an index on (category, price)"
+    },
+    "minutes": 5
+  },
+  {
+    "id": "sql-ch02",
+    "track": "sql",
+    "kind": "code",
+    "level": "easy",
+    "lang": "sql",
+    "topic": {
+      "ar": "Joins",
+      "en": "Joins"
+    },
+    "title": {
+      "ar": "موظفين بياخدوا أكتر من المدير بتاعهم",
+      "en": "Employees earning more than their manager"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `employees(id, name, department_id, salary, manager_id)` — الـ `manager_id` بـ `NULL` للـ CEO، و`departments(id, name)`.",
+        "طلّع كل موظف مرتبه **أكبر** من مرتب المدير المباشر بتاعه (`manager_id`).",
+        "- الأعمدة بالظبط: `employee` (اسم الموظف)، `manager` (اسم المدير).",
+        "- رتّب بالـ `employee` أبجديًا.",
+        "- لو المرتب **مساوي** لمرتب المدير ما يظهرش. والـ CEO (مالوش مدير) ما يظهرش.",
+        "- مع الداتا الحالية → `Hana / Karim` و `Mai / Ali`."
+      ],
+      "en": [
+        "Tables: `employees(id, name, department_id, salary, manager_id)` — `manager_id` is `NULL` for the CEO, and `departments(id, name)`.",
+        "Return every employee whose salary is **strictly greater** than their direct manager's salary (`manager_id`).",
+        "- Exact columns: `employee` (employee name), `manager` (manager name).",
+        "- Order by `employee` ascending.",
+        "- An **equal** salary does not count, and the CEO (no manager) never appears.",
+        "- With the current data → `Hana / Karim` and `Mai / Ali`."
+      ]
+    },
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'HR'), (4, 'Legal');\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER REFERENCES departments(id), salary INTEGER NOT NULL, manager_id INTEGER REFERENCES employees(id));\nINSERT INTO employees VALUES\n  (1, 'Nadia', 1, 30000, NULL),\n  (2, 'Karim', 1, 18000, 1),\n  (3, 'Hana', 1, 19000, 2),\n  (4, 'Tarek', 1, 12000, 2),\n  (5, 'Dina', 2, 15000, 1),\n  (6, 'Sherif', 2, 15000, 5),\n  (7, 'Rana', 2, 9000, 5),\n  (8, 'Ali', 3, 8000, 1),\n  (9, 'Mai', 3, 8500, 8);\n",
+    "starter": "-- TODO: join employees to itself\nSELECT name AS employee, NULL AS manager\nFROM employees;\n",
+    "solution": "SELECT e.name AS employee, m.name AS manager\nFROM employees e\nJOIN employees m ON m.id = e.manager_id\nWHERE e.salary > m.salary\nORDER BY e.name;\n",
+    "tests": [
+      {
+        "name": "columns are employee, manager",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"employee\",\"manager\"]);"
+      },
+      {
+        "name": "base data → Hana/Karim, Mai/Ali",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Hana\",\"Karim\"],[\"Mai\",\"Ali\"]]);"
+      },
+      {
+        "name": "equal salary is not \"more\"",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Zeinab', 1, 19000, 3);\");\nexpect(r.rows).toEqual([[\"Hana\",\"Karim\"],[\"Mai\",\"Ali\"]]);"
+      },
+      {
+        "name": "new high earner under Dina appears",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Zeinab', 2, 20000, 5);\");\nexpect(r.rows).toEqual([[\"Hana\",\"Karim\"],[\"Mai\",\"Ali\"],[\"Zeinab\",\"Dina\"]]);"
+      },
+      {
+        "name": "compares with the direct manager, not the CEO",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Mostafa', 1, 12500, 4);\");\nexpect(r.rows).toEqual([[\"Hana\",\"Karim\"],[\"Mai\",\"Ali\"],[\"Mostafa\",\"Tarek\"]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "المدير نفسه موظف في نفس الجدول، يعني محتاج تعمل JOIN للجدول على نفسه.",
+        "اديله اسمين مستعارين: `e` للموظف و`m` للمدير، واربط `m.id = e.manager_id`.",
+        "بعد كده `WHERE e.salary > m.salary` و`ORDER BY e.name`."
+      ],
+      "en": [
+        "The manager is also a row in the same table, so you need to join the table to itself.",
+        "Use two aliases: `e` for the employee and `m` for the manager, joined on `m.id = e.manager_id`.",
+        "Then `WHERE e.salary > m.salary` and `ORDER BY e.name`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ self join بيخلّي كل صف موظف يتحط جنب صف المدير بتاعه، فتقدر تقارن عمودين من صفين مختلفين في نفس الجدول.",
+        "استخدمنا `INNER JOIN` فالـ CEO (اللي `manager_id` بتاعه `NULL`) بيختفي لوحده لأنه مالوش صف مدير يتربط بيه.",
+        "**الغلطة الشائعة:** تستخدم `>=` أو تنسى الـ aliases فتكتب `salary > salary`.",
+        "**سؤال متابعة:** إزاي تطلّع الموظف اللي بياخد أكتر من **أي** حد فوقه في السلسلة كلها؟ (محتاج recursive CTE)."
+      ],
+      "en": [
+        "A self join puts each employee row next to their manager's row, so you can compare columns from two different rows of the same table.",
+        "We use `INNER JOIN`, so the CEO (whose `manager_id` is `NULL`) drops out naturally: there is no manager row to match.",
+        "**Common mistake:** using `>=`, or forgetting aliases and writing `salary > salary`.",
+        "**Follow-up:** how would you find employees earning more than **anyone** above them in the chain? (needs a recursive CTE)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) مع index على id (الـ primary key)",
+      "en": "O(n) with the primary-key index on id"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "sql-ch03",
+    "track": "sql",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "sql",
+    "topic": {
+      "ar": "Joins",
+      "en": "Joins"
+    },
+    "title": {
+      "ar": "عميل من غير طلبات بيظهر عنده طلب واحد",
+      "en": "Customer with no orders shows 1 order"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `customers(id, name, email, city)`، و`orders(id, customer_id, order_date, status)` — الـ status واحدة من `'pending'` و`'shipped'` و`'delivered'` و`'cancelled'`.",
+        "الـ query دي المفروض ترجع **كل** العملاء وعدد الطلبات بتاع كل واحد (`name`, `orders_count`) مرتبين بالـ `name`.",
+        "المشكلة: `Youssef` عمره ما طلب حاجة، بس التقرير بيقول إن عنده **1** طلب. باقي الأرقام سليمة.",
+        "المطلوب: صلّح الـ bug من غير ما تغيّر الأعمدة أو الترتيب. العميل اللي مالوش طلبات لازم يظهر بـ `0`."
+      ],
+      "en": [
+        "Tables: `customers(id, name, email, city)`, and `orders(id, customer_id, order_date, status)` — status is one of `'pending'`, `'shipped'`, `'delivered'`, `'cancelled'`.",
+        "This query should return **every** customer with their number of orders (`name`, `orders_count`), ordered by `name`.",
+        "The problem: `Youssef` has never ordered anything, yet the report says he has **1** order. All other numbers look right.",
+        "Fix the bug without changing the columns or the order. A customer with no orders must show `0`."
+      ]
+    },
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT);\nINSERT INTO customers VALUES\n  (1, 'Ahmed', 'ahmed@mail.com', 'Cairo'),\n  (2, 'Mona', 'mona@mail.com', 'Alexandria'),\n  (3, 'Omar', 'omar@mail.com', 'Cairo'),\n  (4, 'Sara', 'sara@mail.com', 'Giza'),\n  (5, 'Youssef', 'youssef@mail.com', 'Cairo');\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT NOT NULL, status TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 1, '2026-01-05', 'delivered'),\n  (2, 1, '2026-01-20', 'delivered'),\n  (3, 2, '2026-01-21', 'cancelled'),\n  (4, 3, '2026-02-02', 'delivered'),\n  (5, 2, '2026-02-14', 'delivered'),\n  (6, 4, '2026-02-14', 'shipped'),\n  (7, 1, '2026-03-01', 'cancelled'),\n  (8, 3, '2026-03-03', 'pending');\n",
+    "starter": "SELECT c.name, COUNT(*) AS orders_count\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nORDER BY c.name;\n",
+    "solution": "SELECT c.name, COUNT(o.id) AS orders_count -- fixed: count only matched orders, NULLs are skipped\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nGROUP BY c.id, c.name\nORDER BY c.name;\n",
+    "tests": [
+      {
+        "name": "columns are name, orders_count",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"name\",\"orders_count\"]);"
+      },
+      {
+        "name": "Youssef has 0 orders",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Ahmed\",3],[\"Mona\",2],[\"Omar\",2],[\"Sara\",1],[\"Youssef\",0]]);"
+      },
+      {
+        "name": "a brand-new customer shows 0",
+        "code": "const r = await runQuery(\"INSERT INTO customers VALUES (6, 'Fatma', 'fatma@mail.com', 'Giza');\");\nexpect(r.rows).toEqual([[\"Ahmed\",3],[\"Fatma\",0],[\"Mona\",2],[\"Omar\",2],[\"Sara\",1],[\"Youssef\",0]]);"
+      },
+      {
+        "name": "first order for Youssef → 1",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 5, '2026-03-10', 'pending');\");\nexpect(r.rows).toEqual([[\"Ahmed\",3],[\"Mona\",2],[\"Omar\",2],[\"Sara\",1],[\"Youssef\",1]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "بص على الصف اللي بيطلع من الـ LEFT JOIN لعميل مالوش طلبات: شكله إيه؟",
+        "الـ LEFT JOIN بيرجّع صف واحد للعميل ده وكل أعمدة `orders` فيه بـ `NULL`.",
+        "`COUNT(*)` بيعد الصفوف، أما `COUNT(column)` بيعد القيم اللي مش `NULL` بس."
+      ],
+      "en": [
+        "Look at the row the LEFT JOIN produces for a customer with no orders: what does it contain?",
+        "LEFT JOIN returns one row for that customer with every `orders` column set to `NULL`.",
+        "`COUNT(*)` counts rows, while `COUNT(column)` counts only non-`NULL` values."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ LEFT JOIN بيحافظ على العميل حتى لو مالوش طلبات، بس بيعمل كده عن طريق صف فيه `NULL` في كل أعمدة `orders`. الصف ده موجود، فـ `COUNT(*)` بيعده = 1.",
+        "الحل: `COUNT(o.id)` (أو أي عمود من الجدول اليمين مش nullable) لأن كل الـ aggregates ما عدا `COUNT(*)` بتتجاهل الـ `NULL`.",
+        "الانترفيور هنا بيختبر إنك فاهم إزاي الـ outer join بيمثّل \"مفيش match\"، وإزاي الـ aggregates بتتعامل مع `NULL`.",
+        "**سؤال متابعة:** لو عايز إجمالي الفلوس بدل العدد، هتلاقي `SUM` بترجع `NULL` مش `0` للعميل ده — الحل `COALESCE(SUM(...), 0)`."
+      ],
+      "en": [
+        "LEFT JOIN keeps the customer even with no orders, but it does so by producing a row with `NULL` in every `orders` column. That row exists, so `COUNT(*)` counts it as 1.",
+        "Fix: `COUNT(o.id)` (or any non-nullable column of the right table), because every aggregate except `COUNT(*)` ignores `NULL`.",
+        "The interviewer is testing how an outer join represents \"no match\" and how aggregates treat `NULL`.",
+        "**Follow-up:** if you sum money instead of counting, `SUM` returns `NULL`, not `0`, for that customer — wrap it in `COALESCE(SUM(...), 0)`."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n + m) مع index على orders.customer_id",
+      "en": "O(n + m) with an index on orders.customer_id"
+    },
+    "minutes": 5
+  },
+  {
+    "id": "sql-ch04",
+    "track": "sql",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "sql",
+    "topic": {
+      "ar": "Joins",
+      "en": "Joins"
+    },
+    "title": {
+      "ar": "عملاء بيختفوا من التقرير",
+      "en": "Customers vanish from the report"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `customers(id, name, email, city)`، و`orders(id, customer_id, order_date, status)` — الـ status واحدة من `'pending'` و`'shipped'` و`'delivered'` و`'cancelled'`.",
+        "التقرير ده المفروض يرجّع **كل** العملاء، ولكل واحد عدد طلباته اللي حالتها `'delivered'` (`name`, `delivered_orders`) مرتبين بالـ `name`.",
+        "المشكلة: `Sara` (عندها طلب `shipped` بس) و`Youssef` (مالوش طلبات) **مش ظاهرين خالص**، رغم إن الـ query فيها `LEFT JOIN`.",
+        "صلّح الـ bug. العميل اللي مالوش طلبات delivered لازم يظهر بـ `0`."
+      ],
+      "en": [
+        "Tables: `customers(id, name, email, city)`, and `orders(id, customer_id, order_date, status)` — status is one of `'pending'`, `'shipped'`, `'delivered'`, `'cancelled'`.",
+        "This report should return **every** customer with their number of `'delivered'` orders (`name`, `delivered_orders`), ordered by `name`.",
+        "The problem: `Sara` (only a `shipped` order) and `Youssef` (no orders) **do not appear at all**, even though the query uses `LEFT JOIN`.",
+        "Fix the bug. Customers without delivered orders must show `0`."
+      ]
+    },
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT);\nINSERT INTO customers VALUES\n  (1, 'Ahmed', 'ahmed@mail.com', 'Cairo'),\n  (2, 'Mona', 'mona@mail.com', 'Alexandria'),\n  (3, 'Omar', 'omar@mail.com', 'Cairo'),\n  (4, 'Sara', 'sara@mail.com', 'Giza'),\n  (5, 'Youssef', 'youssef@mail.com', 'Cairo');\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT NOT NULL, status TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 1, '2026-01-05', 'delivered'),\n  (2, 1, '2026-01-20', 'delivered'),\n  (3, 2, '2026-01-21', 'cancelled'),\n  (4, 3, '2026-02-02', 'delivered'),\n  (5, 2, '2026-02-14', 'delivered'),\n  (6, 4, '2026-02-14', 'shipped'),\n  (7, 1, '2026-03-01', 'cancelled'),\n  (8, 3, '2026-03-03', 'pending');\n",
+    "starter": "SELECT c.name, COUNT(o.id) AS delivered_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\nWHERE o.status = 'delivered'\nGROUP BY c.id, c.name\nORDER BY c.name;\n",
+    "solution": "SELECT c.name, COUNT(o.id) AS delivered_orders\nFROM customers c\nLEFT JOIN orders o ON o.customer_id = c.id\n  AND o.status = 'delivered' -- fixed: filter the right table inside ON, not WHERE\nGROUP BY c.id, c.name\nORDER BY c.name;\n",
+    "tests": [
+      {
+        "name": "columns are name, delivered_orders",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"name\",\"delivered_orders\"]);"
+      },
+      {
+        "name": "every customer is listed",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Ahmed\",2],[\"Mona\",1],[\"Omar\",1],[\"Sara\",0],[\"Youssef\",0]]);"
+      },
+      {
+        "name": "shipped/cancelled orders are not counted",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 5, '2026-03-10', 'cancelled'), (10, 4, '2026-03-11', 'pending');\");\nexpect(r.rows).toEqual([[\"Ahmed\",2],[\"Mona\",1],[\"Omar\",1],[\"Sara\",0],[\"Youssef\",0]]);"
+      },
+      {
+        "name": "a new delivered order for Sara → 1",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 4, '2026-03-10', 'delivered');\");\nexpect(r.rows).toEqual([[\"Ahmed\",2],[\"Mona\",1],[\"Omar\",1],[\"Sara\",1],[\"Youssef\",0]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فكّر: إيه قيمة `o.status` في الصف اللي الـ LEFT JOIN بيعمله لعميل مالوش match؟",
+        "قيمتها `NULL`، و`NULL = 'delivered'` مش true، فالـ `WHERE` بتشيل الصف ده.",
+        "الشرط اللي على الجدول اليمين لازم يتنقل جوه الـ `ON`."
+      ],
+      "en": [
+        "Think: what is `o.status` in the row LEFT JOIN creates for a customer with no match?",
+        "It is `NULL`, and `NULL = 'delivered'` is not true, so `WHERE` removes that row.",
+        "The condition on the right-hand table must move into the `ON` clause."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `ON` بيحدد إيه اللي يعتبر match، أما الـ `WHERE` بتفلتر **بعد** الـ join. أي شرط في الـ `WHERE` على عمود من الجدول اليمين بيرمي الصفوف اللي فيها `NULL`، فالـ LEFT JOIN بيتحول عمليًا لـ INNER JOIN.",
+        "لما نقلنا `o.status = 'delivered'` للـ `ON`: الطلبات التانية ما بتتربطش، بس العميل نفسه بيفضل موجود بصف `NULL`، و`COUNT(o.id)` بيديله `0`.",
+        "**الغلطة الشائعة:** تصلحها بـ `WHERE o.status = 'delivered' OR o.status IS NULL` — دي بتظهر Youssef بس لسه بتشيل Sara لأن عندها طلب shipped اتربط ومش NULL.",
+        "الانترفيور بيختبر فهمك لترتيب تنفيذ الـ join والـ filter، ودي من أكتر الـ bugs اللي بتحصل في الـ production reports.",
+        "**سؤال متابعة:** هل نفس الكلام ينطبق على `INNER JOIN`؟ (لا، مع INNER JOIN الشرط في `ON` أو `WHERE` بيدي نفس النتيجة)."
+      ],
+      "en": [
+        "`ON` decides what counts as a match; `WHERE` filters **after** the join. Any `WHERE` condition on a right-table column throws away the `NULL`-padded rows, turning the LEFT JOIN into an INNER JOIN in practice.",
+        "Moving `o.status = 'delivered'` into `ON` means other orders simply don't match, but the customer still survives with a `NULL` row, and `COUNT(o.id)` gives `0`.",
+        "**Common wrong fix:** `WHERE o.status = 'delivered' OR o.status IS NULL` — it brings back Youssef but still drops Sara, whose shipped order matched and is not NULL.",
+        "The interviewer checks that you understand join vs filter order; this is one of the most common bugs in production reports.",
+        "**Follow-up:** does the same apply to `INNER JOIN`? (No: with INNER JOIN, the condition in `ON` or `WHERE` gives the same result)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n + m) مع index على orders.customer_id",
+      "en": "O(n + m) with an index on orders.customer_id"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "sql-ch05",
+    "track": "sql",
+    "kind": "code",
+    "level": "medium",
+    "lang": "sql",
+    "topic": {
+      "ar": "Joins",
+      "en": "Joins"
+    },
+    "title": {
+      "ar": "الناس اللي متابعين بعض",
+      "en": "Users who follow each other"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `users(id, username)`، و`follows(follower_id, followee_id)` — الصف `(1, 2)` معناه إن user 1 متابع user 2.",
+        "طلّع كل الأزواج اللي متابعين **بعض** (A متابع B و B متابع A).",
+        "- الأعمدة بالظبط: `user1`, `user2` (الـ usernames).",
+        "- كل زوج يظهر **مرة واحدة بس**: `user1` هو صاحب الـ `id` الأصغر.",
+        "- رتّب بـ `user1` وبعدين `user2` أبجديًا.",
+        "- مع الداتا الحالية → `ahmed/mona`, `ahmed/omar`, `sara/youssef` (و`mona → omar` متابعة من طرف واحد فمش محسوبة).",
+        "- لو حد عامل follow لنفسه ما يتحسبش."
+      ],
+      "en": [
+        "Tables: `users(id, username)`, and `follows(follower_id, followee_id)` — the row `(1, 2)` means user 1 follows user 2.",
+        "Return every pair of users who follow **each other** (A follows B and B follows A).",
+        "- Exact columns: `user1`, `user2` (usernames).",
+        "- Each pair appears **once**: `user1` is the user with the smaller `id`.",
+        "- Order by `user1`, then `user2`.",
+        "- With the current data → `ahmed/mona`, `ahmed/omar`, `sara/youssef` (`mona → omar` is one-way, so it doesn't count).",
+        "- A user following themselves does not count."
+      ]
+    },
+    "setup": "CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE);\nINSERT INTO users VALUES (1, 'ahmed'), (2, 'mona'), (3, 'omar'), (4, 'sara'), (5, 'youssef');\nCREATE TABLE follows (follower_id INTEGER REFERENCES users(id), followee_id INTEGER REFERENCES users(id), PRIMARY KEY (follower_id, followee_id));\nINSERT INTO follows VALUES (1, 2), (2, 1), (1, 3), (3, 1), (2, 3), (3, 4), (4, 5), (5, 4), (5, 1);\n",
+    "starter": "-- TODO: find mutual follows\nSELECT follower_id AS user1, followee_id AS user2\nFROM follows;\n",
+    "solution": "SELECT u1.username AS user1, u2.username AS user2\nFROM follows f\nJOIN follows back ON back.follower_id = f.followee_id\n                 AND back.followee_id = f.follower_id\nJOIN users u1 ON u1.id = f.follower_id\nJOIN users u2 ON u2.id = f.followee_id\nWHERE f.follower_id < f.followee_id\nORDER BY user1, user2;\n",
+    "tests": [
+      {
+        "name": "columns are user1, user2",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"user1\",\"user2\"]);"
+      },
+      {
+        "name": "base data → 3 mutual pairs",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"ahmed\",\"mona\"],[\"ahmed\",\"omar\"],[\"sara\",\"youssef\"]]);"
+      },
+      {
+        "name": "omar follows mona back → new pair",
+        "code": "const r = await runQuery(\"INSERT INTO follows VALUES (3, 2);\");\nexpect(r.rows).toEqual([[\"ahmed\",\"mona\"],[\"ahmed\",\"omar\"],[\"mona\",\"omar\"],[\"sara\",\"youssef\"]]);"
+      },
+      {
+        "name": "self-follow is not a pair",
+        "code": "const r = await runQuery(\"INSERT INTO follows VALUES (5, 5);\");\nexpect(r.rows).toEqual([[\"ahmed\",\"mona\"],[\"ahmed\",\"omar\"],[\"sara\",\"youssef\"]]);"
+      },
+      {
+        "name": "unfollow breaks the pair",
+        "code": "const r = await runQuery(\"DELETE FROM follows WHERE follower_id = 3 AND followee_id = 1;\");\nexpect(r.rows).toEqual([[\"ahmed\",\"mona\"],[\"sara\",\"youssef\"]]);"
+      },
+      {
+        "name": "user1 is the smaller id, not the alphabetically first name",
+        "code": "const r = await runQuery(\"INSERT INTO users VALUES (6, 'zoe'), (7, 'adam'); INSERT INTO follows VALUES (6, 7), (7, 6);\");\nexpect(r.rows).toEqual([[\"ahmed\",\"mona\"],[\"ahmed\",\"omar\"],[\"sara\",\"youssef\"],[\"zoe\",\"adam\"]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "محتاج تعمل JOIN لجدول `follows` على نفسه: صف رايح وصف راجع.",
+        "اربط `back.follower_id = f.followee_id AND back.followee_id = f.follower_id`.",
+        "عشان كل زوج يظهر مرة واحدة ومن غير self-follow، خد بس `f.follower_id < f.followee_id`، وبعدين اعمل JOIN مع `users` مرتين للأسماء."
+      ],
+      "en": [
+        "Join `follows` to itself: one row going out, one row coming back.",
+        "Match on `back.follower_id = f.followee_id AND back.followee_id = f.follower_id`.",
+        "To get each pair once and drop self-follows, keep only `f.follower_id < f.followee_id`, then join `users` twice for the names."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ self join بيلاقي لكل متابعة `A → B` المتابعة العكسية `B → A`. لو موجودة يبقى الزوج mutual.",
+        "كل زوج mutual بيظهر مرتين (`A→B` و`B→A`)، فالشرط `f.follower_id < f.followee_id` بيخلّيه مرة واحدة، وفي نفس الوقت بيشيل الـ self-follow لأن `5 < 5` false.",
+        "**الغلطة الشائعة:** تستخدم `u1.username < u2.username` بدل الـ id — ده بيغيّر مين `user1` (زي `zoe/adam`)، أو تستخدم `DISTINCT` اللي مش بيشيل `(A,B)` و`(B,A)` لأنهم مختلفين.",
+        "بديل تاني: `WHERE EXISTS (SELECT 1 FROM follows b WHERE b.follower_id = f.followee_id AND b.followee_id = f.follower_id)`.",
+        "**سؤال متابعة:** إزاي تطلّع \"people you may know\" (friends of friends)؟ — join تاني على `follows` واستبعد اللي متابعهم أصلًا."
+      ],
+      "en": [
+        "The self join finds, for each follow `A → B`, the reverse follow `B → A`. If it exists, the pair is mutual.",
+        "Each mutual pair appears twice (`A→B` and `B→A`); `f.follower_id < f.followee_id` keeps one copy and also drops self-follows because `5 < 5` is false.",
+        "**Common mistake:** comparing usernames instead of ids, which changes who is `user1` (see `zoe/adam`), or using `DISTINCT`, which does not merge `(A,B)` and `(B,A)` because they are different rows.",
+        "Alternative: `WHERE EXISTS (SELECT 1 FROM follows b WHERE b.follower_id = f.followee_id AND b.followee_id = f.follower_id)`.",
+        "**Follow-up:** how would you build \"people you may know\" (friends of friends)? — another join on `follows`, excluding people already followed."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) مع الـ primary key على (follower_id, followee_id)",
+      "en": "O(n) using the (follower_id, followee_id) primary key"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "sql-ch06",
+    "track": "sql",
+    "kind": "code",
+    "level": "easy",
+    "lang": "sql",
+    "topic": {
+      "ar": "Aggregation",
+      "en": "Aggregation"
+    },
+    "title": {
+      "ar": "العملاء اللي صرفوا أكتر من 1000",
+      "en": "Customers who spent more than 1000"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `customers(id, name, email, city)`، و`orders(id, customer_id, order_date, status)` — الـ status واحدة من `'pending'` و`'shipped'` و`'delivered'` و`'cancelled'`، و`order_items(order_id, product_id, quantity, unit_price)`.",
+        "قيمة الطلب = مجموع `quantity * unit_price` لكل الـ items بتاعته.",
+        "طلّع العملاء اللي إجمالي صرفهم على الطلبات **اللي مش `'cancelled'`** أكبر من `1000` (أكبر بس، مش يساوي).",
+        "- الأعمدة بالظبط: `name`, `total_spent` (استخدم `ROUND(..., 2)`).",
+        "- رتّب بـ `total_spent` من الأكبر، ولو متساويين بالـ `name`.",
+        "- مع الداتا الحالية → `Ahmed 1320`, `Sara 1150`."
+      ],
+      "en": [
+        "Tables: `customers(id, name, email, city)`, `orders(id, customer_id, order_date, status)` — status is one of `'pending'`, `'shipped'`, `'delivered'`, `'cancelled'`, and `order_items(order_id, product_id, quantity, unit_price)`.",
+        "An order's value = the sum of `quantity * unit_price` over its items.",
+        "Return customers whose total spend on orders that are **not `'cancelled'`** is greater than `1000` (strictly greater).",
+        "- Exact columns: `name`, `total_spent` (use `ROUND(..., 2)`).",
+        "- Order by `total_spent` descending, then `name`.",
+        "- With the current data → `Ahmed 1320`, `Sara 1150`."
+      ]
+    },
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT);\nINSERT INTO customers VALUES\n  (1, 'Ahmed', 'ahmed@mail.com', 'Cairo'),\n  (2, 'Mona', 'mona@mail.com', 'Alexandria'),\n  (3, 'Omar', 'omar@mail.com', 'Cairo'),\n  (4, 'Sara', 'sara@mail.com', 'Giza'),\n  (5, 'Youssef', 'youssef@mail.com', 'Cairo');\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT NOT NULL, status TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 1, '2026-01-05', 'delivered'),\n  (2, 1, '2026-01-20', 'delivered'),\n  (3, 2, '2026-01-21', 'cancelled'),\n  (4, 3, '2026-02-02', 'delivered'),\n  (5, 2, '2026-02-14', 'delivered'),\n  (6, 4, '2026-02-14', 'shipped'),\n  (7, 1, '2026-03-01', 'cancelled'),\n  (8, 3, '2026-03-03', 'pending');\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), quantity INTEGER NOT NULL, unit_price REAL NOT NULL);\nINSERT INTO order_items VALUES\n  (1, 1, 1, 1200), (1, 5, 2, 25),\n  (2, 6, 1, 40), (2, 7, 2, 15),\n  (3, 2, 1, 800),\n  (4, 3, 2, 300), (4, 4, 1, 150),\n  (5, 9, 1, 350), (5, 10, 2, 180),\n  (6, 1, 1, 1150),\n  (7, 4, 2, 150),\n  (8, 7, 3, 15), (8, 6, 1, 40);\n",
+    "starter": "-- TODO: total spend per customer, keep only > 1000\nSELECT c.name, 0 AS total_spent\nFROM customers c;\n",
+    "solution": "SELECT c.name, ROUND(SUM(oi.quantity * oi.unit_price), 2) AS total_spent\nFROM customers c\nJOIN orders o ON o.customer_id = c.id\nJOIN order_items oi ON oi.order_id = o.id\nWHERE o.status <> 'cancelled'\nGROUP BY c.id, c.name\nHAVING SUM(oi.quantity * oi.unit_price) > 1000\nORDER BY total_spent DESC, c.name;\n",
+    "tests": [
+      {
+        "name": "columns are name, total_spent",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"name\",\"total_spent\"]);"
+      },
+      {
+        "name": "base data → Ahmed 1320, Sara 1150",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Ahmed\",1320],[\"Sara\",1150]]);"
+      },
+      {
+        "name": "cancelled orders are not revenue",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 2, '2026-03-10', 'cancelled'); INSERT INTO order_items VALUES (9, 1, 2, 1200);\");\nexpect(r.rows).toEqual([[\"Ahmed\",1320],[\"Sara\",1150]]);"
+      },
+      {
+        "name": "exactly 1000 is not enough",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 3, '2026-03-10', 'delivered'); INSERT INTO order_items VALUES (9, 7, 11, 15);\");\nexpect(r.rows).toEqual([[\"Ahmed\",1320],[\"Sara\",1150]]);"
+      },
+      {
+        "name": "Mona crosses 1000 with decimals",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 2, '2026-03-10', 'shipped'); INSERT INTO order_items VALUES (9, 3, 1, 300.5);\");\nexpect(r.rows).toEqual([[\"Ahmed\",1320],[\"Sara\",1150],[\"Mona\",1010.5]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "اعمل JOIN للـ 3 جداول، واحسب `SUM(quantity * unit_price)` لكل عميل بـ `GROUP BY`.",
+        "استبعاد الطلبات الـ cancelled ده شرط على الصفوف قبل التجميع → `WHERE`.",
+        "شرط \"أكبر من 1000\" على الإجمالي بعد التجميع → `HAVING`."
+      ],
+      "en": [
+        "Join the 3 tables and compute `SUM(quantity * unit_price)` per customer with `GROUP BY`.",
+        "Excluding cancelled orders is a row filter before grouping → `WHERE`.",
+        "\"Greater than 1000\" is about the group's total after aggregation → `HAVING`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`WHERE` بتفلتر الصفوف **قبل** الـ `GROUP BY`، و`HAVING` بتفلتر الجروبات **بعد** ما الـ aggregates تتحسب. هنا محتاجين الاتنين.",
+        "**الغلطة الشائعة:** تكتب `WHERE SUM(...) > 1000` (error)، أو تحط `status <> 'cancelled'` في الـ `HAVING` (مش هينفع لأن الجروب فيه طلبات بحالات مختلفة).",
+        "خلي بالك إن الـ JOIN بيكرر صفوف الطلب لكل item، فلو عايز `COUNT` للطلبات لازم `COUNT(DISTINCT o.id)`.",
+        "**سؤال متابعة:** ليه ممكن الـ `HAVING` تستخدم alias `total_spent` في SQLite و MySQL بس مش في PostgreSQL؟ (Postgres مش بيسمح بالـ aliases في `HAVING`، فكرر الـ expression)."
+      ],
+      "en": [
+        "`WHERE` filters rows **before** `GROUP BY`; `HAVING` filters groups **after** aggregates are computed. This task needs both.",
+        "**Common mistake:** writing `WHERE SUM(...) > 1000` (an error), or putting `status <> 'cancelled'` in `HAVING` (a group mixes orders with different statuses).",
+        "Note that the join repeats order rows per item, so counting orders would need `COUNT(DISTINCT o.id)`.",
+        "**Follow-up:** why does `HAVING total_spent > 1000` work in SQLite/MySQL but not PostgreSQL? (Postgres doesn't allow select aliases in `HAVING`; repeat the expression)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) للـ join والتجميع مع indexes على الـ foreign keys",
+      "en": "O(n) join + aggregation with indexes on the foreign keys"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "sql-ch07",
+    "track": "sql",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "sql",
+    "topic": {
+      "ar": "Aggregation",
+      "en": "Aggregation"
+    },
+    "title": {
+      "ar": "متوسط مرتبات الأقسام طالع غلط",
+      "en": "Department averages are wrong"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `departments(id, name)`، و`employees(id, name, department_id, salary, manager_id)` — الـ `manager_id` بـ `NULL` للـ CEO.",
+        "المطلوب: الأقسام اللي **متوسط** مرتباتها أكبر من `12000`، مع عدد الموظفين والمتوسط (`department`, `headcount`, `avg_salary` بـ `ROUND(..., 2)`)، مرتبين بالـ `avg_salary` من الأكبر.",
+        "المشكلة: الـ query بتقول إن `Engineering` فيه 3 موظفين بمتوسط `22333.33`، بس فعليًا فيه 4 موظفين ومتوسطهم `19750`. و`Sales` كمان أرقامه غلط.",
+        "صلّح الـ bug بحيث الـ headcount والمتوسط يتحسبوا على **كل** موظفين القسم."
+      ],
+      "en": [
+        "Tables: `departments(id, name)`, and `employees(id, name, department_id, salary, manager_id)` — `manager_id` is `NULL` for the CEO.",
+        "Goal: departments whose **average** salary is above `12000`, with headcount and average (`department`, `headcount`, `avg_salary` with `ROUND(..., 2)`), ordered by `avg_salary` descending.",
+        "The problem: the query says `Engineering` has 3 employees averaging `22333.33`, but it really has 4 employees averaging `19750`. `Sales` is wrong too.",
+        "Fix the bug so headcount and average cover **all** employees of each department."
+      ]
+    },
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'HR'), (4, 'Legal');\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER REFERENCES departments(id), salary INTEGER NOT NULL, manager_id INTEGER REFERENCES employees(id));\nINSERT INTO employees VALUES\n  (1, 'Nadia', 1, 30000, NULL),\n  (2, 'Karim', 1, 18000, 1),\n  (3, 'Hana', 1, 19000, 2),\n  (4, 'Tarek', 1, 12000, 2),\n  (5, 'Dina', 2, 15000, 1),\n  (6, 'Sherif', 2, 15000, 5),\n  (7, 'Rana', 2, 9000, 5),\n  (8, 'Ali', 3, 8000, 1),\n  (9, 'Mai', 3, 8500, 8);\n",
+    "starter": "SELECT d.name AS department,\n       COUNT(*) AS headcount,\n       ROUND(AVG(e.salary), 2) AS avg_salary\nFROM departments d\nJOIN employees e ON e.department_id = d.id\nWHERE e.salary > 12000\nGROUP BY d.id, d.name\nORDER BY avg_salary DESC;\n",
+    "solution": "SELECT d.name AS department,\n       COUNT(*) AS headcount,\n       ROUND(AVG(e.salary), 2) AS avg_salary\nFROM departments d\nJOIN employees e ON e.department_id = d.id\nGROUP BY d.id, d.name\nHAVING AVG(e.salary) > 12000 -- fixed: filter groups by their average, not individual rows\nORDER BY avg_salary DESC;\n",
+    "tests": [
+      {
+        "name": "columns are department, headcount, avg_salary",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"department\",\"headcount\",\"avg_salary\"]);"
+      },
+      {
+        "name": "base data → Engineering 4 / 19750, Sales 3 / 13000",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Engineering\",4,19750],[\"Sales\",3,13000]]);"
+      },
+      {
+        "name": "a low-paid hire pulls Sales under the bar",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Hesham', 2, 6000, 5);\");\nexpect(r.rows).toEqual([[\"Engineering\",4,19750]]);"
+      },
+      {
+        "name": "a high earner lifts HR above the bar",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Laila', 3, 26000, 1);\");\nexpect(r.rows).toEqual([[\"Engineering\",4,19750],[\"HR\",3,14166.67],[\"Sales\",3,13000]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ `WHERE` بتشتغل على كل صف موظف لوحده قبل التجميع. ده اللي إنت عايزه؟",
+        "الشرط المطلوب على **متوسط** القسم، يعني على الجروب مش على الصف.",
+        "شيل الـ `WHERE` وحط الشرط في `HAVING AVG(e.salary) > 12000`."
+      ],
+      "en": [
+        "`WHERE` runs on each employee row before grouping. Is that what you want here?",
+        "The condition is about the department's **average**, i.e. the group, not a single row.",
+        "Remove the `WHERE` and use `HAVING AVG(e.salary) > 12000`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `WHERE e.salary > 12000` كانت بتشيل الموظفين اللي مرتبهم قليل **قبل** حساب المتوسط، فالمتوسط بيطلع أعلى والعدد أقل. ده سؤال مختلف خالص: \"متوسط الناس اللي بياخدوا فوق 12000\".",
+        "`HAVING` بتتنفذ بعد الـ `GROUP BY`، فبتقارن متوسط القسم كله بالـ 12000.",
+        "**الغلطة التانية الشائعة:** `WHERE AVG(salary) > 12000` — دي بتدي error `misuse of aggregate` لأن الـ aggregates مش متاحة وقت الـ `WHERE`.",
+        "**سؤال متابعة:** إزاي تطلّع الأقسام اللي مفيهاش موظفين (زي `Legal`) بـ headcount 0؟ (`LEFT JOIN` + `COUNT(e.id)`)."
+      ],
+      "en": [
+        "`WHERE e.salary > 12000` dropped low earners **before** averaging, so averages went up and headcounts went down. It answered a different question: \"average of people earning above 12000\".",
+        "`HAVING` runs after `GROUP BY`, so it compares each department's full average to 12000.",
+        "**The other classic mistake:** `WHERE AVG(salary) > 12000` raises `misuse of aggregate`, because aggregates don't exist yet at `WHERE` time.",
+        "**Follow-up:** how would you list departments with no employees (like `Legal`) with headcount 0? (`LEFT JOIN` + `COUNT(e.id)`)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) مرور واحد على الموظفين",
+      "en": "O(n) single pass over employees"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "sql-ch08",
+    "track": "sql",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "sql",
+    "topic": {
+      "ar": "Aggregation",
+      "en": "Aggregation"
+    },
+    "title": {
+      "ar": "نسبة الإلغاء طالعة رقم صحيح",
+      "en": "Cancellation rate is truncated"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `customers(id, name, email, city)`، و`orders(id, customer_id, order_date, status)` — الـ status واحدة من `'pending'` و`'shipped'` و`'delivered'` و`'cancelled'`.",
+        "تقرير لكل مدينة: إجمالي الطلبات، عدد الـ delivered، عدد الـ cancelled، ونسبة الإلغاء كنسبة مئوية (`city`, `total_orders`, `delivered`, `cancelled`, `cancel_rate`) مرتب بالـ `city`.",
+        "المشكلة: `Cairo` عندها 2 طلبات ملغية من 6، فالنسبة المفروض `33.33`، بس التقرير بيطلّع `33.0`. باقي الأعمدة سليمة.",
+        "صلّح الـ bug بحيث `cancel_rate` تطلع صح لحد رقمين عشريين."
+      ],
+      "en": [
+        "Tables: `customers(id, name, email, city)`, and `orders(id, customer_id, order_date, status)` — status is one of `'pending'`, `'shipped'`, `'delivered'`, `'cancelled'`.",
+        "A per-city report: total orders, delivered count, cancelled count, and the cancellation rate as a percentage (`city`, `total_orders`, `delivered`, `cancelled`, `cancel_rate`), ordered by `city`.",
+        "The problem: `Cairo` has 2 cancelled orders out of 6, so the rate should be `33.33`, but the report shows `33.0`. The other columns are correct.",
+        "Fix the bug so `cancel_rate` is correct to two decimals."
+      ]
+    },
+    "setup": "CREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT);\nINSERT INTO customers VALUES\n  (1, 'Ahmed', 'ahmed@mail.com', 'Cairo'),\n  (2, 'Mona', 'mona@mail.com', 'Alexandria'),\n  (3, 'Omar', 'omar@mail.com', 'Cairo'),\n  (4, 'Sara', 'sara@mail.com', 'Giza'),\n  (5, 'Youssef', 'youssef@mail.com', 'Cairo');\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT NOT NULL, status TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 1, '2026-01-05', 'delivered'),\n  (2, 1, '2026-01-20', 'delivered'),\n  (3, 2, '2026-01-21', 'cancelled'),\n  (4, 3, '2026-02-02', 'delivered'),\n  (5, 2, '2026-02-14', 'delivered'),\n  (6, 4, '2026-02-14', 'shipped'),\n  (7, 1, '2026-03-01', 'cancelled'),\n  (8, 3, '2026-03-03', 'pending');\nINSERT INTO orders VALUES (9, 5, '2026-03-05', 'cancelled');\n",
+    "starter": "SELECT c.city,\n       COUNT(*) AS total_orders,\n       SUM(CASE WHEN o.status = 'delivered' THEN 1 ELSE 0 END) AS delivered,\n       SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,\n       ROUND(SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) * 100 / COUNT(*), 2) AS cancel_rate\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nGROUP BY c.city\nORDER BY c.city;\n",
+    "solution": "SELECT c.city,\n       COUNT(*) AS total_orders,\n       SUM(CASE WHEN o.status = 'delivered' THEN 1 ELSE 0 END) AS delivered,\n       SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) AS cancelled,\n       ROUND(SUM(CASE WHEN o.status = 'cancelled' THEN 1 ELSE 0 END) * 100.0 / COUNT(*), 2) AS cancel_rate -- fixed: 100.0 forces real division\nFROM orders o\nJOIN customers c ON c.id = o.customer_id\nGROUP BY c.city\nORDER BY c.city;\n",
+    "tests": [
+      {
+        "name": "columns are city, total_orders, delivered, cancelled, cancel_rate",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"city\",\"total_orders\",\"delivered\",\"cancelled\",\"cancel_rate\"]);"
+      },
+      {
+        "name": "Cairo → 33.33%",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Alexandria\",2,1,1,50],[\"Cairo\",6,3,2,33.33],[\"Giza\",1,0,0,0]]);"
+      },
+      {
+        "name": "Alexandria with 3 orders → 33.33%",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (10, 2, '2026-03-12', 'delivered');\");\nexpect(r.rows).toEqual([[\"Alexandria\",3,2,1,33.33],[\"Cairo\",6,3,2,33.33],[\"Giza\",1,0,0,0]]);"
+      },
+      {
+        "name": "Giza 1 of 3 cancelled → 33.33%, Cairo 3 of 7 → 42.86%",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (10, 4, '2026-03-12', 'cancelled'), (11, 4, '2026-03-13', 'pending'), (12, 3, '2026-03-14', 'cancelled');\");\nexpect(r.rows).toEqual([[\"Alexandria\",2,1,1,50],[\"Cairo\",7,3,3,42.86],[\"Giza\",3,0,1,33.33]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "جرب في الـ playground: `SELECT 200 / 6;` بيطلّع كام؟",
+        "في SQLite (وPostgreSQL وSQL Server) قسمة integer على integer بترجع integer وبتقص الكسر.",
+        "خلي واحد من الطرفين real، زي `* 100.0` أو `CAST(... AS REAL)`، **قبل** القسمة."
+      ],
+      "en": [
+        "Try it in the playground: what does `SELECT 200 / 6;` return?",
+        "In SQLite (and PostgreSQL, SQL Server), integer / integer returns an integer and drops the fraction.",
+        "Make one side real, e.g. `* 100.0` or `CAST(... AS REAL)`, **before** dividing."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`SUM(CASE ...)` و`COUNT(*)` الاتنين integers، فـ `200 / 6` = `33` مش `33.33`. الـ `ROUND` بعد كده مش بيرجّع كسر اتشال خلاص.",
+        "لما نكتب `100.0` الحساب كله بيبقى floating point: `200.0 / 6 = 33.333…` و`ROUND(..., 2)` = `33.33`.",
+        "خلي بالك: MySQL مختلفة، `/` فيها دايمًا بترجع decimal (وفيه `DIV` للقسمة الصحيحة)، فالـ bug ده بيظهر لما تنقل query من MySQL لـ Postgres أو SQLite.",
+        "الـ `SUM(CASE WHEN ... THEN 1 ELSE 0 END)` ده اسمه conditional aggregation، وهو الطريقة القياسية تعمل بيها pivot (عمود لكل status). في PostgreSQL ممكن تكتبها `COUNT(*) FILTER (WHERE status = 'cancelled')`.",
+        "**سؤال متابعة:** لو مدينة مفيهاش طلبات خالص وعملت `LEFT JOIN`، إزاي تتفادى القسمة على صفر؟ (`NULLIF(COUNT(o.id), 0)`)."
+      ],
+      "en": [
+        "`SUM(CASE ...)` and `COUNT(*)` are both integers, so `200 / 6` = `33`, not `33.33`. The `ROUND` afterwards cannot bring back a fraction that's already gone.",
+        "With `100.0` the whole expression becomes floating point: `200.0 / 6 = 33.333…`, and `ROUND(..., 2)` = `33.33`.",
+        "Note: MySQL differs — its `/` always returns a decimal (it has `DIV` for integer division), so this bug often appears when porting queries from MySQL to Postgres or SQLite.",
+        "`SUM(CASE WHEN ... THEN 1 ELSE 0 END)` is conditional aggregation, the standard way to pivot (one column per status). PostgreSQL also offers `COUNT(*) FILTER (WHERE status = 'cancelled')`.",
+        "**Follow-up:** with a `LEFT JOIN` and a city that has no orders, how do you avoid dividing by zero? (`NULLIF(COUNT(o.id), 0)`)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) مرور واحد على الطلبات",
+      "en": "O(n) single pass over orders"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "sql-ch09",
+    "track": "sql",
+    "kind": "code",
+    "level": "medium",
+    "lang": "sql",
+    "topic": {
+      "ar": "Subqueries",
+      "en": "Subqueries"
+    },
+    "title": {
+      "ar": "تاني أعلى مرتب",
+      "en": "Second highest salary"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `employees(id, name, department_id, salary, manager_id)` — الـ `manager_id` بـ `NULL` للـ CEO.",
+        "رجّع تاني أعلى مرتب **مختلف** في الشركة.",
+        "- عمود واحد اسمه `second_highest`، وصف واحد دايمًا.",
+        "- لو أكتر من حد بياخد أعلى مرتب، ده لسه \"الأول\" — التاني هو المرتب اللي أقل منه على طول.",
+        "- لو مفيش مرتب تاني (موظف واحد، أو كله نفس المرتب) رجّع صف واحد فيه `NULL`.",
+        "- مع الداتا الحالية → `19000`."
+      ],
+      "en": [
+        "Table: `employees(id, name, department_id, salary, manager_id)` — `manager_id` is `NULL` for the CEO.",
+        "Return the second highest **distinct** salary in the company.",
+        "- One column named `second_highest`, always exactly one row.",
+        "- If several people share the top salary, that is still \"first\" — the second is the next lower salary.",
+        "- If there is no second salary (one employee, or everyone earns the same) return one row containing `NULL`.",
+        "- With the current data → `19000`."
+      ]
+    },
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'HR'), (4, 'Legal');\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER REFERENCES departments(id), salary INTEGER NOT NULL, manager_id INTEGER REFERENCES employees(id));\nINSERT INTO employees VALUES\n  (1, 'Nadia', 1, 30000, NULL),\n  (2, 'Karim', 1, 18000, 1),\n  (3, 'Hana', 1, 19000, 2),\n  (4, 'Tarek', 1, 12000, 2),\n  (5, 'Dina', 2, 15000, 1),\n  (6, 'Sherif', 2, 15000, 5),\n  (7, 'Rana', 2, 9000, 5),\n  (8, 'Ali', 3, 8000, 1),\n  (9, 'Mai', 3, 8500, 8);\n",
+    "starter": "-- TODO: second highest distinct salary\nSELECT NULL AS second_highest;\n",
+    "solution": "SELECT MAX(salary) AS second_highest\nFROM employees\nWHERE salary < (SELECT MAX(salary) FROM employees);\n",
+    "tests": [
+      {
+        "name": "columns are second_highest",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"second_highest\"]);"
+      },
+      {
+        "name": "base data → 19000",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[19000]]);"
+      },
+      {
+        "name": "two people share the top salary → still 19000",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Rami', 1, 30000, 1);\");\nexpect(r.rows).toEqual([[19000]]);"
+      },
+      {
+        "name": "tie on the second salary → one row",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Rami', 1, 19000, 2);\");\nexpect(r.rows).toEqual([[19000]]);"
+      },
+      {
+        "name": "only one employee → NULL",
+        "code": "const r = await runQuery(\"DELETE FROM employees WHERE id > 1;\");\nexpect(r.rows).toEqual([[null]]);"
+      },
+      {
+        "name": "everyone earns the same → NULL",
+        "code": "const r = await runQuery(\"UPDATE employees SET salary = 5000;\");\nexpect(r.rows).toEqual([[null]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "\"تاني أعلى\" = أعلى مرتب من بين المرتبات الأقل من الـ max.",
+        "استخدم subquery: `WHERE salary < (SELECT MAX(salary) FROM employees)`.",
+        "`MAX` على مجموعة فاضية بترجع صف واحد فيه `NULL` — وده بالظبط المطلوب في الـ edge case."
+      ],
+      "en": [
+        "\"Second highest\" = the highest salary among those below the maximum.",
+        "Use a subquery: `WHERE salary < (SELECT MAX(salary) FROM employees)`.",
+        "`MAX` over an empty set returns one row with `NULL` — exactly what the edge case needs."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ scalar subquery بتجيب الـ max، وبعدين بناخد الـ max من اللي تحته. ده بيتعامل مع التعادل لوحده لأن كل اللي بياخدوا الـ max بيتشالوا.",
+        "**الغلطة الشائعة:** `ORDER BY salary DESC LIMIT 1 OFFSET 1` — بتفشل لو اتنين بياخدوا أعلى مرتب، وبترجع **صفر صفوف** بدل `NULL` لو مفيش تاني. الإصلاح: `SELECT (SELECT DISTINCT salary ... LIMIT 1 OFFSET 1) AS second_highest`.",
+        "حل تالت بـ window function: `DENSE_RANK() OVER (ORDER BY salary DESC)` وخد اللي rank بتاعه 2 — وده بيتعمم لـ \"الـ N-th highest\".",
+        "**سؤال متابعة:** طلّع تاني أعلى مرتب **في كل قسم** (هنا الـ `DENSE_RANK() OVER (PARTITION BY department_id ...)` هو الحل الأنضف)."
+      ],
+      "en": [
+        "The scalar subquery finds the maximum, then we take the maximum of what's below it. Ties at the top are handled automatically because everyone at the max is excluded.",
+        "**Common mistake:** `ORDER BY salary DESC LIMIT 1 OFFSET 1` — wrong when two people share the top salary, and it returns **zero rows** instead of `NULL` when there's no second. Fixed version: `SELECT (SELECT DISTINCT salary ... LIMIT 1 OFFSET 1) AS second_highest`.",
+        "A third option uses `DENSE_RANK() OVER (ORDER BY salary DESC)` and keeps rank 2 — it generalises to \"N-th highest\".",
+        "**Follow-up:** second highest salary **per department** (`DENSE_RANK() OVER (PARTITION BY department_id ...)` is the cleanest)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) — مرورين على الجدول، أو O(log n) مع index على salary",
+      "en": "O(n) — two scans, or O(log n) with an index on salary"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "sql-ch10",
+    "track": "sql",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "sql",
+    "topic": {
+      "ar": "Subqueries",
+      "en": "Subqueries"
+    },
+    "title": {
+      "ar": "NOT IN بترجع ولا صف",
+      "en": "NOT IN returns nothing"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `employees(id, name, department_id, salary, manager_id)` — الـ `manager_id` بـ `NULL` للـ CEO.",
+        "المطلوب: الموظفين اللي **مش مديرين لحد** (مفيش موظف `manager_id` بتاعه بيشاور عليهم)، عمود واحد `name` مرتب أبجديًا.",
+        "المشكلة: الـ query بترجع **صفر صفوف**، مع إن واضح إن `Hana` و`Tarek` مثلًا مالهمش حد تحتهم.",
+        "صلّح الـ bug. النتيجة المتوقعة مع الداتا الحالية: `Hana, Mai, Rana, Sherif, Tarek`."
+      ],
+      "en": [
+        "Table: `employees(id, name, department_id, salary, manager_id)` — `manager_id` is `NULL` for the CEO.",
+        "Goal: employees who **manage nobody** (no employee's `manager_id` points to them), one column `name`, ordered alphabetically.",
+        "The problem: the query returns **zero rows**, although `Hana` and `Tarek`, for example, clearly have no reports.",
+        "Fix the bug. Expected with the current data: `Hana, Mai, Rana, Sherif, Tarek`."
+      ]
+    },
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'HR'), (4, 'Legal');\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER REFERENCES departments(id), salary INTEGER NOT NULL, manager_id INTEGER REFERENCES employees(id));\nINSERT INTO employees VALUES\n  (1, 'Nadia', 1, 30000, NULL),\n  (2, 'Karim', 1, 18000, 1),\n  (3, 'Hana', 1, 19000, 2),\n  (4, 'Tarek', 1, 12000, 2),\n  (5, 'Dina', 2, 15000, 1),\n  (6, 'Sherif', 2, 15000, 5),\n  (7, 'Rana', 2, 9000, 5),\n  (8, 'Ali', 3, 8000, 1),\n  (9, 'Mai', 3, 8500, 8);\n",
+    "starter": "SELECT name\nFROM employees\nWHERE id NOT IN (SELECT manager_id FROM employees)\nORDER BY name;\n",
+    "solution": "SELECT name\nFROM employees\nWHERE id NOT IN (SELECT manager_id FROM employees\n                 WHERE manager_id IS NOT NULL) -- fixed: a NULL in the list makes NOT IN never true\nORDER BY name;\n",
+    "tests": [
+      {
+        "name": "columns are name",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"name\"]);"
+      },
+      {
+        "name": "base data → 5 individual contributors",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Hana\"],[\"Mai\"],[\"Rana\"],[\"Sherif\"],[\"Tarek\"]]);"
+      },
+      {
+        "name": "Hana gets a report → she disappears",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Mostafa', 1, 9000, 3);\");\nexpect(r.rows).toEqual([[\"Mai\"],[\"Mostafa\"],[\"Rana\"],[\"Sherif\"],[\"Tarek\"]]);"
+      },
+      {
+        "name": "a second employee without a manager does not break it",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Wael', 4, 11000, NULL);\");\nexpect(r.rows).toEqual([[\"Hana\"],[\"Mai\"],[\"Rana\"],[\"Sherif\"],[\"Tarek\"],[\"Wael\"]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "شغّل الـ subquery لوحدها: فيه قيمة غريبة في النتيجة؟",
+        "فيه `NULL` (بتاع الـ CEO). و`x NOT IN (1, 2, NULL)` معناها `x <> 1 AND x <> 2 AND x <> NULL`، والأخيرة دايمًا `NULL`.",
+        "يا تشيل الـ `NULL` من الـ subquery بـ `WHERE manager_id IS NOT NULL`، يا تستخدم `NOT EXISTS`."
+      ],
+      "en": [
+        "Run the subquery on its own: is there an odd value in the result?",
+        "There is a `NULL` (the CEO's). `x NOT IN (1, 2, NULL)` means `x <> 1 AND x <> 2 AND x <> NULL`, and the last part is always `NULL`.",
+        "Either drop the `NULL` with `WHERE manager_id IS NOT NULL`, or use `NOT EXISTS`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "SQL بيستخدم three-valued logic: `TRUE`, `FALSE`, `UNKNOWN`. أي مقارنة مع `NULL` نتيجتها `UNKNOWN`، فـ `NOT IN` على list فيها `NULL` عمرها ما بتبقى `TRUE` → صفر صفوف.",
+        "الحل الأأمن عمومًا: `WHERE NOT EXISTS (SELECT 1 FROM employees r WHERE r.manager_id = e.id)` — الـ `NOT EXISTS` مش بيتأثر بالـ `NULL` وغالبًا الـ optimizer بيحوّله لـ anti-join فعال.",
+        "بديل تالت: `LEFT JOIN employees r ON r.manager_id = e.id WHERE r.id IS NULL` (الـ anti-join الكلاسيكي).",
+        "الانترفيور بيحب السؤال ده عشان بيكشف مين فاهم الـ `NULL` بجد مش حافظ syntax.",
+        "**سؤال متابعة:** هل `IN` (من غير NOT) بتتأثر بنفس المشكلة؟ (لا: `x IN (1, NULL)` بتبقى `TRUE` لو `x = 1`، والـ `NULL` بس بيخلّي الـ no-match `UNKNOWN` بدل `FALSE`، والنتيجة واحدة في الـ `WHERE`)."
+      ],
+      "en": [
+        "SQL uses three-valued logic: `TRUE`, `FALSE`, `UNKNOWN`. Any comparison with `NULL` is `UNKNOWN`, so `NOT IN` over a list containing `NULL` is never `TRUE` → zero rows.",
+        "The generally safer fix: `WHERE NOT EXISTS (SELECT 1 FROM employees r WHERE r.manager_id = e.id)` — `NOT EXISTS` is not affected by `NULL` and optimizers usually turn it into an efficient anti-join.",
+        "A third option: `LEFT JOIN employees r ON r.manager_id = e.id WHERE r.id IS NULL` (the classic anti-join).",
+        "Interviewers like this one because it shows who really understands `NULL` rather than memorising syntax.",
+        "**Follow-up:** does `IN` (without NOT) suffer from the same problem? (No: `x IN (1, NULL)` is `TRUE` when `x = 1`; the `NULL` only turns a non-match from `FALSE` into `UNKNOWN`, which `WHERE` treats the same)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) مع anti-join و index على manager_id",
+      "en": "O(n) as an anti-join with an index on manager_id"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "sql-ch11",
+    "track": "sql",
+    "kind": "code",
+    "level": "hard",
+    "lang": "sql",
+    "topic": {
+      "ar": "Subqueries",
+      "en": "Subqueries"
+    },
+    "title": {
+      "ar": "الهيكل التنظيمي بـ recursive CTE",
+      "en": "Org chart with a recursive CTE"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `employees(id, name, department_id, salary, manager_id)` — الـ `manager_id` بـ `NULL` للـ CEO.",
+        "اعمل الهيكل التنظيمي كله: لكل موظف المستوى بتاعه والسلسلة من الـ CEO لحد عنده.",
+        "- الأعمدة بالظبط: `name`, `depth`, `chain`.",
+        "- `depth` للـ CEO = `0`، واللي تحته مباشرة `1`، وهكذا. **عدد المستويات مش معروف مسبقًا.**",
+        "- `chain` = الأسماء من الـ CEO للموظف مفصولة بـ `' > '`، زي `'Nadia > Karim > Hana'`.",
+        "- رتّب بالـ `depth` وبعدين `name`.",
+        "- مثال: `Nadia, 0, 'Nadia'` … `Hana, 2, 'Nadia > Karim > Hana'`."
+      ],
+      "en": [
+        "Table: `employees(id, name, department_id, salary, manager_id)` — `manager_id` is `NULL` for the CEO.",
+        "Build the whole org chart: for each employee, their level and the chain from the CEO down to them.",
+        "- Exact columns: `name`, `depth`, `chain`.",
+        "- `depth` is `0` for the CEO, `1` for direct reports, and so on. **The number of levels is not known in advance.**",
+        "- `chain` = names from the CEO to the employee joined with `' > '`, e.g. `'Nadia > Karim > Hana'`.",
+        "- Order by `depth`, then `name`.",
+        "- Example: `Nadia, 0, 'Nadia'` … `Hana, 2, 'Nadia > Karim > Hana'`."
+      ]
+    },
+    "setup": "CREATE TABLE departments (id INTEGER PRIMARY KEY, name TEXT NOT NULL);\nINSERT INTO departments VALUES (1, 'Engineering'), (2, 'Sales'), (3, 'HR'), (4, 'Legal');\nCREATE TABLE employees (id INTEGER PRIMARY KEY, name TEXT NOT NULL, department_id INTEGER REFERENCES departments(id), salary INTEGER NOT NULL, manager_id INTEGER REFERENCES employees(id));\nINSERT INTO employees VALUES\n  (1, 'Nadia', 1, 30000, NULL),\n  (2, 'Karim', 1, 18000, 1),\n  (3, 'Hana', 1, 19000, 2),\n  (4, 'Tarek', 1, 12000, 2),\n  (5, 'Dina', 2, 15000, 1),\n  (6, 'Sherif', 2, 15000, 5),\n  (7, 'Rana', 2, 9000, 5),\n  (8, 'Ali', 3, 8000, 1),\n  (9, 'Mai', 3, 8500, 8);\n",
+    "starter": "-- TODO: WITH RECURSIVE ...\nSELECT name, 0 AS depth, name AS chain\nFROM employees;\n",
+    "solution": "WITH RECURSIVE org(id, name, depth, chain) AS (\n  -- anchor: the CEO\n  SELECT id, name, 0, name\n  FROM employees\n  WHERE manager_id IS NULL\n  UNION ALL\n  -- recursive step: direct reports of the previous level\n  SELECT e.id, e.name, org.depth + 1, org.chain || ' > ' || e.name\n  FROM employees e\n  JOIN org ON e.manager_id = org.id\n)\nSELECT name, depth, chain\nFROM org\nORDER BY depth, name;\n",
+    "tests": [
+      {
+        "name": "columns are name, depth, chain",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"name\",\"depth\",\"chain\"]);"
+      },
+      {
+        "name": "base data → 3 levels",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Nadia\",0,\"Nadia\"],[\"Ali\",1,\"Nadia > Ali\"],[\"Dina\",1,\"Nadia > Dina\"],[\"Karim\",1,\"Nadia > Karim\"],[\"Hana\",2,\"Nadia > Karim > Hana\"],[\"Mai\",2,\"Nadia > Ali > Mai\"],[\"Rana\",2,\"Nadia > Dina > Rana\"],[\"Sherif\",2,\"Nadia > Dina > Sherif\"],[\"Tarek\",2,\"Nadia > Karim > Tarek\"]]);"
+      },
+      {
+        "name": "a 5-level deep chain works (no fixed number of joins)",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Zeinab', 1, 10000, 3), (11, 'Fady', 1, 7000, 10);\");\nconst last = r.rows.slice(-2);\nexpect(last).toEqual([['Zeinab', 3, 'Nadia > Karim > Hana > Zeinab'], ['Fady', 4, 'Nadia > Karim > Hana > Zeinab > Fady']]);\nexpect(r.rows.length).toBe(11);"
+      },
+      {
+        "name": "every employee appears exactly once",
+        "code": "const r = await runQuery(\"INSERT INTO employees VALUES (10, 'Zeinab', 2, 10000, 7);\");\nexpect(r.rows.length).toBe(10);\nexpect(r.rows.find((x) => x[0] === 'Zeinab')).toEqual(['Zeinab', 3, 'Nadia > Dina > Rana > Zeinab']);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ recursive CTE ليه جزئين مربوطين بـ `UNION ALL`: anchor (نقطة البداية) وجزء recursive بيعمل JOIN على الـ CTE نفسه.",
+        "الـ anchor هو الـ CEO: `WHERE manager_id IS NULL` بـ `depth = 0` و`chain = name`.",
+        "الجزء الـ recursive: `JOIN org ON e.manager_id = org.id` وزوّد `org.depth + 1` و`org.chain || ' > ' || e.name`."
+      ],
+      "en": [
+        "A recursive CTE has two parts joined by `UNION ALL`: an anchor (starting rows) and a recursive part that joins back to the CTE itself.",
+        "The anchor is the CEO: `WHERE manager_id IS NULL` with `depth = 0` and `chain = name`.",
+        "Recursive part: `JOIN org ON e.manager_id = org.id`, producing `org.depth + 1` and `org.chain || ' > ' || e.name`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ engine بيشغّل الـ anchor الأول، وبعدين بيشغّل الجزء الـ recursive على الصفوف الجديدة بس، مرة ورا مرة، لحد ما ما يطلعش صفوف جديدة. كل لفة = مستوى في الشجرة.",
+        "**الغلطة الشائعة:** تعمل self joins بعدد ثابت (e1 JOIN e2 JOIN e3) — بتشتغل لحد عمق معين وبتقع أول ما الشركة تكبر. التست بتاع الـ 5 مستويات بيكشف ده.",
+        "خلي بالك من الـ cycles: لو الداتا فيها loop (A مدير B و B مدير A) الـ CTE هتلف للأبد. الحل: حد أقصى للعمق (`WHERE depth < 50`) أو تتأكد إن الـ id مش موجود في الـ chain.",
+        "نفس الـ syntax شغال في PostgreSQL و MySQL 8+ و SQLite. في PostgreSQL 14+ فيه كمان `CYCLE` و`SEARCH` clauses.",
+        "**سؤال متابعة:** إزاي تجيب كل الموظفين **تحت** مدير معين (subtree) وعددهم؟ — نفس الفكرة بس الـ anchor يبقى المدير ده."
+      ],
+      "en": [
+        "The engine runs the anchor first, then repeatedly runs the recursive part on the newly produced rows only, until no new rows appear. Each iteration is one level of the tree.",
+        "**Common mistake:** a fixed number of self joins (e1 JOIN e2 JOIN e3) — it works up to some depth and breaks as the company grows. The 5-level test catches that.",
+        "Watch out for cycles: if the data has a loop (A manages B, B manages A) the CTE never ends. Guard with a max depth (`WHERE depth < 50`) or by checking the id is not already in the chain.",
+        "The same syntax works in PostgreSQL, MySQL 8+ and SQLite. PostgreSQL 14+ also has `CYCLE` and `SEARCH` clauses.",
+        "**Follow-up:** how would you list everyone **under** a given manager (a subtree) and count them? — same idea with that manager as the anchor."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n) — كل موظف بيتزار مرة واحدة (مع index على manager_id)",
+      "en": "O(n) — each employee is visited once (with an index on manager_id)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "sql-ch12",
+    "track": "sql",
+    "kind": "code",
+    "level": "hard",
+    "lang": "sql",
+    "topic": {
+      "ar": "Window functions",
+      "en": "Window functions"
+    },
+    "title": {
+      "ar": "أعلى 3 منتجات في كل category",
+      "en": "Top 3 products per category"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `products(id, name, category, price, stock)`، و`orders(id, customer_id, order_date, status)` — الـ status واحدة من `'pending'` و`'shipped'` و`'delivered'` و`'cancelled'`، و`order_items(order_id, product_id, quantity, unit_price)`.",
+        "الإيراد بتاع المنتج = مجموع `quantity * unit_price` في كل الطلبات **اللي مش `'cancelled'`**.",
+        "طلّع أعلى 3 منتجات من حيث الإيراد في **كل** category (المنتجات اللي ما اتباعتش خالص مش بتظهر).",
+        "- الأعمدة بالظبط: `category`, `product`, `revenue` (بـ `ROUND(..., 2)`), `rnk`.",
+        "- التعادل: المنتجات اللي ليها نفس الإيراد بياخدوا نفس الـ rank، والـ rank اللي بعدهم بيتنط (`1, 1, 3`). رجّع كل المنتجات اللي الـ `rnk` بتاعها `<= 3` (يعني ممكن تطلع أكتر من 3).",
+        "- رتّب بـ `category`، بعدين `rnk`، بعدين `product`.",
+        "- مثال مع الداتا الحالية: `Electronics` → `Laptop 2350 (1)`, `Monitor 600 (2)`, `Headphones 150 (3)`. الـ Phone مش ظاهر لأن طلبه اتلغى."
+      ],
+      "en": [
+        "Tables: `products(id, name, category, price, stock)`, `orders(id, customer_id, order_date, status)` — status is one of `'pending'`, `'shipped'`, `'delivered'`, `'cancelled'`, and `order_items(order_id, product_id, quantity, unit_price)`.",
+        "A product's revenue = sum of `quantity * unit_price` over all orders that are **not `'cancelled'`**.",
+        "Return the top 3 products by revenue in **each** category (products never sold don't appear).",
+        "- Exact columns: `category`, `product`, `revenue` (with `ROUND(..., 2)`), `rnk`.",
+        "- Ties: products with equal revenue share a rank and the next rank is skipped (`1, 1, 3`). Return every product with `rnk <= 3` (so a category may have more than 3 rows).",
+        "- Order by `category`, then `rnk`, then `product`.",
+        "- Example with the current data: `Electronics` → `Laptop 2350 (1)`, `Monitor 600 (2)`, `Headphones 150 (3)`. Phone is missing because its order was cancelled."
+      ]
+    },
+    "setup": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price REAL NOT NULL, stock INTEGER NOT NULL);\nINSERT INTO products VALUES\n  (1, 'Laptop', 'Electronics', 1200, 5),\n  (2, 'Phone', 'Electronics', 800, 0),\n  (3, 'Monitor', 'Electronics', 300, 12),\n  (4, 'Headphones', 'Electronics', 150, 30),\n  (5, 'Mouse', 'Electronics', 25, 100),\n  (6, 'SQL Guide', 'Books', 40, 20),\n  (7, 'Novel', 'Books', 15, 50),\n  (8, 'Cookbook', 'Books', 30, 0),\n  (9, 'Desk', 'Furniture', 350, 4),\n  (10, 'Chair', 'Furniture', 180, 9);\nCREATE TABLE customers (id INTEGER PRIMARY KEY, name TEXT NOT NULL, email TEXT, city TEXT);\nINSERT INTO customers VALUES\n  (1, 'Ahmed', 'ahmed@mail.com', 'Cairo'),\n  (2, 'Mona', 'mona@mail.com', 'Alexandria'),\n  (3, 'Omar', 'omar@mail.com', 'Cairo'),\n  (4, 'Sara', 'sara@mail.com', 'Giza'),\n  (5, 'Youssef', 'youssef@mail.com', 'Cairo');\nCREATE TABLE orders (id INTEGER PRIMARY KEY, customer_id INTEGER REFERENCES customers(id), order_date TEXT NOT NULL, status TEXT NOT NULL);\nINSERT INTO orders VALUES\n  (1, 1, '2026-01-05', 'delivered'),\n  (2, 1, '2026-01-20', 'delivered'),\n  (3, 2, '2026-01-21', 'cancelled'),\n  (4, 3, '2026-02-02', 'delivered'),\n  (5, 2, '2026-02-14', 'delivered'),\n  (6, 4, '2026-02-14', 'shipped'),\n  (7, 1, '2026-03-01', 'cancelled'),\n  (8, 3, '2026-03-03', 'pending');\nCREATE TABLE order_items (order_id INTEGER REFERENCES orders(id), product_id INTEGER REFERENCES products(id), quantity INTEGER NOT NULL, unit_price REAL NOT NULL);\nINSERT INTO order_items VALUES\n  (1, 1, 1, 1200), (1, 5, 2, 25),\n  (2, 6, 1, 40), (2, 7, 2, 15),\n  (3, 2, 1, 800),\n  (4, 3, 2, 300), (4, 4, 1, 150),\n  (5, 9, 1, 350), (5, 10, 2, 180),\n  (6, 1, 1, 1150),\n  (7, 4, 2, 150),\n  (8, 7, 3, 15), (8, 6, 1, 40);\n",
+    "starter": "-- TODO: revenue per product, then rank inside each category\nSELECT category, name AS product, 0 AS revenue, 1 AS rnk\nFROM products;\n",
+    "solution": "WITH sales AS (\n  SELECT p.category, p.name AS product, SUM(oi.quantity * oi.unit_price) AS revenue\n  FROM order_items oi\n  JOIN orders o ON o.id = oi.order_id\n  JOIN products p ON p.id = oi.product_id\n  WHERE o.status <> 'cancelled'\n  GROUP BY p.id, p.category, p.name\n),\nranked AS (\n  SELECT *, RANK() OVER (PARTITION BY category ORDER BY revenue DESC) AS rnk\n  FROM sales\n)\nSELECT category, product, ROUND(revenue, 2) AS revenue, rnk\nFROM ranked\nWHERE rnk <= 3\nORDER BY category, rnk, product;\n",
+    "tests": [
+      {
+        "name": "columns are category, product, revenue, rnk",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"category\",\"product\",\"revenue\",\"rnk\"]);"
+      },
+      {
+        "name": "base data",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"Books\",\"SQL Guide\",80,1],[\"Books\",\"Novel\",75,2],[\"Electronics\",\"Laptop\",2350,1],[\"Electronics\",\"Monitor\",600,2],[\"Electronics\",\"Headphones\",150,3],[\"Furniture\",\"Chair\",360,1],[\"Furniture\",\"Desk\",350,2]]);"
+      },
+      {
+        "name": "tie on 3rd place → both are returned",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 4, '2026-03-10', 'delivered'); INSERT INTO order_items VALUES (9, 5, 4, 25);\");\nexpect(r.rows).toEqual([[\"Books\",\"SQL Guide\",80,1],[\"Books\",\"Novel\",75,2],[\"Electronics\",\"Laptop\",2350,1],[\"Electronics\",\"Monitor\",600,2],[\"Electronics\",\"Headphones\",150,3],[\"Electronics\",\"Mouse\",150,3],[\"Furniture\",\"Chair\",360,1],[\"Furniture\",\"Desk\",350,2]]);"
+      },
+      {
+        "name": "tie on 1st place skips rank 2 (1, 1, 3)",
+        "code": "const r = await runQuery(\"INSERT INTO orders VALUES (9, 4, '2026-03-10', 'delivered'); INSERT INTO order_items VALUES (9, 3, 1, 1750);\");\nexpect(r.rows).toEqual([[\"Books\",\"SQL Guide\",80,1],[\"Books\",\"Novel\",75,2],[\"Electronics\",\"Laptop\",2350,1],[\"Electronics\",\"Monitor\",2350,1],[\"Electronics\",\"Headphones\",150,3],[\"Furniture\",\"Chair\",360,1],[\"Furniture\",\"Desk\",350,2]]);"
+      },
+      {
+        "name": "cancelled orders do not count",
+        "code": "const r = await runQuery(\"UPDATE orders SET status = 'cancelled' WHERE id = 6;\");\nconst e = r.rows.filter((x) => x[0] === 'Electronics');\nexpect(e).toEqual([['Electronics', 'Laptop', 1200, 1], ['Electronics', 'Monitor', 600, 2], ['Electronics', 'Headphones', 150, 3]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "اقسمها على خطوتين بـ CTE: الأول احسب الإيراد لكل منتج (join + `WHERE` + `GROUP BY`)، وبعدين رتّبهم.",
+        "الترتيب جوه كل category = window function بـ `PARTITION BY category ORDER BY revenue DESC`.",
+        "الفرق بين `ROW_NUMBER` و`RANK` و`DENSE_RANK` في التعادل هو كل السؤال: المطلوب `1, 1, 3`. وما تقدرش تفلتر على window function في نفس الـ `WHERE`، فلفها في CTE تانية."
+      ],
+      "en": [
+        "Split it in two CTE steps: first compute revenue per product (join + `WHERE` + `GROUP BY`), then rank.",
+        "Ranking inside each category = a window function with `PARTITION BY category ORDER BY revenue DESC`.",
+        "The tie rule decides between `ROW_NUMBER`, `RANK` and `DENSE_RANK`: you need `1, 1, 3`. You can't filter on a window function in the same `WHERE`, so wrap it in another CTE."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Top-N per group** من أشهر أسئلة الـ SQL. الـ window function بتحسب الـ rank لكل صف من غير ما تجمّع الصفوف، والـ `PARTITION BY` بيبدأ العد من الأول في كل category.",
+        "`ROW_NUMBER` = 1,2,3,4 (بيكسر التعادل عشوائيًا)، `RANK` = 1,1,3 (بيتنط)، `DENSE_RANK` = 1,1,2 (مش بيتنط). اختيار الدالة قرار business لازم تسأل عليه في الانترفيو.",
+        "الـ window functions بتتحسب **بعد** الـ `WHERE` و`GROUP BY`، عشان كده محتاج CTE أو subquery عشان تفلتر على `rnk`.",
+        "**الغلطة الشائعة:** تنسى تستبعد الطلبات الملغية، أو تعمل `ORDER BY revenue DESC LIMIT 3` اللي بتجيب أعلى 3 على مستوى الكل مش في كل category.",
+        "**سؤال متابعة:** في MySQL قبل 8.0 مكانش فيه window functions — كان الحل correlated subquery بتعد كام منتج إيراده أعلى في نفس الـ category."
+      ],
+      "en": [
+        "**Top-N per group** is one of the most common SQL questions. A window function computes a rank per row without collapsing rows, and `PARTITION BY` restarts the ranking for each category.",
+        "`ROW_NUMBER` = 1,2,3,4 (breaks ties arbitrarily), `RANK` = 1,1,3 (skips), `DENSE_RANK` = 1,1,2 (no gaps). Choosing one is a business decision you should ask about in the interview.",
+        "Window functions are evaluated **after** `WHERE` and `GROUP BY`, so you need a CTE or subquery to filter on `rnk`.",
+        "**Common mistakes:** forgetting to exclude cancelled orders, or `ORDER BY revenue DESC LIMIT 3`, which returns the global top 3, not per category.",
+        "**Follow-up:** MySQL before 8.0 had no window functions — the old solution was a correlated subquery counting how many products in the same category have higher revenue."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n log n) بسبب الترتيب جوه كل partition",
+      "en": "O(n log n) due to sorting inside each partition"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "sql-ch13",
+    "track": "sql",
+    "kind": "code",
+    "level": "medium",
+    "lang": "sql",
+    "topic": {
+      "ar": "Window functions",
+      "en": "Window functions"
+    },
+    "title": {
+      "ar": "الإجمالي التراكمي للمبيعات اليومية",
+      "en": "Running total of daily sales"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `sales(id, sale_date, amount)` — ممكن يكون فيه أكتر من بيعة في نفس اليوم، و`sale_date` بالشكل `'YYYY-MM-DD'`.",
+        "طلّع صف واحد لكل يوم فيه مبيعات، فيه إجمالي اليوم والإجمالي التراكمي من أول يوم لحد اليوم ده.",
+        "- الأعمدة بالظبط: `sale_date`, `daily_total`, `running_total` (الاتنين بـ `ROUND(..., 2)`).",
+        "- رتّب بالـ `sale_date` تصاعدي. الأيام اللي مفيهاش مبيعات ما تظهرش.",
+        "- مع الداتا الحالية → `2026-03-01 150 150`, `2026-03-02 200 350`, `2026-03-04 100 450`, `2026-03-05 300 750`."
+      ],
+      "en": [
+        "Table: `sales(id, sale_date, amount)` — a day can have several sales; `sale_date` is `'YYYY-MM-DD'`.",
+        "Return one row per day that has sales, with that day's total and the cumulative total from the first day up to that day.",
+        "- Exact columns: `sale_date`, `daily_total`, `running_total` (both with `ROUND(..., 2)`).",
+        "- Order by `sale_date` ascending. Days without sales are not shown.",
+        "- With the current data → `2026-03-01 150 150`, `2026-03-02 200 350`, `2026-03-04 100 450`, `2026-03-05 300 750`."
+      ]
+    },
+    "setup": "CREATE TABLE sales (id INTEGER PRIMARY KEY, sale_date TEXT NOT NULL, amount REAL NOT NULL);\nINSERT INTO sales VALUES\n  (1, '2026-03-01', 100),\n  (2, '2026-03-01', 50),\n  (3, '2026-03-02', 200),\n  (4, '2026-03-04', 75.5),\n  (5, '2026-03-04', 24.5),\n  (6, '2026-03-05', 300);\n",
+    "starter": "-- TODO: daily totals + running total\nSELECT sale_date, amount AS daily_total, amount AS running_total\nFROM sales\nORDER BY sale_date;\n",
+    "solution": "SELECT sale_date,\n       ROUND(SUM(amount), 2) AS daily_total,\n       ROUND(SUM(SUM(amount)) OVER (ORDER BY sale_date), 2) AS running_total\nFROM sales\nGROUP BY sale_date\nORDER BY sale_date;\n",
+    "tests": [
+      {
+        "name": "columns are sale_date, daily_total, running_total",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"sale_date\",\"daily_total\",\"running_total\"]);"
+      },
+      {
+        "name": "base data → one row per day",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"2026-03-01\",150,150],[\"2026-03-02\",200,350],[\"2026-03-04\",100,450],[\"2026-03-05\",300,750]]);"
+      },
+      {
+        "name": "an earlier day inserted later shifts every total",
+        "code": "const r = await runQuery(\"INSERT INTO sales VALUES (7, '2026-02-28', 10);\");\nexpect(r.rows).toEqual([[\"2026-02-28\",10,10],[\"2026-03-01\",150,160],[\"2026-03-02\",200,360],[\"2026-03-04\",100,460],[\"2026-03-05\",300,760]]);"
+      },
+      {
+        "name": "decimals and a third sale on the same day",
+        "code": "const r = await runQuery(\"INSERT INTO sales VALUES (7, '2026-03-02', 4.75), (8, '2026-03-02', 7.5);\");\nexpect(r.rows).toEqual([[\"2026-03-01\",150,150],[\"2026-03-02\",212.25,362.25],[\"2026-03-04\",100,462.25],[\"2026-03-05\",300,762.25]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الأول جمّع لكل يوم بـ `GROUP BY sale_date`.",
+        "الإجمالي التراكمي = `SUM(...) OVER (ORDER BY sale_date)`.",
+        "ممكن تحط aggregate جوه window function في نفس الـ SELECT: `SUM(SUM(amount)) OVER (ORDER BY sale_date)` — أو اعمل CTE للإجماليات اليومية الأول."
+      ],
+      "en": [
+        "First aggregate per day with `GROUP BY sale_date`.",
+        "The running total is `SUM(...) OVER (ORDER BY sale_date)`.",
+        "You can nest an aggregate inside a window function in the same SELECT: `SUM(SUM(amount)) OVER (ORDER BY sale_date)` — or compute daily totals in a CTE first."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ window functions بتتحسب **بعد** الـ `GROUP BY`، فالـ `SUM(amount)` الداخلية هي إجمالي اليوم، والـ `SUM(...) OVER` الخارجية بتجمّع الإجماليات اليومية لحد الصف الحالي.",
+        "**الغلطة الشائعة:** `SUM(amount) OVER (ORDER BY sale_date)` على الجدول من غير تجميع — بيطلع صف لكل بيعة مش لكل يوم، والأيام المكررة بتاخد نفس الـ running total بسبب الـ default frame (`RANGE`).",
+        "الـ default frame لما يبقى فيه `ORDER BY` هو `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW` — يعني الصفوف المتساوية في الترتيب بتتعامل كمجموعة واحدة. لو عايز صف بصف استخدم `ROWS`.",
+        "**سؤال متابعة:** إزاي تحسب moving average لآخر 7 أيام؟ (`AVG(...) OVER (ORDER BY sale_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)`، وخلي بالك إن ده آخر 7 صفوف مش آخر 7 أيام لو فيه أيام ناقصة)."
+      ],
+      "en": [
+        "Window functions run **after** `GROUP BY`, so the inner `SUM(amount)` is the daily total and the outer `SUM(...) OVER` accumulates daily totals up to the current row.",
+        "**Common mistake:** `SUM(amount) OVER (ORDER BY sale_date)` on raw rows — one row per sale instead of per day, and same-day rows share a running total because of the default `RANGE` frame.",
+        "With `ORDER BY`, the default frame is `RANGE BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW`, which treats peer rows (equal sort key) as one group. Use `ROWS` for strictly row-by-row.",
+        "**Follow-up:** a 7-day moving average? (`AVG(...) OVER (ORDER BY sale_date ROWS BETWEEN 6 PRECEDING AND CURRENT ROW)` — note that's the last 7 rows, not 7 calendar days, if days are missing)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n log n) للتجميع والترتيب",
+      "en": "O(n log n) for grouping and ordering"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "sql-ch14",
+    "track": "sql",
+    "kind": "code",
+    "level": "hard",
+    "lang": "sql",
+    "topic": {
+      "ar": "Window functions",
+      "en": "Window functions"
+    },
+    "title": {
+      "ar": "نسبة النمو شهر بشهر",
+      "en": "Month-over-month growth"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `sales(id, sale_date, amount)` — `amount` integer و`sale_date` بالشكل `'YYYY-MM-DD'`.",
+        "طلّع لكل شهر فيه مبيعات: الإيراد، إيراد الشهر اللي قبله (اللي فيه مبيعات)، ونسبة النمو.",
+        "- الأعمدة بالظبط: `month` (بالشكل `'YYYY-MM'`)، `revenue`، `prev_revenue`، `growth_pct`.",
+        "- `growth_pct = (revenue - prev_revenue) * 100 / prev_revenue` مقرّبة لرقمين عشريين بـ `ROUND(..., 2)`. **خلي بالك من القسمة الصحيحة.**",
+        "- أول شهر: `prev_revenue` و`growth_pct` بـ `NULL`.",
+        "- رتّب بالـ `month`.",
+        "- مثال: `2026-03 → 1400, 1500, -6.67`."
+      ],
+      "en": [
+        "Table: `sales(id, sale_date, amount)` — `amount` is an integer and `sale_date` is `'YYYY-MM-DD'`.",
+        "For each month with sales return the revenue, the previous month's revenue (previous month that has sales), and the growth.",
+        "- Exact columns: `month` (`'YYYY-MM'`), `revenue`, `prev_revenue`, `growth_pct`.",
+        "- `growth_pct = (revenue - prev_revenue) * 100 / prev_revenue` rounded with `ROUND(..., 2)`. **Watch out for integer division.**",
+        "- First month: `prev_revenue` and `growth_pct` are `NULL`.",
+        "- Order by `month`.",
+        "- Example: `2026-03 → 1400, 1500, -6.67`."
+      ]
+    },
+    "setup": "CREATE TABLE sales (id INTEGER PRIMARY KEY, sale_date TEXT NOT NULL, amount INTEGER NOT NULL);\nINSERT INTO sales VALUES\n  (1, '2026-01-03', 700),\n  (2, '2026-01-20', 500),\n  (3, '2026-02-02', 1500),\n  (4, '2026-03-11', 900),\n  (5, '2026-03-28', 500),\n  (6, '2026-04-15', 1750);\n",
+    "starter": "-- TODO: monthly revenue, then LAG\nSELECT substr(sale_date, 1, 7) AS month, amount AS revenue, NULL AS prev_revenue, NULL AS growth_pct\nFROM sales;\n",
+    "solution": "WITH monthly AS (\n  SELECT strftime('%Y-%m', sale_date) AS month, SUM(amount) AS revenue\n  FROM sales\n  GROUP BY month\n),\nwith_prev AS (\n  SELECT month, revenue, LAG(revenue) OVER (ORDER BY month) AS prev_revenue\n  FROM monthly\n)\nSELECT month, revenue, prev_revenue,\n       ROUND((revenue - prev_revenue) * 100.0 / prev_revenue, 2) AS growth_pct\nFROM with_prev\nORDER BY month;\n",
+    "tests": [
+      {
+        "name": "columns are month, revenue, prev_revenue, growth_pct",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"month\",\"revenue\",\"prev_revenue\",\"growth_pct\"]);"
+      },
+      {
+        "name": "base data",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[\"2026-01\",1200,null,null],[\"2026-02\",1500,1200,25],[\"2026-03\",1400,1500,-6.67],[\"2026-04\",1750,1400,25]]);"
+      },
+      {
+        "name": "flat month → 0 growth",
+        "code": "const r = await runQuery(\"INSERT INTO sales VALUES (7, '2026-05-02', 1000), (8, '2026-05-30', 750);\");\nexpect(r.rows).toEqual([[\"2026-01\",1200,null,null],[\"2026-02\",1500,1200,25],[\"2026-03\",1400,1500,-6.67],[\"2026-04\",1750,1400,25],[\"2026-05\",1750,1750,0]]);"
+      },
+      {
+        "name": "an earlier month becomes the first row",
+        "code": "const r = await runQuery(\"INSERT INTO sales VALUES (7, '2025-12-24', 900);\");\nexpect(r.rows).toEqual([[\"2025-12\",900,null,null],[\"2026-01\",1200,900,33.33],[\"2026-02\",1500,1200,25],[\"2026-03\",1400,1500,-6.67],[\"2026-04\",1750,1400,25]]);"
+      },
+      {
+        "name": "fractional growth is not truncated",
+        "code": "const r = await runQuery(\"INSERT INTO sales VALUES (7, '2026-04-20', 3);\");\nexpect(r.rows).toEqual([[\"2026-01\",1200,null,null],[\"2026-02\",1500,1200,25],[\"2026-03\",1400,1500,-6.67],[\"2026-04\",1753,1400,25.21]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خطوة 1: جمّع الإيراد لكل شهر. `strftime('%Y-%m', sale_date)` أو `substr(sale_date, 1, 7)` بيطلّع الشهر.",
+        "خطوة 2: `LAG(revenue) OVER (ORDER BY month)` بيجيب قيمة الصف اللي قبله.",
+        "خطوة 3: `* 100.0` (مش `* 100`) عشان القسمة تبقى decimal، والـ `NULL` في أول شهر بيطلع لوحده لأن أي حساب مع `NULL` = `NULL`."
+      ],
+      "en": [
+        "Step 1: aggregate revenue per month. `strftime('%Y-%m', sale_date)` or `substr(sale_date, 1, 7)` gives the month.",
+        "Step 2: `LAG(revenue) OVER (ORDER BY month)` returns the previous row's value.",
+        "Step 3: use `* 100.0` (not `* 100`) for decimal division; the first month's `NULL` comes for free because arithmetic with `NULL` is `NULL`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "`LAG(col)` بيرجّع قيمة العمود من الصف اللي قبل الصف الحالي حسب الـ `ORDER BY` بتاع الـ window، و`LEAD` العكس. أول صف مالوش قبله فبياخد `NULL` (أو default لو كتبت `LAG(col, 1, 0)`).",
+        "لازم التجميع الشهري يحصل الأول (CTE)، وبعدين الـ `LAG` على الصفوف الشهرية — لو عملت `LAG` على الصفوف الخام هتقارن بيعة ببيعة.",
+        "**الغلطة الشائعة:** `(revenue - prev) * 100 / prev` بـ integers → `-6` بدل `-6.67`. في MySQL مش هتحصل لأن `/` بترجع decimal، بس في SQLite و PostgreSQL هتحصل.",
+        "الـ query دي بتقارن بآخر شهر **فيه مبيعات**. لو عايز شهر فاضي يظهر بـ 0 محتاج تولّد كل الشهور (recursive CTE أو `generate_series` في PostgreSQL) وتعمل `LEFT JOIN`.",
+        "**سؤال متابعة:** إزاي تحسب year-over-year؟ (`LAG(revenue, 12)` لو كل الشهور موجودة، أو self join على `month - 1 year`)."
+      ],
+      "en": [
+        "`LAG(col)` returns the column's value from the previous row according to the window's `ORDER BY`; `LEAD` looks forward. The first row has no predecessor, so it gets `NULL` (or a default, as in `LAG(col, 1, 0)`).",
+        "Monthly aggregation must happen first (CTE), then `LAG` over the monthly rows — `LAG` over raw rows compares sale to sale.",
+        "**Common mistake:** `(revenue - prev) * 100 / prev` with integers → `-6` instead of `-6.67`. MySQL hides this (its `/` returns a decimal), SQLite and PostgreSQL don't.",
+        "This compares with the previous month **that has sales**. To show empty months as 0 you need to generate all months (recursive CTE, or `generate_series` in PostgreSQL) and `LEFT JOIN`.",
+        "**Follow-up:** year-over-year? (`LAG(revenue, 12)` if every month exists, or a self join on `month - 1 year`)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n log n) للتجميع والترتيب",
+      "en": "O(n log n) for grouping and ordering"
+    },
+    "minutes": 18
+  },
+  {
+    "id": "sql-ch15",
+    "track": "sql",
+    "kind": "code",
+    "level": "hard",
+    "lang": "sql",
+    "topic": {
+      "ar": "Window functions",
+      "en": "Window functions"
+    },
+    "title": {
+      "ar": "أيام دخول متتالية",
+      "en": "Consecutive login days"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `logins(user_id, login_date)` — صف لكل مرة دخول، فممكن نفس اليوم يتكرر لنفس الـ user. `login_date` بالشكل `'YYYY-MM-DD'`.",
+        "طلّع الـ users اللي عندهم **streak** (أيام متتالية فيها دخول) طولها 3 أيام أو أكتر، مع أطول streak لكل واحد.",
+        "- الأعمدة بالظبط: `user_id`, `longest_streak`.",
+        "- رتّب بـ `longest_streak` من الأكبر، وبعدين `user_id`.",
+        "- الدخول أكتر من مرة في نفس اليوم = يوم واحد. والـ streak ممكن تعدّي آخر الشهر أو آخر السنة (`01-31 → 02-01`).",
+        "- مع الداتا الحالية → `(3, 4)`, `(1, 3)`, `(4, 3)`."
+      ],
+      "en": [
+        "Table: `logins(user_id, login_date)` — one row per login, so the same day can repeat for a user. `login_date` is `'YYYY-MM-DD'`.",
+        "Return users who have a **streak** (consecutive days with a login) of 3 days or more, with each user's longest streak.",
+        "- Exact columns: `user_id`, `longest_streak`.",
+        "- Order by `longest_streak` descending, then `user_id`.",
+        "- Several logins on one day count as one day. Streaks can cross month or year boundaries (`01-31 → 02-01`).",
+        "- With the current data → `(3, 4)`, `(1, 3)`, `(4, 3)`."
+      ]
+    },
+    "setup": "CREATE TABLE logins (user_id INTEGER NOT NULL, login_date TEXT NOT NULL);\nINSERT INTO logins VALUES\n  (1, '2026-01-01'), (1, '2026-01-02'), (1, '2026-01-02'), (1, '2026-01-03'), (1, '2026-01-05'),\n  (2, '2026-01-01'), (2, '2026-01-03'), (2, '2026-01-05'),\n  (3, '2026-01-10'), (3, '2026-01-11'), (3, '2026-01-12'), (3, '2026-01-13'), (3, '2026-01-20'), (3, '2026-01-21'),\n  (4, '2026-01-30'), (4, '2026-01-31'), (4, '2026-02-01'),\n  (5, '2026-01-01'), (5, '2026-01-01'), (5, '2026-01-01'), (5, '2026-01-02');\n",
+    "starter": "-- TODO: gaps and islands\nSELECT user_id, COUNT(*) AS longest_streak\nFROM logins\nGROUP BY user_id;\n",
+    "solution": "WITH days AS (\n  SELECT DISTINCT user_id, login_date FROM logins\n),\ngrouped AS (\n  -- consecutive dates share the same (date - row_number) value\n  SELECT user_id,\n         julianday(login_date) - ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date) AS grp\n  FROM days\n),\nstreaks AS (\n  SELECT user_id, COUNT(*) AS len\n  FROM grouped\n  GROUP BY user_id, grp\n)\nSELECT user_id, MAX(len) AS longest_streak\nFROM streaks\nGROUP BY user_id\nHAVING MAX(len) >= 3\nORDER BY longest_streak DESC, user_id;\n",
+    "tests": [
+      {
+        "name": "columns are user_id, longest_streak",
+        "code": "const r = await runQuery();\nexpect(r.columns).toEqual([\"user_id\",\"longest_streak\"]);"
+      },
+      {
+        "name": "base data",
+        "code": "const r = await runQuery(\"\");\nexpect(r.rows).toEqual([[3,4],[1,3],[4,3]]);"
+      },
+      {
+        "name": "user 2 fills the gaps → 5-day streak",
+        "code": "const r = await runQuery(\"INSERT INTO logins VALUES (2, '2026-01-02'), (2, '2026-01-04'), (2, '2026-01-04');\");\nexpect(r.rows).toEqual([[2,5],[3,4],[1,3],[4,3]]);"
+      },
+      {
+        "name": "streak across a year boundary",
+        "code": "const r = await runQuery(\"INSERT INTO logins VALUES (5, '2025-12-31');\");\nexpect(r.rows).toEqual([[3,4],[1,3],[4,3],[5,3]]);"
+      },
+      {
+        "name": "duplicate logins do not extend a streak",
+        "code": "const r = await runQuery(\"INSERT INTO logins VALUES (2, '2026-01-05'), (2, '2026-01-05'), (2, '2026-01-05');\");\nexpect(r.rows).toEqual([[3,4],[1,3],[4,3]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "أول حاجة شيل التكرار: `SELECT DISTINCT user_id, login_date`.",
+        "الحيلة المشهورة (gaps and islands): لو الأيام متتالية، `التاريخ - ROW_NUMBER()` بيطلع نفس القيمة لكل أيام الـ streak.",
+        "استخدم `julianday(login_date)` عشان تحوّل التاريخ لرقم، اطرح منه `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date)`، جمّع بـ `(user_id, grp)` عشان تعد طول كل streak، وبعدين `MAX` لكل user مع `HAVING >= 3`."
+      ],
+      "en": [
+        "First remove duplicates: `SELECT DISTINCT user_id, login_date`.",
+        "The well-known trick (gaps and islands): for consecutive days, `date - ROW_NUMBER()` is the same value for the whole streak.",
+        "Use `julianday(login_date)` to turn dates into numbers, subtract `ROW_NUMBER() OVER (PARTITION BY user_id ORDER BY login_date)`, group by `(user_id, grp)` to get each streak's length, then `MAX` per user with `HAVING >= 3`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Gaps and islands:** الأيام `10, 11, 12, 13` ليها row numbers `1, 2, 3, 4`، فالفرق `9, 9, 9, 9` ثابت. أول ما يحصل gap (`20`) الفرق بيتغير، فكل \"جزيرة\" بياخد قيمة `grp` خاصة بيه.",
+        "`julianday` بيحوّل التاريخ لعدد أيام حقيقي، فآخر الشهر وآخر السنة بيشتغلوا صح. لو قارنت الـ strings أو اليوم بس (`substr`) هتبوظ عند `01-31 → 02-01`.",
+        "**الغلطة الشائعة:** تنسى الـ `DISTINCT`، فاليوم المكرر بياخد row number زيادة والفرق بيتكسر، أو العد بيزيد.",
+        "حل تاني: `LAG(login_date)` وتعلّم بداية كل streak لما الفرق ≠ 1 يوم، وبعدين running `SUM` للعلامات يدي رقم الـ streak.",
+        "في PostgreSQL: `login_date - ROW_NUMBER() OVER (...)::int` على عمود `DATE` مباشرة؛ في MySQL: `DATE_SUB(login_date, INTERVAL rn DAY)`.",
+        "**سؤال متابعة:** إزاي تطلّع تاريخ بداية ونهاية كل streak؟ (`MIN(login_date)` و`MAX(login_date)` في نفس الـ `GROUP BY user_id, grp`)."
+      ],
+      "en": [
+        "**Gaps and islands:** days `10, 11, 12, 13` get row numbers `1, 2, 3, 4`, so the difference `9, 9, 9, 9` is constant. At a gap (`20`) the difference changes, so each \"island\" gets its own `grp` value.",
+        "`julianday` turns the date into a real day count, so month and year boundaries work. Comparing strings or just the day part (`substr`) breaks at `01-31 → 02-01`.",
+        "**Common mistake:** forgetting `DISTINCT`, so a repeated day takes an extra row number and breaks the difference, or inflates the count.",
+        "Alternative: `LAG(login_date)` to flag where a streak starts (gap ≠ 1 day), then a running `SUM` of the flags numbers the streaks.",
+        "In PostgreSQL: `login_date - ROW_NUMBER() OVER (...)::int` directly on a `DATE`; in MySQL: `DATE_SUB(login_date, INTERVAL rn DAY)`.",
+        "**Follow-up:** how would you return each streak's start and end dates? (`MIN(login_date)` and `MAX(login_date)` in the same `GROUP BY user_id, grp`)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n log n) للـ DISTINCT والترتيب جوه الـ window",
+      "en": "O(n log n) for DISTINCT and the window sort"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "sql-ch16",
+    "track": "sql",
+    "kind": "code",
+    "level": "easy",
+    "lang": "sql",
+    "topic": {
+      "ar": "Data changes",
+      "en": "Data changes"
+    },
+    "title": {
+      "ar": "خصم 10% على الكتب",
+      "en": "Apply a 10% discount to Books"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `products(id, name, category, price, stock)`.",
+        "اكتب statement واحدة بتعمل خصم 10% على كل المنتجات في category `'Books'`.",
+        "- السعر الجديد = `ROUND(price * 0.9, 2)`.",
+        "- **أي category تانية ما تتغيرش.**",
+        "- مثال: `SQL Guide 40 → 36`, `Novel 15 → 13.5`, `Cookbook 30 → 27`، و`Laptop` يفضل `1200`.",
+        "التستات بتشغّل الـ statement بتاعتك وبعدين بتعمل `SELECT` على الجدول."
+      ],
+      "en": [
+        "Table: `products(id, name, category, price, stock)`.",
+        "Write one statement that applies a 10% discount to every product in the `'Books'` category.",
+        "- New price = `ROUND(price * 0.9, 2)`.",
+        "- **No other category may change.**",
+        "- Example: `SQL Guide 40 → 36`, `Novel 15 → 13.5`, `Cookbook 30 → 27`, while `Laptop` stays `1200`.",
+        "Tests run your statement and then `SELECT` from the table."
+      ]
+    },
+    "setup": "CREATE TABLE products (id INTEGER PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL, price REAL NOT NULL, stock INTEGER NOT NULL);\nINSERT INTO products VALUES\n  (1, 'Laptop', 'Electronics', 1200, 5),\n  (2, 'Phone', 'Electronics', 800, 0),\n  (3, 'Monitor', 'Electronics', 300, 12),\n  (4, 'Headphones', 'Electronics', 150, 30),\n  (5, 'Mouse', 'Electronics', 25, 100),\n  (6, 'SQL Guide', 'Books', 40, 20),\n  (7, 'Novel', 'Books', 15, 50),\n  (8, 'Cookbook', 'Books', 30, 0),\n  (9, 'Desk', 'Furniture', 350, 4),\n  (10, 'Chair', 'Furniture', 180, 9);\n",
+    "starter": "-- TODO: write the UPDATE statement\n",
+    "solution": "UPDATE products\nSET price = ROUND(price * 0.9, 2)\nWHERE category = 'Books';\n",
+    "tests": [
+      {
+        "name": "Books are discounted",
+        "code": "const r = await runAfter(\"SELECT name, price FROM products WHERE category = 'Books' ORDER BY id\", \"\");\nexpect(r.rows).toEqual([[\"SQL Guide\",36],[\"Novel\",13.5],[\"Cookbook\",27]]);"
+      },
+      {
+        "name": "other categories are untouched",
+        "code": "const r = await runAfter(\"SELECT name, price FROM products WHERE category <> 'Books' ORDER BY id\", \"\");\nexpect(r.rows).toEqual([[\"Laptop\",1200],[\"Phone\",800],[\"Monitor\",300],[\"Headphones\",150],[\"Mouse\",25],[\"Desk\",350],[\"Chair\",180]]);"
+      },
+      {
+        "name": "price is rounded to 2 decimals",
+        "code": "const r = await runAfter(\"SELECT price FROM products WHERE id = 11\", \"INSERT INTO products VALUES (11, 'Clean Code', 'Books', 44.99, 7);\");\nexpect(r.rows).toEqual([[40.49]]);"
+      },
+      {
+        "name": "row count does not change",
+        "code": "const r = await runAfter(\"SELECT COUNT(*) FROM products\", \"\");\nexpect(r.rows).toEqual([[10]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "`UPDATE table SET column = expression WHERE condition`.",
+        "الـ expression ممكن يستخدم القيمة القديمة للعمود: `price * 0.9`.",
+        "أهم حاجة الـ `WHERE category = 'Books'` — من غيرها الخصم هيتطبق على كل الجدول."
+      ],
+      "en": [
+        "`UPDATE table SET column = expression WHERE condition`.",
+        "The expression can use the column's old value: `price * 0.9`.",
+        "The crucial part is `WHERE category = 'Books'` — without it the whole table is discounted."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ `UPDATE` بيعدّي على كل صف بيحقق الـ `WHERE` ويحسب الـ `SET` بالقيمة القديمة بتاعة نفس الصف.",
+        "**أخطر غلطة في الـ production:** `UPDATE` من غير `WHERE`. عادة كويسة: اكتب الـ `SELECT ... WHERE ...` الأول وتأكد من الصفوف، وشغّل الـ `UPDATE` جوه transaction عشان تقدر تعمل `ROLLBACK`.",
+        "في الفلوس الحقيقية الأحسن تخزن السعر كـ integer (قروش/سنت) أو `DECIMAL(10,2)` في MySQL/PostgreSQL بدل `REAL`/`FLOAT` عشان مشاكل الـ floating point.",
+        "**سؤال متابعة:** إزاي تشوف الصفوف اللي اتغيرت؟ (`UPDATE ... RETURNING id, price` في PostgreSQL و SQLite 3.35+). وإزاي تعمل خصم من جدول تاني؟ (`UPDATE ... FROM` في Postgres/SQLite، أو `UPDATE ... JOIN` في MySQL)."
+      ],
+      "en": [
+        "`UPDATE` visits every row matching `WHERE` and computes `SET` from that row's old values.",
+        "**The most dangerous production mistake:** an `UPDATE` without `WHERE`. Good habit: run the `SELECT ... WHERE ...` first, then the `UPDATE` inside a transaction so you can `ROLLBACK`.",
+        "For real money, store prices as integers (cents) or `DECIMAL(10,2)` in MySQL/PostgreSQL instead of `REAL`/`FLOAT` to avoid floating-point issues.",
+        "**Follow-up:** how do you see which rows changed? (`UPDATE ... RETURNING id, price` in PostgreSQL and SQLite 3.35+). How do you update from another table? (`UPDATE ... FROM` in Postgres/SQLite, `UPDATE ... JOIN` in MySQL)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n)، أو O(k) مع index على category",
+      "en": "O(n), or O(k) with an index on category"
+    },
+    "minutes": 5
+  },
+  {
+    "id": "sql-ch17",
+    "track": "sql",
+    "kind": "code",
+    "level": "medium",
+    "lang": "sql",
+    "topic": {
+      "ar": "Data changes",
+      "en": "Data changes"
+    },
+    "title": {
+      "ar": "Upsert للمخزن",
+      "en": "Upsert stock into inventory"
+    },
+    "prompt": {
+      "ar": [
+        "الجداول: `inventory(product_id PRIMARY KEY, qty)` — الكمية الحالية في المخزن، و`incoming(product_id, qty)` — شحنة لسه واصلة.",
+        "ادمج الشحنة في المخزن:",
+        "- لو المنتج موجود في `inventory` → زوّد الكمية: `qty = qty القديمة + qty الجديدة`.",
+        "- لو مش موجود → ضيفه بالكمية اللي جاية.",
+        "- المنتجات اللي مش في الشحنة ما تتغيرش.",
+        "- ممكن نفس المنتج يتكرر في `incoming` أكتر من مرة — لازم الكميات كلها تتجمع.",
+        "- مثال: بعد الدمج → `(1, 15)`, `(2, 7)`, `(3, 5)`, `(4, 3)`.",
+        "استخدم `INSERT ... ON CONFLICT ... DO UPDATE` (UPSERT). التستات بتشغّل الكود بتاعك وبعدين بتعمل `SELECT` على `inventory`."
+      ],
+      "en": [
+        "Tables: `inventory(product_id PRIMARY KEY, qty)` — current stock, and `incoming(product_id, qty)` — a shipment that just arrived.",
+        "Merge the shipment into inventory:",
+        "- If the product exists in `inventory` → add to it: `qty = old qty + incoming qty`.",
+        "- If it doesn't → insert it with the incoming qty.",
+        "- Products not in the shipment stay unchanged.",
+        "- The same product may appear several times in `incoming` — all its quantities must be added.",
+        "- Example: after the merge → `(1, 15)`, `(2, 7)`, `(3, 5)`, `(4, 3)`.",
+        "Use `INSERT ... ON CONFLICT ... DO UPDATE` (UPSERT). Tests run your code, then `SELECT` from `inventory`."
+      ]
+    },
+    "setup": "CREATE TABLE inventory (product_id INTEGER PRIMARY KEY, qty INTEGER NOT NULL CHECK (qty >= 0));\nINSERT INTO inventory VALUES (1, 10), (2, 0), (3, 5);\nCREATE TABLE incoming (product_id INTEGER NOT NULL, qty INTEGER NOT NULL);\nINSERT INTO incoming VALUES (2, 7), (4, 3), (1, 5);\n",
+    "starter": "-- TODO: INSERT INTO inventory ... ON CONFLICT ...\n",
+    "solution": "INSERT INTO inventory (product_id, qty)\nSELECT product_id, SUM(qty)\nFROM incoming\nGROUP BY product_id\nON CONFLICT (product_id) DO UPDATE\nSET qty = inventory.qty + excluded.qty;\n",
+    "tests": [
+      {
+        "name": "existing products are increased, new ones inserted",
+        "code": "const r = await runAfter(\"SELECT product_id, qty FROM inventory ORDER BY product_id\", \"\");\nexpect(r.rows).toEqual([[1,15],[2,7],[3,5],[4,3]]);"
+      },
+      {
+        "name": "empty shipment changes nothing",
+        "code": "const r = await runAfter(\"SELECT product_id, qty FROM inventory ORDER BY product_id\", \"DELETE FROM incoming;\");\nexpect(r.rows).toEqual([[1,10],[2,0],[3,5]]);"
+      },
+      {
+        "name": "duplicate lines in the shipment are summed",
+        "code": "const r = await runAfter(\"SELECT product_id, qty FROM inventory ORDER BY product_id\", \"INSERT INTO incoming VALUES (3, 1), (3, 3), (9, 1), (9, 2);\");\nexpect(r.rows).toEqual([[1,15],[2,7],[3,9],[4,3],[9,3]]);"
+      },
+      {
+        "name": "no duplicate rows are created",
+        "code": "const r = await runAfter(\"SELECT COUNT(*), SUM(qty) FROM inventory\", \"\");\nexpect(r.rows).toEqual([[4,30]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بـ `INSERT INTO inventory (product_id, qty) SELECT ... FROM incoming`.",
+        "زوّد `ON CONFLICT (product_id) DO UPDATE SET qty = ...`. القيمة اللي كانت هتتضاف متاحة باسم `excluded.qty`.",
+        "عشان المنتجات المكررة في الشحنة، جمّعها الأول: `SELECT product_id, SUM(qty) ... GROUP BY product_id`، والقيمة القديمة هي `inventory.qty`."
+      ],
+      "en": [
+        "Start with `INSERT INTO inventory (product_id, qty) SELECT ... FROM incoming`.",
+        "Add `ON CONFLICT (product_id) DO UPDATE SET qty = ...`. The value that would have been inserted is available as `excluded.qty`.",
+        "For repeated products, aggregate first: `SELECT product_id, SUM(qty) ... GROUP BY product_id`; the existing value is `inventory.qty`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ UPSERT بيحاول يعمل `INSERT`، ولو حصل conflict على الـ unique/primary key بيعمل `UPDATE` بدل ما يرمي error — كله في statement واحدة atomic.",
+        "`excluded` هو الصف اللي كان هيتضاف، و`inventory.qty` هي القيمة الموجودة. فـ `inventory.qty + excluded.qty` = جمع الكميتين.",
+        "**الغلطة الشائعة:** تعمل `SELECT` تشوف المنتج موجود ولا لأ وبعدين `INSERT` أو `UPDATE` من الـ application — ده race condition: requestين في نفس الوقت ممكن يعملوا insert مرتين أو يضيّعوا تحديث.",
+        "الـ syntax ده بتاع PostgreSQL و SQLite. في MySQL بتكتب `INSERT ... ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)` (أو alias في 8.0.19+). في Laravel: `DB::table('inventory')->upsert($rows, ['product_id'], ['qty'])` بس خلي بالك إنه بيعمل overwrite مش جمع.",
+        "**سؤال متابعة:** ليه تجميع الـ `incoming` الأول مهم؟ (في PostgreSQL لو نفس الـ key اتكرر في نفس الـ INSERT بيرمي error: `ON CONFLICT DO UPDATE command cannot affect row a second time`)."
+      ],
+      "en": [
+        "UPSERT attempts an `INSERT` and, on a conflict with a unique/primary key, performs an `UPDATE` instead of failing — all in one atomic statement.",
+        "`excluded` is the row that would have been inserted and `inventory.qty` is the existing value, so `inventory.qty + excluded.qty` adds them.",
+        "**Common mistake:** a `SELECT` to check existence followed by `INSERT` or `UPDATE` from the application — a race condition: two concurrent requests can insert twice or lose an update.",
+        "This syntax is PostgreSQL/SQLite. MySQL uses `INSERT ... ON DUPLICATE KEY UPDATE qty = qty + VALUES(qty)` (or a row alias in 8.0.19+). Laravel's `DB::table('inventory')->upsert($rows, ['product_id'], ['qty'])` overwrites rather than adds.",
+        "**Follow-up:** why aggregate `incoming` first? (In PostgreSQL, the same key twice in one INSERT raises `ON CONFLICT DO UPDATE command cannot affect row a second time`)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(m log n) — lookup في الـ primary key لكل صف جاي",
+      "en": "O(m log n) — one primary-key lookup per incoming row"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "sql-ch18",
+    "track": "sql",
+    "kind": "code",
+    "level": "medium",
+    "lang": "sql",
+    "topic": {
+      "ar": "Data changes",
+      "en": "Data changes"
+    },
+    "title": {
+      "ar": "امسح الإيميلات المكررة",
+      "en": "Delete duplicate emails"
+    },
+    "prompt": {
+      "ar": [
+        "الجدول: `subscribers(id, email, name)` — فيه إيميلات متكررة اتسجلت أكتر من مرة.",
+        "اكتب `DELETE` بتمسح التكرار وتسيب **أقل `id`** لكل إيميل.",
+        "- مقارنة الإيميل **case-insensitive**: `Omar@mail.com` و`omar@mail.com` نفس الإيميل.",
+        "- الصفوف اللي `email` بتاعها `NULL` **ما تتمسحش** (مش بنعتبرهم مكررين).",
+        "- مثال: بعد المسح يفضل `1, 2, 4, 6, 7, 9`.",
+        "التستات بتشغّل الكود بتاعك وبعدين بتعمل `SELECT id FROM subscribers ORDER BY id`."
+      ],
+      "en": [
+        "Table: `subscribers(id, email, name)` — some emails were registered more than once.",
+        "Write a `DELETE` that removes duplicates, keeping the **lowest `id`** for each email.",
+        "- Email comparison is **case-insensitive**: `Omar@mail.com` and `omar@mail.com` are the same.",
+        "- Rows whose `email` is `NULL` must **not** be deleted (they are not duplicates).",
+        "- Example: after the delete, `1, 2, 4, 6, 7, 9` remain.",
+        "Tests run your code, then `SELECT id FROM subscribers ORDER BY id`."
+      ]
+    },
+    "setup": "CREATE TABLE subscribers (id INTEGER PRIMARY KEY, email TEXT, name TEXT NOT NULL);\nINSERT INTO subscribers VALUES\n  (1, 'ali@mail.com', 'Ali'),\n  (2, 'mona@mail.com', 'Mona'),\n  (3, 'ali@mail.com', 'Ali A.'),\n  (4, 'Omar@mail.com', 'Omar'),\n  (5, 'omar@mail.com', 'Omar K.'),\n  (6, NULL, 'Guest 1'),\n  (7, NULL, 'Guest 2'),\n  (8, 'mona@mail.com', 'Mona S.'),\n  (9, 'sara@mail.com', 'Sara');\n",
+    "starter": "-- TODO: DELETE FROM subscribers WHERE ...\n",
+    "solution": "DELETE FROM subscribers\nWHERE email IS NOT NULL\n  AND id NOT IN (\n    SELECT MIN(id)\n    FROM subscribers\n    WHERE email IS NOT NULL\n    GROUP BY LOWER(email)\n  );\n",
+    "tests": [
+      {
+        "name": "keeps the lowest id per email",
+        "code": "const r = await runAfter(\"SELECT id FROM subscribers ORDER BY id\", \"\");\nexpect(r.rows).toEqual([[1],[2],[4],[6],[7],[9]]);"
+      },
+      {
+        "name": "NULL emails are kept",
+        "code": "const r = await runAfter(\"SELECT id FROM subscribers WHERE email IS NULL ORDER BY id\", \"\");\nexpect(r.rows).toEqual([[6],[7]]);"
+      },
+      {
+        "name": "case-insensitive: Omar@ and omar@ are one email",
+        "code": "const r = await runAfter(\"SELECT id, email FROM subscribers WHERE LOWER(email) = 'omar@mail.com'\", \"\");\nexpect(r.rows).toEqual([[4,\"Omar@mail.com\"]]);"
+      },
+      {
+        "name": "three copies, lowest id inserted last",
+        "code": "const r = await runAfter(\"SELECT id FROM subscribers ORDER BY id\", \"INSERT INTO subscribers VALUES (10, 'SARA@mail.com', 'S'), (11, 'sara@MAIL.com', 'S2'), (0, 'Sara@Mail.com', 'S0');\");\nexpect(r.rows).toEqual([[0],[1],[2],[4],[6],[7]]);"
+      },
+      {
+        "name": "no duplicates → nothing deleted",
+        "code": "const r = await runAfter(\"SELECT COUNT(*) FROM subscribers\", \"DELETE FROM subscribers WHERE id IN (3, 5, 8, 9);\");\nexpect(r.rows).toEqual([[5]]);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "حدد الأول الصفوف اللي **هتفضل**: أقل `id` لكل إيميل.",
+        "`SELECT MIN(id) FROM subscribers GROUP BY LOWER(email)` بيجيبلك الـ ids دي. امسح أي حاجة مش فيهم.",
+        "خلي بالك: `GROUP BY` بيحط كل الـ `NULL` في جروب واحد، فلازم `email IS NOT NULL` في الـ subquery وفي الـ `DELETE` نفسه."
+      ],
+      "en": [
+        "First identify the rows to **keep**: the lowest `id` per email.",
+        "`SELECT MIN(id) FROM subscribers GROUP BY LOWER(email)` gives those ids. Delete everything else.",
+        "Careful: `GROUP BY` puts all `NULL`s in one group, so add `email IS NOT NULL` both in the subquery and in the `DELETE` itself."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "بنحدد \"الناجي\" من كل جروب (`MIN(id)`) وبنمسح الباقي. الـ subquery هنا ما ترجعش `NULL` أبدًا (كل `MIN(id)` قيمة حقيقية)، فالـ `NOT IN` آمنة.",
+        "**الغلطة الشائعة:** تنسى الـ `NULL` — `GROUP BY email` بيعتبر كل الـ `NULL`s جروب واحد، فبتمسح `Guest 2` بالغلط. وكمان تنسى الـ `LOWER` فـ `Omar@` و`omar@` يفضلوا الاتنين.",
+        "بديل بـ self-join/EXISTS: `DELETE FROM subscribers WHERE EXISTS (SELECT 1 FROM subscribers s2 WHERE LOWER(s2.email) = LOWER(subscribers.email) AND s2.id < subscribers.id)` — والمقارنة دي بتتجاهل الـ `NULL` لوحدها. أو بـ `ROW_NUMBER() OVER (PARTITION BY LOWER(email) ORDER BY id) > 1`.",
+        "في MySQL ما ينفعش تعمل subquery على نفس الجدول اللي بتمسح منه (error 1093) — بتلفها في derived table أو تستخدم `DELETE s1 FROM subscribers s1 JOIN subscribers s2 ...`.",
+        "**سؤال متابعة:** إزاي تمنع التكرار ده من الأول؟ (`UNIQUE` index على `LOWER(email)` — expression index في PostgreSQL و SQLite، أو generated column في MySQL)."
+      ],
+      "en": [
+        "We pick a \"survivor\" per group (`MIN(id)`) and delete the rest. This subquery never returns `NULL` (every `MIN(id)` is a real value), so `NOT IN` is safe here.",
+        "**Common mistakes:** forgetting `NULL` — `GROUP BY email` treats all `NULL`s as one group, so `Guest 2` gets deleted — and forgetting `LOWER`, so `Omar@` and `omar@` both survive.",
+        "Alternatives: `DELETE FROM subscribers WHERE EXISTS (SELECT 1 FROM subscribers s2 WHERE LOWER(s2.email) = LOWER(subscribers.email) AND s2.id < subscribers.id)` — this comparison skips `NULL`s automatically — or `ROW_NUMBER() OVER (PARTITION BY LOWER(email) ORDER BY id) > 1`.",
+        "MySQL forbids a subquery on the table you're deleting from (error 1093) — wrap it in a derived table or use `DELETE s1 FROM subscribers s1 JOIN subscribers s2 ...`.",
+        "**Follow-up:** how do you prevent duplicates in the first place? (a `UNIQUE` index on `LOWER(email)` — an expression index in PostgreSQL and SQLite, or a generated column in MySQL)."
+      ]
+    },
+    "complexity": {
+      "ar": "O(n log n) للتجميع، أو O(n) مع index على LOWER(email)",
+      "en": "O(n log n) for grouping, or O(n) with an index on LOWER(email)"
+    },
+    "minutes": 12
+  }
+]

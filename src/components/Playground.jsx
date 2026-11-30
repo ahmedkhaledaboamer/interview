@@ -53,7 +53,8 @@ export default function Playground({ example, label, lessonId, trackId }) {
   const original = example.code;
   const canRun = example.runnable !== false && RUNNABLE_LANGS.includes(example.lang);
   const isUi = UI_LANGS.includes(example.lang);
-  const canPredict = canRun && !isUi;
+  // SQL prints tables, which are not practical to type out as a prediction.
+  const canPredict = canRun && !isUi && example.lang !== 'sql';
 
   const runner = useRunner(example.lang);
   const [code, setCode] = useState(original);

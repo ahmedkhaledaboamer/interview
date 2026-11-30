@@ -1,0 +1,968 @@
+[
+  {
+    "id": "http-ch01",
+    "track": "http",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "أساسيات HTTP",
+      "en": "HTTP basics"
+    },
+    "title": {
+      "ar": "اعمل parse لـ HTTP request خام",
+      "en": "Parse a raw HTTP request"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `parseRequest(raw)` اللي بتاخد HTTP/1.1 request كـ string وترجع `{ method, path, query, headers, body }`.",
+        "القواعد:",
+        "- السطور مفصولة بـ `\\r\\n`، والـ headers بتخلص عند أول سطر فاضي (`\\r\\n\\r\\n`). كل اللي بعده هو الـ `body` (أو `''` لو مفيش).",
+        "- `path` هو الـ path من غير الـ query. `query` object من الـ query string بعد الـ decoding (`+` و `%20` = مسافة). لو الـ key اتكرر آخر قيمة هي اللي تكسب.",
+        "- أسماء الـ headers تبقى **lowercase**، والقيم trimmed. اقسم على **أول** `:` بس (عشان `Host: localhost:3000`).",
+        "- لو header اتكرر، اجمع القيم بـ `', '` بالترتيب.",
+        "- لو فيه `content-length`، الـ body يتقص على الطول ده (افترض ASCII).",
+        "- `parseRequest('GET /users?page=2 HTTP/1.1\\r\\nHost: api.example.com\\r\\n\\r\\n')` → `{ method: 'GET', path: '/users', query: { page: '2' }, headers: { host: 'api.example.com' }, body: '' }`"
+      ],
+      "en": [
+        "Write `parseRequest(raw)` that takes an HTTP/1.1 request string and returns `{ method, path, query, headers, body }`.",
+        "Rules:",
+        "- Lines are separated by `\\r\\n`; headers end at the first empty line (`\\r\\n\\r\\n`). Everything after it is the `body` (or `''` if none).",
+        "- `path` is the path without the query. `query` is an object of the decoded query string (`+` and `%20` = space). For a repeated key the last value wins.",
+        "- Header names are **lowercased**, values trimmed. Split on the **first** `:` only (think `Host: localhost:3000`).",
+        "- If a header repeats, join the values with `', '` in order.",
+        "- If `content-length` is present, cut the body to that length (assume ASCII).",
+        "- `parseRequest('GET /users?page=2 HTTP/1.1\\r\\nHost: api.example.com\\r\\n\\r\\n')` → `{ method: 'GET', path: '/users', query: { page: '2' }, headers: { host: 'api.example.com' }, body: '' }`"
+      ]
+    },
+    "starter": "function parseRequest(raw) {\n  // TODO: return { method, path, query, headers, body }\n}\n",
+    "solution": "function parseRequest(raw) {\n  const sep = raw.indexOf('\\r\\n\\r\\n');\n  const head = sep === -1 ? raw : raw.slice(0, sep);\n  let body = sep === -1 ? '' : raw.slice(sep + 4);\n  const [startLine, ...lines] = head.split('\\r\\n');\n  const [method, target] = startLine.split(' ');\n\n  const headers = {};\n  for (const line of lines) {\n    const i = line.indexOf(':');\n    if (i === -1) continue;\n    const name = line.slice(0, i).trim().toLowerCase();\n    const value = line.slice(i + 1).trim();\n    headers[name] = name in headers ? headers[name] + ', ' + value : value;\n  }\n  if (headers['content-length'] !== undefined) body = body.slice(0, Number(headers['content-length']));\n\n  const q = target.indexOf('?');\n  const path = q === -1 ? target : target.slice(0, q);\n  const query = Object.fromEntries(new URLSearchParams(q === -1 ? '' : target.slice(q + 1)));\n  return { method, path, query, headers, body };\n}\n",
+    "tests": [
+      {
+        "name": "simple GET",
+        "code": "const r = parseRequest('GET /users?page=2 HTTP/1.1\\r\\nHost: api.example.com\\r\\n\\r\\n');\nexpect(r).toEqual({ method: 'GET', path: '/users', query: { page: '2' }, headers: { host: 'api.example.com' }, body: '' });"
+      },
+      {
+        "name": "header names are lowercased and values trimmed",
+        "code": "const r = parseRequest('GET / HTTP/1.1\\r\\nContent-Type:   application/json  \\r\\nX-Request-Id: abc\\r\\n\\r\\n');\nexpect(r.headers).toEqual({ 'content-type': 'application/json', 'x-request-id': 'abc' });"
+      },
+      {
+        "name": "splits headers on the first colon only",
+        "code": "const r = parseRequest('GET / HTTP/1.1\\r\\nHost: localhost:3000\\r\\nReferer: https://a.example/x\\r\\n\\r\\n');\nexpect(r.headers.host).toBe('localhost:3000');\nexpect(r.headers.referer).toBe('https://a.example/x');"
+      },
+      {
+        "name": "query values are decoded",
+        "code": "const r = parseRequest('GET /search?q=shoes%20%26%20bags&city=New+Cairo&page=1 HTTP/1.1\\r\\nHost: x\\r\\n\\r\\n');\nexpect(r.path).toBe('/search');\nexpect(r.query).toEqual({ q: 'shoes & bags', city: 'New Cairo', page: '1' });"
+      },
+      {
+        "name": "POST body is returned",
+        "code": "const body = '{\"productId\":42}';\nconst r = parseRequest('POST /orders HTTP/1.1\\r\\nHost: x\\r\\nContent-Type: application/json\\r\\nContent-Length: ' + body.length + '\\r\\n\\r\\n' + body);\nexpect(r.method).toBe('POST');\nexpect(JSON.parse(r.body)).toEqual({ productId: 42 });\nexpect(r.query).toEqual({});"
+      },
+      {
+        "name": "repeated headers are joined with \", \"",
+        "code": "const r = parseRequest('GET / HTTP/1.1\\r\\nAccept: text/html\\r\\naccept: application/json\\r\\n\\r\\n');\nexpect(r.headers.accept).toBe('text/html, application/json');"
+      },
+      {
+        "name": "body is cut to Content-Length",
+        "code": "const r = parseRequest('POST /a HTTP/1.1\\r\\nContent-Length: 5\\r\\n\\r\\nhelloEXTRA');\nexpect(r.body).toBe('hello');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بإنك تفصل الـ head عن الـ body عند أول `\\r\\n\\r\\n`.",
+        "أول سطر فيه method و target و version؛ الـ target ممكن يكون فيه `?`. استخدم `URLSearchParams` للـ query عشان الـ decoding.",
+        "لكل header: `indexOf(':')` → الاسم lowercase والقيمة trim، ولو الاسم موجود قبل كده ضيف `', '` + القيمة. وفي الآخر اقطع الـ body بالـ content-length لو موجود."
+      ],
+      "en": [
+        "Start by splitting the head from the body at the first `\\r\\n\\r\\n`.",
+        "The first line holds method, target and version; the target may contain `?`. Use `URLSearchParams` for the query so decoding is handled.",
+        "For each header: `indexOf(':')` → lowercase name, trimmed value; if the name already exists, append `', '` + value. Finally cut the body by content-length if present."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الرسالة بتتقسم لـ head و body عند أول سطر فاضي، وأول سطر في الـ head هو الـ request line. ده نفس اللي أي HTTP server بيعمله قبل ما يوصل للـ router.",
+        "الغلطة الشائعة: `line.split(':')` — بتكسر `Host: localhost:3000` وأي URL في header. الصح تقسم على أول `:` بس.",
+        "استخدام `URLSearchParams` بيحل الـ decoding صح (`+` و `%XX`) بدل `decodeURIComponent` اللي مبيفهمش `+`.",
+        "الـ interviewer بيشوف: هل عارف إن أسماء الـ headers case-insensitive، وإن الـ headers ممكن تتكرر، وإن الـ body بيتحدد بـ Content-Length.",
+        "**سؤال متابعة:** إيه هو `Transfer-Encoding: chunked` وإزاي تقرا body طوله مش معروف؟ وإيه هو HTTP request smuggling لما Content-Length و Transfer-Encoding يتعارضوا؟"
+      ],
+      "en": [
+        "The message splits into head and body at the first empty line, and the first head line is the request line — exactly what every HTTP server does before routing.",
+        "The common mistake: `line.split(':')` — it breaks `Host: localhost:3000` and any URL in a header. Split on the first `:` only.",
+        "`URLSearchParams` decodes correctly (`+` and `%XX`), unlike `decodeURIComponent`, which does not understand `+`.",
+        "The interviewer checks you know header names are case-insensitive, headers can repeat, and the body length comes from Content-Length.",
+        "**Follow-up:** what is `Transfer-Encoding: chunked` and how do you read a body of unknown length? What is HTTP request smuggling when Content-Length and Transfer-Encoding disagree?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لطول الـ request",
+      "en": "Time O(n) in the request length"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "http-ch02",
+    "track": "http",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "أساسيات HTTP",
+      "en": "HTTP basics"
+    },
+    "title": {
+      "ar": "Content negotiation بالـ q-values",
+      "en": "Content negotiation with q-values"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `negotiate(accept, available)`: `accept` هو قيمة الـ `Accept` header، و `available` array بالـ types اللي السيرفر يقدر يرجّعها بترتيب تفضيل السيرفر. رجّع أحسن type (بنفس كتابته في `available`) أو `null` (يعني `406`).",
+        "القواعد:",
+        "- كل range ممكن يبقى `type/subtype` أو `type/*` أو `*/*`، ومعاه `;q=` اختياري (الافتراضي 1). المسافات وحالة الحروف مش مهمة.",
+        "- لكل type في `available` خد الـ q بتاع **أكتر range محدد** بيطابقه (exact أقوى من `type/*` أقوى من `*/*`). لو مفيش range بيطابقه يبقى مش مقبول.",
+        "- `q=0` معناها \"مش مقبول\".",
+        "- اختار أعلى q، ولو تعادلوا خد اللي قبل في `available`.",
+        "- لو `accept` فاضي أو `undefined` → رجّع `available[0]`.",
+        "- `negotiate('text/html;q=0.8, application/json', ['text/html', 'application/json'])` → `'application/json'`",
+        "- `negotiate('text/*;q=0.5, text/html;q=0', ['text/html', 'text/plain'])` → `'text/plain'`",
+        "- `negotiate('application/xml', ['application/json'])` → `null`"
+      ],
+      "en": [
+        "Write `negotiate(accept, available)`: `accept` is the `Accept` header value, `available` an array of types the server can produce, in server preference order. Return the best type (spelled as in `available`) or `null` (meaning `406`).",
+        "Rules:",
+        "- Each range is `type/subtype`, `type/*` or `*/*`, with an optional `;q=` (default 1). Whitespace and letter case do not matter.",
+        "- For each available type use the q of the **most specific** matching range (exact beats `type/*` beats `*/*`). If no range matches, it is not acceptable.",
+        "- `q=0` means \"not acceptable\".",
+        "- Pick the highest q; on a tie, the one earlier in `available`.",
+        "- If `accept` is empty or `undefined` → return `available[0]`.",
+        "- `negotiate('text/html;q=0.8, application/json', ['text/html', 'application/json'])` → `'application/json'`",
+        "- `negotiate('text/*;q=0.5, text/html;q=0', ['text/html', 'text/plain'])` → `'text/plain'`",
+        "- `negotiate('application/xml', ['application/json'])` → `null`"
+      ]
+    },
+    "starter": "function negotiate(accept, available) {\n  // TODO: return the best available type or null\n}\n",
+    "solution": "function negotiate(accept, available) {\n  if (!accept || !accept.trim()) return available[0] ?? null;\n  const ranges = accept.split(',').map(part => {\n    const [range, ...params] = part.split(';').map(s => s.trim().toLowerCase());\n    const qp = params.find(p => p.startsWith('q='));\n    const [type, sub] = range.split('/');\n    const specificity = type === '*' ? 0 : sub === '*' ? 1 : 2;\n    return { type, sub, q: qp ? Number(qp.slice(2)) : 1, specificity };\n  });\n\n  let best = null, bestQ = 0;\n  for (const candidate of available) {\n    const [t, s] = candidate.toLowerCase().split('/');\n    let match = null;\n    for (const r of ranges) {\n      const ok = (r.type === '*' || r.type === t) && (r.sub === '*' || r.sub === s);\n      if (ok && (!match || r.specificity > match.specificity)) match = r;\n    }\n    if (match && match.q > bestQ) { best = candidate; bestQ = match.q; }\n  }\n  return best;\n}\n",
+    "tests": [
+      {
+        "name": "exact match",
+        "code": "expect(negotiate('application/json', ['text/html', 'application/json'])).toBe('application/json');"
+      },
+      {
+        "name": "higher q wins",
+        "code": "expect(negotiate('text/html;q=0.8, application/json', ['text/html', 'application/json'])).toBe('application/json');"
+      },
+      {
+        "name": "type/* and */* wildcards",
+        "code": "expect(negotiate('image/*', ['text/html', 'image/webp'])).toBe('image/webp');\nexpect(negotiate('*/*', ['application/json', 'text/html'])).toBe('application/json');"
+      },
+      {
+        "name": "the most specific range decides (q=0 excludes)",
+        "code": "expect(negotiate('text/*;q=0.5, text/html;q=0', ['text/html', 'text/plain'])).toBe('text/plain');\nexpect(negotiate('*/*;q=0.1, text/csv', ['application/json', 'text/csv'])).toBe('text/csv');"
+      },
+      {
+        "name": "no acceptable type → null",
+        "code": "expect(negotiate('application/xml', ['application/json'])).toBe(null);\nexpect(negotiate('application/json;q=0', ['application/json'])).toBe(null);"
+      },
+      {
+        "name": "missing Accept → first available",
+        "code": "expect(negotiate(undefined, ['application/json', 'text/html'])).toBe('application/json');\nexpect(negotiate('', ['text/html'])).toBe('text/html');"
+      },
+      {
+        "name": "case and spaces are ignored; tie keeps server order",
+        "code": "expect(negotiate(' Application/JSON ; q=0.9 ', ['text/html', 'application/json'])).toBe('application/json');\nexpect(negotiate('text/html, application/json', ['application/json', 'text/html'])).toBe('application/json');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "حوّل الـ header لـ list من `{ type, sub, q }` الأول.",
+        "لف على `available` مش على الـ ranges: لكل candidate دوّر على أكتر range محدد بيطابقه وخد الـ q بتاعه.",
+        "specificity: `*/*` = 0، `type/*` = 1، exact = 2. خد الـ candidate لو الـ q بتاعه **أكبر** (مش أكبر أو يساوي) من الأحسن الحالي عشان التعادل يفضل لترتيب السيرفر، وتجاهل q = 0."
+      ],
+      "en": [
+        "First turn the header into a list of `{ type, sub, q }`.",
+        "Loop over `available`, not over the ranges: for each candidate find the most specific matching range and take its q.",
+        "Specificity: `*/*` = 0, `type/*` = 1, exact = 2. Take a candidate only if its q is **strictly greater** than the current best so ties keep server order, and ignore q = 0."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ RFC 9110 بيقول الـ q بتاع أي media type بيتحدد من **أكتر range محدد** بيطابقه. عشان كده `text/html;q=0` بيستبعد الـ html حتى لو `text/*;q=0.5` بيطابقه.",
+        "الحل الغلط الشائع: ترتّب الـ ranges بالـ q وتاخد أول واحد يطابق أي حاجة. ده بيفشل مع `q=0` ومع إن الـ wildcard ممكن يطابق type السيرفر مش عايزه.",
+        "التعادل بيتحسم بترتيب السيرفر — السيرفر هو اللي يعرف أنهي representation أحسن.",
+        "الـ interviewer بيشوف parsing نظيف و edge cases (header فاضي، حالة الحروف، 406).",
+        "**سؤال متابعة:** ليه لازم السيرفر يبعت `Vary: Accept` لما الـ response بيختلف بالـ negotiation؟ وإزاي ده بيأثر على الـ CDN؟"
+      ],
+      "en": [
+        "RFC 9110 says a media type’s q comes from the **most specific** matching range. That is why `text/html;q=0` excludes html even though `text/*;q=0.5` also matches.",
+        "The common wrong approach: sort ranges by q and take the first that matches anything. It fails with `q=0` and when a wildcard matches a type the server does not prefer.",
+        "Ties are broken by server order — the server knows which representation is best.",
+        "The interviewer looks for clean parsing and edge cases (empty header, letter case, 406).",
+        "**Follow-up:** why must the server send `Vary: Accept` when the response depends on negotiation, and how does that affect a CDN?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(a × r) لعدد الـ types والـ ranges",
+      "en": "Time O(a × r) for available types × ranges"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "http-ch03",
+    "track": "http",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "أساسيات HTTP",
+      "en": "HTTP basics"
+    },
+    "title": {
+      "ar": "البحث بيبوظ مع الرموز",
+      "en": "Search breaks with special characters"
+    },
+    "prompt": {
+      "ar": [
+        "`buildSearchUrl(base, params)` بتبني URL للبحث. القيم `undefined` و `null` بتتشال، والـ arrays بتكرر الـ key (`tags=a&tags=b`).",
+        "العرض: البحث عن `phones` شغال تمام، لكن البحث عن `shoes & bags` أو `كوتشي` بيوصل للسيرفر غلط: الـ API بتشوف `shoes %26 bags` بدل `shoes & bags`، والكلام العربي بيوصل حروف `%D9...` بدل الكلمة.",
+        "لازم `new URL(result).searchParams.get('q')` ترجّع نفس القيمة الأصلية بالظبط. صلّح الـ bug."
+      ],
+      "en": [
+        "`buildSearchUrl(base, params)` builds a search URL. `undefined` and `null` values are dropped, and arrays repeat the key (`tags=a&tags=b`).",
+        "Symptom: searching for `phones` works fine, but searching for `shoes & bags` or `كوتشي` reaches the server wrong: the API sees `shoes %26 bags` instead of `shoes & bags`, and Arabic text arrives as `%D9...` characters instead of the word.",
+        "`new URL(result).searchParams.get('q')` must return exactly the original value. Fix the bug."
+      ]
+    },
+    "starter": "function buildSearchUrl(base, params) {\n  const pairs = [];\n  for (const [key, value] of Object.entries(params)) {\n    if (value === undefined || value === null) continue;\n    const values = Array.isArray(value) ? value : [value];\n    for (const v of values) {\n      pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(v)));\n    }\n  }\n  if (pairs.length === 0) return base;\n  return encodeURI(base + '?' + pairs.join('&'));\n}\n",
+    "solution": "function buildSearchUrl(base, params) {\n  const pairs = [];\n  for (const [key, value] of Object.entries(params)) {\n    if (value === undefined || value === null) continue;\n    const values = Array.isArray(value) ? value : [value];\n    for (const v of values) {\n      pairs.push(encodeURIComponent(key) + '=' + encodeURIComponent(String(v)));\n    }\n  }\n  if (pairs.length === 0) return base;\n  return base + '?' + pairs.join('&'); // fixed: values are already encoded; encodeURI here double-encoded \"%\"\n}\n",
+    "tests": [
+      {
+        "name": "plain values",
+        "code": "expect(buildSearchUrl('https://shop.example.com/search', { q: 'phones', page: 2 })).toBe('https://shop.example.com/search?q=phones&page=2');"
+      },
+      {
+        "name": "& and spaces survive the round trip",
+        "code": "const url = new URL(buildSearchUrl('https://shop.example.com/search', { q: 'shoes & bags' }));\nexpect(url.searchParams.get('q')).toBe('shoes & bags');"
+      },
+      {
+        "name": "Arabic text survives the round trip",
+        "code": "const url = new URL(buildSearchUrl('https://shop.example.com/search', { q: 'كوتشي' }));\nexpect(url.searchParams.get('q')).toBe('كوتشي');"
+      },
+      {
+        "name": "no double encoding of %",
+        "code": "const s = buildSearchUrl('https://shop.example.com/search', { discount: '50%' });\nexpect(s).toBe('https://shop.example.com/search?discount=50%25');"
+      },
+      {
+        "name": "arrays repeat the key; null/undefined dropped",
+        "code": "const url = new URL(buildSearchUrl('https://shop.example.com/search', { tags: ['a&b', 'c'], color: null, size: undefined }));\nexpect(url.searchParams.getAll('tags')).toEqual(['a&b', 'c']);\nexpect(url.searchParams.has('color')).toBe(false);"
+      },
+      {
+        "name": "no params → base unchanged",
+        "code": "expect(buildSearchUrl('https://shop.example.com/search', {})).toBe('https://shop.example.com/search');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "اطبع الـ URL اللي بيطلع لـ `{ q: 'a b' }` وبص على الـ `%`.",
+        "كل قيمة اتعملها encode مرة بالفعل. إيه اللي بيحصل للـ `%20` لما تعدّي على encoder تاني؟",
+        "الـ `encodeURI` في الآخر بيحوّل كل `%` لـ `%25` → `%2520`. شيله."
+      ],
+      "en": [
+        "Print the URL produced for `{ q: 'a b' }` and look at the `%`.",
+        "Each value is already encoded once. What happens to `%20` when it passes through another encoder?",
+        "The final `encodeURI` turns every `%` into `%25` → `%2520`. Remove it."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "ده **double encoding**: `encodeURIComponent('a b')` = `a%20b`، وبعدين `encodeURI` بيعمل encode للـ `%` نفسها فتبقى `a%2520b`. السيرفر بيعمل decode مرة واحدة فيشوف `a%20b`.",
+        "القيم العادية زي `phones` مفيهاش `%` فالـ bug مستخبي لحد ما حد يدوّر بحاجة فيها رموز أو عربي.",
+        "القاعدة: اعمل encode **مرة واحدة بس، لكل جزء لوحده** (`encodeURIComponent` للـ key والـ value). والأسهل: `new URL(base)` و `url.searchParams.append(k, v)` وهو يتصرف.",
+        "**سؤال متابعة:** إيه الفرق بين `encodeURI` و `encodeURIComponent`؟ وليه `URLSearchParams` بيكتب المسافة `+`؟"
+      ],
+      "en": [
+        "This is **double encoding**: `encodeURIComponent('a b')` = `a%20b`, then `encodeURI` encodes the `%` itself into `a%2520b`. The server decodes once and sees `a%20b`.",
+        "Plain values like `phones` contain no `%`, so the bug hides until someone searches with symbols or Arabic.",
+        "Rule: encode **exactly once, per component** (`encodeURIComponent` on key and value). Easiest: `new URL(base)` plus `url.searchParams.append(k, v)` and let it handle encoding.",
+        "**Follow-up:** what is the difference between `encodeURI` and `encodeURIComponent`, and why does `URLSearchParams` write a space as `+`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لعدد القيم",
+      "en": "Time O(n) in the number of values"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "http-ch04",
+    "track": "http",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "الـ APIs",
+      "en": "APIs"
+    },
+    "title": {
+      "ar": "Router صغير: 404 مقابل 405",
+      "en": "Tiny REST router: 404 vs 405"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `createRouter()` بترجع object فيه:",
+        "- `add(method, pattern, handler)`: يسجّل route. الـ pattern زي `/orders/:id/items/:itemId`.",
+        "- `handle(method, url)`: يرجع `{ status, headers, body }`.",
+        "القواعد:",
+        "- الـ method case-insensitive (`get` = `GET`).",
+        "- الـ `url` ممكن يكون فيه query: `/orders?page=2` — الـ query متدخلش في الـ matching، بس تتبعت للـ handler.",
+        "- الـ segment اللي بيبدأ بـ `:` بيطابق أي segment مش فاضي، وقيمته تتعمل `decodeURIComponent`. لازم عدد الـ segments يبقى زي بعض.",
+        "- slash واحدة في الآخر تتجاهل (`/orders/` = `/orders`)، ما عدا `/` نفسها.",
+        "- أول route متسجّل بيطابق (method + path) يكسب. الـ handler بيتنادى بـ `{ params, query }` (الـ query object)، وقيمته ترجع: `{ status: 200, headers: {}, body: <value> }`.",
+        "- الـ path مش متطابق مع أي route → `{ status: 404, headers: {}, body: null }`.",
+        "- الـ path متطابق بس مش بالـ method ده → `{ status: 405, headers: { Allow: 'GET, DELETE' }, body: null }` (الـ methods uppercase بترتيب التسجيل ومن غير تكرار)."
+      ],
+      "en": [
+        "Write `createRouter()` returning an object with:",
+        "- `add(method, pattern, handler)`: registers a route. Patterns look like `/orders/:id/items/:itemId`.",
+        "- `handle(method, url)`: returns `{ status, headers, body }`.",
+        "Rules:",
+        "- Methods are case-insensitive (`get` = `GET`).",
+        "- `url` may contain a query: `/orders?page=2` — the query is ignored for matching but passed to the handler.",
+        "- A segment starting with `:` matches any non-empty segment; its value is `decodeURIComponent`-ed. Segment counts must be equal.",
+        "- One trailing slash is ignored (`/orders/` = `/orders`), except for `/` itself.",
+        "- The first registered route matching (method + path) wins. The handler is called with `{ params, query }` (query as an object) and its return value becomes `{ status: 200, headers: {}, body: <value> }`.",
+        "- No route matches the path → `{ status: 404, headers: {}, body: null }`.",
+        "- The path matches but not with this method → `{ status: 405, headers: { Allow: 'GET, DELETE' }, body: null }` (uppercase methods, in registration order, no duplicates)."
+      ]
+    },
+    "starter": "function createRouter() {\n  // TODO\n  return {\n    add(method, pattern, handler) {},\n    handle(method, url) {},\n  };\n}\n",
+    "solution": "function createRouter() {\n  const routes = [];\n  const split = p => {\n    const clean = p.length > 1 && p.endsWith('/') ? p.slice(0, -1) : p;\n    return clean.split('/');\n  };\n  function match(patternParts, pathParts) {\n    if (patternParts.length !== pathParts.length) return null;\n    const params = {};\n    for (let i = 0; i < patternParts.length; i++) {\n      const p = patternParts[i], s = pathParts[i];\n      if (p.startsWith(':')) {\n        if (!s) return null;\n        params[p.slice(1)] = decodeURIComponent(s);\n      } else if (p !== s) return null;\n    }\n    return params;\n  }\n  return {\n    add(method, pattern, handler) {\n      routes.push({ method: method.toUpperCase(), parts: split(pattern), handler });\n      return this;\n    },\n    handle(method, url) {\n      const m = method.toUpperCase();\n      const qi = url.indexOf('?');\n      const path = qi === -1 ? url : url.slice(0, qi);\n      const query = Object.fromEntries(new URLSearchParams(qi === -1 ? '' : url.slice(qi + 1)));\n      const parts = split(path);\n      const allowed = [];\n      for (const r of routes) {\n        const params = match(r.parts, parts);\n        if (!params) continue;\n        if (r.method === m) return { status: 200, headers: {}, body: r.handler({ params, query }) };\n        if (!allowed.includes(r.method)) allowed.push(r.method);\n      }\n      if (allowed.length) return { status: 405, headers: { Allow: allowed.join(', ') }, body: null };\n      return { status: 404, headers: {}, body: null };\n    },\n  };\n}\n",
+    "tests": [
+      {
+        "name": "matches a static route",
+        "code": "const r = createRouter();\nr.add('GET', '/orders', () => ['o1', 'o2']);\nexpect(r.handle('GET', '/orders')).toEqual({ status: 200, headers: {}, body: ['o1', 'o2'] });"
+      },
+      {
+        "name": "extracts and decodes path params",
+        "code": "const r = createRouter();\nr.add('GET', '/users/:userId/orders/:id', ({ params }) => params);\nexpect(r.handle('GET', '/users/7/orders/a%20b').body).toEqual({ userId: '7', id: 'a b' });"
+      },
+      {
+        "name": "passes the query and ignores it for matching",
+        "code": "const r = createRouter();\nr.add('GET', '/orders', ({ query }) => query);\nexpect(r.handle('get', '/orders?status=paid&page=2').body).toEqual({ status: 'paid', page: '2' });"
+      },
+      {
+        "name": "unknown path → 404",
+        "code": "const r = createRouter();\nr.add('GET', '/orders/:id', () => 1);\nexpect(r.handle('GET', '/products/1')).toEqual({ status: 404, headers: {}, body: null });\nexpect(r.handle('GET', '/orders/1/extra').status).toBe(404);\nexpect(r.handle('GET', '/orders/').status).toBe(404);"
+      },
+      {
+        "name": "known path, wrong method → 405 with Allow",
+        "code": "const r = createRouter();\nr.add('GET', '/orders/:id', () => 1);\nr.add('delete', '/orders/:id', () => 2);\nr.add('GET', '/orders/:id', () => 3);\nexpect(r.handle('PUT', '/orders/9')).toEqual({ status: 405, headers: { Allow: 'GET, DELETE' }, body: null });"
+      },
+      {
+        "name": "first registered route wins",
+        "code": "const r = createRouter();\nr.add('GET', '/orders/stats', () => 'stats');\nr.add('GET', '/orders/:id', ({ params }) => 'order ' + params.id);\nexpect(r.handle('GET', '/orders/stats').body).toBe('stats');\nexpect(r.handle('GET', '/orders/5').body).toBe('order 5');"
+      },
+      {
+        "name": "trailing slash is ignored",
+        "code": "const r = createRouter();\nr.add('POST', '/orders', () => 'created');\nr.add('GET', '/', () => 'home');\nexpect(r.handle('POST', '/orders/').body).toBe('created');\nexpect(r.handle('GET', '/').body).toBe('home');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "خزّن كل route كـ method uppercase + الـ pattern مقسوم على `/`.",
+        "في `handle` افصل الـ query الأول، وبعدين لف على الـ routes: لو الـ path طابق والـ method طابق رجّع 200؛ لو الـ path بس طابق ضيف الـ method لـ list الـ Allow.",
+        "بعد اللفة: لو الـ Allow list فيها حاجة → 405، غير كده → 404. الـ matching: نفس عدد الـ segments، و `:name` بياخد segment مش فاضي بعد `decodeURIComponent`."
+      ],
+      "en": [
+        "Store each route as an uppercase method + the pattern split on `/`.",
+        "In `handle` strip the query first, then loop: path and method match → 200; only the path matches → add the method to an Allow list.",
+        "After the loop: a non-empty Allow list → 405, otherwise 404. Matching: equal segment counts, and `:name` takes a non-empty segment after `decodeURIComponent`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الفكرة إنك تفصل سؤالين: \"الـ resource ده موجود؟\" (404) و \"الـ action ده مسموح عليه؟\" (405). عشان كده بتكمّل اللفة وتجمع الـ methods بدل ما ترجع 404 أول ما الـ method ميطابقش.",
+        "الغلط الشائع: ترجّع 404 لأي route مش متطابق بالـ method والـ path مع بعض، أو تنسى الـ `Allow` header اللي الـ RFC بيطلبه مع 405.",
+        "ترتيب التسجيل مهم: `/orders/stats` لازم يتسجل قبل `/orders/:id`، وده نفس سلوك Express.",
+        "الـ decode للـ params بيحصل **بعد** التقسيم على `/`، عشان `%2F` جوه id ميتحسبش separator.",
+        "**سؤال متابعة:** إزاي تدعم `HEAD` تلقائياً من `GET` و `OPTIONS` بيرجّع الـ Allow؟ وإزاي تخلي الـ matching أسرع من O(n) (radix tree زي find-my-way)؟"
+      ],
+      "en": [
+        "The idea is to separate two questions: \"does this resource exist?\" (404) and \"is this action allowed on it?\" (405). So you keep looping and collect methods instead of returning 404 as soon as the method differs.",
+        "The common mistake: returning 404 for anything that does not match method and path together, or forgetting the `Allow` header the RFC requires with 405.",
+        "Registration order matters: `/orders/stats` must come before `/orders/:id`, just like in Express.",
+        "Params are decoded **after** splitting on `/`, so a `%2F` inside an id is not treated as a separator.",
+        "**Follow-up:** how would you answer `HEAD` automatically from `GET`, and `OPTIONS` with the Allow list? How would you make matching faster than O(n) (a radix tree like find-my-way)?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(r × s) لعدد الـ routes والـ segments",
+      "en": "Time O(r × s) for routes × segments"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "http-ch05",
+    "track": "http",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "الـ APIs",
+      "en": "APIs"
+    },
+    "title": {
+      "ar": "الـ status codes بتلخبط الـ frontend",
+      "en": "Status codes confuse the frontend"
+    },
+    "prompt": {
+      "ar": [
+        "`createOrder(req, db)` هو handler لـ `POST /orders`. بيرجّع `{ status, headers, body }`. الـ `req.user` بيبقى `null` لو مفيش token، و `req.user.permissions` array.",
+        "العرض:",
+        "- يوزر logged in بس معندوش صلاحية `orders:create` بيترمي على صفحة الـ login كل مرة ويعمل login تاني من غير فايدة (الـ frontend بيعمل redirect للـ login على `401`).",
+        "- الـ mobile app بعد ما تعمل order مش لاقية الـ URL بتاع الـ order الجديد، والـ API gateway بيسجّل الـ create كأنه قراية عادية.",
+        "صلّح الـ handler عشان يرجّع الـ status codes والـ headers الصح. الـ validation (`422`) سليمة."
+      ],
+      "en": [
+        "`createOrder(req, db)` handles `POST /orders` and returns `{ status, headers, body }`. `req.user` is `null` without a token, and `req.user.permissions` is an array.",
+        "Symptoms:",
+        "- A logged-in user without the `orders:create` permission is sent to the login page every time and logs in again for nothing (the frontend redirects to login on `401`).",
+        "- After placing an order, the mobile app cannot find the URL of the new order, and the API gateway logs the creation as a plain read.",
+        "Fix the handler so it returns the correct status codes and headers. The validation (`422`) is fine."
+      ]
+    },
+    "starter": "function createOrder(req, db) {\n  if (!req.user) {\n    return { status: 401, headers: { 'WWW-Authenticate': 'Bearer' }, body: { error: 'login required' } };\n  }\n  if (!req.user.permissions.includes('orders:create')) {\n    return { status: 401, headers: {}, body: { error: 'not allowed' } };\n  }\n  const { productId, quantity } = req.body || {};\n  if (!productId || !(quantity >= 1)) {\n    return { status: 422, headers: {}, body: { error: 'invalid order' } };\n  }\n  const order = db.insert({ productId, quantity, userId: req.user.id });\n  return { status: 200, headers: {}, body: order };\n}\n",
+    "solution": "function createOrder(req, db) {\n  if (!req.user) {\n    return { status: 401, headers: { 'WWW-Authenticate': 'Bearer' }, body: { error: 'login required' } };\n  }\n  if (!req.user.permissions.includes('orders:create')) {\n    return { status: 403, headers: {}, body: { error: 'not allowed' } }; // fixed: authenticated but forbidden = 403\n  }\n  const { productId, quantity } = req.body || {};\n  if (!productId || !(quantity >= 1)) {\n    return { status: 422, headers: {}, body: { error: 'invalid order' } };\n  }\n  const order = db.insert({ productId, quantity, userId: req.user.id });\n  return { status: 201, headers: { Location: '/orders/' + order.id }, body: order }; // fixed: 201 Created + Location\n}\n",
+    "tests": [
+      {
+        "name": "no user → 401 with WWW-Authenticate",
+        "code": "const db = { insert: () => { throw new Error('must not insert'); } };\nconst res = createOrder({ user: null, body: { productId: 1, quantity: 1 } }, db);\nexpect(res.status).toBe(401);\nexpect(res.headers['WWW-Authenticate']).toBe('Bearer');"
+      },
+      {
+        "name": "logged in without permission → 403",
+        "code": "const db = { insert: () => { throw new Error('must not insert'); } };\nconst res = createOrder({ user: { id: 7, permissions: ['orders:read'] }, body: { productId: 1, quantity: 1 } }, db);\nexpect(res.status).toBe(403);"
+      },
+      {
+        "name": "invalid body → 422",
+        "code": "const db = { insert: () => { throw new Error('must not insert'); } };\nconst res = createOrder({ user: { id: 7, permissions: ['orders:create'] }, body: { productId: 1, quantity: 0 } }, db);\nexpect(res.status).toBe(422);"
+      },
+      {
+        "name": "create → 201 Created",
+        "code": "let n = 980;\nconst db = { insert: o => ({ id: ++n, ...o }) };\nconst res = createOrder({ user: { id: 7, permissions: ['orders:create'] }, body: { productId: 42, quantity: 2 } }, db);\nexpect(res.status).toBe(201);\nexpect(res.body).toEqual({ id: 981, productId: 42, quantity: 2, userId: 7 });"
+      },
+      {
+        "name": "create → Location header points to the new order",
+        "code": "const db = { insert: o => ({ id: 55, ...o }) };\nconst res = createOrder({ user: { id: 7, permissions: ['orders:create'] }, body: { productId: 42, quantity: 1 } }, db);\nexpect(res.headers.Location).toBe('/orders/55');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "فيه مشكلتين منفصلتين: واحدة في الـ permission check وواحدة في الـ success response.",
+        "`401` معناها \"مين انت؟\" (مش authenticated). اليوزر هنا معروف — يبقى إيه الكود المناسب لـ \"عارفك بس مش مسموحلك\"؟",
+        "الـ create الناجح بيرجّع `201 Created` ومعاه `Location: /orders/<id>`."
+      ],
+      "en": [
+        "There are two separate problems: one in the permission check, one in the success response.",
+        "`401` means \"who are you?\" (unauthenticated). This user is known — which code means \"I know you, but no\"?",
+        "A successful create returns `201 Created` with `Location: /orders/<id>`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Bug 1:** `401 Unauthorized` اسمها مضلل؛ معناها **unauthenticated** — الـ client لازم يعمل login أو يجدد الـ token. اليوزر ده authenticated بالفعل فالصح `403 Forbidden`، ومفيش فايدة من login تاني.",
+        "**Bug 2:** الـ create الناجح `201 Created` مع `Location` بيشاور على الـ resource الجديد. الـ `200` بتخلي الـ clients والـ monitoring مش قادرين يفرقوا بين create وقراية، والـ `Location` بيوفّر على الـ client يركّب الـ URL بنفسه.",
+        "الـ interviewer بيختبر إنك فاهم الـ status codes كعقد مع الـ client: الـ frontend بيبني سلوكه عليها (redirect للـ login على 401، رسالة \"مش مسموح\" على 403).",
+        "**سؤال متابعة:** إمتى ترجّع `404` بدل `403` عشان متكشفش إن الـ resource موجود؟ وإمتى `202 Accepted` بدل `201`؟"
+      ],
+      "en": [
+        "**Bug 1:** `401 Unauthorized` is misnamed; it means **unauthenticated** — the client must log in or refresh its token. This user is already authenticated, so the right code is `403 Forbidden`, and logging in again does not help.",
+        "**Bug 2:** a successful create is `201 Created` with a `Location` pointing to the new resource. `200` stops clients and monitoring from telling a create from a read, and `Location` saves the client from building the URL itself.",
+        "The interviewer checks you treat status codes as a contract: the frontend bases its behaviour on them (redirect to login on 401, a \"not allowed\" message on 403).",
+        "**Follow-up:** when would you return `404` instead of `403` to hide that a resource exists? When is `202 Accepted` better than `201`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(p) لعدد الـ permissions",
+      "en": "Time O(p) in the number of permissions"
+    },
+    "minutes": 6
+  },
+  {
+    "id": "http-ch06",
+    "track": "http",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "الأمان",
+      "en": "Security"
+    },
+    "title": {
+      "ar": "قرار الـ CORS preflight",
+      "en": "CORS preflight decision"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `handlePreflight(headers, config)` لطلب `OPTIONS`. الـ `headers` object أسماؤه lowercase: `origin` و `access-control-request-method` و `access-control-request-headers` (اختياري، comma-separated). الـ `config`: `{ origins: string[] | '*', methods: string[], headers: string[], credentials: boolean, maxAge?: number }`.",
+        "رجّع `{ status, headers }`:",
+        "- لو `config.origins === '*'` و `config.credentials` → اعمل `throw new Error('wildcard origin cannot be used with credentials')` (ده config غلط).",
+        "- origin مش مسموح، أو method مش في `config.methods`، أو أي header مطلوب مش في `config.headers` (مقارنة case-insensitive وتجاهل المسافات) → `{ status: 403, headers: {} }`.",
+        "- غير كده `status: 204` و headers:",
+        "- `Access-Control-Allow-Origin`: `'*'` لو `origins === '*'`، وإلا الـ origin نفسه.",
+        "- `Access-Control-Allow-Methods`: `config.methods.join(', ')`، و `Access-Control-Allow-Headers`: `config.headers.join(', ')`.",
+        "- `Access-Control-Allow-Credentials: 'true'` بس لو `credentials`. `Access-Control-Max-Age: String(maxAge)` بس لو موجود. `Vary: 'Origin'` بس لو الـ Allow-Origin مش `*`."
+      ],
+      "en": [
+        "Write `handlePreflight(headers, config)` for an `OPTIONS` request. `headers` has lowercase names: `origin`, `access-control-request-method`, and optional `access-control-request-headers` (comma-separated). `config`: `{ origins: string[] | '*', methods: string[], headers: string[], credentials: boolean, maxAge?: number }`.",
+        "Return `{ status, headers }`:",
+        "- If `config.origins === '*'` and `config.credentials` → `throw new Error('wildcard origin cannot be used with credentials')` (an invalid config).",
+        "- Origin not allowed, method not in `config.methods`, or any requested header not in `config.headers` (case-insensitive, whitespace ignored) → `{ status: 403, headers: {} }`.",
+        "- Otherwise `status: 204` with headers:",
+        "- `Access-Control-Allow-Origin`: `'*'` if `origins === '*'`, else the request origin.",
+        "- `Access-Control-Allow-Methods`: `config.methods.join(', ')`, and `Access-Control-Allow-Headers`: `config.headers.join(', ')`.",
+        "- `Access-Control-Allow-Credentials: 'true'` only with `credentials`. `Access-Control-Max-Age: String(maxAge)` only if set. `Vary: 'Origin'` only when Allow-Origin is not `*`."
+      ]
+    },
+    "starter": "function handlePreflight(headers, config) {\n  // TODO: return { status, headers }\n}\n",
+    "solution": "function handlePreflight(headers, config) {\n  if (config.origins === '*' && config.credentials) {\n    throw new Error('wildcard origin cannot be used with credentials');\n  }\n  const deny = { status: 403, headers: {} };\n  const origin = headers.origin;\n  if (!origin || (config.origins !== '*' && !config.origins.includes(origin))) return deny;\n  if (!config.methods.includes(headers['access-control-request-method'])) return deny;\n  const allowed = config.headers.map(h => h.toLowerCase());\n  const wanted = (headers['access-control-request-headers'] || '')\n    .split(',').map(h => h.trim().toLowerCase()).filter(Boolean);\n  if (!wanted.every(h => allowed.includes(h))) return deny;\n\n  const out = {\n    'Access-Control-Allow-Origin': config.origins === '*' ? '*' : origin,\n    'Access-Control-Allow-Methods': config.methods.join(', '),\n    'Access-Control-Allow-Headers': config.headers.join(', '),\n  };\n  if (config.credentials) out['Access-Control-Allow-Credentials'] = 'true';\n  if (config.maxAge !== undefined) out['Access-Control-Max-Age'] = String(config.maxAge);\n  if (out['Access-Control-Allow-Origin'] !== '*') out.Vary = 'Origin';\n  return { status: 204, headers: out };\n}\n",
+    "tests": [
+      {
+        "name": "allowed preflight with credentials",
+        "code": "const config = { origins: ['https://app.example.com'], methods: ['GET', 'POST', 'PATCH'], headers: ['Content-Type', 'Authorization'], credentials: true, maxAge: 600 };\nconst res = handlePreflight({ origin: 'https://app.example.com', 'access-control-request-method': 'PATCH', 'access-control-request-headers': 'content-type, authorization' }, config);\nexpect(res).toEqual({ status: 204, headers: {\n  'Access-Control-Allow-Origin': 'https://app.example.com',\n  'Access-Control-Allow-Methods': 'GET, POST, PATCH',\n  'Access-Control-Allow-Headers': 'Content-Type, Authorization',\n  'Access-Control-Allow-Credentials': 'true',\n  'Access-Control-Max-Age': '600',\n  Vary: 'Origin',\n} });"
+      },
+      {
+        "name": "unknown origin → 403",
+        "code": "const config = { origins: ['https://app.example.com'], methods: ['GET'], headers: [], credentials: false };\nexpect(handlePreflight({ origin: 'https://evil.example', 'access-control-request-method': 'GET' }, config)).toEqual({ status: 403, headers: {} });\nexpect(handlePreflight({ origin: 'http://app.example.com', 'access-control-request-method': 'GET' }, config).status).toBe(403);"
+      },
+      {
+        "name": "method not allowed → 403",
+        "code": "const config = { origins: ['https://app.example.com'], methods: ['GET', 'POST'], headers: ['Content-Type'], credentials: false };\nexpect(handlePreflight({ origin: 'https://app.example.com', 'access-control-request-method': 'DELETE' }, config).status).toBe(403);"
+      },
+      {
+        "name": "requested header not allowed → 403",
+        "code": "const config = { origins: ['https://app.example.com'], methods: ['POST'], headers: ['Content-Type'], credentials: false };\nexpect(handlePreflight({ origin: 'https://app.example.com', 'access-control-request-method': 'POST', 'access-control-request-headers': 'Content-Type, X-Debug' }, config).status).toBe(403);"
+      },
+      {
+        "name": "wildcard origin without credentials → \"*\" and no Vary",
+        "code": "const config = { origins: '*', methods: ['GET'], headers: ['Content-Type'], credentials: false };\nconst res = handlePreflight({ origin: 'https://anyone.example', 'access-control-request-method': 'GET' }, config);\nexpect(res.status).toBe(204);\nexpect(res.headers['Access-Control-Allow-Origin']).toBe('*');\nexpect(res.headers.Vary).toBeUndefined();\nexpect(res.headers['Access-Control-Allow-Credentials']).toBeUndefined();\nexpect(res.headers['Access-Control-Max-Age']).toBeUndefined();"
+      },
+      {
+        "name": "wildcard origin with credentials throws",
+        "code": "const config = { origins: '*', methods: ['GET'], headers: [], credentials: true };\nexpect(() => handlePreflight({ origin: 'https://a.example', 'access-control-request-method': 'GET' }, config)).toThrow('wildcard origin cannot be used with credentials');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "ابدأ بالـ config الغلط (`*` + credentials)، وبعدين 3 checks: الـ origin، الـ method، الـ headers.",
+        "الـ request headers: `split(',')` و `trim` و `toLowerCase`، وقارنها بالـ config headers بعد ما تعملها lowercase. لو مفيش header مطلوب يبقى OK.",
+        "ابني الـ response headers خطوة خطوة، وضيف `Credentials` و `Max-Age` و `Vary` بشروطهم بس."
+      ],
+      "en": [
+        "Start with the invalid config (`*` + credentials), then three checks: origin, method, headers.",
+        "Request headers: `split(',')`, `trim`, `toLowerCase`, and compare to the lowercased config headers. No requested headers is fine.",
+        "Build the response headers step by step, adding `Credentials`, `Max-Age` and `Vary` only under their conditions."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ preflight هو سؤال الـ browser للسيرفر: \"الـ origin ده يقدر يبعت الـ method دي بالـ headers دي؟\". السيرفر يرد بالمسموح، والـ browser هو اللي بيطبّق.",
+        "قاعدة الـ credentials: الـ browser بيرفض `Access-Control-Allow-Origin: *` مع `credentials: include`. والحل الغلط الشائع إنك تعمل reflect لأي `Origin` جاي — ده بيفتح الـ API بالـ cookies لأي موقع. عشان كده الـ config ده بيرمي error.",
+        "الـ `Vary: Origin` مهم لما الـ Allow-Origin بيتغير حسب الطلب، وإلا الـ CDN ممكن يخزن رد لـ origin ويقدّمه لـ origin تاني.",
+        "أسماء الـ headers case-insensitive، فالمقارنة لازم تبقى بعد lowercase.",
+        "**سؤال متابعة:** ليه الـ CORS مش حماية ضد CSRF؟ وإيه اللي بيخلي request \"simple\" ومبيحتاجش preflight؟"
+      ],
+      "en": [
+        "A preflight is the browser asking: \"may this origin send this method with these headers?\". The server answers with what is allowed; the browser enforces it.",
+        "The credentials rule: browsers reject `Access-Control-Allow-Origin: *` with `credentials: include`. The common wrong fix is reflecting any incoming `Origin` — that opens your cookie-authenticated API to every site. Hence the config error.",
+        "`Vary: Origin` matters when Allow-Origin depends on the request; otherwise a CDN may store one origin’s reply and serve it to another.",
+        "Header names are case-insensitive, so compare after lowercasing.",
+        "**Follow-up:** why is CORS not a CSRF defence? What makes a request \"simple\" so it needs no preflight?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(h × a) لعدد الـ headers",
+      "en": "Time O(h × a) for requested × allowed headers"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "http-ch07",
+    "track": "http",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "الأمان",
+      "en": "Security"
+    },
+    "title": {
+      "ar": "الـ session cookie مش آمنة والـ logout مش شغال",
+      "en": "Insecure session cookie and a broken logout"
+    },
+    "prompt": {
+      "ar": [
+        "عندك helpers للـ cookies: `parseCookies(header)` و `serializeCookie(name, value, opts)` (الـ opts: `maxAge` و `path` و `httpOnly` و `secure` و `sameSite`)، و `sessionCookie(sid)` و `logoutCookie()`.",
+        "تقرير الـ pentest قال:",
+        "- الـ session cookie بتبان في `document.cookie`، يعني أي XSS يسرقها، مع إن الكود بيطلب `httpOnly: true`.",
+        "- بعد الـ logout اليوزر لسه logged in: الـ cookie مبتتمسحش.",
+        "المتوقع: `sessionCookie('abc')` → `'sid=abc; Max-Age=7200; Path=/; HttpOnly; Secure; SameSite=Lax'` و `logoutCookie()` → `'sid=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'`. صلّح الـ bugs."
+      ],
+      "en": [
+        "You have cookie helpers: `parseCookies(header)`, `serializeCookie(name, value, opts)` (opts: `maxAge`, `path`, `httpOnly`, `secure`, `sameSite`), plus `sessionCookie(sid)` and `logoutCookie()`.",
+        "The pentest report says:",
+        "- The session cookie is visible in `document.cookie`, so any XSS can steal it — even though the code asks for `httpOnly: true`.",
+        "- After logout the user is still logged in: the cookie is never deleted.",
+        "Expected: `sessionCookie('abc')` → `'sid=abc; Max-Age=7200; Path=/; HttpOnly; Secure; SameSite=Lax'` and `logoutCookie()` → `'sid=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax'`. Fix the bugs."
+      ]
+    },
+    "starter": "function parseCookies(header) {\n  const out = {};\n  for (const part of (header || '').split(';')) {\n    const i = part.indexOf('=');\n    if (i < 0) continue;\n    const name = part.slice(0, i).trim();\n    if (name && !(name in out)) out[name] = decodeURIComponent(part.slice(i + 1).trim());\n  }\n  return out;\n}\n\nfunction serializeCookie(name, value, opts = {}) {\n  const parts = [name + '=' + encodeURIComponent(value)];\n  if (opts.maxAge) parts.push('Max-Age=' + Math.floor(opts.maxAge));\n  parts.push('Path=' + (opts.path || '/'));\n  if (opts.HttpOnly) parts.push('HttpOnly');\n  if (opts.secure) parts.push('Secure');\n  if (opts.sameSite) parts.push('SameSite=' + opts.sameSite);\n  return parts.join('; ');\n}\n\nconst SESSION_OPTS = { httpOnly: true, secure: true, sameSite: 'Lax' };\nfunction sessionCookie(sid) {\n  return serializeCookie('sid', sid, { ...SESSION_OPTS, maxAge: 7200 });\n}\nfunction logoutCookie() {\n  return serializeCookie('sid', '', { ...SESSION_OPTS, maxAge: 0 });\n}\n",
+    "solution": "function parseCookies(header) {\n  const out = {};\n  for (const part of (header || '').split(';')) {\n    const i = part.indexOf('=');\n    if (i < 0) continue;\n    const name = part.slice(0, i).trim();\n    if (name && !(name in out)) out[name] = decodeURIComponent(part.slice(i + 1).trim());\n  }\n  return out;\n}\n\nfunction serializeCookie(name, value, opts = {}) {\n  const parts = [name + '=' + encodeURIComponent(value)];\n  if (opts.maxAge !== undefined) parts.push('Max-Age=' + Math.floor(opts.maxAge)); // fixed: 0 is a valid Max-Age (delete)\n  parts.push('Path=' + (opts.path || '/'));\n  if (opts.httpOnly) parts.push('HttpOnly'); // fixed: the option is httpOnly, not HttpOnly\n  if (opts.secure) parts.push('Secure');\n  if (opts.sameSite) parts.push('SameSite=' + opts.sameSite);\n  return parts.join('; ');\n}\n\nconst SESSION_OPTS = { httpOnly: true, secure: true, sameSite: 'Lax' };\nfunction sessionCookie(sid) {\n  return serializeCookie('sid', sid, { ...SESSION_OPTS, maxAge: 7200 });\n}\nfunction logoutCookie() {\n  return serializeCookie('sid', '', { ...SESSION_OPTS, maxAge: 0 });\n}\n",
+    "tests": [
+      {
+        "name": "parseCookies reads a Cookie header",
+        "code": "expect(parseCookies('sid=abc123; theme=dark; cart=%7B%22n%22%3A2%7D')).toEqual({ sid: 'abc123', theme: 'dark', cart: '{\"n\":2}' });\nexpect(parseCookies('')).toEqual({});"
+      },
+      {
+        "name": "session cookie has HttpOnly",
+        "code": "expect(sessionCookie('abc')).toContain('; HttpOnly');"
+      },
+      {
+        "name": "session cookie is exactly right",
+        "code": "expect(sessionCookie('abc')).toBe('sid=abc; Max-Age=7200; Path=/; HttpOnly; Secure; SameSite=Lax');"
+      },
+      {
+        "name": "logout cookie sets Max-Age=0",
+        "code": "expect(logoutCookie()).toBe('sid=; Max-Age=0; Path=/; HttpOnly; Secure; SameSite=Lax');"
+      },
+      {
+        "name": "serializeCookie encodes the value and omits missing options",
+        "code": "expect(serializeCookie('pref', 'a b;c')).toBe('pref=a%20b%3Bc; Path=/');\nexpect(serializeCookie('lang', 'ar', { path: '/app', maxAge: 60.9 })).toBe('lang=ar; Max-Age=60; Path=/app');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "اطبع `sessionCookie('abc')` و `logoutCookie()` وقارنهم بالمتوقع.",
+        "بص على اسم الـ option اللي `serializeCookie` بتقراه للـ HttpOnly مقارنة باللي `SESSION_OPTS` بيبعته. وفكّر: `if (0)` بتدي إيه؟",
+        "خلي الشرط `opts.maxAge !== undefined`، وصحّح `opts.HttpOnly` لـ `opts.httpOnly`."
+      ],
+      "en": [
+        "Print `sessionCookie('abc')` and `logoutCookie()` and compare with the expected strings.",
+        "Compare the option name `serializeCookie` reads for HttpOnly with what `SESSION_OPTS` sends. And think: what does `if (0)` do?",
+        "Use `opts.maxAge !== undefined`, and change `opts.HttpOnly` to `opts.httpOnly`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "**Bug 1:** الـ helper بيقرا `opts.HttpOnly` والـ caller بيبعت `httpOnly` — JavaScript case-sensitive، فالـ flag عمره ما اتضاف. من غير `HttpOnly` أي XSS يقرا الـ session من `document.cookie`.",
+        "**Bug 2:** `if (opts.maxAge)` بتعتبر `0` falsy فالـ `Max-Age=0` مبيتكتبش، والـ cookie تفضل session cookie عادية بدل ما تتمسح. ده نفس الـ bug الكلاسيكي بتاع \"الـ 0 قيمة صحيحة\".",
+        "الـ session cookie الصح: `HttpOnly; Secure; SameSite=Lax; Path=/` (أو `__Host-` prefix). والـ logout لازم يبعت نفس الـ Path والـ Domain وإلا الـ browser يعتبرها cookie تانية.",
+        "**سؤال متابعة:** إيه الفرق بين `SameSite=Lax` و `Strict` و `None`؟ وليه `None` لازم معاها `Secure`؟"
+      ],
+      "en": [
+        "**Bug 1:** the helper reads `opts.HttpOnly` while callers pass `httpOnly` — JavaScript is case-sensitive, so the flag is never added. Without `HttpOnly`, any XSS can read the session from `document.cookie`.",
+        "**Bug 2:** `if (opts.maxAge)` treats `0` as falsy, so `Max-Age=0` is never written and the cookie stays a plain session cookie instead of being deleted. The classic \"0 is a valid value\" bug.",
+        "A proper session cookie: `HttpOnly; Secure; SameSite=Lax; Path=/` (or the `__Host-` prefix). Logout must send the same Path and Domain, or the browser treats it as a different cookie.",
+        "**Follow-up:** what is the difference between `SameSite=Lax`, `Strict` and `None`, and why does `None` require `Secure`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لطول الـ header",
+      "en": "Time O(n) in the header length"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "http-ch08",
+    "track": "http",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "الـ Auth",
+      "en": "Auth"
+    },
+    "title": {
+      "ar": "فك JWT والتحقق من exp و nbf",
+      "en": "Decode a JWT and validate exp/nbf"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `decodeJwt(token)` و `validateClaims(token, { now, leeway = 0, issuer, audience })`. التوقيع **مش مطلوب** هنا (افترض إنه اتعمله verify قبل كده).",
+        "- `decodeJwt` يرجّع `{ header, payload }`. الـ token تلات أجزاء بـ `.` وكل جزء **base64url** (`-` بدل `+`، `_` بدل `/`، ومن غير `=`). لو مش 3 أجزاء أو الـ JSON بايظ → `throw new Error('malformed')`.",
+        "- `validateClaims` يرجّع الـ payload لو سليم، وإلا يرمي Error بالرسالة دي بالترتيب ده:",
+        "- `'expired'` لو فيه `exp` و `now >= exp + leeway`.",
+        "- `'not active yet'` لو فيه `nbf` و `now < nbf - leeway`.",
+        "- `'bad issuer'` لو `issuer` اتبعت و `payload.iss !== issuer`.",
+        "- `'bad audience'` لو `audience` اتبعت و `payload.aud` (string أو array) مفيهوش.",
+        "كل الأوقات **بالثواني** (`now` بالثواني)."
+      ],
+      "en": [
+        "Write `decodeJwt(token)` and `validateClaims(token, { now, leeway = 0, issuer, audience })`. Signature checking is **not** required here (assume it was verified earlier).",
+        "- `decodeJwt` returns `{ header, payload }`. A token has three `.`-separated parts, each **base64url** (`-` for `+`, `_` for `/`, no `=`). Not 3 parts or invalid JSON → `throw new Error('malformed')`.",
+        "- `validateClaims` returns the payload if valid, otherwise throws an Error with these messages, in this order:",
+        "- `'expired'` if `exp` exists and `now >= exp + leeway`.",
+        "- `'not active yet'` if `nbf` exists and `now < nbf - leeway`.",
+        "- `'bad issuer'` if `issuer` is given and `payload.iss !== issuer`.",
+        "- `'bad audience'` if `audience` is given and `payload.aud` (string or array) does not include it.",
+        "All times are in **seconds** (`now` is seconds)."
+      ]
+    },
+    "starter": "function decodeJwt(token) {\n  // TODO: return { header, payload }\n}\n\nfunction validateClaims(token, { now, leeway = 0, issuer, audience } = {}) {\n  // TODO: return the payload or throw\n}\n",
+    "solution": "function fromBase64Url(part) {\n  const b64 = part.replace(/-/g, '+').replace(/_/g, '/');\n  const padded = b64 + '='.repeat((4 - (b64.length % 4)) % 4);\n  const bin = atob(padded);\n  const bytes = Uint8Array.from(bin, c => c.charCodeAt(0));\n  return new TextDecoder().decode(bytes);\n}\n\nfunction decodeJwt(token) {\n  const parts = typeof token === 'string' ? token.split('.') : [];\n  if (parts.length !== 3) throw new Error('malformed');\n  try {\n    return { header: JSON.parse(fromBase64Url(parts[0])), payload: JSON.parse(fromBase64Url(parts[1])) };\n  } catch {\n    throw new Error('malformed');\n  }\n}\n\nfunction validateClaims(token, { now, leeway = 0, issuer, audience } = {}) {\n  const { payload: p } = decodeJwt(token);\n  if (p.exp !== undefined && now >= p.exp + leeway) throw new Error('expired');\n  if (p.nbf !== undefined && now < p.nbf - leeway) throw new Error('not active yet');\n  if (issuer !== undefined && p.iss !== issuer) throw new Error('bad issuer');\n  if (audience !== undefined) {\n    const auds = Array.isArray(p.aud) ? p.aud : [p.aud];\n    if (!auds.includes(audience)) throw new Error('bad audience');\n  }\n  return p;\n}\n",
+    "tests": [
+      {
+        "name": "decodes header and payload",
+        "code": "const enc = o => btoa(JSON.stringify(o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nconst t = enc({ alg: 'HS256', typ: 'JWT' }) + '.' + enc({ sub: '42', role: 'admin' }) + '.sig';\nexpect(decodeJwt(t)).toEqual({ header: { alg: 'HS256', typ: 'JWT' }, payload: { sub: '42', role: 'admin' } });"
+      },
+      {
+        "name": "handles base64url characters (- and _)",
+        "code": "const enc = o => btoa(JSON.stringify(o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nconst p = { sub: '1', note: '>>>???' };\nconst t = enc({ alg: 'HS256' }) + '.' + enc(p) + '.sig';\nexpect(t.split('.')[1]).toMatch(/[-_]/);\nexpect(decodeJwt(t).payload).toEqual(p);"
+      },
+      {
+        "name": "malformed tokens throw",
+        "code": "expect(() => decodeJwt('abc.def')).toThrow('malformed');\nexpect(() => decodeJwt('e30.bm90LWpzb24.sig')).toThrow('malformed');"
+      },
+      {
+        "name": "valid token returns the payload",
+        "code": "const enc = o => btoa(JSON.stringify(o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nconst p = { sub: '42', iat: 1000, nbf: 1000, exp: 1900, iss: 'https://auth.example.com', aud: ['shop-api', 'admin-api'] };\nconst t = enc({ alg: 'HS256' }) + '.' + enc(p) + '.sig';\nexpect(validateClaims(t, { now: 1500, issuer: 'https://auth.example.com', audience: 'shop-api' })).toEqual(p);"
+      },
+      {
+        "name": "exp is checked in seconds with leeway",
+        "code": "const enc = o => btoa(JSON.stringify(o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nconst t = enc({ alg: 'HS256' }) + '.' + enc({ sub: '1', exp: 2000 }) + '.sig';\nexpect(() => validateClaims(t, { now: 2000 })).toThrow('expired');\nexpect(validateClaims(t, { now: 1999 }).sub).toBe('1');\nexpect(validateClaims(t, { now: 2020, leeway: 30 }).sub).toBe('1');"
+      },
+      {
+        "name": "nbf in the future → not active yet",
+        "code": "const enc = o => btoa(JSON.stringify(o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nconst t = enc({ alg: 'HS256' }) + '.' + enc({ sub: '1', nbf: 5000, exp: 9000 }) + '.sig';\nexpect(() => validateClaims(t, { now: 4000 })).toThrow('not active yet');\nexpect(validateClaims(t, { now: 4990, leeway: 10 }).sub).toBe('1');"
+      },
+      {
+        "name": "issuer and audience are checked",
+        "code": "const enc = o => btoa(JSON.stringify(o)).replace(/\\+/g, '-').replace(/\\//g, '_').replace(/=+$/, '');\nconst t = enc({ alg: 'HS256' }) + '.' + enc({ sub: '1', iss: 'https://auth.example.com', aud: 'billing-api' }) + '.sig';\nexpect(() => validateClaims(t, { now: 1, issuer: 'https://evil.example' })).toThrow('bad issuer');\nexpect(() => validateClaims(t, { now: 1, audience: 'shop-api' })).toThrow('bad audience');\nexpect(validateClaims(t, { now: 1, audience: 'billing-api' }).sub).toBe('1');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "base64url مش base64 عادي: رجّع `-` و `_` لـ `+` و `/` وكمّل الـ padding بـ `=` قبل `atob`.",
+        "حط الـ split والـ JSON.parse في try/catch عشان أي حاجة بايظة ترمي `malformed`.",
+        "الـ checks بالترتيب: exp (`now >= exp + leeway`)، nbf (`now < nbf - leeway`)، iss، aud (حوّل الـ aud لـ array لو string)."
+      ],
+      "en": [
+        "base64url is not plain base64: map `-` and `_` back to `+` and `/` and restore `=` padding before `atob`.",
+        "Wrap split + JSON.parse in try/catch so anything broken throws `malformed`.",
+        "Checks in order: exp (`now >= exp + leeway`), nbf (`now < nbf - leeway`), iss, aud (wrap a string aud in an array)."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ JWT تلات أجزاء base64url؛ الـ header والـ payload JSON **مقروء لأي حد**. الـ decode مش verify — في production لازم تتحقق من التوقيع بـ algorithm ثابت **قبل** ما تثق في أي claim.",
+        "الغلط الشائع: استخدام `atob` على طول (بيفشل مع `-` و `_`)، أو مقارنة `exp` بـ `Date.now()` بالـ milliseconds — الـ JWT بالثواني.",
+        "الـ leeway (30–60 ثانية) بيغطي فرق الساعة بين السيرفرات.",
+        "الـ `aud` بيمنع إن token معمول لـ service تانية يتقبل عندك، والـ `iss` بيتأكد مين أصدره.",
+        "**سؤال متابعة:** إيه هجوم `alg: none` و algorithm confusion (HS256 بالـ public key)؟ وإزاي تعمل revoke لـ JWT قبل الـ exp؟"
+      ],
+      "en": [
+        "A JWT is three base64url parts; the header and payload are JSON **readable by anyone**. Decode is not verify — in production verify the signature with a pinned algorithm **before** trusting any claim.",
+        "Common mistakes: calling `atob` directly (fails on `-` and `_`), or comparing `exp` with `Date.now()` in milliseconds — JWT times are seconds.",
+        "Leeway (30–60 s) absorbs clock skew between servers.",
+        "`aud` stops a token minted for another service from being accepted by yours; `iss` checks who issued it.",
+        "**Follow-up:** what are the `alg: none` and algorithm-confusion (HS256 with the public key) attacks? How do you revoke a JWT before `exp`?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لطول الـ token",
+      "en": "Time O(n) in the token length"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "http-ch09",
+    "track": "http",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "الـ Caching",
+      "en": "Caching"
+    },
+    "title": {
+      "ar": "Cache-Control: الـ response ده fresh؟",
+      "en": "Cache-Control: is this response fresh?"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `parseCacheControl(value)` و `isFresh(response, { now, shared = false })`.",
+        "- `parseCacheControl`: يرجّع object؛ أسماء الـ directives lowercase، اللي من غير قيمة = `true`، واللي ليها قيمة رقمية = `Number` (شيل الـ quotes لو موجودة). `undefined` أو `''` → `{}`.",
+        "- `parseCacheControl('public, Max-Age=60, s-maxage=\"600\"')` → `{ public: true, 'max-age': 60, 's-maxage': 600 }`",
+        "- `response` = `{ headers: { 'cache-control'?, age? }, storedAt }` (الـ `storedAt` و `now` بالـ milliseconds، والـ `age` header بالثواني كـ string).",
+        "قواعد `isFresh`:",
+        "- `no-store` أو `no-cache` → `false`. في shared cache: `private` → `false`.",
+        "- الـ lifetime: في shared cache لو فيه `s-maxage` استخدمه، وإلا `max-age`. لو مفيش lifetime → `false`.",
+        "- العمر الحالي = `Number(age || 0) + (now - storedAt) / 1000`. الـ response fresh لو العمر **أقل من** الـ lifetime."
+      ],
+      "en": [
+        "Write `parseCacheControl(value)` and `isFresh(response, { now, shared = false })`.",
+        "- `parseCacheControl`: returns an object; directive names lowercased, valueless ones = `true`, numeric values = `Number` (strip quotes if present). `undefined` or `''` → `{}`.",
+        "- `parseCacheControl('public, Max-Age=60, s-maxage=\"600\"')` → `{ public: true, 'max-age': 60, 's-maxage': 600 }`",
+        "- `response` = `{ headers: { 'cache-control'?, age? }, storedAt }` (`storedAt` and `now` in milliseconds; the `age` header in seconds as a string).",
+        "`isFresh` rules:",
+        "- `no-store` or `no-cache` → `false`. In a shared cache, `private` → `false`.",
+        "- Lifetime: in a shared cache use `s-maxage` if present, else `max-age`. No lifetime → `false`.",
+        "- Current age = `Number(age || 0) + (now - storedAt) / 1000`. Fresh if the age is **less than** the lifetime."
+      ]
+    },
+    "starter": "function parseCacheControl(value) {\n  // TODO\n}\n\nfunction isFresh(response, { now, shared = false } = {}) {\n  // TODO\n}\n",
+    "solution": "function parseCacheControl(value) {\n  const out = {};\n  for (const part of (value || '').split(',')) {\n    const [rawKey, rawVal] = part.split('=');\n    const key = rawKey.trim().toLowerCase();\n    if (!key) continue;\n    out[key] = rawVal === undefined ? true : Number(rawVal.trim().replace(/^\"|\"$/g, ''));\n  }\n  return out;\n}\n\nfunction isFresh(response, { now, shared = false } = {}) {\n  const cc = parseCacheControl(response.headers['cache-control']);\n  if (cc['no-store'] || cc['no-cache']) return false;\n  if (shared && cc.private) return false;\n  const lifetime = shared && cc['s-maxage'] !== undefined ? cc['s-maxage'] : cc['max-age'];\n  if (lifetime === undefined) return false;\n  const age = Number(response.headers.age || 0) + (now - response.storedAt) / 1000;\n  return age < lifetime;\n}\n",
+    "tests": [
+      {
+        "name": "parseCacheControl",
+        "code": "expect(parseCacheControl('public, Max-Age=60, s-maxage=\"600\"')).toEqual({ public: true, 'max-age': 60, 's-maxage': 600 });\nexpect(parseCacheControl('no-store')).toEqual({ 'no-store': true });\nexpect(parseCacheControl(undefined)).toEqual({});"
+      },
+      {
+        "name": "fresh within max-age, stale after",
+        "code": "const res = { headers: { 'cache-control': 'max-age=60' }, storedAt: 1000 };\nexpect(isFresh(res, { now: 1000 + 59000 })).toBe(true);\nexpect(isFresh(res, { now: 1000 + 60000 })).toBe(false);"
+      },
+      {
+        "name": "the Age header counts",
+        "code": "const res = { headers: { 'cache-control': 'max-age=60', age: '50' }, storedAt: 0 };\nexpect(isFresh(res, { now: 5000 })).toBe(true);\nexpect(isFresh(res, { now: 15000 })).toBe(false);"
+      },
+      {
+        "name": "s-maxage applies only to shared caches",
+        "code": "const res = { headers: { 'cache-control': 'public, max-age=60, s-maxage=600' }, storedAt: 0 };\nexpect(isFresh(res, { now: 120000 })).toBe(false);\nexpect(isFresh(res, { now: 120000, shared: true })).toBe(true);\nconst onlyMax = { headers: { 'cache-control': 'max-age=60' }, storedAt: 0 };\nexpect(isFresh(onlyMax, { now: 30000, shared: true })).toBe(true);"
+      },
+      {
+        "name": "private is never fresh in a shared cache",
+        "code": "const res = { headers: { 'cache-control': 'private, max-age=300' }, storedAt: 0 };\nexpect(isFresh(res, { now: 1000 })).toBe(true);\nexpect(isFresh(res, { now: 1000, shared: true })).toBe(false);"
+      },
+      {
+        "name": "no-cache and no-store are never fresh",
+        "code": "expect(isFresh({ headers: { 'cache-control': 'no-cache, max-age=600' }, storedAt: 0 }, { now: 0 })).toBe(false);\nexpect(isFresh({ headers: { 'cache-control': 'No-Store' }, storedAt: 0 }, { now: 0 })).toBe(false);"
+      },
+      {
+        "name": "no lifetime → not fresh",
+        "code": "expect(isFresh({ headers: {}, storedAt: 0 }, { now: 0 })).toBe(false);\nexpect(isFresh({ headers: { 'cache-control': 'public' }, storedAt: 0 }, { now: 0 })).toBe(false);"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "الـ parser: `split(',')` وبعدين لكل جزء `split('=')`، والاسم `trim().toLowerCase()`.",
+        "في `isFresh` ابدأ بالحالات اللي بترجّع false على طول (no-store، no-cache، private في shared).",
+        "اختار الـ lifetime (s-maxage لو shared وموجود، وإلا max-age)، واحسب العمر = Age + (now - storedAt) / 1000، وقارن بـ `<`."
+      ],
+      "en": [
+        "Parser: `split(',')`, then `split('=')` for each part, and `trim().toLowerCase()` the name.",
+        "In `isFresh` start with the cases that return false immediately (no-store, no-cache, private in a shared cache).",
+        "Pick the lifetime (s-maxage if shared and present, else max-age), compute age = Age + (now - storedAt) / 1000, and compare with `<`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ freshness = هل نقدر نرد من الـ cache من غير ما نكلم السيرفر. ده بيعتمد على الـ lifetime (max-age / s-maxage) والعمر الحالي.",
+        "الغلطات الشائعة: نسيان الـ `Age` header (الـ response ممكن يكون قعد في CDN قبل ما يوصلك)، واستخدام `s-maxage` في الـ browser، وفهم `no-cache` على إنها \"متخزنش\" — هي \"خزّن بس اعمل revalidate\".",
+        "`private` بيمنع الـ CDN من تخزين بيانات شخصية، وده من أهم أسباب تسريب البيانات لو اتنسى.",
+        "**سؤال متابعة:** لما الـ response يبقى stale، إزاي `ETag` و `If-None-Match` بيخلّوا الـ revalidation رخيصة؟ وإيه اللي بيعمله `stale-while-revalidate`؟"
+      ],
+      "en": [
+        "Freshness = can we answer from cache without contacting the server. It depends on the lifetime (max-age / s-maxage) and the current age.",
+        "Common mistakes: ignoring the `Age` header (the response may have sat in a CDN already), using `s-maxage` in a browser, and reading `no-cache` as \"do not store\" — it means \"store but revalidate\".",
+        "`private` keeps personal data out of CDNs; forgetting it is a classic data leak.",
+        "**Follow-up:** once a response is stale, how do `ETag` and `If-None-Match` make revalidation cheap? What does `stale-while-revalidate` do?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) لعدد الـ directives",
+      "en": "Time O(n) in the number of directives"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "http-ch10",
+    "track": "http",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "الـ Caching",
+      "en": "Caching"
+    },
+    "title": {
+      "ar": "Conditional GET بالـ ETag و 304",
+      "en": "Conditional GET with ETag and 304"
+    },
+    "prompt": {
+      "ar": [
+        "اكتب `conditionalGet(reqHeaders, resource)`. الـ `reqHeaders` أسماؤه lowercase، و `resource` = `{ body, etag, lastModified? }` (الـ `etag` زي `'\"v3\"'` والـ `lastModified` كـ `Date`).",
+        "رجّع `{ status, headers, body }`. الـ headers في الحالتين: `{ ETag: resource.etag, 'Cache-Control': 'no-cache' }` + `'Last-Modified': lastModified.toUTCString()` لو موجود.",
+        "- لو فيه `if-none-match`: قسّمه على `,`، و `*` بتطابق أي حاجة، والمقارنة **weak** (شيل `W/` من الناحيتين). لو فيه تطابق → `304` و `body: ''`، غير كده `200` بالـ body — **ومتبصش على `if-modified-since`**.",
+        "- لو مفيش `if-none-match` وفيه `if-modified-since` و `lastModified`: لو `lastModified` (مقرّب لأقل ثانية) ≤ التاريخ ده → `304`.",
+        "- غير كده → `200` و `body: resource.body`."
+      ],
+      "en": [
+        "Write `conditionalGet(reqHeaders, resource)`. `reqHeaders` has lowercase names; `resource` = `{ body, etag, lastModified? }` (`etag` like `'\"v3\"'`, `lastModified` a `Date`).",
+        "Return `{ status, headers, body }`. Headers in both cases: `{ ETag: resource.etag, 'Cache-Control': 'no-cache' }` + `'Last-Modified': lastModified.toUTCString()` when present.",
+        "- If `if-none-match` exists: split on `,`; `*` matches anything; comparison is **weak** (strip `W/` on both sides). A match → `304` with `body: ''`, else `200` with the body — **and ignore `if-modified-since`**.",
+        "- Without `if-none-match`, if `if-modified-since` and `lastModified` exist: if `lastModified` (floored to the second) ≤ that date → `304`.",
+        "- Otherwise → `200` with `body: resource.body`."
+      ]
+    },
+    "starter": "function conditionalGet(reqHeaders, resource) {\n  // TODO: return { status, headers, body }\n}\n",
+    "solution": "function conditionalGet(reqHeaders, resource) {\n  const headers = { ETag: resource.etag, 'Cache-Control': 'no-cache' };\n  if (resource.lastModified) headers['Last-Modified'] = resource.lastModified.toUTCString();\n  const notModified = { status: 304, headers, body: '' };\n  const ok = { status: 200, headers, body: resource.body };\n\n  const inm = reqHeaders['if-none-match'];\n  if (inm !== undefined) {\n    const strip = t => t.trim().replace(/^W\\//, '');\n    const hit = inm.split(',').some(t => t.trim() === '*' || strip(t) === strip(resource.etag));\n    return hit ? notModified : ok;\n  }\n  const ims = reqHeaders['if-modified-since'];\n  if (ims && resource.lastModified) {\n    const since = Date.parse(ims);\n    const modifiedSec = Math.floor(resource.lastModified.getTime() / 1000) * 1000;\n    if (!Number.isNaN(since) && modifiedSec <= since) return notModified;\n  }\n  return ok;\n}\n",
+    "tests": [
+      {
+        "name": "no conditional headers → 200 with body",
+        "code": "const res = conditionalGet({}, { body: '[1,2]', etag: '\"v3\"' });\nexpect(res).toEqual({ status: 200, headers: { ETag: '\"v3\"', 'Cache-Control': 'no-cache' }, body: '[1,2]' });"
+      },
+      {
+        "name": "matching If-None-Match → 304 without body",
+        "code": "const res = conditionalGet({ 'if-none-match': '\"v3\"' }, { body: '[1,2]', etag: '\"v3\"' });\nexpect(res).toEqual({ status: 304, headers: { ETag: '\"v3\"', 'Cache-Control': 'no-cache' }, body: '' });"
+      },
+      {
+        "name": "changed ETag → 200",
+        "code": "expect(conditionalGet({ 'if-none-match': '\"v2\"' }, { body: 'x', etag: '\"v3\"' }).status).toBe(200);"
+      },
+      {
+        "name": "list, weak tags and *",
+        "code": "expect(conditionalGet({ 'if-none-match': '\"v1\", W/\"v3\"' }, { body: 'x', etag: '\"v3\"' }).status).toBe(304);\nexpect(conditionalGet({ 'if-none-match': '\"v3\"' }, { body: 'x', etag: 'W/\"v3\"' }).status).toBe(304);\nexpect(conditionalGet({ 'if-none-match': '*' }, { body: 'x', etag: '\"v9\"' }).status).toBe(304);"
+      },
+      {
+        "name": "If-Modified-Since with second precision",
+        "code": "const lastModified = new Date('2026-03-01T10:00:00.700Z');\nconst r = { body: 'x', etag: '\"v3\"', lastModified };\nexpect(conditionalGet({ 'if-modified-since': 'Sun, 01 Mar 2026 10:00:00 GMT' }, r).status).toBe(304);\nexpect(conditionalGet({ 'if-modified-since': 'Sun, 01 Mar 2026 09:59:59 GMT' }, r).status).toBe(200);\nexpect(conditionalGet({}, r).headers['Last-Modified']).toBe('Sun, 01 Mar 2026 10:00:00 GMT');"
+      },
+      {
+        "name": "If-None-Match takes precedence over If-Modified-Since",
+        "code": "const r = { body: 'x', etag: '\"v3\"', lastModified: new Date('2026-01-01T00:00:00Z') };\nconst res = conditionalGet({ 'if-none-match': '\"old\"', 'if-modified-since': 'Wed, 01 Jul 2026 00:00:00 GMT' }, r);\nexpect(res.status).toBe(200);\nexpect(res.body).toBe('x');"
+      }
+    ],
+    "hints": {
+      "ar": [
+        "جهّز الـ headers مرة واحدة واستخدمها في الـ 200 والـ 304.",
+        "لو `if-none-match` موجود هو اللي بيقرر لوحده: split على `,` و trim وشيل `W/` وقارن (و `*` تطابق).",
+        "للـ `if-modified-since`: `Date.parse` للـ header، وقرّب `lastModified` لأقل ثانية (`Math.floor(ms / 1000) * 1000`) وقارن بـ `<=`."
+      ],
+      "en": [
+        "Build the headers once and reuse them for 200 and 304.",
+        "If `if-none-match` exists it decides alone: split on `,`, trim, strip `W/`, compare (and `*` matches).",
+        "For `if-modified-since`: `Date.parse` the header, floor `lastModified` to the second (`Math.floor(ms / 1000) * 1000`) and compare with `<=`."
+      ]
+    },
+    "explain": {
+      "ar": [
+        "الـ conditional GET بيخلّي الـ revalidation رخيصة: الـ client بيقول \"عندي النسخة دي\"، ولو متغيرتش السيرفر يرد `304` من غير body ويوفّر الـ bandwidth.",
+        "الـ RFC 9110 بيقول لو `If-None-Match` موجود، الـ `If-Modified-Since` يتجاهل — الـ ETag أدق من تاريخ بدقة ثانية.",
+        "المقارنة لـ `If-None-Match` weak (تجاهل `W/`)، لأن الـ representation ممكن يتضغط بشكل مختلف ويفضل مكافئ.",
+        "الغلط الشائع: مقارنة الـ string كله بـ `===` (بيفشل مع list أو `W/`)، أو نسيان إن الـ HTTP dates بالثواني فالـ milliseconds بتخلي كل request 200.",
+        "**سؤال متابعة:** إيه الفرق بين `If-None-Match` على GET و `If-Match` على PUT؟ وليه الـ ETag لازم يتحسب بنفس الطريقة على كل السيرفرات ورا الـ load balancer؟"
+      ],
+      "en": [
+        "Conditional GET makes revalidation cheap: the client says \"I have this version\", and if nothing changed the server replies `304` with no body, saving bandwidth.",
+        "RFC 9110 says that when `If-None-Match` is present, `If-Modified-Since` is ignored — an ETag is more precise than a one-second date.",
+        "`If-None-Match` uses weak comparison (ignore `W/`) because a representation may be compressed differently yet stay equivalent.",
+        "Common mistakes: comparing the whole header with `===` (fails with lists or `W/`), or forgetting HTTP dates are in seconds, so milliseconds turn every request into a 200.",
+        "**Follow-up:** how does `If-None-Match` on GET differ from `If-Match` on PUT? Why must ETags be computed identically on every server behind a load balancer?"
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(k) لعدد الـ tags",
+      "en": "Time O(k) in the number of tags"
+    },
+    "minutes": 10
+  }
+]

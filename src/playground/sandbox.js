@@ -7,8 +7,9 @@ const RN_WEB = 'https://esm.sh/react-native-web@0.21.1?deps=react@19.1.0,react-d
 const BABEL = 'https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.4/babel.min.js';
 const PYODIDE = 'https://cdn.jsdelivr.net/pyodide/v0.27.7/full/';
 const PHP_WASM = 'https://cdn.jsdelivr.net/npm/php-wasm@0.2.0/PhpWeb.mjs';
+export const SQLJS = 'https://cdn.jsdelivr.net/npm/sql.js@1.13.0/dist/';
 
-export const RUNNABLE_LANGS = ['js', 'ts', 'react', 'rn', 'python', 'php'];
+export const RUNNABLE_LANGS = ['js', 'ts', 'react', 'rn', 'python', 'php', 'sql'];
 export const UI_LANGS = ['react', 'rn'];
 
 // JSON-encode a value so it is safe to inline inside a <script> tag.
@@ -237,6 +238,38 @@ await new Promise((r) => php.addEventListener('ready', r, { once: true }));
 window.__pgPost('ready', '');
 await php.run(${CODE});
 if (buf) window.__pgPost('log', buf);
+window.__pgPost('done', '');`,
+    });
+  }
+
+  if (lang === 'sql') {
+    // SQLite in the browser (sql.js). Every statement runs in order; statements that return rows print a table.
+    return page({
+      runId,
+      script: `window.__pgPost('loading', 'sql');
+${loadScript(SQLJS + 'sql-wasm.js')}
+const SQL = await initSqlJs({ locateFile: (f) => ${json(SQLJS)} + f });
+const db = new SQL.Database();
+window.__pgPost('ready', '');
+const cell = (v) => (v === null ? 'NULL' : v instanceof Uint8Array ? '<blob ' + v.length + ' bytes>' : String(v));
+const table = (cols, rows) => {
+  const m = [cols, ...rows.map((r) => r.map(cell))];
+  const w = cols.map((_, i) => Math.max(...m.map((r) => String(r[i]).length)));
+  const line = (r) => '│ ' + r.map((c, i) => (typeof c === 'string' && !/^-?\\d+(\\.\\d+)?$/.test(c) ? String(c).padEnd(w[i]) : String(c).padStart(w[i]))).join(' │ ') + ' │';
+  const sep = (a, b, c) => a + w.map((x) => '─'.repeat(x + 2)).join(b) + c;
+  return [sep('┌', '┬', '┐'), line(m[0]), sep('├', '┼', '┤'), ...m.slice(1).map(line), sep('└', '┴', '┘')].join('\\n');
+};
+try {
+  for (const stmt of db.iterateStatements(${CODE})) {
+    const cols = stmt.getColumnNames();
+    const rows = [];
+    while (stmt.step()) rows.push(stmt.get());
+    // First keyword, ignoring leading comments (-- line or /* block */).
+    const head = stmt.getSQL().replace(/^(\\s*(--[^\\n]*(\\n|$)|\\/\\*[\\s\\S]*?\\*\\/))*\\s*/, '').split(/\\s+/)[0].toUpperCase();
+    if (cols.length) window.__pgPost('log', table(cols, rows) + '\\n(' + rows.length + (rows.length === 1 ? ' row)' : ' rows)'));
+    else if (['UPDATE', 'DELETE'].includes(head)) window.__pgPost('log', '→ ' + db.getRowsModified() + ' row(s) ' + (head === 'UPDATE' ? 'updated' : 'deleted'));
+  }
+} catch (e) { window.__pgPost('error', 'Error: ' + e.message); }
 window.__pgPost('done', '');`,
     });
   }

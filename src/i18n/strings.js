@@ -64,6 +64,7 @@ const strings = {
     "nav.plan": "My plan",
     "nav.challenges": "Challenges",
     "ch.kicker": "Live coding",
+    "ch.schema": "Tables and data (already loaded before your query runs)",
     "ch.trackLink": "Coding challenges",
     "ch.title": "Coding challenges",
     "ch.sub": "Write real code like in a technical interview. Hidden tests check your solution instantly, with hints when you are stuck and a model solution with what the interviewer is looking for.",
@@ -296,6 +297,7 @@ const strings = {
     'pg.loading.rn': 'Loading React Native…',
     'pg.loading.python': 'Loading Python… the first run takes a few seconds',
     'pg.loading.php': 'Loading PHP… the first run takes a few seconds',
+    'pg.loading.sql': 'Loading SQLite…',
 
     'predict.start': 'Predict the output',
     'predict.badge': 'No comments',
@@ -439,6 +441,7 @@ const strings = {
     "nav.plan": "خطتي",
     "nav.challenges": "تحديات",
     "ch.kicker": "لايف كودينج",
+    "ch.schema": "الجداول والداتا (بتتحمّل قبل ما الـ query بتاعتك تشتغل)",
     "ch.trackLink": "تحديات الكود",
     "ch.title": "تحديات الكود",
     "ch.sub": "اكتب كود حقيقي زي الإنترفيو التقني بالظبط. فيه اختبارات مخفية بتشيك حلّك فورًا، وتلميحات لو وقفت، وحل نموذجي معاه شرح المحاور بيدوّر على إيه.",
@@ -671,6 +674,7 @@ const strings = {
     'pg.loading.rn': 'جاري تحميل React Native…',
     'pg.loading.python': 'جاري تحميل Python… أول مرة بتاخد كام ثانية',
     'pg.loading.php': 'جاري تحميل PHP… أول مرة بتاخد كام ثانية',
+    'pg.loading.sql': 'جاري تحميل SQLite…',
 
     'predict.start': 'توقّع الـ output',
     'predict.badge': 'من غير comments',

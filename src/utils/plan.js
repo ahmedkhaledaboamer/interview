@@ -4,12 +4,12 @@ import { tracks } from './quiz.js';
 import { daysBetween, resolveKey, today } from './review.js';
 
 export const ROLES = {
-  frontend: ['js', 'ts', 'react', 'next', 'all'],
-  mobile: ['js', 'ts', 'react', 'rn', 'all'],
-  fullstack: ['js', 'ts', 'react', 'next', 'node', 'oop', 'all'],
-  node: ['js', 'ts', 'node', 'nest', 'oop', 'all'],
-  php: ['php', 'laravel', 'oop', 'all'],
-  python: ['python', 'oop', 'all'],
+  frontend: ['js', 'ts', 'react', 'next', 'http', 'behavioral', 'all'],
+  mobile: ['js', 'ts', 'react', 'rn', 'http', 'behavioral', 'all'],
+  fullstack: ['js', 'ts', 'react', 'next', 'node', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
+  node: ['js', 'ts', 'node', 'nest', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
+  php: ['php', 'laravel', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
+  python: ['python', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
 };
 export const MINUTES = [30, 60, 90, 120];
 

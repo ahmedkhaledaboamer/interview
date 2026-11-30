@@ -1,0 +1,2591 @@
+{
+  "trackId": "sysdesign",
+  "intro": {
+    "ar": "الـ System Design هو إزاي تبني نظام يستحمل ملايين المستخدمين ويفضل شغال لما حاجة تقع. الكورس ده بيبدأ بطريقة المقابلة والحسابات التقريبية، وبعدين الـ building blocks والبيانات والـ caching والـ async والـ reliability، وبيختم بـ 6 case studies كاملة.",
+    "en": "System design is how you build a system that serves millions of users and keeps working when parts fail. This course starts with the interview approach and estimation, then covers building blocks, data, caching, async work and reliability, and ends with 6 complete case studies."
+  },
+  "parts": [
+    {
+      "id": "framework",
+      "title": {
+        "ar": "طريقة المقابلة والحسابات",
+        "en": "Interview framework and estimation"
+      }
+    },
+    {
+      "id": "blocks",
+      "title": {
+        "ar": "الـ Building blocks",
+        "en": "Building blocks"
+      }
+    },
+    {
+      "id": "data",
+      "title": {
+        "ar": "البيانات وقواعد البيانات",
+        "en": "Data and databases"
+      }
+    },
+    {
+      "id": "caching",
+      "title": {
+        "ar": "الـ Caching والأداء",
+        "en": "Caching and performance"
+      }
+    },
+    {
+      "id": "async",
+      "title": {
+        "ar": "الـ Async والـ reliability",
+        "en": "Async and reliability"
+      }
+    },
+    {
+      "id": "cases",
+      "title": {
+        "ar": "Case studies",
+        "en": "Case studies"
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "sysdesign-c01",
+      "part": "framework",
+      "level": "basics",
+      "title": {
+        "ar": "إزاي تمشي في مقابلة System Design",
+        "en": "How to run a system design interview"
+      },
+      "intro": {
+        "ar": "سؤال الـ system design مالوش إجابة واحدة صح. اللي بيتقيّم هو طريقة تفكيرك: بتسأل صح، وبتقسّم المشكلة، وبتشرح الـ trade-offs.",
+        "en": "A system design question has no single right answer. What is graded is how you think: asking the right questions, breaking the problem down, and explaining trade-offs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ framework: 5 خطوات في 45 دقيقة",
+            "en": "The framework: 5 steps in 45 minutes"
+          },
+          "body": {
+            "ar": [
+              "أكبر غلطة إنك تبدأ ترسم boxes على طول. المقابلة ليها شكل ثابت تقريبًا، ولو مشيت عليه هتبان منظم حتى لو السؤال جديد عليك.",
+              "- **1. Requirements (5 دقايق):** functional (النظام بيعمل إيه) و non-functional (حجم، latency، availability، consistency).",
+              "- **2. Estimation (5 دقايق):** QPS، storage، bandwidth. الأرقام دي هي اللي بتبرر قراراتك بعدين.",
+              "- **3. API + data model (5–10 دقايق):** الـ endpoints الأساسية وشكل الجداول/الـ documents.",
+              "- **4. High-level design (10 دقايق):** client → LB → services → DB/cache/queue، وامشي بـ request واحد من أوله لآخره.",
+              "- **5. Deep dive (15 دقيقة):** اختار 2–3 أماكن صعبة (الـ bottleneck، الـ scaling، الـ failure) واتكلم فيها بعمق."
+            ],
+            "en": [
+              "The biggest mistake is drawing boxes immediately. The interview has a fairly fixed shape, and following it makes you look organised even on a new problem.",
+              "- **1. Requirements (5 min):** functional (what the system does) and non-functional (scale, latency, availability, consistency).",
+              "- **2. Estimation (5 min):** QPS, storage, bandwidth. These numbers justify your decisions later.",
+              "- **3. API + data model (5–10 min):** the core endpoints and the shape of tables/documents.",
+              "- **4. High-level design (10 min):** client → LB → services → DB/cache/queue, and walk one request end to end.",
+              "- **5. Deep dive (15 min):** pick 2–3 hard spots (the bottleneck, scaling, failures) and go deep."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# The shape of almost every answer (step 4)\n\n  [client] --HTTPS--> [DNS] --> [CDN] (static files)\n      |\n      v\n  [load balancer] --> [API servers x N]  (stateless)\n                          |      |      \\\n                          v      v       v\n                      [cache] [DB primary]--repl-->[replicas]\n                                  |\n                                  v\n                            [queue] --> [workers] --> [object storage / email / ...]\n",
+            "try": {
+              "ar": "ارسم الشكل ده في أول المقابلة وبعدين قول أنهي box محتاج يتغير للمشكلة دي بالذات.",
+              "en": "Sketch this early, then say which boxes change for this specific problem."
+            }
+          },
+          "tip": {
+            "ar": "قول خطتك بصوت عالي في الأول: \"هبدأ بالـ requirements، وبعدين estimation، وبعدين API...\" ده لوحده بيطمّن الـ interviewer.",
+            "en": "State your plan out loud first: \"I will start with requirements, then estimates, then the API...\" That alone reassures the interviewer."
+          }
+        },
+        {
+          "heading": {
+            "ar": "اسأل قبل ما تصمم: functional و non-functional",
+            "en": "Ask before you design: functional vs non-functional"
+          },
+          "body": {
+            "ar": [
+              "الـ functional requirements هي الـ features: \"الـ user يقدر يقصّر لينك\"، \"يشوف الـ feed\". حددهم لـ 3–4 features أساسية وقول صراحة إيه اللي **برا الـ scope**.",
+              "الـ non-functional هي اللي بتحدد الـ architecture فعلًا: كام user؟ read-heavy ولا write-heavy؟ مسموح بيانات قديمة شوية (eventual consistency) ولا لأ؟ latency المطلوبة كام؟",
+              "- نظام دفع: consistency أهم من الـ availability.",
+              "- feed أو likes counter: availability وسرعة أهم، وشوية تأخير عادي.",
+              "- chat: latency قليلة جدًا وترتيب الرسايل مهم."
+            ],
+            "en": [
+              "Functional requirements are the features: \"a user can shorten a link\", \"see a feed\". Narrow them to 3–4 core features and say explicitly what is **out of scope**.",
+              "Non-functional requirements are what actually shape the architecture: how many users? read-heavy or write-heavy? is slightly stale data OK (eventual consistency)? what latency is required?",
+              "- Payments: consistency beats availability.",
+              "- A feed or a likes counter: availability and speed matter more; a little delay is fine.",
+              "- Chat: very low latency, and message order matters."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"problem\": \"Design a URL shortener\",\n  \"functional\": [\"create short link\", \"redirect to long URL\", \"optional custom alias\", \"optional expiry\"],\n  \"outOfScope\": [\"user accounts UI\", \"analytics dashboard\"],\n  \"nonFunctional\": {\n    \"scale\": \"100M new links/month, read:write = 100:1\",\n    \"latency\": \"redirect p99 < 50 ms\",\n    \"availability\": \"99.99% for redirects\",\n    \"consistency\": \"a new link must work right after creation (read-your-writes)\"\n  }\n}\n",
+            "try": {
+              "ar": "اكتب الـ requirements على الـ whiteboard بالشكل ده قبل أي رسم.",
+              "en": "Write requirements on the whiteboard in this shape before any drawing."
+            }
+          },
+          "tip": {
+            "ar": "السؤال اللي بيغيّر التصميم أكتر من أي حاجة: \"النسبة بين القراية والكتابة كام؟\"",
+            "en": "The question that changes the design most: \"what is the read/write ratio?\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ trade-offs هي الإجابة",
+            "en": "Trade-offs are the answer"
+          },
+          "body": {
+            "ar": [
+              "كل قرار ليه تمن. الـ cache بيسرّع بس بيجيب stale data. الـ replicas بتزوّد القراية بس فيها replica lag. الـ queue بيفصل الخدمات بس بيخلي النظام eventual.",
+              "الـ senior مش اللي يعرف أدوات أكتر؛ هو اللي يقول \"اخترت X عشان requirement Y، والتمن Z، ولو الـ requirement اتغير هعمل W\".",
+              "لما تتزنق، ارجع للأرقام والـ requirements: هما الحكم في أي قرار."
+            ],
+            "en": [
+              "Every decision has a cost. A cache speeds things up but brings stale data. Replicas scale reads but have replica lag. A queue decouples services but makes the system eventual.",
+              "Seniority is not knowing more tools; it is saying \"I chose X because of requirement Y, the cost is Z, and if the requirement changes I would do W\".",
+              "When stuck, go back to the numbers and the requirements: they are the referee for every decision."
+            ]
+          },
+          "tip": {
+            "ar": "جملة سحرية: \"It depends on ... — given our requirement of ..., I would choose ...\".",
+            "en": "Magic sentence: \"It depends on ... — given our requirement of ..., I would choose ...\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "امشي على 5 خطوات: requirements → estimation → API/data → high-level → deep dive.",
+          "حدد الـ scope وقول إيه اللي برا.",
+          "الـ non-functional requirements هي اللي بتحدد الـ architecture.",
+          "كل قرار = requirement + trade-off."
+        ],
+        "en": [
+          "Follow 5 steps: requirements → estimation → API/data → high-level → deep dive.",
+          "Define the scope and say what is out.",
+          "Non-functional requirements shape the architecture.",
+          "Every decision = a requirement + a trade-off."
+        ]
+      },
+      "related": [
+        "sysdesign-l01",
+        "sysdesign-l03"
+      ]
+    },
+    {
+      "id": "sysdesign-c02",
+      "part": "framework",
+      "level": "basics",
+      "title": {
+        "ar": "الحسابات التقريبية (Back-of-the-envelope)",
+        "en": "Back-of-the-envelope estimation"
+      },
+      "intro": {
+        "ar": "الأرقام بتحوّل كلامك من \"محتاجين cache\" لـ \"محتاجين cache لأن عندنا 40K read/sec والـ DB بتستحمل 5K\". الهدف order of magnitude مش دقة.",
+        "en": "Numbers turn \"we need a cache\" into \"we need a cache because we have 40K reads/sec and the DB handles 5K\". The goal is the order of magnitude, not precision."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الأرقام اللي لازم تحفظها",
+            "en": "Numbers worth memorising"
+          },
+          "body": {
+            "ar": [
+              "اليوم فيه `86,400` ثانية، قرّبه لـ `~100K` (أو `10^5`). يعني **1M request في اليوم ≈ 12 request/sec**. الـ peak عادة 2–3 أضعاف المتوسط.",
+              "- حجوم: `1 KB` = نص قصير/row، `100 KB`–`1 MB` = صورة، `5 MB` = صورة كبيرة، `50 MB` = فيديو دقيقة.",
+              "- `1M × 1 KB = 1 GB`، `1B × 1 KB = 1 TB`.",
+              "- Latency تقريبية: memory `~100 ns`، SSD read `~100 µs`، round trip جوه الـ datacenter `~0.5 ms`، Redis GET `<1 ms`، DB query بـ index `1–10 ms`، cross-continent `~150 ms`.",
+              "- سيرفر API عادي ممكن يخدم ألف لـ كام ألف request بسيط في الثانية؛ PostgreSQL على machine كويسة: آلاف لـ عشرات الآلاف queries بسيطة/ثانية؛ Redis: ~100K ops/sec لكل instance."
+            ],
+            "en": [
+              "A day has `86,400` seconds; round it to `~100K` (`10^5`). So **1M requests per day ≈ 12 requests/sec**. Peak is usually 2–3× the average.",
+              "- Sizes: `1 KB` = short text/row, `100 KB`–`1 MB` = image, `5 MB` = large photo, `50 MB` = a minute of video.",
+              "- `1M × 1 KB = 1 GB`, `1B × 1 KB = 1 TB`.",
+              "- Rough latency: memory `~100 ns`, SSD read `~100 µs`, round trip inside a datacenter `~0.5 ms`, Redis GET `<1 ms`, indexed DB query `1–10 ms`, cross-continent `~150 ms`.",
+              "- A typical API server handles a thousand to a few thousand simple requests/sec; PostgreSQL on a good machine: thousands to tens of thousands of simple queries/sec; Redis: ~100K ops/sec per instance."
+            ]
+          },
+          "tip": {
+            "ar": "قرّب بجرأة: `86,400 ≈ 100K` مقبول جدًا، والـ interviewer عايز يشوف المنطق مش الآلة الحاسبة.",
+            "en": "Round boldly: `86,400 ≈ 100K` is perfectly fine; the interviewer wants the reasoning, not a calculator."
+          }
+        },
+        {
+          "heading": {
+            "ar": "آلة حاسبة للـ estimation",
+            "en": "An estimation calculator"
+          },
+          "body": {
+            "ar": [
+              "الحسبة دايمًا بنفس الترتيب: users → requests/day → QPS (متوسط وpeak) → storage في السنة → bandwidth. خلي كل خطوة مكتوبة عشان الـ interviewer يتابع.",
+              "المثال ده بيحسب لـ app زي Instagram مصغّر: 10M daily active users، كل واحد بيشوف 50 صورة وبيرفع 0.2 صورة في اليوم."
+            ],
+            "en": [
+              "The calculation always goes in the same order: users → requests/day → QPS (average and peak) → storage per year → bandwidth. Write each step so the interviewer can follow.",
+              "This example sizes a mini Instagram: 10M daily active users, each viewing 50 photos and uploading 0.2 photos per day."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const DAY = 86400;\nconst fmt = (n) => n >= 1e12 ? (n / 1e12).toFixed(1) + ' T' : n >= 1e9 ? (n / 1e9).toFixed(1) + ' G'\n  : n >= 1e6 ? (n / 1e6).toFixed(1) + ' M' : n >= 1e3 ? (n / 1e3).toFixed(1) + ' K' : n.toFixed(1);\n\nfunction estimate({ dau, readsPerUser, writesPerUser, objectBytes, peakFactor = 3 }) {\n  const readQps = (dau * readsPerUser) / DAY;\n  const writeQps = (dau * writesPerUser) / DAY;\n  const storagePerYear = dau * writesPerUser * objectBytes * 365;\n  const egressPerSec = readQps * objectBytes;\n  console.log('read QPS  avg ' + fmt(readQps) + ', peak ' + fmt(readQps * peakFactor));\n  console.log('write QPS avg ' + fmt(writeQps) + ', peak ' + fmt(writeQps * peakFactor));\n  console.log('read:write ratio ' + Math.round(readsPerUser / writesPerUser) + ':1');\n  console.log('storage/year ' + fmt(storagePerYear) + 'B');\n  console.log('egress ' + fmt(egressPerSec) + 'B/s');\n}\n\nestimate({ dau: 10e6, readsPerUser: 50, writesPerUser: 0.2, objectBytes: 500e3 });\n// read QPS  avg 5.8 K, peak 17.4 K\n// write QPS avg 23.1, peak 69.4\n// read:write ratio 250:1\n// storage/year 365.0 TB\n// egress 2.9 GB/s\n",
+            "try": {
+              "ar": "غيّر الـ dau لـ 100M وشوف إزاي الـ egress بيقولك إن الـ CDN مش اختيار، ده إجبار.",
+              "en": "Change dau to 100M and watch the egress tell you a CDN is not optional."
+            }
+          },
+          "tip": {
+            "ar": "بعد كل رقم قول معناه: \"2.9 GB/s egress → لازم CDN\"، \"365 TB/سنة → object storage مش DB\".",
+            "en": "After each number say what it means: \"2.9 GB/s egress → we need a CDN\", \"365 TB/year → object storage, not the DB\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ availability بالـ nines",
+            "en": "Availability in nines"
+          },
+          "body": {
+            "ar": [
+              "الـ availability بتتقاس بنسبة الوقت اللي النظام شغال فيه. كل 9 زيادة بتقلل الـ downtime المسموح 10 مرات وبتغلّي التكلفة جدًا.",
+              "- `99%` → ~3.65 يوم في السنة. `99.9%` → ~8.8 ساعة. `99.99%` → ~53 دقيقة. `99.999%` → ~5 دقايق.",
+              "لما خدمتين لازم يشتغلوا مع بعض (series) الـ availability بتتضرب: `0.999 × 0.999 ≈ 0.998`. ولما عندك نسختين أي واحدة تكفي (parallel): `1 - 0.01 × 0.01 = 0.9999`. ده سبب الـ redundancy."
+            ],
+            "en": [
+              "Availability is the share of time the system works. Each extra nine cuts allowed downtime 10× and raises the cost a lot.",
+              "- `99%` → ~3.65 days/year. `99.9%` → ~8.8 hours. `99.99%` → ~53 minutes. `99.999%` → ~5 minutes.",
+              "When two services must both work (series), availability multiplies: `0.999 × 0.999 ≈ 0.998`. When either of two copies is enough (parallel): `1 - 0.01 × 0.01 = 0.9999`. That is why we add redundancy."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const YEAR_MIN = 365 * 24 * 60;\nfor (const [label, a] of [['99%', 0.99], ['99.9%', 0.999], ['99.99%', 0.9999], ['99.999%', 0.99999]]) {\n  console.log(label + ' -> ' + Math.round((1 - a) * YEAR_MIN) + ' min/year down');\n}\nconst series = (...xs) => xs.reduce((p, x) => p * x, 1);\nconst parallel = (...xs) => 1 - xs.reduce((p, x) => p * (1 - x), 1);\nconsole.log('LB+API+DB in series:', series(0.9999, 0.999, 0.999).toFixed(5));\nconsole.log('two DB copies in parallel:', parallel(0.99, 0.99).toFixed(5));\n// 99% -> 5256 min/year down\n// 99.9% -> 526 min/year down\n// 99.99% -> 53 min/year down\n// 99.999% -> 5 min/year down\n// LB+API+DB in series: 0.99790\n// two DB copies in parallel: 0.99990\n",
+            "try": {
+              "ar": "ضيف component رابع في الـ series وشوف الـ availability بتنزل إزاي.",
+              "en": "Add a fourth component in series and see how availability drops."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "1M/day ≈ 12/sec، والـ peak ≈ 3× المتوسط.",
+          "رتّب الحسبة: users → QPS → storage → bandwidth.",
+          "كل رقم لازم يتحول لقرار تصميم.",
+          "الـ series بيقلل الـ availability، والـ redundancy بتزوّدها."
+        ],
+        "en": [
+          "1M/day ≈ 12/sec; peak ≈ 3× average.",
+          "Order the math: users → QPS → storage → bandwidth.",
+          "Every number must turn into a design decision.",
+          "Components in series lower availability; redundancy raises it."
+        ]
+      },
+      "related": [
+        "sysdesign-l02"
+      ]
+    },
+    {
+      "id": "sysdesign-c03",
+      "part": "blocks",
+      "level": "basics",
+      "title": {
+        "ar": "DNS والـ CDN: أول محطتين للـ request",
+        "en": "DNS and CDN: the first two hops"
+      },
+      "intro": {
+        "ar": "قبل ما الـ request يوصل لسيرفرك، بيعدّي على DNS عشان يعرف العنوان، وغالبًا على CDN يرد عليه من مكان قريب. فهمهم بيحل مشاكل latency وload كتير.",
+        "en": "Before a request reaches your servers it goes through DNS to find the address, and often a CDN that answers from somewhere close. Understanding both solves many latency and load problems."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ DNS بيشتغل إزاي",
+            "en": "How DNS works"
+          },
+          "body": {
+            "ar": [
+              "الـ DNS بيحوّل `api.shop.com` لـ IP. المتصفح بيسأل الـ resolver (بتاع الـ ISP أو `1.1.1.1`)، واللي بيسأل الـ root ثم الـ `.com` ثم الـ authoritative server بتاع الدومين. النتيجة بتتعمل cache حسب الـ **TTL**.",
+              "- `A` / `AAAA`: اسم → IPv4 / IPv6. `CNAME`: اسم → اسم تاني (زي الـ CDN). `MX`: الإيميل. `TXT`: verification و SPF.",
+              "- الـ TTL قليل (60s) = تقدر تغيّر بسرعة (failover) بس queries أكتر. TTL كبير = أسرع وأرخص بس التغيير بياخد وقت ينتشر.",
+              "الـ DNS كمان أداة load balancing بدائية: GeoDNS بيرجّع IP أقرب region، وممكن يشيل region واقعة من الإجابات."
+            ],
+            "en": [
+              "DNS turns `api.shop.com` into an IP. The browser asks a resolver (the ISP's or `1.1.1.1`), which asks the root, then `.com`, then the domain's authoritative server. The answer is cached according to its **TTL**.",
+              "- `A` / `AAAA`: name → IPv4 / IPv6. `CNAME`: name → another name (e.g. a CDN). `MX`: mail. `TXT`: verification and SPF.",
+              "- Low TTL (60s) = fast changes (failover) but more queries. High TTL = faster and cheaper, but changes take time to propagate.",
+              "DNS is also a crude load balancer: GeoDNS returns the nearest region's IP and can drop a failed region from answers."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ dig +noall +answer www.shop.com\nwww.shop.com.        300  IN  CNAME  shop.cdn-provider.net.\nshop.cdn-provider.net. 60  IN  A      203.0.113.10\nshop.cdn-provider.net. 60  IN  A      203.0.113.11\n\n# resolver path on a cache miss:\n# browser -> OS cache -> resolver -> root (.) -> .com TLD -> ns1.shop.com (authoritative)\n",
+            "try": {
+              "ar": "لاحظ الـ CNAME للـ CDN والـ TTL في العمود التاني.",
+              "en": "Notice the CNAME to the CDN and the TTL in the second column."
+            }
+          },
+          "tip": {
+            "ar": "قبل migration أو failover مخطط، قلّل الـ TTL قبلها بيوم عشان التحويل يبقى سريع.",
+            "en": "Before a planned migration or failover, lower the TTL a day ahead so the switch is fast."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ CDN: cache قريب من المستخدم",
+            "en": "CDN: a cache close to the user"
+          },
+          "body": {
+            "ar": [
+              "الـ CDN شبكة سيرفرات (edge / PoPs) في مدن كتير. المستخدم في القاهرة بياخد الصورة من edge قريب بدل سيرفر في Frankfurt، فالـ latency بتقل والـ origin بيرتاح.",
+              "- **Pull CDN:** أول request بيعمل miss، الـ edge يجيب من الـ origin ويعمل cache حسب `Cache-Control`. الأشهر والأسهل.",
+              "- **Push CDN:** انت بترفع الملفات للـ CDN مقدمًا. مفيد لملفات كبيرة معروفة (فيديو).",
+              "الـ CDN مش للصور بس: ممكن يعمل cache لـ API responses العامة، ويعمل TLS termination، و DDoS protection، و edge functions."
+            ],
+            "en": [
+              "A CDN is a network of servers (edges / PoPs) in many cities. A user in Cairo gets the image from a nearby edge instead of a server in Frankfurt, so latency drops and the origin gets relief.",
+              "- **Pull CDN:** the first request misses, the edge fetches from the origin and caches per `Cache-Control`. The most common and simplest.",
+              "- **Push CDN:** you upload files to the CDN ahead of time. Useful for large known files (video).",
+              "A CDN is not only for images: it can cache public API responses, terminate TLS, absorb DDoS, and run edge functions."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: how much traffic reaches the origin with and without a pull CDN\nconst requests = [];\nconst popular = ['logo.png', 'app.js', 'hero.jpg', 'style.css'];\nfor (let i = 0; i < 1000; i++) {\n  // 90% of traffic hits 4 popular files, 10% hits a long tail of 20 other files\n  requests.push(i % 10 === 0 ? 'img-' + (i % 200) + '.jpg' : popular[i % 4]);\n}\nfunction originHits(useCdn, edges = 3) {\n  const caches = Array.from({ length: edges }, () => new Set());\n  let origin = 0;\n  requests.forEach((file, i) => {\n    const edge = caches[i % edges]; // users spread over 3 cities\n    if (useCdn && edge.has(file)) return; // served from the edge\n    origin++;\n    if (useCdn) edge.add(file);\n  });\n  return origin;\n}\nconsole.log('without CDN:', originHits(false)); // 1000\nconsole.log('with CDN   :', originHits(true));  // 72\nconsole.log('hit ratio  :', ((1 - originHits(true) / 1000) * 100).toFixed(1) + '%'); // 92.8%\n",
+            "try": {
+              "ar": "زوّد عدد الـ edges لـ 10 وشوف الـ origin hits بتزيد إزاي (كل edge لازم يتملى لوحده).",
+              "en": "Raise edges to 10 and see origin hits grow (each edge has to warm up on its own)."
+            }
+          },
+          "tip": {
+            "ar": "للـ static assets استخدم أسماء فيها hash (`app.3f9a.js`) مع `Cache-Control: max-age=31536000, immutable` فمش محتاج invalidation خالص.",
+            "en": "For static assets use hashed names (`app.3f9a.js`) with `Cache-Control: max-age=31536000, immutable`, so you never need invalidation."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ DNS بيحوّل الاسم لـ IP وبيعمل cache حسب الـ TTL.",
+          "TTL قليل = failover سريع؛ كبير = أداء أحسن.",
+          "الـ CDN بيقرّب المحتوى ويقلل الـ load على الـ origin.",
+          "الـ hashed filenames بتلغي مشكلة الـ CDN invalidation."
+        ],
+        "en": [
+          "DNS maps names to IPs and caches per TTL.",
+          "Low TTL = fast failover; high TTL = better performance.",
+          "A CDN brings content closer and offloads the origin.",
+          "Hashed filenames remove the CDN invalidation problem."
+        ]
+      },
+      "related": [
+        "sysdesign-l07"
+      ]
+    },
+    {
+      "id": "sysdesign-c04",
+      "part": "blocks",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Load Balancer",
+        "en": "Load balancers"
+      },
+      "intro": {
+        "ar": "أول خطوة في الـ horizontal scaling: سيرفرات كتير ورا عنوان واحد. الـ load balancer بيوزّع الطلبات ويشيل أي سيرفر واقع من الحسبة.",
+        "en": "The first step of horizontal scaling: many servers behind one address. The load balancer spreads requests and removes any dead server from rotation."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "L4 ولا L7؟",
+            "en": "L4 or L7?"
+          },
+          "body": {
+            "ar": [
+              "- **L4 (transport):** بيشوف IP و port بس، وبيوزّع الـ TCP connections. سريع جدًا ومش بيفهم HTTP. مثال: AWS NLB.",
+              "- **L7 (application):** بيفهم HTTP: يقدر يوجّه `/api/*` لخدمة و `/images/*` لخدمة تانية، يقرا headers و cookies، ويعمل TLS termination. مثال: Nginx، HAProxy، AWS ALB، Envoy.",
+              "الـ LB نفسه ممكن يبقى single point of failure، فبيتعمل منه نسختين (active-passive بـ floating IP) أو بيبقى managed service موزّع أصلًا."
+            ],
+            "en": [
+              "- **L4 (transport):** sees only IP and port and balances TCP connections. Very fast, doesn't understand HTTP. Example: AWS NLB.",
+              "- **L7 (application):** understands HTTP: route `/api/*` to one service and `/images/*` to another, read headers and cookies, terminate TLS. Examples: Nginx, HAProxy, AWS ALB, Envoy.",
+              "The LB itself can become a single point of failure, so it is run as a pair (active-passive with a floating IP) or as a managed, already-distributed service."
+            ]
+          },
+          "example": {
+            "lang": "ini",
+            "runnable": false,
+            "code": "# nginx as an L7 load balancer\nupstream api {\n    least_conn;                       # algorithm\n    server 10.0.1.11:3000 max_fails=3 fail_timeout=10s;\n    server 10.0.1.12:3000 max_fails=3 fail_timeout=10s;\n    server 10.0.1.13:3000 backup;     # only used if the others are down\n}\nserver {\n    listen 443 ssl;                   # TLS terminates here\n    location /api/ { proxy_pass http://api; }\n    location /static/ { root /var/www; }\n}\n",
+            "try": {
+              "ar": "لاحظ إن الـ routing حسب الـ path ده L7 بس.",
+              "en": "Note that routing by path is L7-only."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ algorithms: round robin و least connections",
+            "en": "Algorithms: round robin vs least connections"
+          },
+          "body": {
+            "ar": [
+              "- **Round robin:** بالدور. بسيط وكويس لما الطلبات متشابهة.",
+              "- **Weighted round robin:** سيرفر أقوى ياخد نصيب أكبر.",
+              "- **Least connections:** ابعت لأقل سيرفر مشغول دلوقتي. أحسن لما الطلبات مدتها مختلفة جدًا (uploads، reports).",
+              "- **IP hash / consistent hash:** نفس الـ client يروح لنفس السيرفر (مفيد للـ cache المحلي، بس بيكسر التوازن).",
+              "المثال بيوضح ليه round robin بيظلم لما فيه طلبات تقيلة: سيرفر يتحمّل طلبات بطيئة ورا بعض وغيره فاضي."
+            ],
+            "en": [
+              "- **Round robin:** take turns. Simple and fine when requests are similar.",
+              "- **Weighted round robin:** a stronger server gets a bigger share.",
+              "- **Least connections:** send to the server with the fewest active requests. Better when request durations vary a lot (uploads, reports).",
+              "- **IP hash / consistent hash:** the same client goes to the same server (helps local caches but hurts balance).",
+              "The example shows why round robin is unfair with heavy requests: one server gets slow requests back to back while another sits idle."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: 3 servers, every 4th request is a slow report (cost 9), others cost 1\nconst jobs = Array.from({ length: 24 }, (_, i) => (i % 4 === 3 ? 9 : 1));\n\nfunction run(pick) {\n  const busyUntil = [0, 0, 0]; // time when each server becomes free\n  let worst = 0, total = 0;\n  jobs.forEach((cost, t) => {\n    const s = pick(t, busyUntil);\n    const start = Math.max(t, busyUntil[s]);\n    worst = Math.max(worst, start - t);\n    total += start - t;\n    busyUntil[s] = start + cost;\n  });\n  return 'worst wait ' + worst + ', total wait ' + total;\n}\n\nconst roundRobin = (t) => t % 3;\n// least busy ~ least connections: pick the server that frees up first\nconst leastBusy = (t, busy) => {\n  const free = busy.map((b) => Math.max(b, t));\n  return free.indexOf(Math.min(...free));\n};\nconsole.log('round robin:', run(roundRobin)); // worst wait 6, total wait 52\nconsole.log('least busy :', run(leastBusy));  // worst wait 0, total wait 0\n",
+            "try": {
+              "ar": "غيّر الطلب التقيل يبقى كل 3 طلبات بدل 4 وشوف round robin بيبقى أسوأ قد إيه.",
+              "en": "Make every 3rd request heavy instead of every 4th and see how much worse round robin gets."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ health checks",
+            "en": "Health checks"
+          },
+          "body": {
+            "ar": [
+              "الـ LB بيبعت request دوري (مثلًا `GET /healthz` كل 5 ثواني) لكل سيرفر، ولو فشل كذا مرة ورا بعض بيشيله من الـ rotation لحد ما يرجع.",
+              "- **Liveness:** الـ process عايش؟ (لو لأ → restart).",
+              "- **Readiness:** جاهز ياخد traffic؟ (الـ DB متوصلة، الـ cache warm). لو لأ → الـ LB مايبعتلوش من غير restart.",
+              "خلي بالك: health check بيكلّم الـ DB في كل مرة ممكن يخلي مشكلة صغيرة في الـ DB تشيل **كل** السيرفرات مرة واحدة."
+            ],
+            "en": [
+              "The LB sends a periodic request (e.g. `GET /healthz` every 5 seconds) to each server; after several consecutive failures it removes the server until it recovers.",
+              "- **Liveness:** is the process alive? (if not → restart).",
+              "- **Readiness:** can it take traffic? (DB connected, cache warm). If not → the LB stops sending traffic without a restart.",
+              "Careful: a health check that queries the DB every time can let a small DB hiccup remove **all** servers at once."
+            ]
+          },
+          "tip": {
+            "ar": "اعمل graceful shutdown: السيرفر يرجّع not-ready، يستنى الطلبات الحالية تخلص، وبعدين يقفل. كده الـ deploy مايقطعش طلبات.",
+            "en": "Do graceful shutdown: the server reports not-ready, drains in-flight requests, then exits. Deploys then drop no requests."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "L4 بيوزّع connections، L7 بيفهم HTTP ويوجّه بالـ path/header.",
+          "Least connections أحسن لما مدة الطلبات مختلفة.",
+          "الـ health checks بتشيل السيرفر الواقع تلقائيًا.",
+          "الـ LB نفسه لازم يبقى redundant."
+        ],
+        "en": [
+          "L4 balances connections; L7 understands HTTP and routes by path/header.",
+          "Least connections wins when request durations vary.",
+          "Health checks remove dead servers automatically.",
+          "The LB itself must be redundant."
+        ]
+      },
+      "related": [
+        "sysdesign-l06",
+        "sysdesign-l22"
+      ]
+    },
+    {
+      "id": "sysdesign-c05",
+      "part": "blocks",
+      "level": "basics",
+      "title": {
+        "ar": "Stateless app servers والـ horizontal scaling",
+        "en": "Stateless app servers and horizontal scaling"
+      },
+      "intro": {
+        "ar": "عشان تقدر تزوّد سيرفرات بسهولة، أي سيرفر لازم يقدر يخدم أي request. ده معناه إن الـ state مايتخزنش في memory السيرفر.",
+        "en": "To add servers freely, any server must be able to serve any request. That means state must not live in a server's memory."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Vertical ولا horizontal؟",
+            "en": "Vertical vs horizontal"
+          },
+          "body": {
+            "ar": [
+              "- **Vertical scaling (scale up):** machine أكبر (CPU/RAM أكتر). سهل ومفيش تغيير في الكود، بس ليه سقف، وغالي، والسيرفر لسه single point of failure.",
+              "- **Horizontal scaling (scale out):** machines أكتر ورا load balancer. مالوش سقف تقريبًا وفيه redundancy، بس محتاج الـ app يبقى **stateless**.",
+              "في الواقع: ابدأ vertical للـ DB (لأنها أصعب حاجة تتقسم)، و horizontal للـ app servers من الأول."
+            ],
+            "en": [
+              "- **Vertical scaling (scale up):** a bigger machine (more CPU/RAM). Easy and no code change, but it has a ceiling, is pricey, and the server is still a single point of failure.",
+              "- **Horizontal scaling (scale out):** more machines behind a load balancer. Nearly no ceiling and gives redundancy, but the app must be **stateless**.",
+              "In practice: scale the DB vertically first (it is the hardest thing to split) and app servers horizontally from day one."
+            ]
+          },
+          "tip": {
+            "ar": "الـ autoscaling بيشتغل بس لو السيرفر الجديد يقدر ياخد traffic في ثواني من غير أي state.",
+            "en": "Autoscaling only works if a new server can take traffic within seconds without any state."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ session فين؟",
+            "en": "Where does the session live?"
+          },
+          "body": {
+            "ar": [
+              "لو الـ session محفوظة في memory السيرفر A، والـ LB بعت الـ request التاني لسيرفر B، الـ user هيلاقي نفسه logged out.",
+              "- **Sticky sessions:** الـ LB يثبّت الـ user على سيرفر. حل سريع بس التوزيع بيبوظ، ولو السيرفر وقع الـ sessions بتروح.",
+              "- **Shared store:** الـ sessions في Redis. أي سيرفر يقرا منها. ده الحل الشائع.",
+              "- **Stateless tokens (JWT):** الـ state جوه الـ token نفسه (signed). مفيش lookup، بس الـ revoke أصعب.",
+              "نفس الكلام للملفات المرفوعة: ماتخزنهاش على disk السيرفر؛ حطها في object storage زي S3."
+            ],
+            "en": [
+              "If the session lives in server A's memory and the LB sends the next request to server B, the user is suddenly logged out.",
+              "- **Sticky sessions:** the LB pins a user to one server. Quick fix, but balance suffers and sessions die with the server.",
+              "- **Shared store:** sessions in Redis; any server can read them. The common solution.",
+              "- **Stateless tokens (JWT):** the state is inside the signed token. No lookup, but revocation is harder.",
+              "Same for uploaded files: don't keep them on the server's disk; put them in object storage like S3."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: round-robin LB over 3 servers, with in-memory vs shared sessions\nfunction makeServers(shared) {\n  const store = new Map(); // stands in for Redis\n  return [1, 2, 3].map((id) => {\n    const local = new Map();\n    const sessions = shared ? store : local;\n    return {\n      id,\n      login(user) { const sid = 's-' + user; sessions.set(sid, { user }); return sid; },\n      me(sid) { return sessions.get(sid)?.user ?? '401 not logged in'; },\n    };\n  });\n}\nfor (const shared of [false, true]) {\n  const servers = makeServers(shared);\n  let rr = 0;\n  const lb = () => servers[rr++ % servers.length];\n  const sid = lb().login('mona');           // hits server 1\n  const answers = [lb().me(sid), lb().me(sid), lb().me(sid)]; // servers 2, 3, 1\n  console.log(shared ? 'shared store :' : 'in-memory    :', answers.join(' | '));\n}\n// in-memory    : 401 not logged in | 401 not logged in | mona\n// shared store : mona | mona | mona\n",
+            "try": {
+              "ar": "جرّب \"توقّع\" سيرفر 1 (شيله من الـ array بعد الـ login) في الحالتين.",
+              "en": "Try \"killing\" server 1 (remove it from the array after login) in both cases."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Horizontal scaling محتاج stateless servers.",
+          "الـ sessions تروح Redis أو JWT، مش memory السيرفر.",
+          "الملفات في object storage مش على الـ disk.",
+          "Sticky sessions حل مؤقت ليه تمن."
+        ],
+        "en": [
+          "Horizontal scaling needs stateless servers.",
+          "Sessions go to Redis or JWTs, not server memory.",
+          "Files go to object storage, not local disk.",
+          "Sticky sessions are a stopgap with a cost."
+        ]
+      },
+      "related": [
+        "sysdesign-l04",
+        "sysdesign-l05"
+      ]
+    },
+    {
+      "id": "sysdesign-c06",
+      "part": "blocks",
+      "level": "basics",
+      "title": {
+        "ar": "الـ API Gateway وتصميم الـ API",
+        "en": "API gateway and API design"
+      },
+      "intro": {
+        "ar": "في الـ microservices، الـ client مش المفروض يعرف 20 خدمة. الـ API gateway بيبقى الباب الواحد، وتصميم الـ API نفسه جزء أساسي من أي إجابة.",
+        "en": "With microservices the client should not know 20 services. The API gateway is the single front door, and the API design itself is a core part of any answer."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ gateway بيعمل إيه",
+            "en": "What the gateway does"
+          },
+          "body": {
+            "ar": [
+              "الـ API gateway هو reverse proxy ذكي قدام الخدمات. بيجمّع الـ cross-cutting concerns في مكان واحد بدل ما كل خدمة تعيدها:",
+              "- authentication (التحقق من الـ JWT)، rate limiting، routing لكل خدمة، TLS، logging و tracing، request/response transformation، وأحيانًا caching.",
+              "- **BFF (Backend for Frontend):** gateway مخصص لكل نوع client (mobile، web) بيجمّع كذا call في response واحدة مناسبة.",
+              "خلي بالك: الـ gateway ماينفعش يبقى فيه business logic، وإلا بيبقى monolith جديد ونقطة bottleneck."
+            ],
+            "en": [
+              "An API gateway is a smart reverse proxy in front of services. It centralises cross-cutting concerns instead of every service repeating them:",
+              "- authentication (verifying the JWT), rate limiting, routing per service, TLS, logging and tracing, request/response transformation, sometimes caching.",
+              "- **BFF (Backend for Frontend):** a gateway per client type (mobile, web) that aggregates several calls into one tailored response.",
+              "Careful: the gateway must not hold business logic, or it becomes a new monolith and a bottleneck."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a gateway as a pipeline of middlewares in front of two services\nconst services = {\n  orders: (req) => ({ status: 200, body: { orders: ['#1001', '#1002'], user: req.user } }),\n  products: () => ({ status: 200, body: { products: 42 } }),\n};\nconst hits = new Map();\nconst middlewares = [\n  (req) => (req.headers.authorization === 'Bearer good' ? (req.user = 'mona', null) : { status: 401 }),\n  (req) => { const n = (hits.get(req.user) || 0) + 1; hits.set(req.user, n); return n > 2 ? { status: 429 } : null; },\n];\nfunction gateway(req) {\n  for (const mw of middlewares) { const res = mw(req); if (res) return res; }\n  const name = req.path.split('/')[2]; // /api/orders -> orders\n  return services[name] ? services[name](req) : { status: 404 };\n}\nconst call = (path, auth = 'Bearer good') => gateway({ path, headers: { authorization: auth } }).status;\nconsole.log(call('/api/orders', 'Bearer bad')); // 401\nconsole.log(call('/api/orders'));   // 200\nconsole.log(call('/api/products')); // 200\nconsole.log(call('/api/orders'));   // 429 (3rd call for mona)\n",
+            "try": {
+              "ar": "ضيف middleware بيكتب log بـ request id لكل طلب.",
+              "en": "Add a middleware that logs a request id for each call."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "تصميم REST API في المقابلة",
+            "en": "Designing a REST API in the interview"
+          },
+          "body": {
+            "ar": [
+              "اكتب 3–5 endpoints بس للـ features الأساسية، بالـ method والـ path والـ body والـ response. ده بيوضّح إنك فاهم الـ data flow.",
+              "- الـ resources أسماء جمع: `POST /v1/orders`، `GET /v1/orders/{id}`.",
+              "- الـ lists دايمًا paginated (cursor أحسن من offset للـ feeds).",
+              "- الـ writes اللي ممكن تتعاد (دفع، إنشاء order) بتاخد `Idempotency-Key`.",
+              "- versioning في الـ path (`/v1`) أو header، و status codes صح (`201`، `404`، `409`، `429`).",
+              "إمتى REST وإمتى غيره؟ GraphQL لما الـ clients محتاجة أشكال بيانات مختلفة كتير، و gRPC بين الخدمات الداخلية (سريع و typed)، و WebSocket/SSE للـ real-time."
+            ],
+            "en": [
+              "Write only 3–5 endpoints for the core features, with method, path, body and response. It shows you understand the data flow.",
+              "- Resources are plural nouns: `POST /v1/orders`, `GET /v1/orders/{id}`.",
+              "- Lists are always paginated (cursors beat offsets for feeds).",
+              "- Retryable writes (payments, order creation) take an `Idempotency-Key`.",
+              "- Version in the path (`/v1`) or a header, and use correct status codes (`201`, `404`, `409`, `429`).",
+              "When not REST? GraphQL when clients need many different data shapes, gRPC between internal services (fast and typed), and WebSocket/SSE for real-time."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"POST /v1/orders\": {\n    \"headers\": { \"Authorization\": \"Bearer <jwt>\", \"Idempotency-Key\": \"7f3c-...\" },\n    \"body\": { \"items\": [{ \"productId\": \"p_12\", \"qty\": 2 }], \"addressId\": \"a_9\" },\n    \"201\": { \"id\": \"o_1001\", \"status\": \"pending_payment\", \"total\": 1450 }\n  },\n  \"GET /v1/orders?limit=20&cursor=eyJpZCI6...\": {\n    \"200\": { \"items\": [\"...\"], \"nextCursor\": \"eyJpZCI6MTA4MX0\" }\n  },\n  \"GET /v1/orders/{id}\": { \"200\": { \"id\": \"o_1001\", \"status\": \"paid\" }, \"404\": {} }\n}\n",
+            "try": {
+              "ar": "اكتب بنفس الشكل الـ API بتاع \"like على post\".",
+              "en": "Write the \"like a post\" API in the same shape."
+            }
+          },
+          "tip": {
+            "ar": "في المقابلة ماتضيعش وقت في كل الـ endpoints؛ الأساسي بس وقول \"والباقي CRUD عادي\".",
+            "en": "In the interview, don't list every endpoint; do the core ones and say \"the rest is standard CRUD\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ gateway = auth + rate limit + routing + observability في مكان واحد.",
+          "مفيش business logic في الـ gateway.",
+          "API صغير وواضح: resources، pagination، idempotency، status codes.",
+          "REST للعام، gRPC للداخلي، WebSocket للـ real-time."
+        ],
+        "en": [
+          "Gateway = auth + rate limiting + routing + observability in one place.",
+          "No business logic in the gateway.",
+          "A small, clear API: resources, pagination, idempotency, status codes.",
+          "REST for public, gRPC internal, WebSocket for real-time."
+        ]
+      },
+      "related": [
+        "sysdesign-l20"
+      ]
+    },
+    {
+      "id": "sysdesign-c07",
+      "part": "data",
+      "level": "basics",
+      "title": {
+        "ar": "SQL ولا NoSQL؟",
+        "en": "SQL vs NoSQL"
+      },
+      "intro": {
+        "ar": "اختيار الـ database من أول القرارات في أي تصميم. الإجابة الصح مش \"NoSQL أسرع\"، الإجابة إنك تربط الاختيار بشكل البيانات والـ queries والـ consistency.",
+        "en": "Choosing the database is one of the first decisions in any design. The right answer is not \"NoSQL is faster\"; it is tying the choice to the data shape, the queries and the consistency needs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الأنواع الأساسية",
+            "en": "The main families"
+          },
+          "body": {
+            "ar": [
+              "- **Relational (PostgreSQL, MySQL):** جداول و schema و JOINs و transactions (ACID). الاختيار الافتراضي لأغلب الـ business data: users، orders، payments.",
+              "- **Key-value (Redis, DynamoDB):** lookup بالـ key بسرعة رهيبة. sessions، cache، counters.",
+              "- **Document (MongoDB):** JSON documents بـ schema مرن. كويس لما الـ entity بتتقرا كلها مع بعض (product بكل الـ variants).",
+              "- **Wide-column (Cassandra, ScyllaDB):** writes ضخمة جدًا وتوزيع على machines كتير، والـ queries لازم تبقى معروفة مقدمًا. chat messages، time series، events.",
+              "- **Search (Elasticsearch/OpenSearch)** للـ full-text، و **Graph (Neo4j)** للعلاقات المعقدة، و **object storage (S3)** للملفات."
+            ],
+            "en": [
+              "- **Relational (PostgreSQL, MySQL):** tables, schema, JOINs and ACID transactions. The default for most business data: users, orders, payments.",
+              "- **Key-value (Redis, DynamoDB):** very fast lookups by key. Sessions, cache, counters.",
+              "- **Document (MongoDB):** JSON documents with a flexible schema. Good when an entity is read as a whole (a product with all its variants).",
+              "- **Wide-column (Cassandra, ScyllaDB):** massive write throughput spread over many machines; queries must be known upfront. Chat messages, time series, events.",
+              "- **Search (Elasticsearch/OpenSearch)** for full-text, **graph (Neo4j)** for complex relationships, and **object storage (S3)** for files."
+            ]
+          },
+          "tip": {
+            "ar": "قول: \"هبدأ بـ PostgreSQL لأن البيانات relational ومحتاجين transactions، ولو الـ writes زادت عن X هفكر في sharding أو Cassandra للجزء ده بس.\"",
+            "en": "Say: \"I would start with PostgreSQL because the data is relational and we need transactions; if writes exceed X I would shard or move just that part to Cassandra.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "اختار حسب الـ access pattern",
+            "en": "Choose by access pattern"
+          },
+          "body": {
+            "ar": [
+              "في الـ SQL بتصمم الـ schema حسب **البيانات** (normalized) وبعدين تكتب أي query. في الـ NoSQL (خصوصًا Cassandra و DynamoDB) بتصمم حسب **الـ queries**: كل query ليها جدول مترتب صح، والـ duplication عادي.",
+              "- محتاج JOINs و transactions بين كذا entity؟ → SQL.",
+              "- write throughput ضخم وqueries بسيطة بالـ key؟ → wide-column أو key-value.",
+              "- schema بيتغير كتير وdocuments متداخلة؟ → document DB (أو `JSONB` في PostgreSQL).",
+              "معظم الأنظمة الحقيقية **polyglot**: PostgreSQL للـ orders، Redis للـ cache، Elasticsearch للبحث، S3 للصور."
+            ],
+            "en": [
+              "In SQL you design the schema around the **data** (normalised) and then write any query. In NoSQL (especially Cassandra and DynamoDB) you design around the **queries**: each query gets a table laid out for it, and duplication is normal.",
+              "- Need JOINs and multi-entity transactions? → SQL.",
+              "- Huge write throughput and simple key lookups? → wide-column or key-value.",
+              "- Frequently changing schema and nested documents? → a document DB (or `JSONB` in PostgreSQL).",
+              "Most real systems are **polyglot**: PostgreSQL for orders, Redis for cache, Elasticsearch for search, S3 for images."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"relational\": {\n    \"users\":         [\"id PK\", \"name\"],\n    \"conversations\": [\"id PK\", \"created_at\"],\n    \"members\":       [\"conversation_id FK\", \"user_id FK\"],\n    \"messages\":      [\"id PK\", \"conversation_id FK\", \"sender_id FK\", \"body\", \"created_at\"]\n  },\n  \"wideColumn_messages_by_conversation\": {\n    \"partitionKey\": \"conversation_id\",\n    \"clusteringKey\": \"message_id DESC (time-sortable id)\",\n    \"columns\": [\"sender_id\", \"sender_name (duplicated)\", \"body\"],\n    \"serves\": \"SELECT * WHERE conversation_id = ? LIMIT 50  -- one partition, already sorted\"\n  }\n}\n",
+            "try": {
+              "ar": "لاحظ إن الـ wide-column بيكرر `sender_name` عشان مايحتاجش JOIN.",
+              "en": "Notice the wide-column model duplicates `sender_name` to avoid a JOIN."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "SQL هو الافتراضي للـ business data والـ transactions.",
+          "NoSQL بيتصمم حسب الـ queries، والـ duplication مقبول.",
+          "Wide-column للـ writes الضخمة، key-value للـ lookups السريعة.",
+          "الأنظمة الكبيرة بتستخدم أكتر من DB."
+        ],
+        "en": [
+          "SQL is the default for business data and transactions.",
+          "NoSQL is designed around queries; duplication is fine.",
+          "Wide-column for huge writes, key-value for fast lookups.",
+          "Large systems use more than one database."
+        ]
+      },
+      "related": [
+        "sysdesign-l08"
+      ]
+    },
+    {
+      "id": "sysdesign-c08",
+      "part": "data",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Indexes",
+        "en": "Indexes"
+      },
+      "intro": {
+        "ar": "أغلب مشاكل بطء الـ DB حلها index صح. ولازم تعرف ليه الـ index بيسرّع القراية وبيبطّأ الكتابة.",
+        "en": "Most slow-database problems are solved by the right index. You must also know why an index speeds reads and slows writes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ index بيشتغل إزاي",
+            "en": "How an index works"
+          },
+          "body": {
+            "ar": [
+              "من غير index، `WHERE email = ?` بيعمل **full table scan**: بيقرا كل الصفوف. الـ index (غالبًا **B-tree**) هو نسخة مترتبة من العمود ومعاها pointer للصف، فالبحث بيبقى `O(log n)` بدل `O(n)`.",
+              "الـ B-tree كمان بيخدم الـ range queries (`BETWEEN`، `>`)، و `ORDER BY`، و prefix (`LIKE 'abc%'`). الـ hash index بيخدم المساواة بس."
+            ],
+            "en": [
+              "Without an index, `WHERE email = ?` does a **full table scan**: it reads every row. An index (usually a **B-tree**) is a sorted copy of the column with a pointer to each row, so a lookup is `O(log n)` instead of `O(n)`.",
+              "A B-tree also serves range queries (`BETWEEN`, `>`), `ORDER BY`, and prefixes (`LIKE 'abc%'`). A hash index serves equality only."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: full scan vs a sorted index (binary search) on 1M rows\nconst N = 1000000;\nconst rows = Array.from({ length: N }, (_, i) => ({ id: i, email: 'user' + i + '@mail.com' }));\nconst index = rows.map((r) => [r.email, r.id]).sort((a, b) => (a[0] < b[0] ? -1 : 1)); // sorted (email, id)\n\nfunction scan(email) {\n  let reads = 0;\n  for (const r of rows) { reads++; if (r.email === email) return { id: r.id, reads }; }\n  return { id: null, reads };\n}\nfunction seek(email) {\n  let lo = 0, hi = index.length - 1, reads = 0;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1; reads++;\n    if (index[mid][0] === email) return { id: index[mid][1], reads };\n    if (index[mid][0] < email) lo = mid + 1; else hi = mid - 1;\n  }\n  return { id: null, reads };\n}\nconsole.log('scan:', scan('user987654@mail.com')); // { id: 987654, reads: 987655 }\nconsole.log('seek:', seek('user987654@mail.com')); // { id: 987654, reads: 20 }\n",
+            "try": {
+              "ar": "دوّر على email مش موجود وشوف الـ scan بيقرا قد إيه.",
+              "en": "Search for a missing email and see how many rows the scan reads."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ composite index والتمن",
+            "en": "Composite indexes and the cost"
+          },
+          "body": {
+            "ar": [
+              "الـ index على `(user_id, created_at)` بيخدم `WHERE user_id = ? ORDER BY created_at DESC` من غير sort. القاعدة: **leftmost prefix**: بيخدم `user_id` لوحده، بس مش `created_at` لوحده.",
+              "- رتّب الأعمدة: المساواة الأول، وبعدها الـ range أو الـ sort.",
+              "- **Covering index:** لو كل الأعمدة اللي الـ query محتاجاها جوه الـ index، الـ DB مش محتاجة ترجع للجدول خالص.",
+              "- التمن: كل `INSERT`/`UPDATE` لازم يحدّث كل index، وكل index بياخد مساحة. index على كل عمود = كتابة بطيئة.",
+              "استخدم `EXPLAIN` (أو `EXPLAIN ANALYZE` في PostgreSQL) عشان تتأكد إن الـ query بتستخدم الـ index فعلًا."
+            ],
+            "en": [
+              "An index on `(user_id, created_at)` serves `WHERE user_id = ? ORDER BY created_at DESC` without sorting. The rule is the **leftmost prefix**: it serves `user_id` alone but not `created_at` alone.",
+              "- Order the columns: equality first, then range or sort.",
+              "- **Covering index:** if every column the query needs is in the index, the DB never touches the table.",
+              "- The cost: every `INSERT`/`UPDATE` must update every index, and each index takes space. An index on every column = slow writes.",
+              "Use `EXPLAIN` (or `EXPLAIN ANALYZE` in PostgreSQL) to confirm the query really uses the index."
+            ]
+          },
+          "example": {
+            "lang": "sql",
+            "runnable": false,
+            "code": "CREATE INDEX idx_orders_user_time ON orders (user_id, created_at DESC);\n\n-- uses the index (leftmost prefix + sort order)\nSELECT id, total FROM orders WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20;\n\n-- cannot use it efficiently: skips the first column\nSELECT id FROM orders WHERE created_at > now() - interval '1 day';\n\nEXPLAIN ANALYZE SELECT id, total FROM orders WHERE user_id = 42 ORDER BY created_at DESC LIMIT 20;\n-- Index Scan using idx_orders_user_time on orders ... (actual time=0.03..0.08 rows=20)\n"
+          },
+          "tip": {
+            "ar": "في المقابلة لما تكتب الـ data model، اكتب جنبه الـ indexes اللي الـ queries الأساسية محتاجاها.",
+            "en": "When you write the data model in the interview, list the indexes the main queries need right next to it."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ index = نسخة مترتبة، البحث O(log n).",
+          "B-tree بيخدم المساواة والـ range والـ sort.",
+          "Composite index: leftmost prefix، المساواة الأول.",
+          "كل index بيبطّأ الكتابة؛ اتأكد بـ EXPLAIN."
+        ],
+        "en": [
+          "An index is a sorted copy; lookups are O(log n).",
+          "B-trees serve equality, ranges and sorting.",
+          "Composite index: leftmost prefix, equality columns first.",
+          "Every index slows writes; verify with EXPLAIN."
+        ]
+      },
+      "related": [
+        "sysdesign-l11"
+      ]
+    },
+    {
+      "id": "sysdesign-c09",
+      "part": "data",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Replication والـ replica lag",
+        "en": "Replication and replica lag"
+      },
+      "intro": {
+        "ar": "الـ replication بيخلي عندك نسخ من الـ DB: للـ availability لو الـ primary وقع، ولتوزيع القراية. بس النسخ مش دايمًا متزامنة، وده بيعمل bugs غريبة.",
+        "en": "Replication gives you copies of the database: for availability if the primary dies, and to spread reads. But copies are not always in sync, which causes strange bugs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Leader-follower",
+            "en": "Leader-follower"
+          },
+          "body": {
+            "ar": [
+              "الشكل الأشهر: **primary** واحد بياخد كل الـ writes، وبيبعت التغييرات (WAL / binlog) لـ **replicas** بتخدم القراية.",
+              "- **Async replication:** الـ primary بيرد على الـ client من غير ما يستنى الـ replicas. سريع، بس لو الـ primary وقع ممكن آخر writes تضيع، والـ replicas ممكن تبقى متأخرة (**replica lag**).",
+              "- **Sync / semi-sync:** بيستنى replica واحدة على الأقل تأكد. أأمن بس الـ write أبطأ.",
+              "- **Failover:** لما الـ primary يقع، replica بتترقى. لازم تمنع **split brain** (اتنين primary في نفس الوقت).",
+              "فيه كمان **multi-leader** (كذا region بتكتب، ومحتاج conflict resolution) و **leaderless** (Cassandra/Dynamo بـ quorums)."
+            ],
+            "en": [
+              "The most common shape: one **primary** takes all writes and ships changes (WAL / binlog) to **replicas** that serve reads.",
+              "- **Async replication:** the primary answers the client without waiting for replicas. Fast, but if the primary dies the latest writes can be lost, and replicas can be behind (**replica lag**).",
+              "- **Sync / semi-sync:** waits for at least one replica to confirm. Safer but slower writes.",
+              "- **Failover:** when the primary dies a replica is promoted. You must prevent **split brain** (two primaries at once).",
+              "There is also **multi-leader** (several regions write; needs conflict resolution) and **leaderless** (Cassandra/Dynamo with quorums)."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "              writes                      reads\n  [API] ----------------> [PRIMARY] <---------- (writes only)\n    |                        |  WAL stream (async)\n    |                 +------+-------+\n    |                 v              v\n    +--- reads ---> [REPLICA 1]   [REPLICA 2]     lag: 0.1s ... seconds under load\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Read-your-writes",
+            "en": "Read-your-writes"
+          },
+          "body": {
+            "ar": [
+              "السيناريو الكلاسيكي: الـ user بيعدّل اسمه (الـ write راح للـ primary)، والصفحة بتعمل refresh والـ read راح لـ replica متأخرة، فبيشوف الاسم القديم ويفتكر إن الحفظ فشل.",
+              "الحلول:",
+              "- اقرا من الـ primary لفترة قصيرة بعد ما الـ user يكتب (مثلًا 5 ثواني)، أو لبيانات الـ user نفسه بس.",
+              "- خزّن الـ LSN/version بتاع آخر write في الـ session، واقرا من replica وصلت للـ version ده.",
+              "- البيانات الحساسة (رصيد، حالة order) اقراها من الـ primary دايمًا."
+            ],
+            "en": [
+              "The classic scenario: a user updates their name (the write goes to the primary), the page refreshes, the read goes to a lagging replica, and they see the old name and think saving failed.",
+              "Fixes:",
+              "- Read from the primary for a short time after the user writes (say 5 seconds), or only for the user's own data.",
+              "- Store the LSN/version of the last write in the session and read from a replica that has reached it.",
+              "- Always read sensitive data (balance, order status) from the primary."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: async replica that applies writes 300 ms late\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nconst primary = new Map();\nconst replica = new Map();\nconst LAG_MS = 300;\n\nfunction write(key, value) {\n  primary.set(key, value);\n  setTimeout(() => replica.set(key, value), LAG_MS); // replication stream\n}\nconst lastWriteAt = new Map(); // per-user \"sticky to primary\" window\nfunction read(user, key, { readYourWrites }) {\n  const recent = Date.now() - (lastWriteAt.get(user) ?? 0) < 1000;\n  return readYourWrites && recent ? primary.get(key) : replica.get(key);\n}\n\nwrite('user:7:name', 'Mona');\nawait sleep(LAG_MS + 50);\nwrite('user:7:name', 'Mona Adel'); lastWriteAt.set(7, Date.now());\nconsole.log('naive read      :', read(7, 'user:7:name', { readYourWrites: false })); // Mona\nconsole.log('read-your-writes:', read(7, 'user:7:name', { readYourWrites: true }));  // Mona Adel\nawait sleep(LAG_MS + 50);\nconsole.log('naive, later    :', read(7, 'user:7:name', { readYourWrites: false })); // Mona Adel\n",
+            "try": {
+              "ar": "زوّد الـ LAG_MS لـ 2000 وشوف هل نافذة الـ 1000ms لسه كافية؟",
+              "en": "Raise LAG_MS to 2000: is the 1000 ms window still enough?"
+            }
+          },
+          "tip": {
+            "ar": "راقب الـ replica lag كـ metric وحط alert عليه؛ ولو زاد اسحب الـ replica من الـ read pool.",
+            "en": "Monitor replica lag as a metric with an alert; if it grows, pull the replica out of the read pool."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Primary للكتابة، replicas للقراية والـ failover.",
+          "Async = سريع بس فيه lag وممكن data loss عند الـ failover.",
+          "Read-your-writes: اقرا من الـ primary بعد الكتابة أو بالـ version.",
+          "Replicas بتزوّد القراية مش الكتابة."
+        ],
+        "en": [
+          "Primary for writes, replicas for reads and failover.",
+          "Async = fast but lagging, with possible data loss on failover.",
+          "Read-your-writes: read from the primary after a write, or by version.",
+          "Replicas scale reads, not writes."
+        ]
+      },
+      "related": [
+        "sysdesign-l09"
+      ]
+    },
+    {
+      "id": "sysdesign-c10",
+      "part": "data",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Sharding والـ consistent hashing",
+        "en": "Sharding and consistent hashing"
+      },
+      "intro": {
+        "ar": "لما الـ writes أو حجم البيانات يعدّي اللي machine واحدة تستحمله، بتقسّم البيانات على كذا DB. الصعب مش التقسيم؛ الصعب تختار المفتاح وتعيش مع النتايج.",
+        "en": "When writes or data size exceed one machine, you split the data across several databases. Splitting is easy; choosing the key and living with the consequences is hard."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "اختيار الـ shard key",
+            "en": "Choosing the shard key"
+          },
+          "body": {
+            "ar": [
+              "- **Range sharding:** users `A–M` في shard و `N–Z` في التاني، أو بالتاريخ. الـ range queries سهلة، بس سهل يعمل **hot shard** (كل الـ writes الجديدة في shard الشهر ده).",
+              "- **Hash sharding:** `hash(user_id)` يحدد الـ shard. توزيع متساوي، بس الـ range queries بتلف على كل الـ shards.",
+              "- **Directory-based:** جدول lookup بيقول كل key فين. مرن جدًا بس بقى dependency إضافي.",
+              "الـ shard key الكويس: cardinality عالية، توزيع متساوي، وموجود في أغلب الـ queries (عشان الـ query تروح لـ shard واحد). مثلًا `customer_id` للـ orders.",
+              "التمن: JOINs و transactions بين shards صعبة، والـ queries اللي مافيهاش الـ key بتعمل scatter-gather، والـ resharding موجع."
+            ],
+            "en": [
+              "- **Range sharding:** users `A–M` on one shard, `N–Z` on another, or by date. Range queries are easy, but **hot shards** are easy too (all new writes land on this month's shard).",
+              "- **Hash sharding:** `hash(user_id)` picks the shard. Even spread, but range queries hit every shard.",
+              "- **Directory-based:** a lookup table says where each key lives. Very flexible, but one more dependency.",
+              "A good shard key has high cardinality, spreads evenly, and appears in most queries (so a query hits one shard). E.g. `customer_id` for orders.",
+              "The cost: cross-shard JOINs and transactions are hard, queries without the key scatter-gather, and resharding hurts."
+            ]
+          },
+          "tip": {
+            "ar": "قبل الـ sharding جرّب: indexes، cache، read replicas، vertical scaling، و archiving للبيانات القديمة. الـ sharding آخر حل مش أوله.",
+            "en": "Before sharding try indexes, caching, read replicas, vertical scaling and archiving old data. Sharding is the last resort, not the first."
+          }
+        },
+        {
+          "heading": {
+            "ar": "ليه `hash % N` بيتكسر",
+            "en": "Why `hash % N` breaks"
+          },
+          "body": {
+            "ar": [
+              "مع `hash(key) % N`، لو زوّدت shard واحد (N من 4 لـ 5)، تقريبًا **80%** من الـ keys بتغيّر مكانها، يعني migration ضخم أو cache كله miss.",
+              "الـ **consistent hashing** بيحط الـ servers والـ keys على دايرة (ring) من `0` لـ `2^32`. كل key بيروح لأول server بعده clockwise. لما تضيف server بياخد بس الـ keys اللي بينه وبين اللي قبله: حوالي `1/N`.",
+              "الـ **virtual nodes**: كل server بيتحط على الـ ring 100–200 مرة، فالتوزيع يبقى متساوي، ولما server يقع الـ load بتاعه يتوزع على الكل مش على جار واحد."
+            ],
+            "en": [
+              "With `hash(key) % N`, adding one shard (N from 4 to 5) moves about **80%** of keys: a huge migration or a fully cold cache.",
+              "**Consistent hashing** places servers and keys on a ring from `0` to `2^32`. Each key goes to the first server clockwise. A new server only takes the keys between it and its predecessor: about `1/N`.",
+              "**Virtual nodes**: each server sits on the ring 100–200 times, so the spread is even, and when a server dies its load spreads over everyone instead of one neighbour."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Compare key movement: mod-N vs a consistent hashing ring with virtual nodes\nfunction hash(s) { // FNV-1a 32-bit + mix\n  let h = 0x811c9dc5;\n  for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }\n  h ^= h >>> 16; h = Math.imul(h, 0x85ebca6b); h ^= h >>> 13;\n  return h >>> 0;\n}\nfunction ring(nodes, vnodes = 150) {\n  const pts = [];\n  for (const n of nodes) for (let i = 0; i < vnodes; i++) pts.push([hash(n + '#' + i), n]);\n  pts.sort((a, b) => a[0] - b[0]);\n  return (key) => {\n    const h = hash(key);\n    let lo = 0, hi = pts.length;\n    while (lo < hi) { const m = (lo + hi) >> 1; if (pts[m][0] < h) lo = m + 1; else hi = m; }\n    return pts[lo % pts.length][1];\n  };\n}\nconst keys = Array.from({ length: 10000 }, (_, i) => 'user:' + i);\nconst before = ['db1', 'db2', 'db3', 'db4'], after = [...before, 'db5'];\n\nconst modMoved = keys.filter((k) => hash(k) % 4 !== hash(k) % 5).length;\nconst r4 = ring(before), r5 = ring(after);\nconst ringMoved = keys.filter((k) => r4(k) !== r5(k)).length;\nconsole.log('mod-N moved :', (modMoved / 100).toFixed(1) + '%');  // ~80%\nconsole.log('ring moved  :', (ringMoved / 100).toFixed(1) + '%'); // ~20% (all to db5)\nconst load = {};\nkeys.forEach((k) => { const n = r5(k); load[n] = (load[n] || 0) + 1; });\nconsole.log('load per node:', load);\n",
+            "try": {
+              "ar": "غيّر الـ vnodes لـ 1 وشوف الـ load بيبقى مش متوازن قد إيه.",
+              "en": "Set vnodes to 1 and see how unbalanced the load becomes."
+            }
+          },
+          "tip": {
+            "ar": "Redis Cluster بيستخدم فكرة قريبة: 16384 hash slot ثابتين، وبتنقل slots كاملة بين الـ nodes.",
+            "en": "Redis Cluster uses a close idea: 16384 fixed hash slots, and whole slots move between nodes."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ sharding بيوزّع الـ writes والبيانات، بس بيصعّب الـ JOINs والـ transactions.",
+          "الـ shard key: cardinality عالية + توزيع متساوي + موجود في الـ queries.",
+          "`hash % N` بينقل أغلب الـ keys لما N تتغير.",
+          "Consistent hashing + vnodes بينقل ~1/N بس ويوزّع بالعدل."
+        ],
+        "en": [
+          "Sharding spreads writes and data but makes JOINs and transactions hard.",
+          "Shard key: high cardinality + even spread + present in queries.",
+          "`hash % N` moves most keys when N changes.",
+          "Consistent hashing + vnodes moves only ~1/N and balances fairly."
+        ]
+      },
+      "related": [
+        "sysdesign-l10"
+      ]
+    },
+    {
+      "id": "sysdesign-c11",
+      "part": "data",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ CAP ونماذج الـ consistency",
+        "en": "CAP and consistency models"
+      },
+      "intro": {
+        "ar": "أي نظام موزّع لازم يقرر: لما الشبكة تتقطع بين الـ nodes، يرفض الطلبات ولا يرد ببيانات ممكن تكون قديمة؟ ده قلب الـ CAP.",
+        "en": "Every distributed system must decide: when the network splits the nodes, does it refuse requests or answer with possibly stale data? That is the heart of CAP."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "CAP بالشكل الصح",
+            "en": "CAP, stated correctly"
+          },
+          "body": {
+            "ar": [
+              "الـ CAP بتقول إن وقت الـ **network partition (P)** لازم تختار بين **Consistency** (كل read يشوف آخر write أو error) و **Availability** (كل request ياخد رد، حتى لو قديم). الـ partitions بتحصل فعلًا، فالاختيار الحقيقي **CP أو AP**.",
+              "- **CP:** بنوك، inventory، distributed locks (etcd، ZooKeeper). الأحسن ترفض ولا ترد غلط.",
+              "- **AP:** likes، feeds، shopping cart، DNS. الأحسن ترد بحاجة قديمة شوية ولا تقع.",
+              "والـ **PACELC** بتكمّل: حتى من غير partition (Else) فيه trade-off بين **Latency** و **Consistency**: الـ sync replication أبطأ."
+            ],
+            "en": [
+              "CAP says that during a **network partition (P)** you must choose between **Consistency** (every read sees the latest write or an error) and **Availability** (every request gets an answer, maybe stale). Partitions do happen, so the real choice is **CP or AP**.",
+              "- **CP:** banks, inventory, distributed locks (etcd, ZooKeeper). Better to refuse than to answer wrong.",
+              "- **AP:** likes, feeds, shopping carts, DNS. Better to answer slightly stale than to fail.",
+              "**PACELC** extends it: even without a partition (Else) there is a trade-off between **Latency** and **Consistency**: synchronous replication is slower."
+            ]
+          },
+          "tip": {
+            "ar": "ماتقولش \"النظام ده CA\"؛ في نظام موزّع الـ partition مش اختيار. قول: \"وقت الـ partition هنختار consistency عشان ...\".",
+            "en": "Don't say \"this system is CA\"; in a distributed system partitions are not optional. Say: \"during a partition we choose consistency because ...\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "نماذج الـ consistency",
+            "en": "Consistency models"
+          },
+          "body": {
+            "ar": [
+              "- **Strong / linearizable:** كأن فيه نسخة واحدة. أي read بعد write بيشوفه.",
+              "- **Read-your-writes:** انت على الأقل بتشوف اللي انت كتبته.",
+              "- **Monotonic reads:** مابترجعش بالزمن (ماتشوفش comment وبعدين يختفي).",
+              "- **Causal:** الرد على comment مايظهرش قبل الـ comment نفسه.",
+              "- **Eventual:** لو الكتابة وقفت، كل النسخ هتتفق في الآخر. أضعف ضمان وأرخص.",
+              "في الأنظمة الـ leaderless بيتعمل tuning بالـ **quorum**: `N` نسخ، الكتابة تستنى `W`، والقراية تسأل `R`. لو `R + W > N` القراية لازم تلمس نسخة فيها آخر write."
+            ],
+            "en": [
+              "- **Strong / linearizable:** behaves like a single copy; any read after a write sees it.",
+              "- **Read-your-writes:** you at least see what you wrote.",
+              "- **Monotonic reads:** you never go back in time (a comment doesn't appear and then vanish).",
+              "- **Causal:** a reply never shows up before the comment it answers.",
+              "- **Eventual:** if writes stop, all copies converge eventually. The weakest and cheapest guarantee.",
+              "Leaderless systems tune this with a **quorum**: `N` copies, writes wait for `W`, reads ask `R`. If `R + W > N`, a read must touch a copy that has the latest write."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: N=3 replicas, a write reaches only W of them; a read asks R and keeps the newest version\nconst N = 3;\nfunction trial(W, R, seed) {\n  const replicas = Array.from({ length: N }, () => ({ v: 1, value: 'old' }));\n  const order = [0, 1, 2].sort((a, b) => ((a * 7 + seed) % 5) - ((b * 7 + seed) % 5));\n  order.slice(0, W).forEach((i) => { replicas[i] = { v: 2, value: 'new' }; }); // write acked by W\n  const readSet = [0, 1, 2].sort((a, b) => ((a * 3 + seed * 2) % 7) - ((b * 3 + seed * 2) % 7)).slice(0, R);\n  return readSet.map((i) => replicas[i]).reduce((a, b) => (b.v > a.v ? b : a)).value;\n}\nfor (const [W, R] of [[1, 1], [2, 1], [2, 2], [3, 1]]) {\n  let stale = 0;\n  for (let seed = 0; seed < 100; seed++) if (trial(W, R, seed) === 'old') stale++;\n  console.log('W=' + W + ' R=' + R + ' (R+W' + (R + W > N ? '>' : '<=') + 'N): stale reads ' + stale + '/100');\n}\n// W=1 R=1 (R+W<=N): stale reads 63/100\n// W=2 R=1 (R+W<=N): stale reads 32/100\n// W=2 R=2 (R+W>N): stale reads 0/100\n// W=3 R=1 (R+W>N): stale reads 0/100\n",
+            "try": {
+              "ar": "لاحظ إن أي تركيبة فيها `R + W > N` عمرها ماترجع \"old\".",
+              "en": "Notice that any combination with `R + W > N` never returns \"old\"."
+            }
+          },
+          "tip": {
+            "ar": "Cassandra بتخليك تختار الـ consistency لكل query: `QUORUM` للمهم، `ONE` للسريع.",
+            "en": "Cassandra lets you choose consistency per query: `QUORUM` for important reads, `ONE` for fast ones."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "وقت الـ partition: CP (رفض) أو AP (رد قديم).",
+          "اختار حسب الـ domain: الفلوس CP، الـ feeds AP.",
+          "PACELC: من غير partition فيه latency مقابل consistency.",
+          "Quorum: R + W > N يضمن تشوف آخر write."
+        ],
+        "en": [
+          "During a partition: CP (refuse) or AP (stale answer).",
+          "Choose by domain: money is CP, feeds are AP.",
+          "PACELC: without a partition it is latency vs consistency.",
+          "Quorum: R + W > N guarantees you see the latest write."
+        ]
+      },
+      "related": [
+        "sysdesign-l12"
+      ]
+    },
+    {
+      "id": "sysdesign-c12",
+      "part": "caching",
+      "level": "intermediate",
+      "title": {
+        "ar": "استراتيجيات الـ caching",
+        "en": "Caching strategies"
+      },
+      "intro": {
+        "ar": "الـ cache أرخص طريقة تزوّد بيها الأداء أضعاف، بس كل استراتيجية ليها تمن في الـ consistency. لازم تعرف تختار وتبرر.",
+        "en": "A cache is the cheapest way to multiply performance, but each strategy costs something in consistency. You must be able to choose and justify."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "فين تعمل cache؟",
+            "en": "Where to cache"
+          },
+          "body": {
+            "ar": [
+              "الـ cache ممكن يبقى في كل layer، وكل ما يبقى أقرب للـ user كل ما يبقى أسرع وأصعب تتحكم فيه:",
+              "- **Browser:** `Cache-Control`, `ETag`.",
+              "- **CDN:** static files و public API responses.",
+              "- **Application (in-process):** `Map` في الـ memory. أسرع حاجة، بس كل سيرفر عنده نسخة مختلفة.",
+              "- **Distributed cache (Redis/Memcached):** مشترك بين السيرفرات. الأشهر في الـ system design.",
+              "- **Database:** buffer pool و materialized views."
+            ],
+            "en": [
+              "A cache can live at every layer; the closer to the user, the faster and the harder to control:",
+              "- **Browser:** `Cache-Control`, `ETag`.",
+              "- **CDN:** static files and public API responses.",
+              "- **Application (in-process):** a `Map` in memory. Fastest, but every server holds a different copy.",
+              "- **Distributed cache (Redis/Memcached):** shared by all servers. The usual answer in system design.",
+              "- **Database:** buffer pool and materialized views."
+            ]
+          },
+          "tip": {
+            "ar": "الـ cache بيستاهل لما البيانات بتتقرا كتير أكتر ما بتتكتب، ومقبول تبقى قديمة ثواني.",
+            "en": "A cache pays off when data is read far more than written and a few seconds of staleness is acceptable."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Cache-aside",
+            "en": "Cache-aside"
+          },
+          "body": {
+            "ar": [
+              "الأشهر: الـ app بيسأل الـ cache الأول؛ لو **hit** يرجّع، لو **miss** يقرا من الـ DB ويحط في الـ cache بـ TTL. عند الـ update: اكتب في الـ DB وبعدين **امسح** الـ key (أحسن من إنك تحدّثه، عشان تتجنب race بين writes).",
+              "ميزته إن الـ cache بيتملى بالحاجات المطلوبة بس، ولو الـ cache وقع النظام يشتغل (أبطأ). عيبه إن أول request بعد كل miss بطيء."
+            ],
+            "en": [
+              "The most common: the app asks the cache first; on a **hit** it returns, on a **miss** it reads the DB and stores the value with a TTL. On update: write the DB, then **delete** the key (better than updating it, to avoid races between writers).",
+              "Its strength is that the cache only holds requested data, and if the cache dies the system still works (slower). Its weakness is that the first request after each miss is slow."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: cache-aside in front of a slow DB (Zipf-like traffic: few hot products)\nconst db = {\n  reads: 0, rows: new Map(),\n  get(id) { this.reads++; return { id, price: this.rows.get(id) ?? id * 10 }; },\n  set(id, price) { this.rows.set(id, price); },\n};\nconst cache = new Map();\nlet hits = 0, misses = 0;\n\nfunction getProduct(id) {\n  if (cache.has(id)) { hits++; return cache.get(id); }\n  misses++;\n  const p = db.get(id);\n  cache.set(id, p);\n  return p;\n}\nfunction updatePrice(id, price) {\n  db.set(id, price);  // 1. write to the DB\n  cache.delete(id);   // 2. invalidate; the next read reloads\n}\n\nfor (let i = 0; i < 1000; i++) getProduct((i * i) % 7 === 0 ? i % 50 : i % 5); // mostly ids 0..4\nconsole.log('hits', hits, 'misses', misses, 'db reads', db.reads);\nconsole.log('hit ratio', (hits / (hits + misses) * 100).toFixed(1) + '%');\nupdatePrice(3, 99);\nconsole.log('new price', getProduct(3).price, '| misses', misses);\n// hits 950 misses 50 db reads 50\n// hit ratio 95.0%\n// new price 99 | misses 51\n",
+            "try": {
+              "ar": "شيل سطر الـ `cache.delete` وفكّر: إمتى الـ user هيشوف السعر الجديد؟",
+              "en": "Remove the `cache.delete` line and think: when would a user see the new price?"
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Write-through و write-back و write-around",
+            "en": "Write-through, write-back, write-around"
+          },
+          "body": {
+            "ar": [
+              "- **Read-through:** زي cache-aside بس الـ cache library نفسها اللي بتقرا من الـ DB.",
+              "- **Write-through:** كل write بيروح للـ cache والـ DB مع بعض (synchronously). الـ cache دايمًا fresh، بس كل write أبطأ وبتملى الـ cache بحاجات ممكن ماتتقراش.",
+              "- **Write-back (write-behind):** اكتب في الـ cache بس، والـ DB تتحدّث بعدين في batches. writes سريعة جدًا (counters، views)، بس لو الـ cache وقع قبل الـ flush البيانات تضيع.",
+              "- **Write-around:** اكتب في الـ DB بس، والـ cache يتملى لما حد يقرا. كويس للبيانات اللي نادرًا ما بتتقرا بعد كتابتها (logs)."
+            ],
+            "en": [
+              "- **Read-through:** like cache-aside, but the cache library itself loads from the DB.",
+              "- **Write-through:** every write goes to cache and DB together (synchronously). The cache is always fresh, but writes are slower and the cache fills with data that may never be read.",
+              "- **Write-back (write-behind):** write only to the cache and flush to the DB later in batches. Very fast writes (counters, views), but data is lost if the cache dies before flushing.",
+              "- **Write-around:** write only to the DB; the cache fills on reads. Good for data rarely read right after writing (logs)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: 1000 \"view\" increments with write-through vs write-back (flush every 100)\nfunction run(mode) {\n  let dbWrites = 0, cacheValue = 0, dbValue = 0, pending = 0;\n  for (let i = 0; i < 1000; i++) {\n    cacheValue++;\n    if (mode === 'write-through') { dbValue = cacheValue; dbWrites++; }\n    else if (++pending === 100) { dbValue = cacheValue; dbWrites++; pending = 0; }\n  }\n  cacheValue += 37; pending += 37; // 37 more views, then the cache node crashes\n  const lost = mode === 'write-back' ? pending : 0;\n  return mode + ': db writes ' + dbWrites + ', lost on crash ' + lost;\n}\nconsole.log(run('write-through')); // write-through: db writes 1000, lost on crash 0\nconsole.log(run('write-back'));    // write-back: db writes 10, lost on crash 37\n",
+            "try": {
+              "ar": "غيّر الـ flush لكل 10 وشوف الـ trade-off بين عدد الـ writes والبيانات اللي ممكن تضيع.",
+              "en": "Flush every 10 instead and see the trade-off between DB writes and data at risk."
+            }
+          },
+          "tip": {
+            "ar": "Write-back مقبول لعدّاد views؛ مش مقبول لرصيد محفظة.",
+            "en": "Write-back is fine for a view counter; not for a wallet balance."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Cache-aside هو الافتراضي: miss → DB → cache بـ TTL.",
+          "عند الـ update امسح الـ key بدل ما تحدّثه.",
+          "Write-through = fresh بس أبطأ؛ write-back = سريع بس ممكن يضيع بيانات.",
+          "اختار حسب نسبة القراية للكتابة وقبول الـ staleness."
+        ],
+        "en": [
+          "Cache-aside is the default: miss → DB → cache with TTL.",
+          "On update, delete the key instead of updating it.",
+          "Write-through = fresh but slower; write-back = fast but can lose data.",
+          "Choose by read/write ratio and tolerance for staleness."
+        ]
+      },
+      "related": [
+        "sysdesign-l13",
+        "sysdesign-l14"
+      ]
+    },
+    {
+      "id": "sysdesign-c13",
+      "part": "caching",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ invalidation والـ eviction والـ stampede",
+        "en": "Invalidation, eviction and stampedes"
+      },
+      "intro": {
+        "ar": "\"فيه حاجتين صعبين في الـ computer science: cache invalidation وتسمية الحاجات.\" الفصل ده عن إزاي الـ cache يفضل صح، ويفضل صغير، ومايوقعش الـ DB.",
+        "en": "\"There are two hard things in computer science: cache invalidation and naming things.\" This chapter is about keeping the cache correct, small, and from knocking over the DB."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ invalidation",
+            "en": "Invalidation"
+          },
+          "body": {
+            "ar": [
+              "- **TTL:** أبسط حاجة. البيانات بتموت بعد وقت. الـ staleness محدودة بالـ TTL.",
+              "- **Delete on write:** امسح الـ key بعد ما تكتب في الـ DB. خلي بالك من الـ race: reader قرا القيمة القديمة من الـ DB قبل الـ write وحطها في الـ cache بعد الـ delete. الحل: TTL كـ safety net، أو delete مرتين (delayed double delete)، أو versioning.",
+              "- **Event-driven:** الـ DB تبعت event (CDC، Debezium) والـ consumers يمسحوا الـ keys. مناسب لما خدمات كتير عاملة cache لنفس البيانات.",
+              "- **Versioned keys:** `product:42:v7`. لما الـ version يزيد، الـ key القديم مابيتقراش تاني ويموت بالـ TTL."
+            ],
+            "en": [
+              "- **TTL:** the simplest. Data dies after a while; staleness is bounded by the TTL.",
+              "- **Delete on write:** delete the key after writing the DB. Watch the race: a reader loads the old value from the DB before the write and puts it in the cache after the delete. Fixes: a TTL as a safety net, a delayed double delete, or versioning.",
+              "- **Event-driven:** the DB emits events (CDC, Debezium) and consumers delete keys. Fits when many services cache the same data.",
+              "- **Versioned keys:** `product:42:v7`. When the version bumps, the old key is never read again and dies by TTL."
+            ]
+          },
+          "tip": {
+            "ar": "دايمًا حط TTL حتى لو عندك invalidation؛ ده الضمان لو event ضاع.",
+            "en": "Always set a TTL even with explicit invalidation; it is your guarantee if an event is lost."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ eviction: LRU و LFU",
+            "en": "Eviction: LRU and LFU"
+          },
+          "body": {
+            "ar": [
+              "الـ memory محدودة، فلما تتملى لازم حاجة تطلع:",
+              "- **LRU:** اطلّع الأقدم استخدامًا. الافتراضي وكويس لأغلب الحالات.",
+              "- **LFU:** اطلّع الأقل استخدامًا. أحسن لما فيه items شعبيتها ثابتة، وأقوى ضد scan واحد يمسح الـ cache.",
+              "- **FIFO / random:** أبسط وأرخص، وأحيانًا كويسين بشكل مفاجئ.",
+              "في Redis بتختار بـ `maxmemory-policy`: `allkeys-lru`، `allkeys-lfu`، `volatile-ttl`... لو مااخترتش (`noeviction`) الـ writes هتفشل لما الـ memory تتملى."
+            ],
+            "en": [
+              "Memory is limited, so when it fills something must leave:",
+              "- **LRU:** evict the least recently used. The default and good for most cases.",
+              "- **LFU:** evict the least frequently used. Better when popularity is stable, and more resistant to a single scan flushing the cache.",
+              "- **FIFO / random:** simpler and cheaper, sometimes surprisingly good.",
+              "In Redis you pick with `maxmemory-policy`: `allkeys-lru`, `allkeys-lfu`, `volatile-ttl`... Without one (`noeviction`) writes fail once memory is full."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// LRU cache with TTL, using Map insertion order as recency order\nclass LruTtl {\n  constructor(capacity, ttlMs, now = () => Date.now()) { Object.assign(this, { capacity, ttlMs, now, map: new Map() }); }\n  get(k) {\n    const e = this.map.get(k);\n    if (!e) return undefined;\n    if (this.now() >= e.exp) { this.map.delete(k); return undefined; } // expired\n    this.map.delete(k); this.map.set(k, e); // mark most recent\n    return e.v;\n  }\n  set(k, v) {\n    this.map.delete(k);\n    if (this.map.size >= this.capacity) this.map.delete(this.map.keys().next().value); // evict LRU\n    this.map.set(k, { v, exp: this.now() + this.ttlMs });\n  }\n}\nlet clock = 0;\nconst c = new LruTtl(2, 1000, () => clock);\nc.set('a', 1); c.set('b', 2);\nc.get('a');          // a is now most recent\nc.set('c', 3);       // evicts b\nconsole.log(c.get('b'), c.get('a'), c.get('c')); // undefined 1 3\nclock = 1000;\nconsole.log(c.get('a')); // undefined (expired)\n",
+            "try": {
+              "ar": "غيّر الـ capacity لـ 3 وشوف مين بيتشال.",
+              "en": "Change capacity to 3 and see who gets evicted."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ cache stampede",
+            "en": "Cache stampede"
+          },
+          "body": {
+            "ar": [
+              "key مشهور جدًا (الصفحة الرئيسية مثلًا) الـ TTL بتاعه خلص. في نفس الملي ثانية 5000 request عملوا miss وكلهم راحوا للـ DB. الـ DB وقعت، والـ cache فضي، والدنيا باظت.",
+              "الحلول:",
+              "- **Request coalescing / single-flight:** أول miss بس هو اللي يحمّل، والباقي يستنى نفس الـ Promise.",
+              "- **Lock في Redis:** `SET lock:key 1 NX PX 5000`؛ اللي ماخدش الـ lock يستنى شوية أو يرجّع قيمة قديمة.",
+              "- **Stale-while-revalidate / early refresh:** جدد القيمة قبل ما تخلص، في الـ background.",
+              "- **TTL jitter:** `ttl + random` عشان الـ keys ماتخلصش كلها مع بعض."
+            ],
+            "en": [
+              "A very hot key (say the home page) expires. In the same millisecond 5000 requests miss and all go to the DB. The DB falls over, the cache stays empty, and everything breaks.",
+              "Fixes:",
+              "- **Request coalescing / single-flight:** only the first miss loads; the rest await the same Promise.",
+              "- **Redis lock:** `SET lock:key 1 NX PX 5000`; whoever doesn't get the lock waits briefly or serves a stale value.",
+              "- **Stale-while-revalidate / early refresh:** refresh the value before it expires, in the background.",
+              "- **TTL jitter:** `ttl + random` so keys don't all expire together."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: 100 concurrent misses with and without single-flight\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nfunction makeCache(dedupe) {\n  const cache = new Map(), inflight = new Map();\n  let dbCalls = 0;\n  const load = async (k) => { dbCalls++; await sleep(20); return 'home-page-html'; };\n  async function get(k) {\n    if (cache.has(k)) return cache.get(k);\n    if (dedupe && inflight.has(k)) return inflight.get(k);\n    const p = load(k).then((v) => { cache.set(k, v); return v; }).finally(() => inflight.delete(k));\n    inflight.set(k, p);\n    return p;\n  }\n  return { get, calls: () => dbCalls };\n}\nfor (const dedupe of [false, true]) {\n  const c = makeCache(dedupe);\n  await Promise.all(Array.from({ length: 100 }, () => c.get('home')));\n  console.log((dedupe ? 'single-flight' : 'naive        ') + ' -> DB calls:', c.calls());\n}\n// naive         -> DB calls: 100\n// single-flight -> DB calls: 1\n",
+            "try": {
+              "ar": "خلي الـ load يرمي error مرة واحدة وتأكد إن الطلب اللي بعده بيعيد المحاولة.",
+              "en": "Make the load throw once and check that the next request retries."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "TTL دايمًا كـ safety net.",
+          "Delete on write + خلي بالك من الـ race.",
+          "LRU افتراضي، LFU للشعبية الثابتة.",
+          "الـ stampede يتحل بـ single-flight أو lock أو early refresh أو TTL jitter."
+        ],
+        "en": [
+          "Always keep a TTL as a safety net.",
+          "Delete on write, and watch the race.",
+          "LRU by default; LFU for stable popularity.",
+          "Stampedes are solved with single-flight, locks, early refresh or TTL jitter."
+        ]
+      },
+      "related": [
+        "sysdesign-l15",
+        "sysdesign-l16"
+      ]
+    },
+    {
+      "id": "sysdesign-c14",
+      "part": "caching",
+      "level": "intermediate",
+      "title": {
+        "ar": "Redis patterns",
+        "en": "Redis patterns"
+      },
+      "intro": {
+        "ar": "Redis مش cache وبس. هو data structures server في الـ memory، وبيظهر في نص إجابات الـ system design تقريبًا: counters، leaderboards، locks، rate limiting، queues.",
+        "en": "Redis is not just a cache. It is an in-memory data structure server, and it shows up in about half of all system design answers: counters, leaderboards, locks, rate limiting, queues."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ data structures واستخداماتها",
+            "en": "Data structures and their uses"
+          },
+          "body": {
+            "ar": [
+              "- **String:** cache بـ `SET key val EX 60`، counters بـ `INCR` (atomic).",
+              "- **Hash:** object بحقول (`HSET user:7 name Mona`).",
+              "- **List:** queue بسيط (`LPUSH` / `BRPOP`) أو آخر N حاجة.",
+              "- **Set:** عناصر unique (مين عمل like).",
+              "- **Sorted set (ZSET):** عناصر بـ score مترتبة: leaderboards، timelines، sliding window rate limiter.",
+              "- **Streams:** log بـ consumer groups (زي Kafka مصغّر). و **Pub/Sub** للـ fire-and-forget.",
+              "كل command في Redis atomic لأنه بينفّذ الأوامر واحد ورا التاني (single-threaded execution). لعمليات متعددة استخدم `MULTI` أو Lua script."
+            ],
+            "en": [
+              "- **String:** caching with `SET key val EX 60`, counters with `INCR` (atomic).",
+              "- **Hash:** an object with fields (`HSET user:7 name Mona`).",
+              "- **List:** a simple queue (`LPUSH` / `BRPOP`) or the last N items.",
+              "- **Set:** unique members (who liked a post).",
+              "- **Sorted set (ZSET):** members ordered by score: leaderboards, timelines, sliding-window rate limiters.",
+              "- **Streams:** a log with consumer groups (a mini Kafka). And **Pub/Sub** for fire-and-forget.",
+              "Each Redis command is atomic because commands run one after another (single-threaded execution). For multi-step operations use `MULTI` or a Lua script."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# counter + leaderboard + lock + cache, in redis-cli\nINCR post:42:views                       # (integer) 1, atomic even with 50 servers\nZINCRBY leaderboard 30 \"mona\"            # add 30 points\nZREVRANGE leaderboard 0 2 WITHSCORES     # top 3\nSET lock:order:1001 \"worker-7\" NX PX 10000   # OK only if nobody holds the lock\nSET product:42 '{\"price\":120}' EX 300    # cache for 5 minutes\nEXPIRE session:abc 1800                  # sliding session timeout\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Leaderboard و distributed lock",
+            "en": "Leaderboard and distributed lock"
+          },
+          "body": {
+            "ar": [
+              "الـ leaderboard بالـ sorted set بيدّيك update و top-N في `O(log n)`، وده صعب تعمله في SQL على ملايين صفوف كل ثانية.",
+              "الـ distributed lock بـ `SET key token NX PX ttl`: الـ `NX` بيضمن واحد بس ياخده، والـ `PX` بيضمن إنه يتفك لو صاحبه مات. وعند الفك اتأكد إن الـ token بتاعك (Lua script) عشان ماتفكّش lock حد تاني.",
+              "خلي بالك: lock في Redis واحدة مش مضمون 100% (failover ممكن يضيّعه). للحاجات الحرجة استخدم fencing token أو DB constraint."
+            ],
+            "en": [
+              "A sorted-set leaderboard gives you updates and top-N in `O(log n)`, which is hard in SQL over millions of rows every second.",
+              "A distributed lock with `SET key token NX PX ttl`: `NX` ensures only one holder, `PX` ensures it is released if the holder dies. When releasing, check the token is yours (Lua script) so you never release someone else's lock.",
+              "Careful: a single-Redis lock is not 100% safe (a failover can lose it). For critical work use a fencing token or a DB constraint."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation of Redis semantics with Maps: ZINCRBY/ZREVRANGE and SET NX PX\nlet now = 0;\nconst store = new Map();\nconst redis = {\n  zincrby(key, by, member) {\n    const z = store.get(key) || new Map(); store.set(key, z);\n    z.set(member, (z.get(member) || 0) + by);\n  },\n  zrevrange(key, start, stop) {\n    return [...(store.get(key) || new Map())].sort((a, b) => b[1] - a[1]).slice(start, stop + 1);\n  },\n  setNxPx(key, val, ttl) {\n    const e = store.get(key);\n    if (e && e.exp > now) return null; // someone holds it\n    store.set(key, { val, exp: now + ttl });\n    return 'OK';\n  },\n};\nredis.zincrby('lb', 30, 'mona'); redis.zincrby('lb', 50, 'ali'); redis.zincrby('lb', 25, 'mona');\nconsole.log(redis.zrevrange('lb', 0, 1)); // [ [ 'mona', 55 ], [ 'ali', 50 ] ]\n\nconsole.log(redis.setNxPx('lock:order:1', 'worker-A', 5000)); // OK\nconsole.log(redis.setNxPx('lock:order:1', 'worker-B', 5000)); // null\nnow = 5000; // worker-A crashed, lock expired\nconsole.log(redis.setNxPx('lock:order:1', 'worker-B', 5000)); // OK\n",
+            "try": {
+              "ar": "ضيف `release(key, token)` مابيمسحش الـ lock غير لو الـ token مطابق.",
+              "en": "Add `release(key, token)` that deletes the lock only if the token matches."
+            }
+          },
+          "tip": {
+            "ar": "Redis في الـ memory: فكّر في الـ persistence (RDB/AOF) وفي إن البيانات لازم تبقى قابلة لإعادة البناء من الـ DB.",
+            "en": "Redis lives in memory: think about persistence (RDB/AOF) and keep its data rebuildable from the DB."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "كل command في Redis atomic؛ لعمليات متعددة Lua أو MULTI.",
+          "Sorted set = leaderboards و timelines و rate limiting.",
+          "Lock = SET NX PX + token + فك آمن.",
+          "Redis للسرعة؛ مصدر الحقيقة يفضل الـ DB."
+        ],
+        "en": [
+          "Each Redis command is atomic; use Lua or MULTI for multi-step work.",
+          "Sorted sets = leaderboards, timelines and rate limiting.",
+          "Lock = SET NX PX + token + safe release.",
+          "Redis for speed; the DB stays the source of truth."
+        ]
+      },
+      "related": [
+        "sysdesign-l16",
+        "sysdesign-l20"
+      ]
+    },
+    {
+      "id": "sysdesign-c15",
+      "part": "async",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Message queues والـ pub/sub",
+        "en": "Message queues and pub/sub"
+      },
+      "intro": {
+        "ar": "مش كل حاجة لازم تحصل جوه الـ request. الـ queue بيخليك ترد على الـ user فورًا وتعمل الشغل التقيل بعدين، وبيحمي الخدمات من الـ spikes.",
+        "en": "Not everything must happen inside the request. A queue lets you answer the user immediately, do the heavy work later, and protects services from spikes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه queue؟",
+            "en": "Why a queue?"
+          },
+          "body": {
+            "ar": [
+              "- **Decoupling:** الـ order service مايعرفش مين بيبعت الإيميل ولا مين بيحدّث الـ analytics.",
+              "- **Load leveling:** spike بـ 10K طلب في الثانية يتخزن في الـ queue، والـ workers يشتغلوا بالسرعة اللي تناسبهم.",
+              "- **Reliability:** لو الـ worker وقع، الرسالة لسه في الـ queue وهتتعالج بعدين.",
+              "أمثلة: رفع فيديو → transcoding، تسجيل user → welcome email، order → invoice PDF.",
+              "الأدوات: **RabbitMQ / SQS** (work queues)، **Kafka** (log مستمر بـ partitions و replay، للـ event streaming)، **Redis Streams / BullMQ** للحاجات الأصغر."
+            ],
+            "en": [
+              "- **Decoupling:** the order service doesn't know who sends emails or updates analytics.",
+              "- **Load leveling:** a spike of 10K requests/sec is buffered in the queue and workers process at their own pace.",
+              "- **Reliability:** if a worker dies, the message is still in the queue and will be processed later.",
+              "Examples: video upload → transcoding, sign-up → welcome email, order → invoice PDF.",
+              "Tools: **RabbitMQ / SQS** (work queues), **Kafka** (a durable log with partitions and replay, for event streaming), **Redis Streams / BullMQ** for smaller jobs."
+            ]
+          },
+          "tip": {
+            "ar": "في المقابلة: أي شغل ياخد أكتر من كام مية ms ومش لازم الـ user يستناه → queue.",
+            "en": "In the interview: any work that takes more than a few hundred ms and the user need not wait for → queue."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Queue ولا pub/sub؟",
+            "en": "Queue or pub/sub?"
+          },
+          "body": {
+            "ar": [
+              "- **Queue (point-to-point):** كل رسالة يعالجها **worker واحد** بس. للـ jobs.",
+              "- **Pub/sub (fan-out):** كل رسالة توصل لـ **كل subscriber**. للـ events: `OrderPlaced` يوصل لخدمة الإيميل والـ inventory والـ analytics.",
+              "Kafka بيجمع الاتنين: كل **consumer group** بياخد نسخة من الـ events (pub/sub)، وجوه الـ group الـ partitions بتتوزع على الـ consumers (queue). والترتيب مضمون جوه الـ partition بس، فالـ events بتاعة نفس الـ order لازم يبقى ليها نفس الـ key."
+            ],
+            "en": [
+              "- **Queue (point-to-point):** each message is processed by **one worker** only. For jobs.",
+              "- **Pub/sub (fan-out):** each message reaches **every subscriber**. For events: `OrderPlaced` reaches email, inventory and analytics.",
+              "Kafka combines both: each **consumer group** gets a copy of the events (pub/sub), and within a group partitions are spread across consumers (queue). Order is guaranteed only within a partition, so events for the same order need the same key."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a topic with two consumer groups; inside a group, messages are shared\nconst topic = [];\nconst groups = { email: ['email-1', 'email-2'], analytics: ['an-1'] };\nconst offsets = { email: 0, analytics: 0 };\nconst log = {};\n\n['order-1', 'order-2', 'order-3', 'order-4'].forEach((id) => topic.push({ type: 'OrderPlaced', id }));\n\nfor (const [group, consumers] of Object.entries(groups)) {\n  while (offsets[group] < topic.length) {\n    const msg = topic[offsets[group]];\n    const consumer = consumers[offsets[group] % consumers.length]; // share work inside the group\n    (log[consumer] ||= []).push(msg.id);\n    offsets[group]++; // commit offset\n  }\n}\nconsole.log(log);\n// { 'email-1': [ 'order-1', 'order-3' ], 'email-2': [ 'order-2', 'order-4' ], 'an-1': [ 'order-1', 'order-2', 'order-3', 'order-4' ] }\n",
+            "try": {
+              "ar": "ضيف group تالت `inventory` بـ consumer واحد وشوف إنه بياخد كل الـ events من غير ما يأثر على الباقي.",
+              "en": "Add a third group `inventory` with one consumer and see it gets every event without affecting the others."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Delivery guarantees و DLQ",
+            "en": "Delivery guarantees and DLQ"
+          },
+          "body": {
+            "ar": [
+              "- **At-most-once:** ممكن الرسالة تضيع، عمرها ماتتكرر.",
+              "- **At-least-once:** الأشهر. الرسالة مش هتضيع بس **ممكن تتكرر** (worker عالجها ووقع قبل الـ ack). فالـ consumer لازم يبقى **idempotent**.",
+              "- **Exactly-once** حقيقي end-to-end نادر؛ عمليًا بيبقى at-least-once + idempotent consumer.",
+              "الرسالة اللي بتفشل كل مرة (poison message) بعد N محاولات بتروح **Dead Letter Queue** عشان ماتعطلش الـ queue، وحد يراجعها.",
+              "و **outbox pattern**: اكتب الـ order والـ event في نفس الـ DB transaction، وprocess منفصل ينشر الـ event. كده مايحصلش إن الـ order اتحفظ والـ event ضاع."
+            ],
+            "en": [
+              "- **At-most-once:** a message may be lost, never duplicated.",
+              "- **At-least-once:** the most common. Messages aren't lost but **may be duplicated** (a worker processed it and crashed before acking). So consumers must be **idempotent**.",
+              "- True end-to-end **exactly-once** is rare; in practice it is at-least-once + an idempotent consumer.",
+              "A message that always fails (poison message) goes to a **Dead Letter Queue** after N attempts so it doesn't block the queue, and someone inspects it.",
+              "And the **outbox pattern**: write the order and the event in the same DB transaction, and a separate process publishes the event. The order can no longer be saved while its event is lost."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: at-least-once queue with retries, a DLQ, and an idempotent consumer\nconst queue = [{ id: 'm1', to: 'a@x.com' }, { id: 'm2', to: 'bad-address' }, { id: 'm1', to: 'a@x.com' }]; // m1 delivered twice\nconst dlq = [], processed = new Set(), sent = [];\nconst MAX_ATTEMPTS = 3;\n\nfunction handle(msg) {\n  if (processed.has(msg.id)) return 'duplicate skipped';\n  if (!msg.to.includes('@')) throw new Error('invalid address');\n  sent.push(msg.to); processed.add(msg.id);\n  return 'sent';\n}\nwhile (queue.length) {\n  const msg = queue.shift();\n  msg.attempts = (msg.attempts || 0) + 1;\n  try { console.log(msg.id, '->', handle(msg)); }\n  catch (e) {\n    if (msg.attempts >= MAX_ATTEMPTS) { dlq.push(msg); console.log(msg.id, '-> DLQ:', e.message); }\n    else queue.push(msg); // retry later\n  }\n}\nconsole.log('emails sent:', sent.length, '| dlq:', dlq.map((m) => m.id));\n// m1 -> sent\n// m1 -> duplicate skipped\n// m2 -> DLQ: invalid address\n// emails sent: 1 | dlq: [ 'm2' ]\n",
+            "try": {
+              "ar": "شيل الـ `processed` check وشوف الإيميل بيتبعت مرتين.",
+              "en": "Remove the `processed` check and watch the email go out twice."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ queue = decoupling + load leveling + reliability.",
+          "Queue: worker واحد لكل رسالة. Pub/sub: كل subscriber.",
+          "At-least-once هو الواقع، فالـ consumer لازم idempotent.",
+          "DLQ للرسايل الفاشلة، و outbox عشان الـ events ماتضيعش."
+        ],
+        "en": [
+          "Queue = decoupling + load leveling + reliability.",
+          "Queue: one worker per message. Pub/sub: every subscriber.",
+          "At-least-once is reality, so consumers must be idempotent.",
+          "DLQ for failing messages; outbox so events are never lost."
+        ]
+      },
+      "related": [
+        "sysdesign-l17",
+        "sysdesign-l19"
+      ]
+    },
+    {
+      "id": "sysdesign-c16",
+      "part": "async",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Idempotency والـ retries والـ backoff",
+        "en": "Idempotency, retries and backoff"
+      },
+      "intro": {
+        "ar": "في الشبكة، الـ timeout مابيقولكش هل العملية حصلت ولا لأ. الـ retry ضروري، بس من غير idempotency ممكن تخصم فلوس مرتين.",
+        "en": "On a network, a timeout does not tell you whether the operation happened. Retries are essential, but without idempotency you may charge twice."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "يعني إيه idempotent",
+            "en": "What idempotent means"
+          },
+          "body": {
+            "ar": [
+              "العملية idempotent لو تنفيذها مرة أو عشر مرات بيدّي نفس النتيجة. `GET` و `PUT` و `DELETE` idempotent بطبيعتهم؛ `POST /payments` لأ.",
+              "الحل: الـ client يولّد **Idempotency-Key** (UUID) لكل عملية، ويبعته مع كل retry. السيرفر يخزّن الـ key مع الـ response:",
+              "- key جديد → نفّذ واحفظ الـ response.",
+              "- key موجود ونفس الـ body → رجّع نفس الـ response المحفوظ.",
+              "- key موجود والعملية لسه شغالة → `409` أو استنى.",
+              "- key موجود و body مختلف → error (`422`).",
+              "نفس الفكرة في الـ consumers: خزّن الـ message ids اللي اتعالجت، أو خلي الكتابة نفسها idempotent بـ unique constraint أو `UPSERT`."
+            ],
+            "en": [
+              "An operation is idempotent if running it once or ten times gives the same result. `GET`, `PUT` and `DELETE` are idempotent by nature; `POST /payments` is not.",
+              "The fix: the client generates an **Idempotency-Key** (UUID) per operation and sends it with every retry. The server stores the key with the response:",
+              "- new key → execute and save the response.",
+              "- existing key, same body → return the saved response.",
+              "- existing key still in progress → `409` or wait.",
+              "- existing key, different body → error (`422`).",
+              "Same idea for consumers: store processed message ids, or make the write itself idempotent with a unique constraint or `UPSERT`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: the first response is lost on the network, the client retries with the same key\nconst charges = [];\nconst saved = new Map(); // idempotencyKey -> response\nfunction chargeEndpoint(key, body) {\n  if (saved.has(key)) return { ...saved.get(key), replayed: true };\n  const res = { status: 201, chargeId: 'ch_' + (charges.length + 1), amount: body.amount };\n  charges.push(res);\n  saved.set(key, res);\n  return res;\n}\nlet attempt = 0;\nfunction unreliableNetwork(fn) { attempt++; const r = fn(); if (attempt === 1) throw new Error('timeout'); return r; }\n\nconst key = 'idem-9b2f';\nfor (let i = 0; i < 3; i++) {\n  try { console.log(unreliableNetwork(() => chargeEndpoint(key, { amount: 500 }))); break; }\n  catch (e) { console.log('attempt', i + 1, 'failed:', e.message, '-> retry'); }\n}\nconsole.log('real charges:', charges.length); // 1\n// attempt 1 failed: timeout -> retry\n// { status: 201, chargeId: 'ch_1', amount: 500, replayed: true }\n",
+            "try": {
+              "ar": "ابعت key جديد في كل retry وشوف عدد الـ charges.",
+              "en": "Send a new key on every retry and look at the charge count."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Exponential backoff + jitter",
+            "en": "Exponential backoff + jitter"
+          },
+          "body": {
+            "ar": [
+              "الـ retry الفوري بيزوّد الضغط على خدمة أصلًا تعبانة. الصح: استنى `base × 2^attempt` بحد أقصى، وضيف **jitter** (عشوائية) عشان آلاف الـ clients مايعملوش retry في نفس اللحظة.",
+              "- اعمل retry على: timeouts، `429`، `502/503/504`. ماتعملش على `400`/`401`/`404`.",
+              "- حط حد أقصى للمحاولات، واحترم `Retry-After` لو موجود.",
+              "- retry في layer واحد بس، وإلا الـ retries بتتضرب في بعض (3 layers × 3 = 27 طلب)."
+            ],
+            "en": [
+              "Retrying immediately piles more load on a service that is already struggling. Instead wait `base × 2^attempt` up to a cap, and add **jitter** (randomness) so thousands of clients don't retry at the same instant.",
+              "- Retry on timeouts, `429`, `502/503/504`. Not on `400`/`401`/`404`.",
+              "- Cap the attempts, and honour `Retry-After` when present.",
+              "- Retry in one layer only, or retries multiply (3 layers × 3 = 27 requests)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// When do 1000 clients retry? No jitter vs full jitter (seeded random for repeatable output)\nlet seed = 42;\nconst random = () => ((seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648);\nconst base = 100, cap = 2000;\n\nfunction retryTimes(jitter) {\n  const buckets = new Map(); // 100ms bucket -> clients retrying in it\n  for (let c = 0; c < 1000; c++) {\n    const attempt = 3;\n    const exp = Math.min(cap, base * 2 ** attempt); // 800ms\n    const delay = jitter ? random() * exp : exp;\n    const b = Math.floor(delay / 100);\n    buckets.set(b, (buckets.get(b) || 0) + 1);\n  }\n  return Math.max(...buckets.values());\n}\nconsole.log('no jitter   : peak', retryTimes(false), 'clients in one 100ms slot'); // 1000\nconsole.log('full jitter : peak', retryTimes(true), 'clients in one 100ms slot'); // 142 (spread over 8 slots)\n",
+            "try": {
+              "ar": "جرّب \"equal jitter\": `exp / 2 + random() * exp / 2` وقارن الـ peak.",
+              "en": "Try \"equal jitter\": `exp / 2 + random() * exp / 2` and compare the peak."
+            }
+          },
+          "tip": {
+            "ar": "الـ retry من غير idempotency خطر، والـ idempotency من غير retry مالهاش لازمة. الاتنين مع بعض.",
+            "en": "Retries without idempotency are dangerous; idempotency without retries is pointless. Use both together."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Idempotent = نفس النتيجة مهما اتكررت.",
+          "Idempotency-Key + تخزين الـ response للـ POSTs الحساسة.",
+          "Backoff أُسّي + jitter + حد أقصى.",
+          "Retry بس على الأخطاء المؤقتة، وفي layer واحد."
+        ],
+        "en": [
+          "Idempotent = same result however often repeated.",
+          "Idempotency-Key + stored response for sensitive POSTs.",
+          "Exponential backoff + jitter + a cap.",
+          "Retry only transient errors, in one layer."
+        ]
+      },
+      "related": [
+        "sysdesign-l18",
+        "sysdesign-l19"
+      ]
+    },
+    {
+      "id": "sysdesign-c17",
+      "part": "async",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Rate limiting",
+        "en": "Rate limiting"
+      },
+      "intro": {
+        "ar": "الـ rate limiter بيحمي النظام من الـ abuse والـ bugs والـ spikes، وبيضمن عدالة بين الـ users. وهو سؤال مقابلة مشهور جدًا لوحده.",
+        "en": "A rate limiter protects the system from abuse, bugs and spikes, and keeps things fair between users. It is also a very popular interview question on its own."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ algorithms",
+            "en": "The algorithms"
+          },
+          "body": {
+            "ar": [
+              "- **Fixed window counter:** counter لكل دقيقة. رخيص جدًا، بس بيسمح بـ `2×` الـ limit حوالين حدود الدقيقة.",
+              "- **Sliding window log:** خزّن وقت كل request. دقيق جدًا بس memory أكتر.",
+              "- **Sliding window counter:** counterين (الدقيقة الحالية والسابقة) ووزن. تقريب كويس ورخيص.",
+              "- **Token bucket:** bucket بيتملى بمعدل ثابت وكل request بياخد token. بيسمح بـ bursts محدودة. الأشهر في الـ APIs.",
+              "- **Leaky bucket:** queue بيخرج منه requests بمعدل ثابت. بيـ smooth الـ traffic."
+            ],
+            "en": [
+              "- **Fixed window counter:** one counter per minute. Very cheap, but allows `2×` the limit around minute edges.",
+              "- **Sliding window log:** store each request's time. Very exact but uses more memory.",
+              "- **Sliding window counter:** two counters (current and previous minute) with a weight. A cheap, good approximation.",
+              "- **Token bucket:** a bucket refills at a fixed rate and each request takes a token. Allows limited bursts. The most common for APIs.",
+              "- **Leaky bucket:** a queue drained at a fixed rate. Smooths traffic."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Token bucket vs fixed window vs sliding log: limit 5 per 1000ms, a burst around a window edge\nfunction fixedWindow(limit, win) {\n  const counts = new Map();\n  return (t) => { const w = Math.floor(t / win); const n = (counts.get(w) || 0) + 1; counts.set(w, n); return n <= limit; };\n}\nfunction slidingLog(limit, win) {\n  const log = [];\n  return (t) => { while (log.length && log[0] <= t - win) log.shift(); if (log.length >= limit) return false; log.push(t); return true; };\n}\nfunction tokenBucket(capacity, perSec) {\n  let tokens = capacity, last = 0;\n  return (t) => { tokens = Math.min(capacity, tokens + (t - last) * perSec / 1000); last = t; if (tokens < 1) return false; tokens--; return true; };\n}\nconst times = [];\nfor (let i = 0; i < 10; i++) times.push(950 + i * 10); // 10 requests between 950 and 1040 ms\nfor (const [name, make] of [['fixed window', () => fixedWindow(5, 1000)], ['sliding log ', () => slidingLog(5, 1000)], ['token bucket', () => tokenBucket(5, 5)]]) {\n  const allow = make();\n  console.log(name, '-> allowed', times.filter((t) => allow(t)).length, 'of 10 in 90ms');\n}\n// fixed window -> allowed 10 of 10 in 90ms\n// sliding log  -> allowed 5 of 10 in 90ms\n// token bucket -> allowed 5 of 10 in 90ms\n",
+            "try": {
+              "ar": "خلي الـ token bucket capacity 10 وrate 5 وشوف الـ burst بيعدّي إزاي.",
+              "en": "Give the token bucket capacity 10 and rate 5 and see the burst go through."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "فين تحطه وإزاي تعمله distributed",
+            "en": "Where it lives and how to distribute it"
+          },
+          "body": {
+            "ar": [
+              "غالبًا في الـ API gateway أو middleware، بمفتاح حسب الحالة: user id، API key، IP، أو endpoint (login أقل بكتير من GET products).",
+              "مع كذا سيرفر، الـ counter لازم يبقى مشترك: **Redis** مع Lua script عشان الـ read-modify-write يبقى atomic. ولو Redis وقع لازم تقرر: **fail open** (اسمح، الأشهر) ولا **fail closed** (ارفض، للـ endpoints الحساسة).",
+              "الرد على الرفض: `429 Too Many Requests` ومعاه `Retry-After` و headers زي `RateLimit-Limit` و `RateLimit-Remaining`."
+            ],
+            "en": [
+              "Usually in the API gateway or a middleware, keyed per case: user id, API key, IP, or endpoint (login much stricter than GET products).",
+              "With several servers the counter must be shared: **Redis** with a Lua script so read-modify-write is atomic. If Redis is down you must decide: **fail open** (allow, the usual) or **fail closed** (reject, for sensitive endpoints).",
+              "The rejection: `429 Too Many Requests` with `Retry-After` and headers like `RateLimit-Limit` and `RateLimit-Remaining`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "-- token bucket in Redis (Lua runs atomically)\n-- KEYS[1]=bucket key  ARGV: capacity, refill_per_ms, now_ms, cost\nlocal b = redis.call('HMGET', KEYS[1], 'tokens', 'ts')\nlocal cap, rate, now, cost = tonumber(ARGV[1]), tonumber(ARGV[2]), tonumber(ARGV[3]), tonumber(ARGV[4])\nlocal tokens = tonumber(b[1]) or cap\nlocal ts = tonumber(b[2]) or now\ntokens = math.min(cap, tokens + (now - ts) * rate)\nlocal ok = tokens >= cost\nif ok then tokens = tokens - cost end\nredis.call('HSET', KEYS[1], 'tokens', tokens, 'ts', now)\nredis.call('PEXPIRE', KEYS[1], math.ceil(cap / rate))\nreturn ok and 1 or 0\n\nHTTP/1.1 429 Too Many Requests\nRetry-After: 2\nRateLimit-Limit: 100\nRateLimit-Remaining: 0\n"
+          },
+          "tip": {
+            "ar": "قول في المقابلة إن الـ rate limiting بيبقى على أكتر من مستوى: per user، per IP، وglobal لحماية الخدمة نفسها.",
+            "en": "Mention in the interview that rate limiting runs at several levels: per user, per IP, and global to protect the service itself."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Token bucket للـ APIs (bursts محدودة)، sliding log للدقة.",
+          "Fixed window رخيص بس بيسمح بـ 2× عند الحدود.",
+          "Distributed = Redis + Lua atomic.",
+          "رد بـ 429 + Retry-After، وقرر fail open أو closed."
+        ],
+        "en": [
+          "Token bucket for APIs (limited bursts); sliding log for precision.",
+          "Fixed window is cheap but allows 2× at edges.",
+          "Distributed = Redis + atomic Lua.",
+          "Answer with 429 + Retry-After, and decide fail open or closed."
+        ]
+      },
+      "related": [
+        "sysdesign-l20"
+      ]
+    },
+    {
+      "id": "sysdesign-c18",
+      "part": "async",
+      "level": "advanced",
+      "title": {
+        "ar": "Circuit breaker والـ timeouts والـ observability",
+        "en": "Circuit breakers, timeouts and observability"
+      },
+      "intro": {
+        "ar": "في الأنظمة الموزّعة الفشل مش احتمال، ده حتمي. المهم إن خدمة واحدة واقعة ماتوقعش الكل، وإنك تعرف بسرعة إيه اللي بيحصل.",
+        "en": "In distributed systems failure is not a possibility, it is a certainty. What matters is that one failing service doesn't take everything down, and that you quickly see what is happening."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Timeouts و cascading failures",
+            "en": "Timeouts and cascading failures"
+          },
+          "body": {
+            "ar": [
+              "لو خدمة الـ recommendations بقت بطيئة (10 ثواني) ومفيش timeout، كل request للـ homepage بيستنى، والـ threads/connections بتخلص، والـ homepage كلها بتقع. ده **cascading failure**.",
+              "- **Timeout** لكل call خارجي (مثلًا 300ms)، أقل من الـ timeout بتاع اللي بينادي عليك.",
+              "- **Bulkheads:** pool connections منفصل لكل dependency، عشان واحدة بطيئة ماتاكلش كل الموارد.",
+              "- **Graceful degradation / fallback:** لو الـ recommendations واقعة اعرض \"الأكثر مبيعًا\" من الـ cache بدل ما الصفحة تقع."
+            ],
+            "en": [
+              "If the recommendations service becomes slow (10 seconds) and there is no timeout, every homepage request waits, threads/connections run out, and the whole homepage falls. That is a **cascading failure**.",
+              "- A **timeout** on every external call (say 300ms), shorter than your caller's timeout.",
+              "- **Bulkheads:** a separate connection pool per dependency, so one slow dependency can't eat all resources.",
+              "- **Graceful degradation / fallback:** if recommendations are down, show cached \"best sellers\" instead of failing the page."
+            ]
+          },
+          "tip": {
+            "ar": "أخطر حاجة في الإنتاج مش الخدمة الواقعة؛ هي الخدمة البطيئة. الواقعة بتفشل بسرعة على الأقل.",
+            "en": "The most dangerous thing in production is not a dead service but a slow one. A dead one at least fails fast."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ circuit breaker",
+            "en": "The circuit breaker"
+          },
+          "body": {
+            "ar": [
+              "زي الـ breaker الكهربا: لو الـ calls لخدمة فشلت كتير، **افتح الدايرة** وارفض فورًا من غير ما تكلمها لفترة، فالخدمة تاخد فرصة تتعافى وانت ماتضيعش وقت.",
+              "- **Closed:** طبيعي. عدّ الفشل.",
+              "- **Open:** بعد N فشل ورا بعض. كل call بيفشل فورًا (أو fallback).",
+              "- **Half-open:** بعد فترة cooldown، اسمح بـ call تجريبي. لو نجح → closed، لو فشل → open تاني."
+            ],
+            "en": [
+              "Like an electrical breaker: if calls to a service fail a lot, **open the circuit** and fail immediately without calling it for a while, so the service gets a chance to recover and you don't waste time.",
+              "- **Closed:** normal. Count failures.",
+              "- **Open:** after N consecutive failures. Every call fails fast (or uses a fallback).",
+              "- **Half-open:** after a cooldown, allow one trial call. Success → closed; failure → open again."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "class CircuitBreaker {\n  constructor({ threshold, cooldownMs, now }) { Object.assign(this, { threshold, cooldownMs, now, state: 'closed', fails: 0, openedAt: 0 }); }\n  async call(fn, fallback) {\n    if (this.state === 'open') {\n      if (this.now() - this.openedAt < this.cooldownMs) return fallback('fast-fail');\n      this.state = 'half-open';\n    }\n    try {\n      const v = await fn();\n      this.state = 'closed'; this.fails = 0;\n      return v;\n    } catch (e) {\n      this.fails++;\n      if (this.state === 'half-open' || this.fails >= this.threshold) { this.state = 'open'; this.openedAt = this.now(); }\n      return fallback(e.message);\n    }\n  }\n}\nlet t = 0, healthy = false, calls = 0;\nconst recs = async () => { calls++; if (!healthy) throw new Error('timeout'); return 'personal recs'; };\nconst cb = new CircuitBreaker({ threshold: 3, cooldownMs: 5000, now: () => t });\nconst fb = (why) => 'best sellers (' + why + ')';\nfor (let i = 0; i < 5; i++) console.log(cb.state.padEnd(9), await cb.call(recs, fb));\nt = 6000; healthy = true;\nconsole.log(cb.state.padEnd(9), await cb.call(recs, fb), '-> now', cb.state);\nconsole.log('real calls to the sick service:', calls); // 4\n// closed    best sellers (timeout)\n// closed    best sellers (timeout)\n// closed    best sellers (timeout)\n// open      best sellers (fast-fail)\n// open      best sellers (fast-fail)\n// open      personal recs -> now closed\n",
+            "try": {
+              "ar": "خلي `healthy = false` بعد الـ cooldown وشوف إنه بيرجع open على طول من half-open.",
+              "en": "Keep `healthy = false` after the cooldown and see it go straight back to open from half-open."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ observability: metrics و logs و traces",
+            "en": "Observability: metrics, logs, traces"
+          },
+          "body": {
+            "ar": [
+              "- **Metrics:** أرقام على مدار الوقت (Prometheus/Grafana). راقب الـ **RED**: Rate، Errors، Duration لكل خدمة.",
+              "- **Logs:** events مفصّلة، structured (JSON) ومعاها `requestId`.",
+              "- **Traces:** رحلة request واحد بين الخدمات (OpenTelemetry). بتوضح الوقت راح فين.",
+              "الـ latency بتتقاس بالـ **percentiles** مش المتوسط: p50 هو الـ user العادي، p99 هو أسوأ 1%. متوسط 80ms ممكن يخبّي p99 بـ 2 ثانية. والـ alerts تبقى على الـ SLOs (مثلًا 99.9% من الطلبات أقل من 300ms)."
+            ],
+            "en": [
+              "- **Metrics:** numbers over time (Prometheus/Grafana). Watch **RED**: Rate, Errors, Duration per service.",
+              "- **Logs:** detailed events, structured (JSON), with a `requestId`.",
+              "- **Traces:** one request's journey across services (OpenTelemetry). Shows where the time went.",
+              "Latency is measured with **percentiles**, not the average: p50 is the typical user, p99 the worst 1%. An 80ms average can hide a 2-second p99. Alerts sit on SLOs (e.g. 99.9% of requests under 300ms)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Why averages lie: 1000 requests, 2% of them hit a slow path\nconst latencies = [];\nfor (let i = 0; i < 1000; i++) latencies.push(i % 50 === 0 ? 2000 + (i % 7) * 100 : 40 + (i % 30));\nconst sorted = [...latencies].sort((a, b) => a - b);\nconst pct = (p) => sorted[Math.ceil((p / 100) * sorted.length) - 1];\nconst avg = latencies.reduce((a, b) => a + b, 0) / latencies.length;\nconsole.log('avg', Math.round(avg) + 'ms');\nconsole.log('p50', pct(50) + 'ms', '| p95', pct(95) + 'ms', '| p99', pct(99) + 'ms');\n// avg 99ms\n// p50 55ms | p95 69ms | p99 2300ms\n",
+            "try": {
+              "ar": "خلي الـ slow path 10% بدل 2% وشوف الـ p95 بيتغير إزاي.",
+              "en": "Make the slow path 10% instead of 2% and watch p95 change."
+            }
+          },
+          "tip": {
+            "ar": "liveness ≠ readiness: الأولى \"أعمل restart؟\"، التانية \"أبعتله traffic؟\".",
+            "en": "Liveness ≠ readiness: the first asks \"should I restart it?\", the second \"should I send it traffic?\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Timeout على كل call خارجي، والبطء أخطر من الوقوع.",
+          "Circuit breaker: closed → open → half-open.",
+          "Fallbacks و bulkheads بيمنعوا الـ cascading failures.",
+          "Metrics + logs + traces، والـ latency بالـ percentiles."
+        ],
+        "en": [
+          "A timeout on every external call; slowness is worse than death.",
+          "Circuit breaker: closed → open → half-open.",
+          "Fallbacks and bulkheads prevent cascading failures.",
+          "Metrics + logs + traces; latency in percentiles."
+        ]
+      },
+      "related": [
+        "sysdesign-l21",
+        "sysdesign-l22",
+        "sysdesign-l23"
+      ]
+    },
+    {
+      "id": "sysdesign-c19",
+      "part": "cases",
+      "level": "advanced",
+      "title": {
+        "ar": "Case study: URL shortener",
+        "en": "Case study: URL shortener"
+      },
+      "intro": {
+        "ar": "أشهر سؤال افتتاحي. بسيط في الظاهر، بس بيختبر الـ estimation وتوليد الـ ids والـ caching لنظام read-heavy.",
+        "en": "The most common opening question. Simple on the surface, but it tests estimation, id generation and caching for a read-heavy system."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "1–2. Requirements و estimation",
+            "en": "1–2. Requirements and estimation"
+          },
+          "body": {
+            "ar": [
+              "- **Functional:** `POST` لينك طويل → كود قصير؛ `GET /{code}` → redirect؛ custom alias و expiry اختياري.",
+              "- **Non-functional:** redirect سريع جدًا (p99 < 50ms)، availability عالية، الكود مايتخمّنش بسهولة، read:write ≈ 100:1.",
+              "الأرقام: 100M لينك جديد في الشهر ≈ **40 write/sec**، و 100× ده ≈ **4K redirect/sec** (peak ~12K). في 5 سنين: 6B لينك × ~500 bytes ≈ **3 TB**. كام حرف؟ `62^7 ≈ 3.5T` فـ 7 حروف كفاية جدًا."
+            ],
+            "en": [
+              "- **Functional:** `POST` a long URL → short code; `GET /{code}` → redirect; optional custom alias and expiry.",
+              "- **Non-functional:** very fast redirects (p99 < 50ms), high availability, codes not trivially guessable, read:write ≈ 100:1.",
+              "Numbers: 100M new links/month ≈ **40 writes/sec**, 100× that ≈ **4K redirects/sec** (peak ~12K). Over 5 years: 6B links × ~500 bytes ≈ **3 TB**. How many characters? `62^7 ≈ 3.5T`, so 7 characters is plenty."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"POST /v1/links\": { \"body\": { \"url\": \"https://shop.com/p/123?utm=x\", \"alias\": null, \"expiresAt\": null },\n                      \"201\": { \"code\": \"aZ3k9Qx\", \"short\": \"https://sho.rt/aZ3k9Qx\" } },\n  \"GET /{code}\":    { \"301|302\": { \"Location\": \"https://shop.com/p/123?utm=x\" }, \"404\": {}, \"410\": \"expired\" },\n  \"table links\":    { \"code\": \"PK varchar(7)\", \"long_url\": \"text\", \"user_id\": \"bigint\", \"created_at\": \"ts\", \"expires_at\": \"ts null\" }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "3. توليد الكود: base62 لـ id فريد",
+            "en": "3. Generating the code: base62 of a unique id"
+          },
+          "body": {
+            "ar": [
+              "خيارين أساسيين:",
+              "- **Hash للـ URL** (MD5 وتاخد أول 7 حروف): نفس الـ URL ياخد نفس الكود، بس فيه collisions لازم تتشيك وتتعامل معاها.",
+              "- **Counter + base62:** id فريد (من DB sequence، أو Redis `INCR`، أو range من 1000 id لكل سيرفر، أو Snowflake) يتحوّل لـ base62. مفيش collisions خالص. ده الأشهر.",
+              "عشان الأكواد المتتالية ماتبقاش سهلة التخمين، اعمل scramble للـ id قبل الـ encode (ضرب في عدد أولي mod `62^7`، وده bijection فمفيش collisions)."
+            ],
+            "en": [
+              "Two main options:",
+              "- **Hash the URL** (MD5, take 7 chars): same URL gets the same code, but collisions must be detected and handled.",
+              "- **Counter + base62:** a unique id (DB sequence, Redis `INCR`, a range of 1000 ids per server, or Snowflake) converted to base62. No collisions at all. The most common.",
+              "To keep sequential codes from being guessable, scramble the id before encoding (multiply by a prime mod `62^7`; it is a bijection, so still no collisions)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const ALPHABET = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';\nconst SPACE = 62 ** 7; // 3,521,614,606,208 codes of 7 chars\nfunction base62(n) {\n  let s = '';\n  do { s = ALPHABET[n % 62] + s; n = Math.floor(n / 62); } while (n > 0);\n  return s.padStart(7, '0');\n}\n// Scramble: multiply by a constant coprime with 62 (odd, not a multiple of 31) mod SPACE -> a bijection\nconst scramble = (id) => Number((BigInt(id) * 1580030173n) % BigInt(SPACE));\n\n// Each app server reserves a range of ids, so no shared counter call per link\nlet next = 1000001, rangeEnd = 1001000;\nconst newId = () => { if (next > rangeEnd) throw new Error('reserve a new range'); return next++; };\n\nfor (let i = 0; i < 3; i++) {\n  const id = newId();\n  console.log(id, '->', base62(id), '| scrambled ->', base62(scramble(id)));\n}\nconsole.log('7 chars cover', SPACE.toLocaleString('en-US'), 'links');\n// 1000001 -> 0004c93 | scrambled -> FloqIJT\n// 1000002 -> 0004c94 | scrambled -> Fn7mmLw\n// 1000003 -> 0004c95 | scrambled -> FoQi0N9\n// 7 chars cover 3,521,614,606,208 links\n",
+            "try": {
+              "ar": "شيل الـ scramble ولاحظ الأكواد المتتالية بتبان إزاي.",
+              "en": "Remove the scramble and notice how sequential the codes look."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "4. High-level design",
+            "en": "4. High-level design"
+          },
+          "body": {
+            "ar": [
+              "الـ redirect path هو الـ hot path: cache الأول (Redis، والـ hit ratio عالي جدًا لأن اللينكات الشعبية قليلة)، ولو miss يقرا من الـ DB.",
+              "- **301** (permanent) المتصفح بيعمله cache فالـ load يقل، بس بتخسر الـ analytics. **302** كل click يعدّي عليك. اختار حسب الـ requirement.",
+              "- الـ DB: key-value lookup بالـ code، فأي DB تنفع؛ DynamoDB/Cassandra بتتوسع أسهل، و PostgreSQL كفاية لـ 3 TB مع sharding بالـ code لو احتجت.",
+              "- الـ analytics (clicks) ماتكتبهاش في الـ redirect path: ابعت event لـ queue (Kafka) وworker يجمّعها."
+            ],
+            "en": [
+              "The redirect path is the hot path: cache first (Redis; the hit ratio is very high because popular links are few), DB on a miss.",
+              "- **301** (permanent) is cached by browsers, cutting load but losing analytics. **302** makes every click pass through you. Choose by requirement.",
+              "- DB: a key-value lookup by code, so any DB works; DynamoDB/Cassandra scale more easily, PostgreSQL suffices for 3 TB with sharding by code if needed.",
+              "- Analytics (clicks) don't belong in the redirect path: emit an event to a queue (Kafka) and let a worker aggregate."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": " create:  client -> LB -> [link service] --id range--> [id allocator / Redis INCR]\n                                |\n                                +--> [DB: code -> long_url]\n redirect: client -> CDN/edge -> LB -> [redirect service] -> [Redis cache] --miss--> [DB]\n                                           |\n                                           +--> (async) [Kafka: click events] -> [analytics workers]\n"
+          },
+          "tip": {
+            "ar": "Deep dive محتمل: custom aliases (unique constraint)، اللينكات المنتهية (TTL + cleanup job)، والـ abuse (rate limiting + malware URL scanning).",
+            "en": "Likely deep dives: custom aliases (unique constraint), expired links (TTL + cleanup job), and abuse (rate limiting + malware URL scanning)."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Read-heavy 100:1 → cache قدام الـ DB.",
+          "الكود = base62 لـ id فريد، مش hash.",
+          "7 حروف ≈ 3.5 تريليون لينك.",
+          "الـ analytics async برا الـ redirect path."
+        ],
+        "en": [
+          "Read-heavy 100:1 → a cache in front of the DB.",
+          "Code = base62 of a unique id, not a hash.",
+          "7 chars ≈ 3.5 trillion links.",
+          "Analytics async, outside the redirect path."
+        ]
+      },
+      "related": [
+        "sysdesign-l24"
+      ]
+    },
+    {
+      "id": "sysdesign-c20",
+      "part": "cases",
+      "level": "advanced",
+      "title": {
+        "ar": "Case study: تطبيق chat",
+        "en": "Case study: chat app"
+      },
+      "intro": {
+        "ar": "الـ chat بيختبر الـ real-time connections، وترتيب الرسايل، والـ delivery لما الـ user offline، وتخزين كمية رسايل ضخمة.",
+        "en": "Chat tests real-time connections, message ordering, delivery when users are offline, and storing huge message volumes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "1–2. Requirements و estimation",
+            "en": "1–2. Requirements and estimation"
+          },
+          "body": {
+            "ar": [
+              "- **Functional:** رسايل 1:1 و groups صغيرة (لحد 100)، online/last seen، sent/delivered/read، history على كذا جهاز.",
+              "- **Non-functional:** latency قليلة (< 200ms)، الرسايل ماتضيعش، الترتيب صح جوه المحادثة.",
+              "الأرقام: 50M DAU × 40 رسالة = **2B رسالة/يوم ≈ 23K/sec** (peak ~70K). 2B × 200 bytes ≈ **400 GB/يوم**: write-heavy جدًا → Cassandra/ScyllaDB مناسبة. و 50M connection مفتوحة؛ لو السيرفر بيشيل 100K connection يبقى محتاج ~500 gateway server."
+            ],
+            "en": [
+              "- **Functional:** 1:1 and small group messages (up to 100), online/last seen, sent/delivered/read, history across devices.",
+              "- **Non-functional:** low latency (< 200ms), no lost messages, correct order within a conversation.",
+              "Numbers: 50M DAU × 40 messages = **2B messages/day ≈ 23K/sec** (peak ~70K). 2B × 200 bytes ≈ **400 GB/day**: very write-heavy → Cassandra/ScyllaDB fits. And 50M open connections; at 100K connections per server that is ~500 gateway servers."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"websocket frames (client -> server)\": { \"type\": \"send\", \"clientMsgId\": \"c-77f1\", \"conversationId\": \"cv_9\", \"body\": \"ezayak?\" },\n  \"ack (server -> sender)\":             { \"type\": \"ack\", \"clientMsgId\": \"c-77f1\", \"messageId\": \"m_1042\", \"seq\": 1042 },\n  \"deliver (server -> recipient)\":      { \"type\": \"message\", \"conversationId\": \"cv_9\", \"seq\": 1042, \"from\": \"u_1\", \"body\": \"ezayak?\" },\n  \"table messages_by_conversation\":     { \"partitionKey\": \"conversation_id\", \"clusteringKey\": \"seq DESC\", \"cols\": [\"sender_id\", \"body\", \"created_at\"] }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "3. الـ connections والـ routing",
+            "en": "3. Connections and routing"
+          },
+          "body": {
+            "ar": [
+              "الـ client بيفتح **WebSocket** مع chat gateway (stateful، فدي الحتة الوحيدة اللي مش stateless). عشان أبعت لـ Ali لازم أعرف هو متوصل بأنهي gateway: **connection registry** في Redis (`user → gatewayId`).",
+              "الـ flow: الـ sender يبعت → الـ gateway يسلّم لـ chat service → يدّي الرسالة `seq` ويحفظها → يرد ack للـ sender → يدوّر على gateway المستقبل ويبعتهاله (pub/sub بين الـ gateways). لو المستقبل offline → push notification، ولما يرجع يعمل sync بآخر `seq` عنده."
+            ],
+            "en": [
+              "The client opens a **WebSocket** to a chat gateway (stateful, the one part that is not stateless). To deliver to Ali I must know which gateway he is on: a **connection registry** in Redis (`user → gatewayId`).",
+              "Flow: sender sends → gateway hands it to the chat service → it assigns a `seq` and stores the message → acks the sender → looks up the recipient's gateway and forwards it (pub/sub between gateways). If the recipient is offline → push notification, and on reconnect the client syncs from its last `seq`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: gateways + connection registry + per-conversation sequence numbers\nconst registry = new Map();   // userId -> gateway (Redis in real life)\nconst store = new Map();      // conversationId -> messages (Cassandra in real life)\nconst seqs = new Map();       // conversationId -> last seq\nconst pushQueue = [];\nconst gateways = { g1: { inbox: [] }, g2: { inbox: [] } };\n\nfunction connect(user, gw) { registry.set(user, gw); }\nfunction send(from, to, conv, body) {\n  const seq = (seqs.get(conv) || 0) + 1; seqs.set(conv, seq);      // order inside the conversation\n  const msg = { conv, seq, from, body };\n  (store.get(conv) || store.set(conv, []).get(conv)).push(msg);     // persist before ack\n  const gw = registry.get(to);\n  if (gw) gateways[gw].inbox.push({ to, ...msg }); else pushQueue.push({ to, preview: body });\n  return { ack: seq };\n}\nfunction sync(conv, lastSeq) { return store.get(conv).filter((m) => m.seq > lastSeq).map((m) => m.seq + ':' + m.body); }\n\nconnect('mona', 'g1'); connect('ali', 'g2');\nconsole.log(send('mona', 'ali', 'cv1', 'ezayak?'));      // { ack: 1 }\nregistry.delete('ali');                                  // ali goes offline\nconsole.log(send('mona', 'ali', 'cv1', 'fe meeting 3'));  // { ack: 2 }\nconsole.log(send('mona', 'ali', 'cv1', 'matet2a5arsh'));  // { ack: 3 }\nconsole.log('g2 inbox:', gateways.g2.inbox.map((m) => m.body)); // [ 'ezayak?' ]\nconsole.log('push:', pushQueue.length);                         // 2\nconsole.log('ali reconnects, sync from seq 1:', sync('cv1', 1)); // [ '2:fe meeting 3', '3:matet2a5arsh' ]\n",
+            "try": {
+              "ar": "ضيف read receipts: event من ali فيه آخر `seq` قراه.",
+              "en": "Add read receipts: an event from ali carrying the last `seq` he read."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "4. Deep dives",
+            "en": "4. Deep dives"
+          },
+          "body": {
+            "ar": [
+              "- **الترتيب:** ماتعتمدش على ساعة الـ client. `seq` لكل conversation (أو id مترتب زمنيًا زي Snowflake) من السيرفر.",
+              "- **الرسايل المكررة:** الـ client بيبعت `clientMsgId`؛ لو عمل retry السيرفر يتعرف عليها (idempotency).",
+              "- **Groups:** للـ groups الصغيرة fan-out على كل member. للـ channels الضخمة الـ members بيسحبوا (pull) بدل push لكل واحد.",
+              "- **Presence:** heartbeat كل 30 ثانية + TTL في Redis؛ ماتبعتش تغيير الـ presence لكل الأصدقاء فورًا (batch/lazy).",
+              "- **التخزين:** Cassandra partitioned بالـ `conversation_id` (والمحادثات الطويلة جدًا bucket بالشهر عشان الـ partition مايكبرش). الميديا في S3 والرسالة فيها link بس.",
+              "- **E2E encryption** (زي Signal protocol): السيرفر بيشوف ciphertext بس، وده بيأثر على البحث والـ moderation."
+            ],
+            "en": [
+              "- **Ordering:** never trust client clocks. A per-conversation `seq` (or a time-sortable id like Snowflake) from the server.",
+              "- **Duplicates:** the client sends a `clientMsgId`; on retry the server recognises it (idempotency).",
+              "- **Groups:** for small groups fan out to every member. For huge channels members pull instead of a push per member.",
+              "- **Presence:** a heartbeat every 30 seconds + a TTL in Redis; don't broadcast presence changes to every friend instantly (batch/lazy).",
+              "- **Storage:** Cassandra partitioned by `conversation_id` (very long conversations bucketed by month so partitions stay bounded). Media in S3; the message holds only a link.",
+              "- **E2E encryption** (e.g. the Signal protocol): the server sees ciphertext only, which affects search and moderation."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": " [phone] ==WebSocket==> [LB (L4, long-lived)] ==> [chat gateway g1..gN] <--pub/sub--> [other gateways]\n                                                         |\n                           +-----------------------------+-------------------+\n                           v                             v                   v\n                   [chat service: seq, persist]   [Redis: user->gateway,  [push service: APNs/FCM]\n                           |                       presence TTL]\n                           v\n                   [Cassandra: messages_by_conversation]     [S3: media]\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "WebSocket gateways stateful + registry في Redis.",
+          "Persist قبل الـ ack، و seq لكل conversation للترتيب.",
+          "Offline → push notification + sync بآخر seq.",
+          "Write-heavy → Cassandra partitioned بالـ conversation."
+        ],
+        "en": [
+          "Stateful WebSocket gateways + a registry in Redis.",
+          "Persist before ack; a per-conversation seq for ordering.",
+          "Offline → push notification + sync from the last seq.",
+          "Write-heavy → Cassandra partitioned by conversation."
+        ]
+      },
+      "related": [
+        "sysdesign-l25"
+      ]
+    },
+    {
+      "id": "sysdesign-c21",
+      "part": "cases",
+      "level": "advanced",
+      "title": {
+        "ar": "Case study: الـ news feed",
+        "en": "Case study: news feed"
+      },
+      "intro": {
+        "ar": "الـ feed هو المثال الكلاسيكي للـ trade-off بين تجهيز الشغل وقت الكتابة (fan-out on write) ولا وقت القراية (fan-out on read)، ومشكلة الـ celebrities.",
+        "en": "The feed is the classic example of the trade-off between doing the work at write time (fan-out on write) or read time (fan-out on read), plus the celebrity problem."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "1–2. Requirements و estimation",
+            "en": "1–2. Requirements and estimation"
+          },
+          "body": {
+            "ar": [
+              "- **Functional:** الـ user ينشر post، ويشوف feed فيه posts الناس اللي بيتابعهم، بالأحدث (أو ranked)، مع pagination.",
+              "- **Non-functional:** فتح الـ feed سريع (< 200ms)، والـ post يظهر للمتابعين خلال ثواني (eventual consistency مقبولة).",
+              "الأرقام: 200M DAU، كل واحد بيفتح الـ feed 10 مرات = **2B feed read/يوم ≈ 23K/sec**، وبينشر 0.5 post = **100M post/يوم ≈ 1.2K/sec**. متوسط 200 متابع، بس فيه حسابات عندها 50M."
+            ],
+            "en": [
+              "- **Functional:** users post, and see a feed of posts from people they follow, newest first (or ranked), with pagination.",
+              "- **Non-functional:** opening the feed is fast (< 200ms); a post reaches followers within seconds (eventual consistency is fine).",
+              "Numbers: 200M DAU opening the feed 10 times = **2B feed reads/day ≈ 23K/sec**, posting 0.5 times = **100M posts/day ≈ 1.2K/sec**. 200 followers on average, but some accounts have 50M."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"POST /v1/posts\": { \"body\": { \"text\": \"...\", \"mediaIds\": [\"md_1\"] }, \"201\": { \"id\": \"p_88\" } },\n  \"GET /v1/feed?cursor=...&limit=20\": { \"200\": { \"items\": [{ \"postId\": \"p_88\", \"author\": \"u_2\" }], \"nextCursor\": \"...\" } },\n  \"tables\": {\n    \"posts\":   [\"id (time-sortable)\", \"author_id\", \"text\", \"created_at\"],\n    \"follows\": [\"follower_id\", \"followee_id\"],\n    \"feed cache (Redis ZSET per user)\": \"feed:{userId} -> postId scored by time, trimmed to 800\"\n  }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "3. Fan-out on write ولا on read؟",
+            "en": "3. Fan-out on write or on read?"
+          },
+          "body": {
+            "ar": [
+              "- **Fan-out on write (push):** لما تنشر، worker يحط الـ post id في feed cache بتاع كل متابع. القراية سريعة جدًا (ZSET واحد)، بس الكتابة غالية، ولـ celebrity عنده 50M متابع = 50M write لكل post.",
+              "- **Fan-out on read (pull):** وقت فتح الـ feed هات آخر posts من كل اللي بتتابعهم واعمل merge. الكتابة رخيصة بس كل قراية بتعمل مئات الـ queries.",
+              "- **Hybrid (اللي بيتعمل فعلًا):** push للناس العادية، و pull للـ celebrities وقت القراية ويتعمل merge. وكمان ماتعملش push للـ users اللي مش active."
+            ],
+            "en": [
+              "- **Fan-out on write (push):** when you post, a worker inserts the post id into every follower's feed cache. Reads are very fast (one ZSET), but writes are expensive: a celebrity with 50M followers = 50M writes per post.",
+              "- **Fan-out on read (pull):** at feed time, fetch recent posts from everyone you follow and merge. Writes are cheap but every read runs hundreds of queries.",
+              "- **Hybrid (what is actually done):** push for normal users, pull celebrities at read time and merge. Also skip pushing to inactive users."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Cost model: operations per day for push, pull and hybrid\nconst users = 1000000, readsPerUser = 10, postsPerUser = 0.5, follows = 200;\nconst celebs = 100, celebFollowers = 2000000, celebPostsPerDay = 5;\n\nconst normalPosts = users * postsPerUser;\nconst totalReads = users * readsPerUser;\nconst avgFollowers = 200; // normal accounts\n\nconst push = normalPosts * avgFollowers + celebs * celebPostsPerDay * celebFollowers + totalReads * 1;\nconst pull = normalPosts * 1 + totalReads * follows;\nconst followedCelebs = 3; // each user follows a few celebrities\nconst hybrid = normalPosts * avgFollowers + totalReads * (1 + followedCelebs);\n\nconst M = (n) => (n / 1e6).toFixed(0) + 'M ops/day';\nconsole.log('push   :', M(push));   // 1110M ops/day\nconsole.log('pull   :', M(pull));   // 2001M ops/day\nconsole.log('hybrid :', M(hybrid)); // 140M ops/day\nconsole.log('worst single write, push:', celebFollowers.toLocaleString('en-US'), 'feed inserts for one celeb post');\n",
+            "try": {
+              "ar": "زوّد عدد الـ celebs لـ 10000 وشوف الـ push بيبقى عامل إزاي.",
+              "en": "Raise celebs to 10000 and see what happens to push."
+            }
+          },
+          "tip": {
+            "ar": "قول الرقم اللي بيقلب القرار: \"لو المتابعين أكتر من ~10K، نعامله كـ celebrity ونعمل pull\".",
+            "en": "Name the threshold that flips the decision: \"above ~10K followers we treat the account as a celebrity and pull\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "4. High-level design و deep dives",
+            "en": "4. High-level design and deep dives"
+          },
+          "body": {
+            "ar": [
+              "- الـ post service يكتب الـ post ويبعت `PostCreated` لـ Kafka؛ **fan-out workers** يجيبوا المتابعين ويعملوا `ZADD feed:{follower}`.",
+              "- الـ feed service: يقرا الـ ZSET (ids بس)، يعمل merge مع posts الـ celebrities، وبعدين **hydrate** (يجيب محتوى الـ posts وبيانات الكتّاب من cache).",
+              "- الـ **ranking**: بدل الترتيب الزمني، model يحسب score (تفاعل، علاقة، نوع المحتوى) على مجموعة candidates.",
+              "- الـ **pagination** بـ cursor (آخر post id/score) عشان الـ posts الجديدة ماتعملش تكرار.",
+              "- الـ **delete/privacy**: الـ hydrate بيشيل الـ posts المحذوفة أو المحظورة وقت القراية بدل ما تمسحها من ملايين feeds."
+            ],
+            "en": [
+              "- The post service writes the post and emits `PostCreated` to Kafka; **fan-out workers** fetch followers and `ZADD feed:{follower}`.",
+              "- The feed service reads the ZSET (ids only), merges in celebrity posts, then **hydrates** (fetches post content and author data from caches).",
+              "- **Ranking**: instead of pure time order, a model scores a candidate set (engagement, relationship, content type).",
+              "- **Pagination** by cursor (last post id/score) so new posts don't cause duplicates.",
+              "- **Delete/privacy**: hydration filters deleted or blocked posts at read time instead of removing them from millions of feeds."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": " POST /posts -> [post service] -> [posts DB]\n                     |\n                     +--> [Kafka: PostCreated] -> [fan-out workers] --ZADD--> [Redis feed:{user}]\n                                                       ^\n                                              [follow graph service]\n GET /feed -> [feed service] -> Redis feed:{me} (ids) + celebrity posts (pull) -> merge -> rank\n                     |\n                     +--> hydrate: [post cache] [user cache] -> response\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Push = قراية سريعة وكتابة غالية؛ pull = العكس.",
+          "Hybrid: push للعادي، pull للـ celebrities.",
+          "الـ feed cache يخزّن ids بس، والـ hydrate وقت القراية.",
+          "Cursor pagination و eventual consistency مقبولة."
+        ],
+        "en": [
+          "Push = fast reads, expensive writes; pull = the opposite.",
+          "Hybrid: push for normal users, pull for celebrities.",
+          "The feed cache stores ids only; hydrate at read time.",
+          "Cursor pagination; eventual consistency is fine."
+        ]
+      },
+      "related": [
+        "sysdesign-l26"
+      ]
+    },
+    {
+      "id": "sysdesign-c22",
+      "part": "cases",
+      "level": "advanced",
+      "title": {
+        "ar": "Case study: نظام notifications",
+        "en": "Case study: notification system"
+      },
+      "intro": {
+        "ar": "نظام بيبعت push و email و SMS لملايين الـ users. بيختبر الـ queues والـ retries والـ dedupe واحترام تفضيلات الـ user والـ third-party providers.",
+        "en": "A system sending push, email and SMS to millions of users. It tests queues, retries, dedupe, user preferences and third-party providers."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "1–2. Requirements و estimation",
+            "en": "1–2. Requirements and estimation"
+          },
+          "body": {
+            "ar": [
+              "- **Functional:** خدمات تانية تطلب إرسال notification (template + user + data)؛ قنوات push/email/SMS/in-app؛ تفضيلات الـ user (opt-out، quiet hours)؛ scheduling؛ حالة الإرسال.",
+              "- **Non-functional:** الـ OTP والـ security alerts لازم توصل في ثواني؛ الـ marketing ممكن تتأخر. مفيش تكرار مزعج، ومفيش ضياع للمهم.",
+              "الأرقام: 10M push + 5M email + 1M SMS في اليوم. المتوسط صغير (~200/sec)، بس الـ campaign ممكن تعمل spike بـ 5M في دقايق، فلازم queue يمتص ده. والـ SMS غالي، فكل رسالة زيادة = فلوس."
+            ],
+            "en": [
+              "- **Functional:** other services request a notification (template + user + data); channels push/email/SMS/in-app; user preferences (opt-out, quiet hours); scheduling; delivery status.",
+              "- **Non-functional:** OTPs and security alerts must arrive within seconds; marketing can wait. No annoying duplicates and no lost critical messages.",
+              "Numbers: 10M push + 5M email + 1M SMS per day. The average is small (~200/sec), but a campaign can spike 5M in minutes, so a queue must absorb it. SMS costs money, so every extra message is money."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"POST /v1/notifications\": {\n    \"headers\": { \"Idempotency-Key\": \"order-1001-shipped\" },\n    \"body\": { \"userId\": \"u_7\", \"template\": \"order_shipped\", \"data\": { \"orderId\": \"1001\" },\n              \"channels\": [\"push\", \"email\"], \"priority\": \"high\" },\n    \"202\": { \"notificationId\": \"n_55\", \"status\": \"queued\" }\n  }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "3. High-level design",
+            "en": "3. High-level design"
+          },
+          "body": {
+            "ar": [
+              "الـ notification service: يتحقق من الطلب، يعمل dedupe بالـ idempotency key، يقرا تفضيلات الـ user، يعمل render للـ template، ويحط الرسالة في **queue لكل قناة ولكل priority**.",
+              "- queue منفصل لكل قناة: لو مزوّد الـ SMS واقع، الـ push مايتأثرش.",
+              "- queue للـ high priority (OTP) منفصل عن الـ marketing، عشان campaign بـ 5M مايأخرش OTP.",
+              "- workers لكل قناة بيكلموا الـ providers (APNs/FCM، SES/SendGrid، Twilio) بـ rate limit حسب حدود الـ provider، و retry بـ backoff، و DLQ.",
+              "- الـ delivery status والـ events (sent، delivered، opened، bounced) بتتخزن للـ tracking ولشيل الـ tokens والإيميلات الميتة."
+            ],
+            "en": [
+              "The notification service validates the request, dedupes by idempotency key, reads user preferences, renders the template, and enqueues into a **queue per channel and per priority**.",
+              "- A queue per channel: if the SMS provider is down, push is unaffected.",
+              "- High priority (OTP) is separate from marketing, so a 5M campaign never delays an OTP.",
+              "- Per-channel workers call providers (APNs/FCM, SES/SendGrid, Twilio) rate-limited to provider limits, with backoff retries and a DLQ.",
+              "- Delivery status and events (sent, delivered, opened, bounced) are stored for tracking and to prune dead tokens and emails."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": " [order svc] [auth svc] [marketing]\n        \\        |        /\n         v       v       v\n      [notification service] --> [prefs + templates DB] , [dedupe store (Redis SET NX)]\n                 |\n     +-----------+-----------+-------------+\n     v           v           v             v\n [push.high] [push.low] [email.*]      [sms.high]      <- queues per channel/priority\n     |           |           |             |\n [push workers] -----> APNs / FCM    [sms workers] --> Twilio (rate-limited, retry, DLQ)\n                 \\\n                  +--> [status events] -> [tracking DB / analytics]\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "4. Deep dive: التفضيلات والـ dedupe والأولوية",
+            "en": "4. Deep dive: preferences, dedupe and priority"
+          },
+          "body": {
+            "ar": [
+              "المثال بيحاكي الـ router: بيشيل التكرار، بيحترم الـ opt-out والـ quiet hours (إلا للـ critical)، وبيحط كل رسالة في الـ queue الصح."
+            ],
+            "en": [
+              "The example simulates the router: it removes duplicates, honours opt-outs and quiet hours (except for critical messages), and routes each message to the right queue."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const prefs = {\n  u1: { optOut: [], quiet: [23, 7], tz: 2 },\n  u2: { optOut: ['email'], quiet: null, tz: 2 },\n};\nconst seen = new Set(); // idempotency keys (Redis SET NX with TTL in real life)\nconst queues = {};\nfunction route(req, utcHour) {\n  if (seen.has(req.key)) return 'duplicate dropped';\n  seen.add(req.key);\n  const p = prefs[req.userId];\n  const hour = (utcHour + p.tz) % 24;\n  const inQuiet = p.quiet && (hour >= p.quiet[0] || hour < p.quiet[1]);\n  if (inQuiet && req.priority !== 'critical') return 'deferred to morning';\n  const out = [];\n  for (const ch of req.channels) {\n    if (p.optOut.includes(ch) && req.priority !== 'critical') continue;\n    const q = ch + '.' + (req.priority === 'marketing' ? 'low' : 'high');\n    (queues[q] ||= []).push(req.key);\n    out.push(q);\n  }\n  return out.join(', ') || 'nothing to send';\n}\nconsole.log(route({ key: 'otp-1', userId: 'u1', channels: ['sms'], priority: 'critical' }, 22));      // sms.high (quiet hours ignored)\nconsole.log(route({ key: 'promo-1', userId: 'u1', channels: ['push'], priority: 'marketing' }, 22));  // deferred to morning\nconsole.log(route({ key: 'ship-9', userId: 'u2', channels: ['push', 'email'], priority: 'high' }, 10)); // push.high\nconsole.log(route({ key: 'ship-9', userId: 'u2', channels: ['push', 'email'], priority: 'high' }, 10)); // duplicate dropped\nconsole.log(queues); // { 'sms.high': [ 'otp-1' ], 'push.high': [ 'ship-9' ] }\n",
+            "try": {
+              "ar": "ضيف حد أقصى للـ marketing: مش أكتر من 2 في اليوم لكل user.",
+              "en": "Add a marketing cap: at most 2 per user per day."
+            }
+          },
+          "tip": {
+            "ar": "اللي بيميّز الإجابة: فصل الـ queues بالأولوية، و idempotency، واحترام حدود الـ providers، وتنضيف الـ tokens الميتة.",
+            "en": "What distinguishes an answer: priority-separated queues, idempotency, respecting provider limits, and pruning dead tokens."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ API بيرجّع 202 والإرسال async عبر queues.",
+          "Queue لكل قناة ولكل priority؛ الـ OTP مايستناش الـ marketing.",
+          "Dedupe بالـ idempotency key + احترام الـ opt-out والـ quiet hours.",
+          "Retries بـ backoff + DLQ + rate limit حسب الـ provider."
+        ],
+        "en": [
+          "The API returns 202; sending is async via queues.",
+          "A queue per channel and priority; OTPs never wait behind marketing.",
+          "Dedupe by idempotency key + honour opt-outs and quiet hours.",
+          "Backoff retries + DLQ + provider-specific rate limits."
+        ]
+      },
+      "related": [
+        "sysdesign-l27"
+      ]
+    },
+    {
+      "id": "sysdesign-c23",
+      "part": "cases",
+      "level": "advanced",
+      "title": {
+        "ar": "Case study: رفع وتخزين الملفات",
+        "en": "Case study: file upload and storage"
+      },
+      "intro": {
+        "ar": "زي Google Drive أو Dropbox. بيختبر إزاي ماتعدّيش الملفات الكبيرة على سيرفراتك، والـ chunking، والـ dedupe، والـ sync بين الأجهزة.",
+        "en": "Like Google Drive or Dropbox. It tests keeping big files off your servers, chunking, dedupe, and sync between devices."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "1–2. Requirements و estimation",
+            "en": "1–2. Requirements and estimation"
+          },
+          "body": {
+            "ar": [
+              "- **Functional:** رفع وتنزيل ملفات لحد 10 GB، folders، مشاركة، versions، sync بين الأجهزة.",
+              "- **Non-functional:** الملفات ماتضيعش أبدًا (durability عالية جدًا)، الرفع يكمّل لو النت قطع (resumable)، والتنزيل سريع.",
+              "الأرقام: 50M user × 10 GB متوسط = **500 PB** → object storage إجباري (S3 durability 11 nines). 2M upload في اليوم × 5 MB = 10 TB/يوم. الـ metadata (أسماء، folders، permissions) صغيرة ومترابطة → SQL."
+            ],
+            "en": [
+              "- **Functional:** upload/download files up to 10 GB, folders, sharing, versions, sync across devices.",
+              "- **Non-functional:** files are never lost (very high durability), uploads resume after a network drop, downloads are fast.",
+              "Numbers: 50M users × 10 GB average = **500 PB** → object storage is mandatory (S3 has 11 nines of durability). 2M uploads/day × 5 MB = 10 TB/day. Metadata (names, folders, permissions) is small and relational → SQL."
+            ]
+          },
+          "tip": {
+            "ar": "أول جملة في الإجابة: \"الـ bytes في object storage، والـ metadata في DB، والاتنين منفصلين.\"",
+            "en": "First sentence of the answer: \"Bytes live in object storage, metadata in a DB, and the two are separate.\""
+          }
+        },
+        {
+          "heading": {
+            "ar": "3. Presigned URLs و multipart upload",
+            "en": "3. Presigned URLs and multipart upload"
+          },
+          "body": {
+            "ar": [
+              "ماتخليش الملف يعدّي على الـ API servers (هتاكل bandwidth و memory). الـ flow الصح:",
+              "- 1. الـ client يطلب upload من الـ API (اسم، حجم، hash).",
+              "- 2. الـ API يتحقق (permissions، quota) ويرجّع **presigned URL(s)**: لينك موقّع لفترة قصيرة بيسمح بـ PUT مباشرة على S3.",
+              "- 3. الـ client يرفع **مباشرة لـ S3**، والملف الكبير بيتقسم **multipart** (chunks مثلًا 8 MB) بالتوازي، ولو chunk فشل يتعاد هو بس.",
+              "- 4. الـ client يقول \"خلصت\" (أو S3 event)، والـ API يعلّم الملف `ready` في الـ metadata DB.",
+              "التنزيل بنفس الفكرة: presigned GET URL، ويفضّل من ورا CDN."
+            ],
+            "en": [
+              "Don't route files through your API servers (they would burn bandwidth and memory). The right flow:",
+              "- 1. The client asks the API to upload (name, size, hash).",
+              "- 2. The API checks permissions and quota and returns **presigned URL(s)**: short-lived signed links allowing a direct PUT to S3.",
+              "- 3. The client uploads **directly to S3**; big files go **multipart** (chunks of e.g. 8 MB) in parallel, and a failed chunk is retried alone.",
+              "- 4. The client reports completion (or an S3 event fires) and the API marks the file `ready` in the metadata DB.",
+              "Downloads work the same way: a presigned GET URL, ideally behind a CDN."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"POST /v1/uploads\": {\n    \"body\": { \"name\": \"video.mp4\", \"size\": 734003200, \"sha256\": \"9f2c...\" },\n    \"200\": {\n      \"uploadId\": \"up_31\", \"chunkSize\": 8388608,\n      \"parts\": [\n        { \"part\": 1, \"url\": \"https://bucket.s3.amazonaws.com/u_7/f_88?partNumber=1&uploadId=...&X-Amz-Signature=...&X-Amz-Expires=900\" },\n        { \"part\": 2, \"url\": \"...\" }\n      ]\n    }\n  },\n  \"POST /v1/uploads/up_31/complete\": { \"body\": { \"parts\": [{ \"part\": 1, \"etag\": \"\\\"a1b2\\\"\" }] }, \"200\": { \"fileId\": \"f_88\", \"status\": \"ready\" } }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "4. Deep dive: chunking و dedupe و sync",
+            "en": "4. Deep dive: chunking, dedupe and sync"
+          },
+          "body": {
+            "ar": [
+              "لو قسّمت الملف لـ chunks وعملت hash لكل chunk، تقدر تكسب حاجتين:",
+              "- **Dedupe:** chunk موجود قبل كده (نفس الـ hash) مش محتاج يترفع تاني. ده بيوفّر storage وbandwidth.",
+              "- **Delta sync:** لو عدّلت جزء صغير من ملف كبير، بس الـ chunks اللي اتغيرت هي اللي بتترفع.",
+              "الـ file version بقى مجرد list من chunk hashes. والـ sync بين الأجهزة: كل جهاز بيسحب التغييرات من الـ metadata service (long polling أو WebSocket notification) بالـ cursor بتاع آخر تغيير شافه، والـ conflicts (تعديل من جهازين) بتتحل بإنك تحفظ نسختين (\"conflicted copy\")."
+            ],
+            "en": [
+              "If you split files into chunks and hash each one, you gain two things:",
+              "- **Dedupe:** a chunk that already exists (same hash) needs no upload. Saves storage and bandwidth.",
+              "- **Delta sync:** when a small part of a big file changes, only the changed chunks are uploaded.",
+              "A file version becomes just a list of chunk hashes. Sync between devices: each device pulls changes from the metadata service (long polling or a WebSocket nudge) using a cursor of the last change it saw; conflicts (edits from two devices) are resolved by keeping both (\"conflicted copy\")."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Chunk + SHA-256 each chunk, upload only chunks the server doesn't have\nconst CHUNK = 4; // bytes, tiny for the demo (real systems use ~4-8 MB)\nconst enc = new TextEncoder();\nasync function sha(bytes) {\n  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));\n  return Array.from(d.slice(0, 4), (b) => b.toString(16).padStart(2, '0')).join('');\n}\nasync function chunks(text) {\n  const bytes = enc.encode(text), out = [];\n  for (let i = 0; i < bytes.length; i += CHUNK) out.push(await sha(bytes.slice(i, i + CHUNK)));\n  return out;\n}\nconst blobStore = new Set(); // chunk hashes already in object storage\nasync function upload(name, text) {\n  const list = await chunks(text);\n  const missing = list.filter((h) => !blobStore.has(h));\n  missing.forEach((h) => blobStore.add(h));\n  console.log(name + ': ' + list.length + ' chunks, uploaded ' + missing.length);\n  return list; // the file version = list of chunk hashes\n}\nawait upload('report-v1', 'AAAABBBBCCCCDDDD');\nawait upload('report-v2', 'AAAABBBBXXXXDDDD'); // one chunk edited\nawait upload('copy-of-v1', 'AAAABBBBCCCCDDDD'); // identical file\n// report-v1: 4 chunks, uploaded 4\n// report-v2: 4 chunks, uploaded 1\n// copy-of-v1: 4 chunks, uploaded 0\n",
+            "try": {
+              "ar": "غيّر الـ CHUNK لـ 8 وشوف الـ dedupe بقى أقل فعالية إزاي في v2.",
+              "en": "Set CHUNK to 8 and see how dedupe gets less effective for v2."
+            }
+          },
+          "tip": {
+            "ar": "خلي بالك: الـ dedupe بين users مختلفين ممكن يسرّب معلومة (\"الملف ده موجود عند حد\")، فبعض الأنظمة بتعمله per user بس.",
+            "en": "Careful: cross-user dedupe can leak information (\"someone already has this file\"), so some systems dedupe per user only."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ bytes في object storage، والـ metadata في SQL.",
+          "Presigned URLs: الـ client يرفع مباشرة لـ S3.",
+          "Multipart: chunks بالتوازي، وretry للـ chunk الفاشل بس.",
+          "Chunk hashes = dedupe + delta sync."
+        ],
+        "en": [
+          "Bytes in object storage, metadata in SQL.",
+          "Presigned URLs: the client uploads straight to S3.",
+          "Multipart: parallel chunks; retry only the failed chunk.",
+          "Chunk hashes = dedupe + delta sync."
+        ]
+      },
+      "related": [
+        "sysdesign-l28"
+      ]
+    },
+    {
+      "id": "sysdesign-c24",
+      "part": "cases",
+      "level": "advanced",
+      "title": {
+        "ar": "Case study: الـ checkout والمدفوعات",
+        "en": "Case study: e-commerce checkout and payments"
+      },
+      "intro": {
+        "ar": "هنا الـ consistency أهم من أي حاجة: مانبيعش منتج مش موجود، ومانخصمش مرتين، ومانخسرش order اتدفع. بيجمع الـ transactions والـ idempotency والـ sagas.",
+        "en": "Here consistency beats everything: never sell stock you don't have, never charge twice, never lose a paid order. It combines transactions, idempotency and sagas."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "1–2. Requirements و estimation",
+            "en": "1–2. Requirements and estimation"
+          },
+          "body": {
+            "ar": [
+              "- **Functional:** cart → checkout → حجز المخزون → الدفع (عن طريق provider زي Stripe أو Paymob) → تأكيد الـ order → إيميل وشحن.",
+              "- **Non-functional:** correctness قبل السرعة، مفيش double charge، مفيش overselling، والـ flash sale (10K checkout في الدقيقة على منتج واحد) مايوقعش النظام.",
+              "الأرقام: 1M order/يوم ≈ 12/sec متوسط، بس الـ flash sale ممكن يوصل لـ 2K/sec على نفس الـ SKU. يعني المشكلة مش الـ throughput العام؛ المشكلة الـ **contention** على صف واحد."
+            ],
+            "en": [
+              "- **Functional:** cart → checkout → reserve stock → pay (via a provider like Stripe or Paymob) → confirm the order → email and shipping.",
+              "- **Non-functional:** correctness before speed, no double charges, no overselling, and a flash sale (10K checkouts per minute on one product) must not take the system down.",
+              "Numbers: 1M orders/day ≈ 12/sec on average, but a flash sale can reach 2K/sec on a single SKU. So the problem isn't overall throughput; it is **contention** on one row."
+            ]
+          },
+          "example": {
+            "lang": "json",
+            "runnable": false,
+            "code": "{\n  \"POST /v1/checkout\": { \"headers\": { \"Idempotency-Key\": \"cart-77-attempt-1\" },\n                         \"body\": { \"cartId\": \"c_77\", \"paymentMethod\": \"card\" },\n                         \"201\": { \"orderId\": \"o_9\", \"status\": \"pending_payment\", \"paymentUrl\": \"https://pay.provider/...\" } },\n  \"POST /v1/webhooks/payments\": { \"body\": { \"event\": \"payment.succeeded\", \"orderId\": \"o_9\", \"providerRef\": \"pi_3K...\" }, \"200\": {} },\n  \"tables\": {\n    \"inventory\": [\"sku PK\", \"available\", \"reserved\", \"version\"],\n    \"orders\": [\"id\", \"user_id\", \"status (pending_payment|paid|cancelled|shipped)\", \"total\", \"idempotency_key UNIQUE\"],\n    \"payments\": [\"id\", \"order_id\", \"provider_ref UNIQUE\", \"status\", \"amount\"]\n  }\n}\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "3. حجز المخزون من غير overselling",
+            "en": "3. Reserving stock without overselling"
+          },
+          "body": {
+            "ar": [
+              "الغلطة الكلاسيكية: `SELECT stock` → لو > 0 → `UPDATE stock = stock - 1`. طلبين في نفس الوقت قروا `1` وكل واحد خصم، فبعت قطعتين وعندك واحدة (race condition).",
+              "- **Conditional atomic update:** `UPDATE inventory SET available = available - 1 WHERE sku = ? AND available >= 1`. لو `rows affected = 0` يبقى خلص. أبسط وأحسن حل.",
+              "- **Optimistic locking:** عمود `version`، والـ update بيشترط الـ version ماتغيرش، ولو اتغير retry.",
+              "- **Pessimistic:** `SELECT ... FOR UPDATE`. صح بس بيعمل طوابير على الصف.",
+              "وبدل ما تخصم نهائيًا، اعمل **reservation** بمدة (مثلًا 10 دقايق)؛ لو الدفع مااكتملش الـ reservation بيرجع للمخزون.",
+              "في الـ flash sale: حط الـ stock في Redis (`DECR` atomic) كـ gate قدام الـ DB، أو queue للـ checkout requests."
+            ],
+            "en": [
+              "The classic bug: `SELECT stock` → if > 0 → `UPDATE stock = stock - 1`. Two concurrent requests both read `1` and both decrement: you sold two and had one (a race condition).",
+              "- **Conditional atomic update:** `UPDATE inventory SET available = available - 1 WHERE sku = ? AND available >= 1`. If `rows affected = 0`, it is sold out. Simplest and best.",
+              "- **Optimistic locking:** a `version` column; the update requires the version unchanged, otherwise retry.",
+              "- **Pessimistic:** `SELECT ... FOR UPDATE`. Correct but queues everyone on the row.",
+              "Rather than decrementing for good, make a time-limited **reservation** (say 10 minutes); if payment doesn't complete, the reservation returns to stock.",
+              "For flash sales: put the stock in Redis (`DECR` is atomic) as a gate in front of the DB, or queue checkout requests."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: 5 concurrent buyers, 3 items in stock; check-then-act vs conditional update\nconst sleep = (ms) => new Promise((r) => setTimeout(r, ms));\nasync function run(mode) {\n  const row = { sku: 'PS5', available: 3 };\n  const buy = async () => {\n    if (mode === 'check-then-act') {\n      const seen = row.available;         // SELECT\n      await sleep(5);                     // network/DB latency between SELECT and UPDATE\n      if (seen > 0) { row.available = seen - 1; return true; } // UPDATE stock = seen - 1\n      return false;\n    }\n    await sleep(5);\n    // UPDATE ... SET available = available - 1 WHERE available >= 1  (atomic in the DB)\n    if (row.available >= 1) { row.available--; return true; }\n    return false;\n  };\n  const results = await Promise.all(Array.from({ length: 5 }, buy));\n  console.log(mode.padEnd(15), 'sold', results.filter(Boolean).length, '| stock left', row.available);\n}\nawait run('check-then-act'); // check-then-act  sold 5 | stock left 2   (oversold!)\nawait run('conditional');    // conditional     sold 3 | stock left 0\n",
+            "try": {
+              "ar": "فكّر: ليه الـ \"conditional\" هنا آمن؟ (الـ check والـ update في خطوة واحدة مافيهاش await).",
+              "en": "Think: why is \"conditional\" safe here? (check and update happen in one step with no await between)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "4. الدفع: idempotency و webhooks و saga",
+            "en": "4. Payment: idempotency, webhooks and saga"
+          },
+          "body": {
+            "ar": [
+              "- **Idempotency** في كل خطوة: الـ checkout بـ Idempotency-Key، والطلب للـ payment provider بنفس الـ key، والـ webhook ممكن يوصل مرتين فالـ `provider_ref UNIQUE` بيمنع التكرار.",
+              "- **Webhooks مصدر الحقيقة:** ماتعتمدش على redirect الـ user بعد الدفع (ممكن يقفل المتصفح). تحقق من توقيع الـ webhook، وحدّث الـ order لـ `paid`.",
+              "- **Saga بدل distributed transaction:** الخطوات (حجز → دفع → تأكيد → شحن) كل واحدة local transaction، ولو خطوة فشلت تتنفذ **compensations** بالعكس (فك الحجز، refund).",
+              "- **Outbox:** تغيير الـ order والـ event `OrderPaid` في نفس الـ transaction، عشان الإيميل والشحن يتبعتوا أكيد.",
+              "- **Reconciliation job:** كل ساعة قارن الـ orders اللي `pending_payment` بحالتها عند الـ provider؛ ده بيلقط أي webhook ضاع."
+            ],
+            "en": [
+              "- **Idempotency** everywhere: checkout takes an Idempotency-Key, the payment provider call reuses it, and webhooks can arrive twice, so `provider_ref UNIQUE` prevents duplicates.",
+              "- **Webhooks are the source of truth:** don't rely on the user's redirect after paying (they may close the browser). Verify the webhook signature and set the order to `paid`.",
+              "- **Saga instead of a distributed transaction:** each step (reserve → pay → confirm → ship) is a local transaction; if a step fails, **compensations** run in reverse (release stock, refund).",
+              "- **Outbox:** the order change and the `OrderPaid` event in the same transaction, so email and shipping are guaranteed to follow.",
+              "- **Reconciliation job:** every hour compare `pending_payment` orders with the provider's status; it catches any lost webhook."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Orchestrated saga: run steps in order; on failure run compensations in reverse\nasync function saga(steps, ctx) {\n  const done = [];\n  for (const s of steps) {\n    try { await s.run(ctx); done.push(s); console.log('ok   ', s.name); }\n    catch (e) {\n      console.log('fail ', s.name, '-', e.message);\n      for (const d of done.reverse()) { await d.undo?.(ctx); console.log('undo ', d.name); }\n      return 'cancelled';\n    }\n  }\n  return 'confirmed';\n}\nconst makeSteps = (cardDeclined) => [\n  { name: 'reserve stock', run: async (c) => { c.reserved = true; }, undo: async (c) => { c.reserved = false; } },\n  { name: 'charge card', run: async (c) => { if (cardDeclined) throw new Error('card declined'); c.charged = true; }, undo: async (c) => { c.refunded = true; } },\n  { name: 'create shipment', run: async (c) => { c.shipment = 'SH-1'; } },\n];\nconsole.log('->', await saga(makeSteps(false), {}));\nconsole.log('->', await saga(makeSteps(true), {}));\n// ok    reserve stock\n// ok    charge card\n// ok    create shipment\n// -> confirmed\n// ok    reserve stock\n// fail  charge card - card declined\n// undo  reserve stock\n// -> cancelled\n",
+            "try": {
+              "ar": "خلي الـ shipment هو اللي يفشل وشوف الـ refund بيحصل.",
+              "en": "Make the shipment step fail and watch the refund happen."
+            }
+          },
+          "tip": {
+            "ar": "جملة مهمة في المقابلة: \"ماعنديش 2PC بين خدماتي والـ payment provider، فبستخدم saga + idempotency + reconciliation.\"",
+            "en": "A key interview line: \"I can't run 2PC across my services and the payment provider, so I use a saga + idempotency + reconciliation.\""
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ contention على الـ SKU هي المشكلة مش الـ throughput.",
+          "Conditional atomic update أو optimistic locking ضد الـ overselling.",
+          "Idempotency في كل خطوة، والـ webhook هو مصدر الحقيقة.",
+          "Saga بـ compensations + outbox + reconciliation."
+        ],
+        "en": [
+          "Contention on the SKU is the problem, not throughput.",
+          "A conditional atomic update or optimistic locking prevents overselling.",
+          "Idempotency at every step; the webhook is the source of truth.",
+          "Saga with compensations + outbox + reconciliation."
+        ]
+      },
+      "related": [
+        "sysdesign-l30",
+        "sysdesign-l18"
+      ]
+    }
+  ]
+}

@@ -3,6 +3,7 @@ import { useApp } from '../hooks/useApp.jsx';
 import CodeBlock from './CodeBlock.jsx';
 import Icon from './Icon.jsx';
 import Playground from './Playground.jsx';
+import { Inline } from './RichText.jsx';
 import { btn } from './buttonStyles.js';
 
 const EXT = { js: 'js', ts: 'ts', react: 'jsx', rn: 'jsx', python: 'py', php: 'php', bash: 'sh', sql: 'sql', yaml: 'yml', json: 'json', ini: 'ini', dockerfile: 'Dockerfile' };
@@ -120,7 +121,7 @@ export default function StudyPanel({ track, lessonId, onLessonChange, onGoQuiz }
           {filtered.length === 0 ? (
             <p className="px-2 py-4 text-sm text-muted">{t('study.noResults', { q: query })}</p>
           ) : (
-            <ul className="grid max-h-[40vh] gap-1 overflow-y-auto lg:max-h-[calc(100dvh-16rem)]">
+            <ul className="grid max-h-[40vh] grid-cols-[minmax(0,1fr)] gap-1 overflow-y-auto overflow-x-hidden lg:max-h-[calc(100dvh-16rem)]">
               {filtered.map((l, i) => {
                 const idx = lessons.indexOf(l);
                 const active = l.id === lesson.id;
@@ -191,7 +192,9 @@ export default function StudyPanel({ track, lessonId, onLessonChange, onGoQuiz }
             {(lesson.points[lang] ?? lesson.points.en).map((point, i) => (
               <li key={i} className="flex gap-3">
                 <span aria-hidden="true" className="mt-[0.7em] h-1.5 w-4 shrink-0 rounded-full bg-accent" />
-                <span>{point}</span>
+                <span>
+                  <Inline text={point.replace(/^[-•]\s+/, '')} />
+                </span>
               </li>
             ))}
           </ul>

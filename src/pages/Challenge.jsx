@@ -5,14 +5,14 @@ import Icon from '../components/Icon.jsx';
 import RichText, { Inline } from '../components/RichText.jsx';
 import { btn } from '../components/buttonStyles.js';
 import { useChallenges } from '../challenges/data.js';
-import { buildTestProgram, parseTestOutput } from '../challenges/harness.js';
+import { buildTestProgram, parseTestOutput, runnerLang } from '../challenges/harness.js';
 import { useApp } from '../hooks/useApp.jsx';
 import { readStorage, writeStorage } from '../hooks/useLocalStorage.js';
 import { useRunner } from '../playground/useRunner.js';
 import { getTrack } from '../utils/quiz.js';
 
-export const LANG_LABEL = { js: 'JavaScript', ts: 'TypeScript', python: 'Python', php: 'PHP' };
-const EXT = { js: 'js', ts: 'ts', python: 'py', php: 'php' };
+export const LANG_LABEL = { js: 'JavaScript', ts: 'TypeScript', python: 'Python', php: 'PHP', sql: 'SQL' };
+const EXT = { js: 'js', ts: 'ts', python: 'py', php: 'php', sql: 'sql' };
 export const LEVEL_STYLE = {
   easy: 'bg-ok/15 text-ok',
   medium: 'bg-accent/15 text-accent-text',
@@ -59,7 +59,7 @@ function useStopwatch(running) {
  * phase: idle | running | finished | crashed | timeout
  */
 function useTestRun(challenge) {
-  const runner = useRunner(challenge.lang);
+  const runner = useRunner(runnerLang(challenge.lang));
   const [phase, setPhase] = useState('idle');
   const parsed = useMemo(() => parseTestOutput(runner.lines), [runner.lines]);
   const { stop } = runner;
@@ -95,7 +95,7 @@ function useTestRun(challenge) {
 
   const run = (code) => {
     setPhase('running');
-    runner.start(buildTestProgram(challenge.lang, code, challenge.tests));
+    runner.start(buildTestProgram(challenge.lang, code, challenge.tests, { setup: challenge.setup }));
   };
   const cancel = () => {
     setPhase('idle');
@@ -326,6 +326,19 @@ function ChallengeView({ challenge, list }) {
               </p>
             )}
             <RichText blocks={pick(challenge.prompt)} />
+            {challenge.setup && (
+              <details className="group mt-4 overflow-hidden rounded-2xl border border-line" open>
+                <summary className="cursor-pointer list-none bg-card-2 px-4 py-2.5 text-sm font-semibold marker:hidden">
+                  <span className="inline-flex items-center gap-2">
+                    <Icon name="chevronDown" className="size-4 transition group-open:rotate-180" />
+                    {t('ch.schema')}
+                  </span>
+                </summary>
+                <pre dir="ltr" className="max-h-80 overflow-auto bg-code-bg p-4 font-mono text-[12.5px] leading-relaxed text-code-fg">
+                  <code>{challenge.setup}</code>
+                </pre>
+              </details>
+            )}
             <p className="mt-4 flex items-center gap-2 text-sm text-muted">
               <Icon name="clock" className="size-4" />
               {t('ch.target', { n: challenge.minutes })}
