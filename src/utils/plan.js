@@ -4,12 +4,12 @@ import { tracks } from './quiz.js';
 import { daysBetween, resolveKey, today } from './review.js';
 
 export const ROLES = {
-  frontend: ['js', 'ts', 'react', 'next', 'http', 'behavioral', 'all'],
-  mobile: ['js', 'ts', 'react', 'rn', 'http', 'behavioral', 'all'],
-  fullstack: ['js', 'ts', 'react', 'next', 'node', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
-  node: ['js', 'ts', 'node', 'nest', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
-  php: ['php', 'laravel', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
-  python: ['python', 'oop', 'sql', 'http', 'sysdesign', 'behavioral', 'all'],
+  frontend: ['js', 'ts', 'react', 'next', 'http', 'git', 'behavioral', 'all'],
+  mobile: ['js', 'ts', 'react', 'rn', 'http', 'git', 'behavioral', 'all'],
+  fullstack: ['js', 'ts', 'react', 'next', 'node', 'oop', 'sql', 'http', 'sysdesign', 'dsa', 'git', 'behavioral', 'all'],
+  node: ['js', 'ts', 'node', 'nest', 'oop', 'sql', 'http', 'sysdesign', 'dsa', 'git', 'behavioral', 'all'],
+  php: ['php', 'laravel', 'oop', 'sql', 'http', 'sysdesign', 'git', 'behavioral', 'all'],
+  python: ['python', 'oop', 'sql', 'http', 'sysdesign', 'dsa', 'git', 'behavioral', 'all'],
 };
 export const MINUTES = [30, 60, 90, 120];
 

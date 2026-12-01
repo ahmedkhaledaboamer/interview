@@ -167,3 +167,28 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Printing a track's cheat sheet: only the sheet itself, in black on white. */
+@media print {
+  header,
+  footer,
+  nav,
+  [role='tablist'],
+  .no-print,
+  a[href='/#tracks'] {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .cheatsheet .sheet-block {
+    border: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    break-inside: auto;
+  }
+  .cheatsheet .sheet-item {
+    break-inside: avoid;
+  }
+}

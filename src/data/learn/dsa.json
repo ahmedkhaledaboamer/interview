@@ -1,0 +1,2753 @@
+{
+  "trackId": "dsa",
+  "intro": {
+    "ar": "الـ Data Structures والـ Algorithms هما الأدوات اللي بتخليك تختار الحل الصح وتحسب تكلفته قبل ما تكتبه. الكورس ده بيمشي معاك من الـ Big-O للـ arrays والـ hashing والـ linked lists والـ trees والـ graphs والـ sorting والـ DP، وكل نمط معاه mental model وكود JS بتشغّله والمسائل اللي بتيجي عليه في الإنترفيو، وفي الآخر طريقة ثابتة تحل بيها أي مسألة قدام الـ interviewer.",
+    "en": "Data structures and algorithms are the tools that let you pick the right solution and know its cost before you write it. This course goes from Big-O through arrays, hashing, linked lists, trees, graphs, sorting and DP, each pattern with a mental model, runnable JS and the interview problems that use it, and ends with a repeatable method for solving any problem in front of an interviewer."
+  },
+  "parts": [
+    {
+      "id": "foundations",
+      "title": {
+        "ar": "الأساسيات: الـ Complexity",
+        "en": "Foundations: complexity"
+      }
+    },
+    {
+      "id": "arrays",
+      "title": {
+        "ar": "Arrays و Strings و Hashing",
+        "en": "Arrays, strings and hashing"
+      }
+    },
+    {
+      "id": "linear",
+      "title": {
+        "ar": "Linked lists و Stacks و Queues",
+        "en": "Linked lists, stacks and queues"
+      }
+    },
+    {
+      "id": "trees",
+      "title": {
+        "ar": "Trees و Graphs",
+        "en": "Trees and graphs"
+      }
+    },
+    {
+      "id": "sorting",
+      "title": {
+        "ar": "Sorting و Searching",
+        "en": "Sorting and searching"
+      }
+    },
+    {
+      "id": "dp",
+      "title": {
+        "ar": "Recursion و DP والإنترفيو",
+        "en": "Recursion, DP and the interview"
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "dsa-c01",
+      "part": "foundations",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Big-O: إزاي تقيس كفاءة الكود",
+        "en": "Big-O: measuring how code scales"
+      },
+      "intro": {
+        "ar": "قبل أي data structure لازم يبقى عندك لغة تقارن بيها الحلول. الـ Big-O هي اللغة دي، وهي أول حاجة الـ interviewer بيسألك عنها بعد ما تحل.",
+        "en": "Before any data structure you need a language for comparing solutions. Big-O is that language, and it is the first thing an interviewer asks about after you solve a problem."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "ليه مش بنقيس بالثواني؟",
+            "en": "Why not measure in seconds?"
+          },
+          "body": {
+            "ar": [
+              "الوقت بالثواني بيتغير حسب الجهاز واللغة والـ cache. اللي مش بيتغير هو **شكل النمو**: لما الـ input يكبر 10 مرات، الشغل بيكبر قد إيه؟",
+              "الـ mental model: تخيل إنك بتعد \"الخطوات الأساسية\" (مقارنة، جمع، قراءة عنصر) كدالة في `n`، وبعدين تبص على أكبر term بس.",
+              "- `5n + 20` → `O(n)`.",
+              "- `n² + 100n` → `O(n²)`، لأن مع `n = 10,000` الـ `n²` هو اللي بيحكم."
+            ],
+            "en": [
+              "Seconds depend on the machine, the language and the cache. What stays the same is the **shape of growth**: when the input gets 10x bigger, how much more work happens?",
+              "Mental model: count the \"basic steps\" (a comparison, an addition, reading an item) as a function of `n`, then keep only the biggest term.",
+              "- `5n + 20` → `O(n)`.",
+              "- `n² + 100n` → `O(n²)`, because at `n = 10,000` the `n²` term dominates."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Count the steps of two ways to sum 1..n\nfunction sumLoop(n) {\n  let steps = 0, total = 0;\n  for (let i = 1; i <= n; i++) { total += i; steps++; }\n  return { total, steps };\n}\nfunction sumFormula(n) {\n  return { total: (n * (n + 1)) / 2, steps: 1 };\n}\n\nfor (const n of [10, 1000, 100000]) {\n  console.log('n=' + n + ' loop steps=' + sumLoop(n).steps + ' formula steps=' + sumFormula(n).steps);\n}\n// n=10 loop steps=10 formula steps=1\n// n=1000 loop steps=1000 formula steps=1\n// n=100000 loop steps=100000 formula steps=1",
+            "try": {
+              "ar": "غيّر الـ loop تبقى loop جوه loop وشوف الـ steps بقت كام.",
+              "en": "Turn the loop into a nested loop and see how many steps it takes."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو: بعد ما تخلص أي حل قول الـ time والـ space من غير ما حد يسألك.",
+            "en": "In the interview: after any solution, state time and space before anyone asks."
+          }
+        },
+        {
+          "heading": {
+            "ar": "سلم الـ complexities",
+            "en": "The complexity ladder"
+          },
+          "body": {
+            "ar": [
+              "احفظ السلم ده من الأسرع للأبطأ، ومعاه مثال لكل درجة:",
+              "- `O(1)`: `arr[i]`، `map.get(k)`، `push`.",
+              "- `O(log n)`: binary search، عمليات الـ heap، balanced BST.",
+              "- `O(n)`: loop واحدة، BFS/DFS (`O(V + E)`).",
+              "- `O(n log n)`: الـ sorting الكويس.",
+              "- `O(n²)`: كل الـ pairs.",
+              "- `O(2ⁿ)`: كل الـ subsets. `O(n!)`: كل الـ permutations.",
+              "قاعدة عملية: الكمبيوتر بيعمل تقريبًا 10⁸ عملية بسيطة في الثانية، فلو `n = 10⁵` الـ `O(n²)` = 10¹⁰ = بطيء جدًا."
+            ],
+            "en": [
+              "Memorise this ladder from fastest to slowest, with an example for each step:",
+              "- `O(1)`: `arr[i]`, `map.get(k)`, `push`.",
+              "- `O(log n)`: binary search, heap operations, balanced BST.",
+              "- `O(n)`: a single loop, BFS/DFS (`O(V + E)`).",
+              "- `O(n log n)`: good sorting.",
+              "- `O(n²)`: all pairs.",
+              "- `O(2ⁿ)`: all subsets. `O(n!)`: all permutations.",
+              "Rule of thumb: a computer does roughly 10⁸ simple operations per second, so with `n = 10⁵` an `O(n²)` algorithm means 10¹⁰ steps, which is far too slow."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const classes = {\n  'O(1)': n => 1,\n  'O(log n)': n => Math.ceil(Math.log2(n)),\n  'O(n)': n => n,\n  'O(n log n)': n => Math.ceil(n * Math.log2(n)),\n  'O(n^2)': n => n * n,\n  'O(2^n)': n => (n <= 40 ? 2 ** n : Infinity),\n};\nfor (const n of [16, 1000]) {\n  const row = Object.entries(classes).map(([name, f]) => name + '=' + f(n).toLocaleString('en-US'));\n  console.log('n=' + n + ': ' + row.join(' | '));\n}\n// n=16: O(1)=1 | O(log n)=4 | O(n)=16 | O(n log n)=64 | O(n^2)=256 | O(2^n)=65,536\n// n=1000: O(1)=1 | O(log n)=10 | O(n)=1,000 | O(n log n)=9,966 | O(n^2)=1,000,000 | O(2^n)=∞",
+            "try": {
+              "ar": "ضيف `n = 1000000` وشوف إيه اللي لسه \"معقول\".",
+              "en": "Add `n = 1000000` and see which classes are still reasonable."
+            }
+          },
+          "tip": {
+            "ar": "حجم `n` في الـ constraints بيقولك الـ complexity المطلوبة: `n ≤ 20` → `2ⁿ` ماشي، `n ≤ 10⁵` → محتاج `O(n log n)` أو أحسن.",
+            "en": "The size of `n` in the constraints tells you the target: `n ≤ 20` → `2ⁿ` is fine, `n ≤ 10⁵` → you need `O(n log n)` or better."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ worst case والـ constants",
+            "en": "Worst case and constants"
+          },
+          "body": {
+            "ar": [
+              "لما نقول Big-O من غير تحديد، نقصد الـ **worst case**. لو الـ average مختلف كتير (quick sort، hash map) قول الاتنين.",
+              "الـ constants مش بتظهر في الـ Big-O بس بتفرق في الواقع: array scan `O(n)` ممكن يبقى أسرع من hash map `O(1)` لـ 10 عناصر بسبب الـ cache والـ overhead.",
+              "- Big-O = حد أعلى، Big-Ω = حد أدنى، Big-Θ = الاتنين. في الإنترفيو الناس بتقول Big-O وهي تقصد Θ."
+            ],
+            "en": [
+              "Without qualification, Big-O means the **worst case**. If the average differs a lot (quick sort, hash maps), mention both.",
+              "Constants disappear from Big-O but matter in practice: an `O(n)` array scan can beat an `O(1)` hash map for 10 items thanks to the cache and lower overhead.",
+              "- Big-O = upper bound, Big-Ω = lower bound, Big-Θ = both. In interviews people say Big-O and mean Θ."
+            ]
+          },
+          "tip": {
+            "ar": "قول: \"It's O(n) in the worst case, O(1) average for each lookup\".",
+            "en": "Say: \"It's O(n) in the worst case, with O(1) average per lookup\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ Big-O بيقيس معدّل النمو مش الوقت.",
+          "شيل الـ constants والـ terms الصغيرة.",
+          "احفظ السلم: 1، log n، n، n log n، n²، 2ⁿ، n!.",
+          "حجم `n` بيلمّح للـ complexity المطلوبة.",
+          "قول الـ time والـ space دايمًا."
+        ],
+        "en": [
+          "Big-O measures growth, not time.",
+          "Drop constants and lower-order terms.",
+          "Know the ladder: 1, log n, n, n log n, n², 2ⁿ, n!.",
+          "The size of `n` hints at the required complexity.",
+          "Always state both time and space."
+        ]
+      },
+      "related": [
+        "dsa-l01",
+        "dsa-l02"
+      ]
+    },
+    {
+      "id": "dsa-c02",
+      "part": "foundations",
+      "level": "basics",
+      "title": {
+        "ar": "تحليل الـ loops والـ recursion",
+        "en": "Analysing loops and recursion"
+      },
+      "intro": {
+        "ar": "أغلب أسئلة \"الـ complexity بتاعة الكود ده كام؟\" بتتحل بقواعد بسيطة. الفصل ده بيدّيك الطريقة اللي تحسب بيها بسرعة وبثقة.",
+        "en": "Most \"what is the complexity of this code?\" questions fall to a few simple rules. This chapter gives you a fast, confident way to work it out."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قواعد الـ loops",
+            "en": "Rules for loops"
+          },
+          "body": {
+            "ar": [
+              "- خطوات ورا بعض: **اجمع** ← `O(n) + O(m) = O(n + m)`.",
+              "- loops متداخلة: **اضرب** ← `O(n · m)`.",
+              "- loop بتضرب أو تقسم على ثابت (`i *= 2`): `O(log n)`.",
+              "- loop داخلية بتبدأ من `i`: لسه `O(n²)` (المجموع `n(n-1)/2`).",
+              "وخلي بالك من الـ calls المخفية: `arr.includes(x)` جوه loop = `O(n²)`، و `str.slice()` جوه loop برضه."
+            ],
+            "en": [
+              "- Sequential steps: **add** → `O(n) + O(m) = O(n + m)`.",
+              "- Nested loops: **multiply** → `O(n · m)`.",
+              "- A loop that multiplies or divides by a constant (`i *= 2`): `O(log n)`.",
+              "- An inner loop starting at `i`: still `O(n²)` (the total is `n(n-1)/2`).",
+              "And watch for hidden calls: `arr.includes(x)` inside a loop is `O(n²)`, and so is `str.slice()` in a loop."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function count(n) {\n  let nested = 0, triangle = 0, halving = 0, outerLog = 0;\n  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) nested++;\n  for (let i = 0; i < n; i++) for (let j = i + 1; j < n; j++) triangle++;\n  for (let i = n; i >= 1; i = Math.floor(i / 2)) halving++;\n  for (let i = 0; i < n; i++) for (let j = 1; j < n; j *= 2) outerLog++; // n * log n\n  return { n, nested, triangle, halving, outerLog };\n}\nconsole.log(JSON.stringify(count(8)));  // {\"n\":8,\"nested\":64,\"triangle\":28,\"halving\":4,\"outerLog\":24}\nconsole.log(JSON.stringify(count(64))); // {\"n\":64,\"nested\":4096,\"triangle\":2016,\"halving\":7,\"outerLog\":384}",
+            "try": {
+              "ar": "جرّب `count(1024)` وقارن `halving` بـ `nested`.",
+              "en": "Try `count(1024)` and compare `halving` with `nested`."
+            }
+          },
+          "tip": {
+            "ar": "لو الـ interviewer سألك عن loop غريبة، احسب عدد التكرارات لـ `n` صغيرة (4، 8، 16) وشوف النمط.",
+            "en": "For an unusual loop, count iterations for small `n` (4, 8, 16) and look for the pattern."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Recursion tree",
+            "en": "The recursion tree"
+          },
+          "body": {
+            "ar": [
+              "ارسم شجرة الـ calls: كل node هي call، وأولادها هما الـ calls اللي بتعملها. الـ complexity = مجموع الشغل في كل الـ nodes.",
+              "- call واحدة لكل مستوى بتقلل `n` بواحد (factorial): `n` calls → `O(n)`.",
+              "- call واحدة بتقسم `n` على 2 (binary search): `O(log n)`.",
+              "- اتنين calls بيقللوا بواحد (fib الساذجة): الشجرة بتتضاعف → `O(2ⁿ)`.",
+              "- اتنين calls على النصين + `O(n)` merge: `log n` مستوى × `n` = `O(n log n)`."
+            ],
+            "en": [
+              "Draw the call tree: each node is a call and its children are the calls it makes. Complexity = total work across all nodes.",
+              "- One call per level reducing `n` by one (factorial): `n` calls → `O(n)`.",
+              "- One call halving `n` (binary search): `O(log n)`.",
+              "- Two calls each reducing by one (naive fib): the tree doubles → `O(2ⁿ)`.",
+              "- Two calls on the halves + an `O(n)` merge: `log n` levels × `n` = `O(n log n)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Print the recursion tree of naive fib(4)\nfunction fib(n, depth = 0) {\n  console.log('  '.repeat(depth) + 'fib(' + n + ')');\n  if (n < 2) return n;\n  return fib(n - 1, depth + 1) + fib(n - 2, depth + 1);\n}\nconsole.log('result: ' + fib(4));\n// fib(4)\n//   fib(3)\n//     fib(2)\n//       fib(1)\n//       fib(0)\n//     fib(1)\n//   fib(2)\n//     fib(1)\n//     fib(0)\n// result: 3",
+            "try": {
+              "ar": "لاحظ إن `fib(2)` اتحسبت مرتين: ده اللي الـ DP بيصلحه.",
+              "en": "Notice `fib(2)` is computed twice: that is what DP fixes."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Master theorem من غير رعب",
+            "en": "The Master theorem, without fear"
+          },
+          "body": {
+            "ar": [
+              "لو الـ recursion شكلها `T(n) = a·T(n/b) + O(nᵈ)` (بتعمل `a` calls على مشاكل حجمها `n/b`، وشغل `nᵈ` برا):",
+              "- لو `a < bᵈ`: الشغل فوق بيحكم ← `O(nᵈ)`.",
+              "- لو `a = bᵈ`: كل مستوى نفس الشغل ← `O(nᵈ log n)` (merge sort: `a=2, b=2, d=1`).",
+              "- لو `a > bᵈ`: الأوراق بتحكم ← `O(n^(log_b a))`.",
+              "في الإنترفيو مش لازم تقول اسم الـ theorem؛ يكفي تشرح الـ recursion tree: \"log n levels, O(n) work per level\"."
+            ],
+            "en": [
+              "If the recursion looks like `T(n) = a·T(n/b) + O(nᵈ)` (`a` calls on problems of size `n/b`, plus `nᵈ` work outside):",
+              "- If `a < bᵈ`: the top dominates → `O(nᵈ)`.",
+              "- If `a = bᵈ`: every level does equal work → `O(nᵈ log n)` (merge sort: `a=2, b=2, d=1`).",
+              "- If `a > bᵈ`: the leaves dominate → `O(n^(log_b a))`.",
+              "In an interview you do not need the theorem's name; explaining the recursion tree is enough: \"log n levels, O(n) work per level\"."
+            ]
+          },
+          "tip": {
+            "ar": "binary search: `a=1, b=2, d=0` ← `a = bᵈ` ← `O(log n)`.",
+            "en": "Binary search: `a=1, b=2, d=0` → `a = bᵈ` → `O(log n)`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "اجمع للخطوات المتتالية واضرب للمتداخلة.",
+          "القسمة على 2 كل لفة = `log n`.",
+          "الـ recursion = عدد الـ calls × الشغل لكل call.",
+          "اتنين calls بيقللوا بواحد = exponential.",
+          "خلي بالك من الـ built-ins المخفية جوه الـ loops."
+        ],
+        "en": [
+          "Add sequential steps, multiply nested ones.",
+          "Halving each iteration = `log n`.",
+          "Recursion = number of calls × work per call.",
+          "Two calls each reducing by one = exponential.",
+          "Watch out for hidden built-ins inside loops."
+        ]
+      },
+      "related": [
+        "dsa-l04",
+        "dsa-l01"
+      ]
+    },
+    {
+      "id": "dsa-c03",
+      "part": "foundations",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Space والـ Amortized وتكلفة الـ built-ins في JS",
+        "en": "Space, amortized cost and the cost of JS built-ins"
+      },
+      "intro": {
+        "ar": "الحل اللي \"شكله O(n)\" ممكن يكون O(n²) بسبب `shift` واحدة، أو يقع بسبب الـ stack. الفصل ده بيكمّل الصورة: الميموري، والتكلفة المتوزعة، وتكلفة الـ methods اللي بتستخدمها كل يوم.",
+        "en": "A solution that \"looks O(n)\" can be O(n²) because of one `shift`, or crash because of the stack. This chapter completes the picture: memory, amortized cost, and the cost of the methods you use every day."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Space complexity والـ call stack",
+            "en": "Space complexity and the call stack"
+          },
+          "body": {
+            "ar": [
+              "الـ space = الميموري **الزيادة** اللي الخوارزمية بتحجزها: arrays جديدة، `Map`، `Set`، والـ **call stack** في الـ recursion.",
+              "- `arr.map(...)` بيعمل array جديدة: `O(n)` space.",
+              "- recursion عمقها `n`: `O(n)` space حتى لو مفيش أي array.",
+              "- in-place algorithms (two pointers، swap) بـ `O(1)` space.",
+              "الـ JS engines عندها حد للـ stack (عادةً بضع آلاف لعشرات الآلاف من الـ frames)، فـ recursion على linked list طولها مليون هتقع."
+            ],
+            "en": [
+              "Space = the **extra** memory an algorithm allocates: new arrays, a `Map`, a `Set`, and the **call stack** for recursion.",
+              "- `arr.map(...)` creates a new array: `O(n)` space.",
+              "- Recursion `n` levels deep: `O(n)` space even with no arrays.",
+              "- In-place algorithms (two pointers, swaps) use `O(1)` space.",
+              "JS engines cap the stack (usually thousands to tens of thousands of frames), so recursing over a million-node list will crash."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const sumRecursive = n => (n === 0 ? 0 : n + sumRecursive(n - 1)); // O(n) stack\nfunction sumIterative(n) { let s = 0; for (let i = 1; i <= n; i++) s += i; return s; } // O(1) space\n\nconsole.log(sumRecursive(1000), sumIterative(1000)); // 500500 500500\ntry {\n  sumRecursive(1e6);\n} catch (e) {\n  console.log('recursive failed: ' + e.constructor.name); // recursive failed: RangeError\n}\nconsole.log(sumIterative(1e6)); // 500000500000",
+            "try": {
+              "ar": "جرّب أرقام مختلفة وشوف عند كام بالظبط الـ recursion بتقع في المتصفح عندك.",
+              "en": "Find roughly where the recursion starts failing in your browser."
+            }
+          },
+          "tip": {
+            "ar": "لما تقول space complexity لحل recursive، متنساش الـ stack.",
+            "en": "When you state space for a recursive solution, do not forget the stack."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Amortized analysis",
+            "en": "Amortized analysis"
+          },
+          "body": {
+            "ar": [
+              "أحيانًا عملية واحدة غالية بس نادرة، فبنحسب **الإجمالي على سلسلة عمليات** ونقسم. ده الـ amortized cost.",
+              "- dynamic array: الـ resize بيضاعف الحجم، فـ `n` push إجماليهم `O(n)` → `O(1)` لكل واحدة.",
+              "- queue من two stacks: كل عنصر بيتنقل من stack لـ stack مرة واحدة بس.",
+              "- monotonic stack: كل عنصر push مرة و pop مرة.",
+              "الحيلة الذهنية: \"كل عنصر بيدفع تمن ثابت طول عمره\"، فالإجمالي `O(n)`."
+            ],
+            "en": [
+              "Sometimes one operation is expensive but rare, so we compute the **total over a sequence** and divide. That is the amortized cost.",
+              "- Dynamic array: resizing doubles capacity, so `n` pushes total `O(n)` → `O(1)` each.",
+              "- Queue from two stacks: each element moves from one stack to the other only once.",
+              "- Monotonic stack: each element is pushed once and popped once.",
+              "The mental trick: \"each element pays a constant price over its lifetime\", so the total is `O(n)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Queue from two stacks: count element moves\nclass TwoStackQueue {\n  constructor() { this.inbox = []; this.outbox = []; this.moves = 0; }\n  enqueue(x) { this.inbox.push(x); }\n  dequeue() {\n    if (!this.outbox.length) {\n      while (this.inbox.length) { this.outbox.push(this.inbox.pop()); this.moves++; }\n    }\n    return this.outbox.pop();\n  }\n}\n\nconst q = new TwoStackQueue();\nlet out = [];\nfor (let i = 1; i <= 6; i++) q.enqueue(i);\nout.push(q.dequeue(), q.dequeue());\nfor (let i = 7; i <= 8; i++) q.enqueue(i);\nwhile (true) { const x = q.dequeue(); if (x === undefined) break; out.push(x); }\nconsole.log(out.join(' '));           // 1 2 3 4 5 6 7 8\nconsole.log('total moves: ' + q.moves); // total moves: 8",
+            "try": {
+              "ar": "زوّد عدد العناصر وشوف إن الـ moves دايمًا = عدد العناصر.",
+              "en": "Increase the number of items and see that moves always equals the item count."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "تكلفة الـ methods اللي بتستخدمها كل يوم",
+            "en": "The cost of everyday JS methods"
+          },
+          "body": {
+            "ar": [
+              "- `push`، `pop`، `arr[i]`، `arr.length`: `O(1)`.",
+              "- `shift`، `unshift`، `splice` في النص: `O(n)` لأنهم بيزحزحوا العناصر.",
+              "- `includes`، `indexOf`، `find`، `filter`، `map`، `slice`، `concat`، spread `[...a]`: `O(n)`.",
+              "- `sort`: `O(n log n)`. `Map/Set` `get/set/has/delete`: `O(1)` average.",
+              "- strings: `slice`، `split`، `join`، `+` بين strings طويلة: `O(n)`.",
+              "الغلطة الشائعة: `if (!result.includes(x)) result.push(x)` جوه loop = `O(n²)`. استخدم `Set`."
+            ],
+            "en": [
+              "- `push`, `pop`, `arr[i]`, `arr.length`: `O(1)`.",
+              "- `shift`, `unshift`, `splice` in the middle: `O(n)` because they move elements.",
+              "- `includes`, `indexOf`, `find`, `filter`, `map`, `slice`, `concat`, spread `[...a]`: `O(n)`.",
+              "- `sort`: `O(n log n)`. `Map/Set` `get/set/has/delete`: `O(1)` average.",
+              "- Strings: `slice`, `split`, `join`, `+` on long strings: `O(n)`.",
+              "The common mistake: `if (!result.includes(x)) result.push(x)` inside a loop is `O(n²)`. Use a `Set`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Dedupe: hidden O(n^2) vs O(n)\nconst emails = ['a@x.io', 'b@x.io', 'a@x.io', 'c@x.io', 'b@x.io'];\n\nlet checks = 0;\nconst slow = [];\nfor (const e of emails) {\n  checks += slow.length;            // includes() scans the whole result\n  if (!slow.includes(e)) slow.push(e);\n}\nconsole.log(slow.join(', ') + ' | element checks: ' + checks); // a@x.io, b@x.io, c@x.io | element checks: 11\n\nconst fast = [...new Set(emails)];  // one pass, O(1) per lookup\nconsole.log(fast.join(', '));       // a@x.io, b@x.io, c@x.io",
+            "try": {
+              "ar": "كرر الـ emails 1000 مرة وقارن الـ checks.",
+              "en": "Repeat the emails 1000 times and compare the checks."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو قول تكلفة الـ built-in لما تستخدمه: \"slice here is O(k)\".",
+            "en": "In the interview, name the cost of built-ins as you use them: \"slice here is O(k)\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ space بيشمل الـ call stack.",
+          "الـ amortized = الإجمالي ÷ عدد العمليات.",
+          "`shift` و `unshift` و `includes` كلهم `O(n)`.",
+          "استخدم `Set` بدل `includes` جوه loop."
+        ],
+        "en": [
+          "Space includes the call stack.",
+          "Amortized = total cost ÷ number of operations.",
+          "`shift`, `unshift` and `includes` are all `O(n)`.",
+          "Use a `Set` instead of `includes` inside a loop."
+        ]
+      },
+      "related": [
+        "dsa-l02",
+        "dsa-l03",
+        "dsa-l15"
+      ]
+    },
+    {
+      "id": "dsa-c04",
+      "part": "arrays",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Arrays والـ Strings في JavaScript",
+        "en": "Arrays and strings in JavaScript"
+      },
+      "intro": {
+        "ar": "أغلب مسائل الإنترفيو بتبدأ بـ array أو string. لازم تعرف هما متخزنين إزاي، وإيه العمليات الرخيصة وإيه الغالية، وإزاي تعدل in-place.",
+        "en": "Most interview problems start with an array or a string. You need to know how they are stored, which operations are cheap or expensive, and how to modify them in place."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ array في الميموري",
+            "en": "The array in memory"
+          },
+          "body": {
+            "ar": [
+              "الـ array الكلاسيكية block ميموري متصلة، فعنوان العنصر `i` = البداية + `i × size`، وده سبب إن `arr[i]` تبقى `O(1)`.",
+              "الـ JS arrays dynamic: بتكبر لوحدها. الـ engine بيخزنها متصلة طول ما هي \"packed\" ومن نوع واحد تقريبًا.",
+              "- الإضافة/الحذف في **الآخر** رخيصة.",
+              "- الإضافة/الحذف في **الأول أو النص** بتزحزح الباقي: `O(n)`.",
+              "- الـ arrays بـ \"holes\" (`arr[1000] = 1` على array فاضية) بتبقى أبطأ."
+            ],
+            "en": [
+              "A classic array is one contiguous block of memory, so the address of item `i` = start + `i × size`, which is why `arr[i]` is `O(1)`.",
+              "JS arrays are dynamic and grow on their own. The engine keeps them contiguous while they stay \"packed\" and of roughly one type.",
+              "- Adding/removing at the **end** is cheap.",
+              "- Adding/removing at the **start or middle** shifts the rest: `O(n)`.",
+              "- Arrays with holes (`arr[1000] = 1` on an empty array) get slower."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const queue = ['a', 'b', 'c', 'd'];\nqueue.push('e');          // O(1): nothing moves\nconsole.log(JSON.stringify(queue));  // [\"a\",\"b\",\"c\",\"d\",\"e\"]\n\nqueue.splice(1, 0, 'X');  // O(n): b, c, d, e all shift right\nconsole.log(JSON.stringify(queue));  // [\"a\",\"X\",\"b\",\"c\",\"d\",\"e\"]\n\nqueue.shift();            // O(n): everything shifts left\nconsole.log(JSON.stringify(queue));  // [\"X\",\"b\",\"c\",\"d\",\"e\"]",
+            "try": {
+              "ar": "اكتب `insertAt(arr, i, x)` بإيدك بـ loop عشان تشوف الزحزحة.",
+              "en": "Write `insertAt(arr, i, x)` by hand with a loop to see the shifting."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Strings: immutable",
+            "en": "Strings are immutable"
+          },
+          "body": {
+            "ar": [
+              "الـ string في JS مينفعش تتعدل؛ أي method بترجع string جديدة. ده آمن بس معناه إن التعديل المتكرر بيعمل نسخ كتير.",
+              "- لو هتعمل تعديلات كتير: حوّلها array (`[...s]`)، عدّل، وبعدين `join('')`.",
+              "- مقارنة الحروف: `s.charCodeAt(i) - 97` بيدّيك index من 0 لـ 25 للحروف الصغيرة، مفيد لـ counting array.",
+              "- `[...s]` بيتعامل صح مع الـ emoji، و `s.split('')` لأ."
+            ],
+            "en": [
+              "Strings in JS cannot be modified; every method returns a new string. That is safe, but repeated edits mean many copies.",
+              "- For many edits: convert to an array (`[...s]`), edit, then `join('')`.",
+              "- Letter arithmetic: `s.charCodeAt(i) - 97` gives an index 0–25 for lowercase letters, handy for a counting array.",
+              "- `[...s]` handles emoji correctly, `s.split('')` does not."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Count letters with a fixed 26-slot array (O(1) space)\nfunction letterCounts(word) {\n  const counts = new Array(26).fill(0);\n  for (const ch of word) counts[ch.charCodeAt(0) - 97]++;\n  return counts;\n}\nconst c = letterCounts('banana');\nconsole.log('a=' + c[0] + ' b=' + c[1] + ' n=' + c[13]); // a=3 b=1 n=2\n\n// Build a string from parts instead of editing it\nconst parts = [];\nfor (const w of ['data', 'structures', 'rock']) parts.push(w[0].toUpperCase() + w.slice(1));\nconsole.log(parts.join(' ')); // Data Structures Rock",
+            "try": {
+              "ar": "استخدم `letterCounts` عشان تكتب `isAnagram`.",
+              "en": "Use `letterCounts` to write `isAnagram`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "التعديل in-place",
+            "en": "Modifying in place"
+          },
+          "body": {
+            "ar": [
+              "\"in-place\" يعني تعدل الـ array نفسها بـ `O(1)` space زيادة. الأدوات: swap بالـ destructuring و two pointers.",
+              "- عكس array: swap الطرفين وقرّب لجوه.",
+              "- rotate بـ `k`: اعكس الكل، ثم اعكس أول `k`، ثم الباقي.",
+              "خلي بالك: الـ in-place بيغيّر الـ input، فاسأل الـ interviewer لو ده مسموح."
+            ],
+            "en": [
+              "\"In place\" means modifying the array itself with `O(1)` extra space. The tools: swapping with destructuring, and two pointers.",
+              "- Reverse an array: swap the ends and move inward.",
+              "- Rotate by `k`: reverse everything, then the first `k`, then the rest.",
+              "Careful: in-place changes the input, so ask the interviewer whether that is allowed."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function reverse(a, lo = 0, hi = a.length - 1) {\n  while (lo < hi) { [a[lo], a[hi]] = [a[hi], a[lo]]; lo++; hi--; }\n  return a;\n}\n\n// Rotate right by k in place using three reversals\nfunction rotate(a, k) {\n  k %= a.length;\n  reverse(a);\n  console.log('after full reverse: ' + a.join(','));\n  reverse(a, 0, k - 1);\n  reverse(a, k);\n  return a;\n}\nconsole.log('rotated: ' + rotate([1, 2, 3, 4, 5, 6, 7], 3).join(','));\n// after full reverse: 7,6,5,4,3,2,1\n// rotated: 5,6,7,1,2,3,4",
+            "try": {
+              "ar": "جرّب `k = 10`: ليه محتاجين `k %= a.length`؟",
+              "en": "Try `k = 10`: why do we need `k %= a.length`?"
+            }
+          },
+          "tip": {
+            "ar": "`toReversed()` و `toSorted()` بيرجعوا نسخة؛ `reverse()` و `sort()` بيعدّلوا الأصل.",
+            "en": "`toReversed()` and `toSorted()` return a copy; `reverse()` and `sort()` mutate the original."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`arr[i]` و `push`/`pop` بـ `O(1)`؛ `shift`/`splice` بـ `O(n)`.",
+          "الـ strings immutable: ابني بـ array و `join`.",
+          "counting array بـ 26 خانة للحروف.",
+          "in-place = swaps + two pointers، واسأل لو مسموح."
+        ],
+        "en": [
+          "`arr[i]` and `push`/`pop` are `O(1)`; `shift`/`splice` are `O(n)`.",
+          "Strings are immutable: build with an array and `join`.",
+          "Use a 26-slot counting array for letters.",
+          "In place = swaps + two pointers; ask whether it is allowed."
+        ]
+      },
+      "related": [
+        "dsa-l08",
+        "dsa-l23"
+      ]
+    },
+    {
+      "id": "dsa-c05",
+      "part": "arrays",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Two pointers",
+        "en": "Two pointers"
+      },
+      "intro": {
+        "ar": "واحد من أكتر الأنماط تكرارًا: بيحوّل مسائل `O(n²)` على arrays و strings لـ `O(n)` و `O(1)` space.",
+        "en": "One of the most frequent patterns: it turns `O(n²)` array and string problems into `O(n)` time and `O(1)` space."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "من الطرفين لجوه",
+            "en": "From both ends inward"
+          },
+          "body": {
+            "ar": [
+              "الـ mental model: مؤشر على الشمال ومؤشر على اليمين، وفي كل خطوة بتقرر تحرك مين بناءً على مقارنة، وكل حركة **بتستبعد احتمالات بأمان**.",
+              "المسائل: palindrome، pair sum في sorted array، container with most water، trapping rain water، 3Sum (مع loop برا)."
+            ],
+            "en": [
+              "Mental model: one pointer on the left, one on the right; at each step a comparison decides which one moves, and each move **safely discards options**.",
+              "Problems: palindrome, pair sum in a sorted array, container with most water, trapping rain water, 3Sum (with an outer loop)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Valid palindrome, ignoring non-alphanumeric characters and case\nfunction isPalindrome(s) {\n  const ok = c => /[a-z0-9]/i.test(c);\n  let l = 0, r = s.length - 1;\n  while (l < r) {\n    if (!ok(s[l])) { l++; continue; }\n    if (!ok(s[r])) { r--; continue; }\n    console.log(\"compare '\" + s[l] + \"' vs '\" + s[r] + \"'\");\n    if (s[l].toLowerCase() !== s[r].toLowerCase()) return false;\n    l++; r--;\n  }\n  return true;\n}\nconsole.log(isPalindrome('Taco cat!'));\n// compare 'T' vs 't'\n// compare 'a' vs 'a'\n// compare 'c' vs 'c'\n// true  (spaces and '!' were skipped)",
+            "try": {
+              "ar": "جرّب `'race a car'`.",
+              "en": "Try `'race a car'`."
+            }
+          },
+          "tip": {
+            "ar": "الـ two pointers من الطرفين محتاجة ترتيب أو تماثل؛ من غيرهم فكّر في hash map.",
+            "en": "Opposite-end pointers need sorted order or symmetry; without them, think hash map."
+          }
+        },
+        {
+          "heading": {
+            "ar": "نفس الاتجاه: read و write",
+            "en": "Same direction: read and write"
+          },
+          "body": {
+            "ar": [
+              "مؤشر `read` بيلف على كل العناصر، ومؤشر `write` بيقول \"الخانة الجاية في النتيجة\". لما العنصر ينفع، اكتبه في `write` وزوّده.",
+              "المسائل: remove duplicates from sorted array، move zeroes، remove element. كلها `O(n)` و `O(1)` space."
+            ],
+            "en": [
+              "A `read` pointer scans every element, a `write` pointer marks \"the next slot of the result\". When an element qualifies, write it at `write` and advance.",
+              "Problems: remove duplicates from a sorted array, move zeroes, remove element. All `O(n)` with `O(1)` space."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Move zeroes to the end, keeping the order of non-zero items\nfunction moveZeroes(nums) {\n  let write = 0;\n  for (let read = 0; read < nums.length; read++) {\n    if (nums[read] !== 0) {\n      [nums[write], nums[read]] = [nums[read], nums[write]];\n      write++;\n    }\n    console.log('read=' + read + ' write=' + write + ' ' + JSON.stringify(nums));\n  }\n  return nums;\n}\nmoveZeroes([0, 1, 0, 3, 12]);\n// read=0 write=0 [0,1,0,3,12]\n// read=1 write=1 [1,0,0,3,12]\n// read=2 write=1 [1,0,0,3,12]\n// read=3 write=2 [1,3,0,0,12]\n// read=4 write=3 [1,3,12,0,0]",
+            "try": {
+              "ar": "عدّلها تشيل الـ duplicates من array مترتبة وترجع الطول الجديد.",
+              "en": "Adapt it to remove duplicates from a sorted array and return the new length."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Container with most water",
+            "en": "Container with most water"
+          },
+          "body": {
+            "ar": [
+              "مثال كلاسيكي على \"استبعاد آمن\": المساحة = `min(h[l], h[r]) × (r - l)`. حرّك الأقصر، لأن تحريك الأطول عمره ما هيزوّد المساحة (العرض بيقل والارتفاع محدود بالأقصر).",
+              "الإجمالي `O(n)` بدل تجربة كل الـ pairs `O(n²)`."
+            ],
+            "en": [
+              "A classic \"safe discard\": area = `min(h[l], h[r]) × (r - l)`. Move the shorter side, because moving the taller one can never increase the area (width shrinks and height is capped by the shorter).",
+              "Total `O(n)` instead of trying every pair in `O(n²)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function maxArea(h) {\n  let l = 0, r = h.length - 1, best = 0;\n  while (l < r) {\n    const area = Math.min(h[l], h[r]) * (r - l);\n    best = Math.max(best, area);\n    if (h[l] < h[r]) l++; else r--;\n  }\n  return best;\n}\nconsole.log(maxArea([1, 8, 6, 2, 5, 4, 8, 3, 7])); // 49",
+            "try": {
+              "ar": "اطبع `l` و `r` و `area` في كل خطوة.",
+              "en": "Print `l`, `r` and `area` at each step."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو اشرح **ليه** الحركة آمنة؛ ده اللي بيفرق بين حافظ وفاهم.",
+            "en": "In the interview, explain **why** the move is safe; that separates memorising from understanding."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "two pointers = كل حركة بتستبعد احتمالات.",
+          "من الطرفين: sorted أو palindrome.",
+          "read/write: تعديل in-place بـ `O(1)` space.",
+          "دايمًا اشرح ليه الحركة صح."
+        ],
+        "en": [
+          "Two pointers = every move discards options.",
+          "Opposite ends: sorted input or palindromes.",
+          "Read/write: in-place edits with `O(1)` space.",
+          "Always explain why each move is correct."
+        ]
+      },
+      "related": [
+        "dsa-l05"
+      ]
+    },
+    {
+      "id": "dsa-c06",
+      "part": "arrays",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Sliding window",
+        "en": "Sliding window"
+      },
+      "intro": {
+        "ar": "أي مسألة فيها \"subarray أو substring متصل\" + \"أطول/أقصر/أكبر\" غالبًا sliding window. هنا هتفهم النوعين والـ template.",
+        "en": "Any problem about a contiguous subarray or substring plus \"longest/shortest/largest\" is probably a sliding window. Here you learn both kinds and the template."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Window ثابتة الحجم",
+            "en": "Fixed-size window"
+          },
+          "body": {
+            "ar": [
+              "بدل ما تحسب مجموع كل `k` عناصر من الأول (`O(n·k)`)، احسب أول window، وبعدين مع كل خطوة: **ضيف** العنصر اللي دخل و**اطرح** اللي خرج.",
+              "المسائل: أكبر متوسط لـ `k` عناصر، عدد الـ anagrams لكلمة جوه نص (window بحجم الكلمة + counts)."
+            ],
+            "en": [
+              "Instead of summing every `k` items from scratch (`O(n·k)`), compute the first window, then at each step **add** the item entering and **subtract** the one leaving.",
+              "Problems: maximum average of `k` items, counting anagrams of a word inside a text (window of the word's length + counts)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function maxSumK(nums, k) {\n  let sum = 0;\n  for (let i = 0; i < k; i++) sum += nums[i];\n  let best = sum;\n  console.log('window [0..' + (k - 1) + '] sum=' + sum);\n  for (let i = k; i < nums.length; i++) {\n    sum += nums[i] - nums[i - k]; // slide: add new, drop old\n    best = Math.max(best, sum);\n    console.log('window [' + (i - k + 1) + '..' + i + '] sum=' + sum);\n  }\n  return best;\n}\nconsole.log('best: ' + maxSumK([2, 1, 5, 1, 3, 2], 3));\n// window [0..2] sum=8\n// window [1..3] sum=7\n// window [2..4] sum=9\n// window [3..5] sum=6\n// best: 9",
+            "try": {
+              "ar": "جرّب `k = 1` و `k = nums.length`.",
+              "en": "Try `k = 1` and `k = nums.length`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Window متغيرة الحجم",
+            "en": "Variable-size window"
+          },
+          "body": {
+            "ar": [
+              "الـ template: وسّع بـ `right` دايمًا. طول ما الـ window **مش صالحة** (أو صالحة، حسب السؤال) ضيّق بـ `left`. حدّث الإجابة في المكان الصح.",
+              "- \"أطول window صالحة\": ضيّق لما تبقى مش صالحة، وحدّث بعد التضييق.",
+              "- \"أقصر window صالحة\": طول ما هي صالحة حدّث وضيّق.",
+              "ليه `O(n)`؟ `left` و `right` كل واحد بيمشي `n` خطوة بالأكتر طول التشغيل."
+            ],
+            "en": [
+              "Template: always expand with `right`. While the window is **invalid** (or valid, depending on the question) shrink with `left`. Update the answer in the right place.",
+              "- \"Longest valid window\": shrink while invalid, update after shrinking.",
+              "- \"Shortest valid window\": while valid, update and shrink.",
+              "Why `O(n)`? `left` and `right` each move at most `n` steps over the whole run."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Shortest subarray with sum >= target (positive numbers)\nfunction minLength(nums, target) {\n  let left = 0, sum = 0, best = Infinity;\n  for (let right = 0; right < nums.length; right++) {\n    sum += nums[right];\n    while (sum >= target) {               // valid: record, then shrink\n      best = Math.min(best, right - left + 1);\n      console.log('valid [' + left + '..' + right + '] sum=' + sum + ' len=' + (right - left + 1));\n      sum -= nums[left++];\n    }\n  }\n  return best === Infinity ? 0 : best;\n}\nconsole.log('answer: ' + minLength([2, 3, 1, 2, 4, 3], 7));\n// valid [0..3] sum=8 len=4\n// valid [1..4] sum=10 len=4\n// valid [2..4] sum=7 len=3\n// valid [3..5] sum=9 len=3\n// valid [4..5] sum=7 len=2\n// answer: 2",
+            "try": {
+              "ar": "خلّي الـ target `100` وشوف الـ 0.",
+              "en": "Set the target to `100` and get 0."
+            }
+          },
+          "tip": {
+            "ar": "الـ sliding window بتفترض إن التوسيع بيقربك من الشرط (أرقام موجبة). مع السالب استخدم prefix sums.",
+            "en": "Sliding window assumes expanding moves you toward the condition (positive numbers). With negatives use prefix sums."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Window فيها counts",
+            "en": "Windows with counts"
+          },
+          "body": {
+            "ar": [
+              "لما الشرط عن الحروف (\"من غير تكرار\"، \"فيها كل حروف `t`\"، \"at most k distinct\")، الـ state بتبقى `Map` من الحرف لعدده جوه الـ window.",
+              "المسائل: longest substring without repeating، longest with at most K distinct، minimum window substring، permutation in string."
+            ],
+            "en": [
+              "When the condition is about characters (\"no repeats\", \"contains all of `t`\", \"at most k distinct\"), the state is a `Map` from character to its count in the window.",
+              "Problems: longest substring without repeating, longest with at most K distinct, minimum window substring, permutation in string."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Longest substring with at most k distinct characters\nfunction longestKDistinct(s, k) {\n  const count = new Map();\n  let left = 0, best = 0;\n  for (let right = 0; right < s.length; right++) {\n    count.set(s[right], (count.get(s[right]) || 0) + 1);\n    while (count.size > k) {                // invalid: shrink\n      const ch = s[left++];\n      count.set(ch, count.get(ch) - 1);\n      if (count.get(ch) === 0) count.delete(ch);\n    }\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\nconsole.log(longestKDistinct('eceba', 2));   // 3\nconsole.log(longestKDistinct('aabbcc', 2));  // 4",
+            "try": {
+              "ar": "جرّب `k = 1` على `'aaabbb'`.",
+              "en": "Try `k = 1` on `'aaabbb'`."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "contiguous + longest/shortest = sliding window.",
+          "fixed: ضيف الداخل واطرح الخارج.",
+          "variable: وسّع دايمًا وضيّق بشرط.",
+          "الـ state: مجموع أو `Map` counts.",
+          "`O(n)` لأن كل pointer بيمشي `n` مرة."
+        ],
+        "en": [
+          "Contiguous + longest/shortest = sliding window.",
+          "Fixed: add the incoming item, subtract the outgoing one.",
+          "Variable: always expand, shrink on a condition.",
+          "State: a sum or a `Map` of counts.",
+          "`O(n)` because each pointer moves at most `n` times."
+        ]
+      },
+      "related": [
+        "dsa-l06"
+      ]
+    },
+    {
+      "id": "dsa-c07",
+      "part": "arrays",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Prefix sums والـ Difference arrays",
+        "en": "Prefix sums and difference arrays"
+      },
+      "intro": {
+        "ar": "لما عندك أسئلة كتير عن مجاميع ranges، أو subarrays مجموعها رقم معين حتى مع أرقام سالبة، الـ prefix sums هي الأداة.",
+        "en": "When you have many range-sum questions, or subarrays with a given sum even with negative numbers, prefix sums are the tool."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Range sum في `O(1)`",
+            "en": "Range sums in `O(1)`"
+          },
+          "body": {
+            "ar": [
+              "`prefix[i]` = مجموع أول `i` عناصر، و `prefix[0] = 0`. المجموع من `l` لـ `r` = `prefix[r + 1] - prefix[l]`.",
+              "الـ mental model: عدّاد المسافة في العربية. المسافة بين محطتين = القراءة عند التانية ناقص القراءة عند الأولى."
+            ],
+            "en": [
+              "`prefix[i]` = sum of the first `i` items, with `prefix[0] = 0`. The sum from `l` to `r` = `prefix[r + 1] - prefix[l]`.",
+              "Mental model: a car's odometer. The distance between two stops = reading at the second minus reading at the first."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const visitors = [120, 80, 95, 130, 60, 150, 110]; // per day\nconst prefix = [0];\nfor (const v of visitors) prefix.push(prefix[prefix.length - 1] + v);\nconsole.log('prefix: ' + prefix.join(' ')); // prefix: 0 120 200 295 425 485 635 745\n\nconst sum = (l, r) => prefix[r + 1] - prefix[l];\nconsole.log('days 0-2: ' + sum(0, 2)); // days 0-2: 295\nconsole.log('days 3-6: ' + sum(3, 6)); // days 3-6: 450\nconsole.log('day 5 only: ' + sum(5, 5)); // day 5 only: 150",
+            "try": {
+              "ar": "احسب متوسط أي أسبوع في `O(1)`.",
+              "en": "Compute the average of any range in `O(1)`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Prefix sums + hash map",
+            "en": "Prefix sums + hash map"
+          },
+          "body": {
+            "ar": [
+              "السؤال: \"كام subarray مجموعها `k`؟\". subarray من `j+1` لـ `i` مجموعها `prefix[i] - prefix[j]`. عايزينه = `k`، يعني محتاجين `prefix[j] = prefix[i] - k`.",
+              "فبنلف مرة واحدة، ونخزن في `Map` عدد مرات ظهور كل prefix، ولكل `i` نسأل: كام مرة شفنا `running - k`؟ `O(n)` وبتشتغل مع السالب.",
+              "نفس الفكرة: أطول subarray فيها عدد 0 = عدد 1 (حوّل 0 لـ -1 ودوّر على مجموع 0)، و subarray sum divisible by k (خزّن الـ mod)."
+            ],
+            "en": [
+              "The question: \"how many subarrays sum to `k`?\" A subarray from `j+1` to `i` sums to `prefix[i] - prefix[j]`. We want that to be `k`, so we need `prefix[j] = prefix[i] - k`.",
+              "So we scan once, store in a `Map` how often each prefix occurred, and for each `i` ask: how many times did we see `running - k`? `O(n)`, and it works with negatives.",
+              "Same idea: longest subarray with equal 0s and 1s (map 0 to -1 and look for sum 0), and subarray sums divisible by k (store the mod)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function subarraySum(nums, k) {\n  const seen = new Map([[0, 1]]);\n  let running = 0, count = 0;\n  for (const x of nums) {\n    running += x;\n    const found = seen.get(running - k) || 0;\n    count += found;\n    seen.set(running, (seen.get(running) || 0) + 1);\n    console.log('x=' + x + ' running=' + running + ' need=' + (running - k) + ' found=' + found);\n  }\n  return count;\n}\nconsole.log('count: ' + subarraySum([1, 2, -1, 2, 1], 3));\n// x=1 running=1 need=-2 found=0\n// x=2 running=3 need=0 found=1\n// x=-1 running=2 need=-1 found=0\n// x=2 running=4 need=1 found=1\n// x=1 running=5 need=2 found=1\n// count: 3",
+            "try": {
+              "ar": "اطبع الـ subarrays نفسها بتخزين الـ indexes بدل العدد.",
+              "en": "Print the actual subarrays by storing indices instead of counts."
+            }
+          },
+          "tip": {
+            "ar": "`seen = new Map([[0, 1]])` هي اللي بتحسب الـ subarrays اللي بتبدأ من أول الـ array.",
+            "en": "`seen = new Map([[0, 1]])` is what counts subarrays starting at index 0."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Difference array: range updates",
+            "en": "Difference arrays: range updates"
+          },
+          "body": {
+            "ar": [
+              "العكس: عندك updates كتير \"زوّد `v` على كل العناصر من `l` لـ `r`\" وسؤال واحد في الآخر. بدل `O(n)` لكل update، اعمل `diff[l] += v` و `diff[r + 1] -= v`، وفي الآخر prefix sum على `diff`.",
+              "المسائل: car pooling، corporate flight bookings، عدد الحجوزات في كل يوم."
+            ],
+            "en": [
+              "The reverse: many updates \"add `v` to every item from `l` to `r`\" and one question at the end. Instead of `O(n)` per update, do `diff[l] += v` and `diff[r + 1] -= v`, then take a prefix sum of `diff` at the end.",
+              "Problems: car pooling, corporate flight bookings, bookings per day."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Hotel bookings: [firstDay, lastDay, rooms] -> rooms used per day (5 days)\nconst bookings = [[0, 2, 10], [1, 3, 20], [2, 4, 5]];\nconst diff = new Array(6).fill(0);\nfor (const [l, r, rooms] of bookings) { diff[l] += rooms; diff[r + 1] -= rooms; }\nconsole.log('diff: ' + diff.join(' ')); // diff: 10 20 5 -10 -20 -5\n\nconst perDay = [];\nlet running = 0;\nfor (let d = 0; d < 5; d++) { running += diff[d]; perDay.push(running); }\nconsole.log('rooms per day: ' + perDay.join(' ')); // rooms per day: 10 30 35 25 5",
+            "try": {
+              "ar": "ضيف booking `[0, 4, 1]` وشوف الفرق.",
+              "en": "Add a booking `[0, 4, 1]` and see the change."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`prefix[r+1] - prefix[l]` = مجموع الـ range.",
+          "prefix + Map بيعد الـ subarrays بمجموع `k` في `O(n)`.",
+          "بيشتغل مع الأرقام السالبة، على عكس الـ sliding window.",
+          "الـ difference array للـ range updates."
+        ],
+        "en": [
+          "`prefix[r+1] - prefix[l]` = range sum.",
+          "Prefix + Map counts subarrays with sum `k` in `O(n)`.",
+          "Works with negative numbers, unlike sliding window.",
+          "Difference arrays handle range updates."
+        ]
+      },
+      "related": [
+        "dsa-l07",
+        "dsa-l06"
+      ]
+    },
+    {
+      "id": "dsa-c08",
+      "part": "arrays",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Hash maps والـ Sets",
+        "en": "Hash maps and sets"
+      },
+      "intro": {
+        "ar": "أهم أداة في صندوقك: أغلب تحسينات `O(n²)` لـ `O(n)` بتيجي من hash map. هنا هتفهم بيشتغل إزاي، وإمتى تستخدم `Map` أو `Set` أو object، والأنماط المتكررة.",
+        "en": "The most important tool in your box: most `O(n²)` → `O(n)` improvements come from a hash map. Here you learn how it works, when to use `Map`, `Set` or an object, and the recurring patterns."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "من جوه: buckets و hashing",
+            "en": "Inside: buckets and hashing"
+          },
+          "body": {
+            "ar": [
+              "الـ mental model: دولاب فيه أدراج مترقمة. الـ hash function بتحوّل اسم الحاجة لرقم الدرج، فبتروح للدرج على طول بدل ما تدور في كل الأدراج.",
+              "- `index = hash(key) % capacity` → `O(1)` average.",
+              "- اتنين في نفس الدرج = **collision**: chaining (list في الدرج) أو open addressing (الدرج اللي بعده).",
+              "- لما الأدراج تتملي (load factor عالي)، الدولاب بيكبر للضعف وكل حاجة بتتوزع تاني: amortized `O(1)`.",
+              "- أسوأ حالة `O(n)` لو كله وقع في درج واحد."
+            ],
+            "en": [
+              "Mental model: a cabinet with numbered drawers. The hash function turns an item's name into a drawer number, so you go straight to the drawer instead of searching them all.",
+              "- `index = hash(key) % capacity` → `O(1)` average.",
+              "- Two items in the same drawer = a **collision**: chaining (a list in the drawer) or open addressing (try the next drawer).",
+              "- When drawers fill up (high load factor), the cabinet doubles and everything is redistributed: amortized `O(1)`.",
+              "- Worst case `O(n)` if everything lands in one drawer."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Watch keys spread over buckets, then rehash into a bigger table\nconst hash = key => [...key].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 7);\nconst keys = ['user:1', 'user:2', 'user:3', 'cart:9', 'cart:7', 'order:5'];\n\nfor (const capacity of [4, 8]) {\n  const buckets = Array.from({ length: capacity }, () => []);\n  for (const k of keys) buckets[hash(k) % capacity].push(k);\n  const longest = Math.max(...buckets.map(b => b.length));\n  console.log('capacity ' + capacity + ': load=' + (keys.length / capacity).toFixed(2) + ' longest chain=' + longest);\n}\n// capacity 4: load=1.50 longest chain=3\n// capacity 8: load=0.75 longest chain=2",
+            "try": {
+              "ar": "ضيف 20 key كمان وشوف الـ longest chain مع capacity 4.",
+              "en": "Add 20 more keys and watch the longest chain at capacity 4."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "`Map` و `Set` و Object في JS",
+            "en": "`Map`, `Set` and objects in JS"
+          },
+          "body": {
+            "ar": [
+              "- **`Map`**: أي نوع key، `size`، ترتيب الإضافة، أسرع في الإضافة والحذف الكتير. الاختيار الافتراضي للخوارزميات.",
+              "- **`Set`**: قيم فريدة: visited، dedup، membership.",
+              "- **Object `{}`**: الـ keys بتتحول strings (`obj[1]` و `obj['1']` نفس الـ key)، وفيه prototype. كويس للـ records الثابتة والـ JSON.",
+              "- objects و arrays كـ keys في `Map` بتتقارن بالـ **reference**. للـ coordinates استخدم string key زي `r + ',' + c`."
+            ],
+            "en": [
+              "- **`Map`**: any key type, `size`, insertion order, faster for frequent adds/deletes. The default choice for algorithms.",
+              "- **`Set`**: unique values: visited, dedup, membership.",
+              "- **Object `{}`**: keys become strings (`obj[1]` and `obj['1']` are the same key) and it has a prototype. Good for fixed records and JSON.",
+              "- Objects and arrays as `Map` keys are compared by **reference**. For coordinates use a string key like `r + ',' + c`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const obj = {};\nobj[1] = 'number';\nobj['1'] = 'string';\nconsole.log(Object.keys(obj).length); // 1  (both became \"1\")\n\nconst map = new Map();\nmap.set(1, 'number').set('1', 'string');\nconsole.log(map.size); // 2\n\nconst visited = new Set();\nvisited.add([0, 1]);\nconsole.log(visited.has([0, 1]));  // false (different array reference)\nvisited.add('0,1');\nconsole.log(visited.has('0,1'));   // true",
+            "try": {
+              "ar": "جرّب `map.set(NaN, 1)` وبعدين `map.get(NaN)`.",
+              "en": "Try `map.set(NaN, 1)` then `map.get(NaN)`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الأنماط المتكررة",
+            "en": "The recurring patterns"
+          },
+          "body": {
+            "ar": [
+              "- **Complement lookup**: two sum: \"هل `target - x` اتشاف؟\".",
+              "- **Counting**: frequency، anagram، majority element، first unique character.",
+              "- **Grouping**: key مشترك ← list: group anagrams، group by domain.",
+              "- **Seen/visited**: duplicates، cycles، BFS/DFS.",
+              "- **Index map**: آخر ظهور لكل قيمة (sliding window)، أو prefix → count.",
+              "لما تلاقي loop داخلية بتدوّر على حاجة، اسأل: ينفع أخزنها في hash map قبلها؟"
+            ],
+            "en": [
+              "- **Complement lookup**: two sum: \"have I seen `target - x`?\".",
+              "- **Counting**: frequency, anagrams, majority element, first unique character.",
+              "- **Grouping**: shared key → list: group anagrams, group by domain.",
+              "- **Seen/visited**: duplicates, cycles, BFS/DFS.",
+              "- **Index map**: last occurrence of each value (sliding window), or prefix → count.",
+              "When an inner loop is only searching for something, ask: can I store it in a hash map beforehand?"
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Group anagrams by a sorted-letters key\nfunction groupAnagrams(words) {\n  const groups = new Map();\n  for (const w of words) {\n    const key = [...w].sort().join('');\n    if (!groups.has(key)) groups.set(key, []);\n    groups.get(key).push(w);\n  }\n  return [...groups.values()];\n}\nconsole.log(JSON.stringify(groupAnagrams(['eat', 'tea', 'tan', 'ate', 'nat', 'bat'])));\n// [[\"eat\",\"tea\",\"ate\"],[\"tan\",\"nat\"],[\"bat\"]]\n\n// First unique character\nfunction firstUnique(s) {\n  const freq = new Map();\n  for (const ch of s) freq.set(ch, (freq.get(ch) || 0) + 1);\n  for (let i = 0; i < s.length; i++) if (freq.get(s[i]) === 1) return i;\n  return -1;\n}\nconsole.log(firstUnique('loveleetcode')); // 2",
+            "try": {
+              "ar": "غيّر الـ key في `groupAnagrams` لـ counts بدل sort، والـ complexity بقت كام؟",
+              "en": "Change the key in `groupAnagrams` to a count signature: what is the new complexity?"
+            }
+          },
+          "tip": {
+            "ar": "قول دايمًا تمن الـ hash map: \"O(n) extra space\".",
+            "en": "Always name the hash map's price: \"O(n) extra space\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ hash map: `O(1)` average، `O(n)` worst.",
+          "collisions بتتحل بـ chaining أو probing، والـ resize بيحافظ على الأداء.",
+          "`Map` للخوارزميات، `Set` للـ membership.",
+          "الـ object keys بتتقارن بالـ reference.",
+          "الأنماط: complement، counting، grouping، visited."
+        ],
+        "en": [
+          "Hash map: `O(1)` average, `O(n)` worst.",
+          "Collisions are resolved by chaining or probing; resizing keeps it fast.",
+          "`Map` for algorithms, `Set` for membership.",
+          "Object keys are compared by reference.",
+          "Patterns: complement, counting, grouping, visited."
+        ]
+      },
+      "related": [
+        "dsa-l09",
+        "dsa-l10",
+        "dsa-l11"
+      ]
+    },
+    {
+      "id": "dsa-c09",
+      "part": "linear",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Linked lists",
+        "en": "Linked lists"
+      },
+      "intro": {
+        "ar": "الـ linked list بتعلمك تفكر بالـ pointers، وده أساس الـ trees والـ graphs. ومسائلها (reverse، cycle، merge) من أشهر أسئلة الإنترفيو.",
+        "en": "Linked lists teach you to think in pointers, the foundation of trees and graphs. Their problems (reverse, cycle, merge) are interview classics."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ Node والعمليات الأساسية",
+            "en": "Nodes and basic operations"
+          },
+          "body": {
+            "ar": [
+              "كل node فيها `value` و `next` بيشاور على اللي بعدها، وآخر واحدة `next = null`. الـ list نفسها مجرد reference للـ `head`.",
+              "- insert/delete في الأول: `O(1)`.",
+              "- الوصول للعنصر رقم `i` أو البحث: `O(n)`.",
+              "- insert/delete بعد node معاك: `O(1)`: بس غيّر pointer.",
+              "- الـ doubly linked list فيها `prev` كمان: تقدر تحذف node معاك في `O(1)` وتمشي في الاتجاهين."
+            ],
+            "en": [
+              "Each node has a `value` and a `next` pointing to the following node; the last has `next = null`. The list itself is just a reference to the `head`.",
+              "- Insert/delete at the front: `O(1)`.",
+              "- Reaching item `i` or searching: `O(n)`.",
+              "- Insert/delete after a node you hold: `O(1)`: just rewire a pointer.",
+              "- A doubly linked list also has `prev`: delete a node you hold in `O(1)` and walk both ways."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const node = (value, next = null) => ({ value, next });\nconst show = head => { const out = []; for (let n = head; n; n = n.next) out.push(n.value); return out.join(' -> ') || '(empty)'; };\n\nlet head = node('A', node('B', node('D')));\nconsole.log(show(head)); // A -> B -> D\n\n// Insert C after B: O(1) once we hold B\nconst b = head.next;\nb.next = node('C', b.next);\nconsole.log(show(head)); // A -> B -> C -> D\n\n// Delete the node after A (B)\nhead.next = head.next.next;\nconsole.log(show(head)); // A -> C -> D\n\n// Delete the head\nhead = head.next;\nconsole.log(show(head)); // C -> D",
+            "try": {
+              "ar": "اكتب `removeValue(head, v)` وفكّر لو الـ value في الـ head.",
+              "en": "Write `removeValue(head, v)` and think about the value being in the head."
+            }
+          },
+          "tip": {
+            "ar": "ارسم صناديق وأسهم وانت بتحل؛ الـ interviewers بيحبوا ده.",
+            "en": "Draw boxes and arrows as you solve; interviewers like it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "عكس الـ list خطوة بخطوة",
+            "en": "Reversing a list step by step"
+          },
+          "body": {
+            "ar": [
+              "تلات متغيرات: `prev` (الجزء المعكوس)، `cur` (اللي بنشتغل عليه)، `next` (عشان منفقدش الباقي). في كل خطوة: احفظ `next`، اقلب `cur.next`، وقدّم الاتنين.",
+              "`O(n)` time و `O(1)` space. ده الأساس لمسائل زي reverse in k-groups و palindrome linked list."
+            ],
+            "en": [
+              "Three variables: `prev` (the reversed part), `cur` (the node being processed), `next` (so we do not lose the rest). Each step: save `next`, flip `cur.next`, advance both.",
+              "`O(n)` time and `O(1)` space. It is the base for reverse in k-groups and palindrome linked list."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const make = arr => arr.reduceRight((next, value) => ({ value, next }), null);\nconst show = h => { const o = []; for (let n = h; n; n = n.next) o.push(n.value); return o.join('->') || 'null'; };\n\nfunction reverse(head) {\n  let prev = null, cur = head;\n  while (cur) {\n    const next = cur.next;\n    cur.next = prev;\n    prev = cur;\n    cur = next;\n    console.log('reversed: ' + show(prev) + ' | remaining: ' + show(cur));\n  }\n  return prev;\n}\nreverse(make([1, 2, 3, 4]));\n// reversed: 1 | remaining: 2->3->4\n// reversed: 2->1 | remaining: 3->4\n// reversed: 3->2->1 | remaining: 4\n// reversed: 4->3->2->1 | remaining: null",
+            "try": {
+              "ar": "اكتب النسخة الـ recursive وقارن الـ space.",
+              "en": "Write the recursive version and compare the space."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Fast/slow و dummy node",
+            "en": "Fast/slow pointers and the dummy node"
+          },
+          "body": {
+            "ar": [
+              "- **fast/slow**: الـ slow خطوة والـ fast خطوتين. لما الـ fast يخلص، الـ slow في النص. لو فيه cycle هيتقابلوا (Floyd).",
+              "- **Remove nth from end**: حرّك الـ fast `n` خطوات الأول، وبعدين حرّك الاتنين مع بعض.",
+              "- **Dummy node**: node وهمية قبل الـ head، فمش محتاج `if` للـ head، وفي الآخر ترجّع `dummy.next`. مثالي لـ merge two sorted lists."
+            ],
+            "en": [
+              "- **Fast/slow**: slow moves one step, fast two. When fast finishes, slow is in the middle. If there is a cycle they meet (Floyd).",
+              "- **Remove nth from end**: move fast `n` steps first, then move both together.",
+              "- **Dummy node**: a fake node before the head, so no special `if` for the head; return `dummy.next` at the end. Perfect for merging two sorted lists."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const make = arr => arr.reduceRight((next, value) => ({ value, next }), null);\nconst show = h => { const o = []; for (let n = h; n; n = n.next) o.push(n.value); return o.join('->'); };\n\nfunction mergeSorted(a, b) {\n  const dummy = { value: 0, next: null };\n  let tail = dummy;\n  while (a && b) {\n    if (a.value <= b.value) { tail.next = a; a = a.next; }\n    else { tail.next = b; b = b.next; }\n    tail = tail.next;\n  }\n  tail.next = a || b; // attach the leftover\n  return dummy.next;\n}\nconsole.log(show(mergeSorted(make([1, 4, 7]), make([2, 3, 8, 9])))); // 1->2->3->4->7->8->9\n\nfunction removeNthFromEnd(head, n) {\n  const dummy = { value: 0, next: head };\n  let fast = dummy, slow = dummy;\n  for (let i = 0; i < n; i++) fast = fast.next;\n  while (fast.next) { fast = fast.next; slow = slow.next; }\n  slow.next = slow.next.next;\n  return dummy.next;\n}\nconsole.log(show(removeNthFromEnd(make([10, 20, 30, 40, 50]), 2))); // 10->20->30->50",
+            "try": {
+              "ar": "جرّب `removeNthFromEnd` بـ `n` = طول الـ list: الـ dummy بينقذك.",
+              "en": "Try `removeNthFromEnd` with `n` equal to the list length: the dummy saves you."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ linked list: insert/delete `O(1)` لو معاك الـ node، والوصول `O(n)`.",
+          "reverse بـ `prev`/`cur`/`next`.",
+          "fast/slow للنص والـ cycle والـ nth from end.",
+          "الـ dummy node بيشيل حالة الـ head الخاصة."
+        ],
+        "en": [
+          "Linked list: `O(1)` insert/delete given the node, `O(n)` access.",
+          "Reverse with `prev`/`cur`/`next`.",
+          "Fast/slow for the middle, cycles and nth from end.",
+          "A dummy node removes the head special case."
+        ]
+      },
+      "related": [
+        "dsa-l12",
+        "dsa-l13"
+      ]
+    },
+    {
+      "id": "dsa-c10",
+      "part": "linear",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Stacks والـ Monotonic stack",
+        "en": "Stacks and the monotonic stack"
+      },
+      "intro": {
+        "ar": "الـ stack بسيط جدًا بس بيحل عيلة كاملة من المسائل: الأقواس، الـ undo، تقييم التعبيرات، وأسئلة \"أقرب أكبر عنصر\".",
+        "en": "A stack is simple yet solves a whole family of problems: brackets, undo, expression evaluation, and \"nearest greater element\" questions."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "LIFO وإمتى تستخدمه",
+            "en": "LIFO and when to use it"
+          },
+          "body": {
+            "ar": [
+              "الـ mental model: كومة أطباق. بتحط فوق وبتشيل من فوق. آخر حاجة دخلت أول حاجة تطلع.",
+              "استخدمه لما آخر حاجة \"مفتوحة\" هي اللي لازم تتقفل الأول: أقواس، tags في HTML، function calls، undo/redo، DFS.",
+              "في JS: `push`، `pop`، و `stack[stack.length - 1]` (أو `stack.at(-1)`) للـ peek. كله `O(1)`."
+            ],
+            "en": [
+              "Mental model: a pile of plates. You add on top and take from the top. Last in, first out.",
+              "Use it when the most recently \"opened\" thing must close first: brackets, HTML tags, function calls, undo/redo, DFS.",
+              "In JS: `push`, `pop`, and `stack[stack.length - 1]` (or `stack.at(-1)`) to peek. All `O(1)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Evaluate Reverse Polish Notation: \"3 4 + 2 *\" = (3 + 4) * 2\nfunction evalRPN(tokens) {\n  const stack = [];\n  const ops = { '+': (a, b) => a + b, '-': (a, b) => a - b, '*': (a, b) => a * b, '/': (a, b) => Math.trunc(a / b) };\n  for (const tok of tokens) {\n    if (tok in ops) {\n      const b = stack.pop(), a = stack.pop(); // order matters for - and /\n      stack.push(ops[tok](a, b));\n    } else stack.push(Number(tok));\n    console.log(tok.padEnd(2) + ' -> ' + JSON.stringify(stack));\n  }\n  return stack.pop();\n}\nconsole.log('= ' + evalRPN('3 4 + 2 *'.split(' ')));\n// 3  -> [3]\n// 4  -> [3,4]\n// +  -> [7]\n// 2  -> [7,2]\n// *  -> [14]\n// = 14",
+            "try": {
+              "ar": "جرّب `'5 1 2 + 4 * + 3 -'` (الإجابة 14).",
+              "en": "Try `'5 1 2 + 4 * + 3 -'` (the answer is 14)."
+            }
+          },
+          "tip": {
+            "ar": "في الـ `-` و `/` خلي بالك: أول pop هو الـ operand التاني.",
+            "en": "With `-` and `/`, careful: the first pop is the second operand."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Monotonic stack",
+            "en": "The monotonic stack"
+          },
+          "body": {
+            "ar": [
+              "stack بتحافظ على ترتيب (تنازلي مثلًا). لما ييجي عنصر يكسر الترتيب، بتعمل pop للعناصر الأصغر منه، وفي اللحظة دي إنت عرفت إن العنصر الجديد هو **الـ next greater** بتاعهم.",
+              "المسائل: next greater element، daily temperatures، stock span، largest rectangle in histogram، trapping rain water.",
+              "الـ complexity `O(n)`: كل عنصر push مرة و pop مرة بالأكتر."
+            ],
+            "en": [
+              "A stack that keeps an order (say decreasing). When an element breaks the order, you pop the smaller ones, and at that moment you know the new element is their **next greater**.",
+              "Problems: next greater element, daily temperatures, stock span, largest rectangle in histogram, trapping rain water.",
+              "Complexity `O(n)`: each element is pushed once and popped at most once."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function nextGreater(nums) {\n  const result = new Array(nums.length).fill(-1);\n  const stack = []; // indices whose next greater is unknown (values decreasing)\n  for (let i = 0; i < nums.length; i++) {\n    while (stack.length && nums[i] > nums[stack[stack.length - 1]]) {\n      const j = stack.pop();\n      result[j] = nums[i];\n    }\n    stack.push(i);\n    console.log('i=' + i + ' (' + nums[i] + ') stack values=' + JSON.stringify(stack.map(k => nums[k])));\n  }\n  return result;\n}\nconsole.log(JSON.stringify(nextGreater([2, 1, 2, 4, 3])));\n// i=0 (2) stack values=[2]\n// i=1 (1) stack values=[2,1]\n// i=2 (2) stack values=[2,2]\n// i=3 (4) stack values=[4]\n// i=4 (3) stack values=[4,3]\n// [4,2,4,-1,-1]",
+            "try": {
+              "ar": "عدّلها ترجع المسافة بالأيام بدل القيمة (daily temperatures).",
+              "en": "Change it to return the distance in days instead of the value (daily temperatures)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Min stack",
+            "en": "Min stack"
+          },
+          "body": {
+            "ar": [
+              "سؤال تصميم مشهور: stack فيه `getMin()` بـ `O(1)`. الفكرة: مع كل عنصر خزّن أصغر قيمة لحد المستوى ده.",
+              "لما تعمل pop، الـ minimum القديم بيرجع لوحده لأنه متخزن في المستوى اللي تحت."
+            ],
+            "en": [
+              "A popular design question: a stack with `getMin()` in `O(1)`. The idea: with each item, store the minimum up to that level.",
+              "When you pop, the previous minimum reappears automatically because it is stored in the level below."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "class MinStack {\n  constructor() { this.items = []; } // [value, minSoFar]\n  push(x) {\n    const min = this.items.length ? Math.min(x, this.getMin()) : x;\n    this.items.push([x, min]);\n  }\n  pop() { return this.items.pop()[0]; }\n  getMin() { return this.items[this.items.length - 1][1]; }\n}\n\nconst s = new MinStack();\ns.push(5); s.push(3); s.push(7); s.push(2);\nconsole.log(s.getMin()); // 2\ns.pop();\nconsole.log(s.getMin()); // 3\ns.pop(); s.pop();\nconsole.log(s.getMin()); // 5",
+            "try": {
+              "ar": "ضيف `getMax()` بنفس الفكرة.",
+              "en": "Add `getMax()` with the same idea."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ stack: LIFO، كل العمليات `O(1)`.",
+          "الأقواس والـ undo والـ DFS والـ RPN.",
+          "الـ monotonic stack بيحل next greater في `O(n)`.",
+          "min stack: خزّن الـ min مع كل عنصر."
+        ],
+        "en": [
+          "Stack: LIFO, every operation `O(1)`.",
+          "Brackets, undo, DFS and RPN.",
+          "A monotonic stack solves next greater in `O(n)`.",
+          "Min stack: store the minimum alongside each item."
+        ]
+      },
+      "related": [
+        "dsa-l14"
+      ]
+    },
+    {
+      "id": "dsa-c11",
+      "part": "linear",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Queues والـ Deques",
+        "en": "Queues and deques"
+      },
+      "intro": {
+        "ar": "الـ queue هي محرك الـ BFS والـ schedulers، والـ deque بتحل مسائل الـ window بذكاء. والأهم في JS: تعملهم صح من غير `shift`.",
+        "en": "Queues drive BFS and schedulers, and deques solve window problems cleverly. Most importantly in JS: build them correctly without `shift`."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Queue بـ `O(1)` في JS",
+            "en": "An `O(1)` queue in JS"
+          },
+          "body": {
+            "ar": [
+              "الـ mental model: طابور البنك. اللي جه الأول يخلص الأول (FIFO).",
+              "`arr.shift()` بيزحزح كل العناصر: `O(n)`. في BFS على graph فيه 100,000 node ده ممكن يحوّل الحل لـ `O(n²)`.",
+              "الحلول: head index (أبسط حاجة)، linked list، أو **circular buffer** لو الحجم الأقصى معروف."
+            ],
+            "en": [
+              "Mental model: a bank queue. First come, first served (FIFO).",
+              "`arr.shift()` moves every element: `O(n)`. In a BFS over 100,000 nodes that can turn the solution into `O(n²)`.",
+              "Solutions: a head index (simplest), a linked list, or a **circular buffer** when the maximum size is known."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Circular buffer queue with fixed capacity\nclass RingQueue {\n  constructor(capacity) { this.buf = new Array(capacity); this.head = 0; this.size = 0; }\n  enqueue(x) {\n    if (this.size === this.buf.length) throw new Error('full');\n    this.buf[(this.head + this.size) % this.buf.length] = x;\n    this.size++;\n  }\n  dequeue() {\n    if (this.size === 0) return undefined;\n    const x = this.buf[this.head];\n    this.head = (this.head + 1) % this.buf.length;\n    this.size--;\n    return x;\n  }\n}\n\nconst q = new RingQueue(3);\nq.enqueue('a'); q.enqueue('b'); q.enqueue('c');\nconsole.log(q.dequeue(), q.dequeue()); // a b\nq.enqueue('d'); q.enqueue('e');        // wraps around to the start of the buffer\nconsole.log(JSON.stringify(q.buf));    // [\"d\",\"e\",\"c\"]\nconsole.log(q.dequeue(), q.dequeue(), q.dequeue()); // c d e",
+            "try": {
+              "ar": "جرّب تضيف 4 عناصر في queue سعتها 3.",
+              "en": "Try adding 4 items to a queue of capacity 3."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Deque والـ monotonic deque",
+            "en": "Deques and the monotonic deque"
+          },
+          "body": {
+            "ar": [
+              "الـ deque (double-ended queue) بتسمح بالإضافة والحذف من الطرفين.",
+              "أشهر استخدام: **sliding window maximum**. خلّي في الـ deque indexes قيمها تنازلية:",
+              "- قبل ما تضيف `i`، شيل من الآخر أي قيمة أصغر منه (عمرها ما هتبقى max تاني).",
+              "- شيل من الأول لو الـ index خرج من الـ window.",
+              "- الـ front هو الـ max. الإجمالي `O(n)`."
+            ],
+            "en": [
+              "A deque (double-ended queue) allows adding and removing at both ends.",
+              "Best-known use: **sliding window maximum**. Keep indices in the deque with decreasing values:",
+              "- Before adding `i`, pop from the back any smaller value (it can never be the max again).",
+              "- Drop from the front if the index left the window.",
+              "- The front is the max. Total `O(n)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function windowMax(nums, k) {\n  const dq = [], out = []; // dq holds indices; a JS array is fine for a demo\n  for (let i = 0; i < nums.length; i++) {\n    while (dq.length && nums[dq[dq.length - 1]] <= nums[i]) dq.pop(); // drop smaller from back\n    dq.push(i);\n    if (dq[0] <= i - k) dq.shift();                                   // drop expired from front\n    if (i >= k - 1) {\n      out.push(nums[dq[0]]);\n      console.log('window ending at ' + i + ': deque values=' + JSON.stringify(dq.map(j => nums[j])) + ' max=' + nums[dq[0]]);\n    }\n  }\n  return out;\n}\nconsole.log(JSON.stringify(windowMax([1, 3, -1, -3, 5, 3, 6], 3)));\n// window ending at 2: deque values=[3,-1] max=3\n// window ending at 3: deque values=[3,-1,-3] max=3\n// window ending at 4: deque values=[5] max=5\n// window ending at 5: deque values=[5,3] max=5\n// window ending at 6: deque values=[6] max=6\n// [3,3,5,5,6]",
+            "try": {
+              "ar": "عدّلها تجيب الـ minimum بدل الـ maximum.",
+              "en": "Change it to return the window minimum."
+            }
+          },
+          "tip": {
+            "ar": "الـ deque هنا صغيرة (≤ k)، فالـ `shift` مقبول للـ demo؛ في production استخدم head index.",
+            "en": "The deque here stays small (≤ k), so `shift` is fine for a demo; in production use a head index."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Queue ولا priority queue؟",
+            "en": "Queue or priority queue?"
+          },
+          "body": {
+            "ar": [
+              "- **Queue**: الترتيب حسب وقت الوصول. BFS، الـ jobs بالترتيب، الـ buffering.",
+              "- **Priority queue**: الترتيب حسب الأهمية. Dijkstra، top-k، الـ scheduler اللي بيقدّم المهم، merge k sorted lists. بتتعمل بـ **heap** (`O(log n)` للـ push/pop).",
+              "- **Two-stack queue**: لما يكون عندك stacks بس (سؤال إنترفيو كلاسيكي)، amortized `O(1)`."
+            ],
+            "en": [
+              "- **Queue**: order by arrival time. BFS, jobs in order, buffering.",
+              "- **Priority queue**: order by importance. Dijkstra, top-k, a scheduler that runs urgent work first, merge k sorted lists. Built with a **heap** (`O(log n)` push/pop).",
+              "- **Two-stack queue**: when you only have stacks (a classic interview question), amortized `O(1)`."
+            ]
+          },
+          "tip": {
+            "ar": "لو السؤال فيه \"الأقرب/الأصغر/الأهم الأول\" فكّر priority queue مش queue.",
+            "en": "If the question says \"closest/smallest/most important first\", think priority queue, not queue."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ queue: FIFO، أساس الـ BFS.",
+          "متستخدمش `shift` في queue كبيرة؛ head index أو ring buffer.",
+          "الـ monotonic deque: sliding window max في `O(n)`.",
+          "الـ priority queue = heap."
+        ],
+        "en": [
+          "Queue: FIFO, the basis of BFS.",
+          "Avoid `shift` on big queues; use a head index or a ring buffer.",
+          "Monotonic deque: sliding window max in `O(n)`.",
+          "Priority queue = heap."
+        ]
+      },
+      "related": [
+        "dsa-l15",
+        "dsa-l03"
+      ]
+    },
+    {
+      "id": "dsa-c12",
+      "part": "trees",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Trees والـ Traversals",
+        "en": "Trees and traversals"
+      },
+      "intro": {
+        "ar": "الـ trees في كل حتة: الـ DOM، الـ file system، الـ JSON، الـ React component tree. وأغلب مسائلها بتتحل بـ traversal صح + recursion.",
+        "en": "Trees are everywhere: the DOM, the file system, JSON, the React component tree. Most tree problems are solved by the right traversal plus recursion."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "المصطلحات",
+            "en": "Vocabulary"
+          },
+          "body": {
+            "ar": [
+              "- **root**: أول node. **leaf**: node من غير أولاد. **parent/child**.",
+              "- **depth** للـ node: بُعدها عن الـ root. **height** للشجرة: أطول مسار من الـ root لـ leaf.",
+              "- **binary tree**: كل node ليها ولدين بالأكتر. **complete**: كل المستويات مليانة ما عدا الأخير من الشمال (زي الـ heap).",
+              "- **balanced**: الـ height `O(log n)`. **skewed**: الـ height `O(n)` (عمليًا linked list).",
+              "الـ mental model للـ recursion: \"الشجرة = node + subtree شمال + subtree يمين\". حل المسألة للـ subtrees واجمع."
+            ],
+            "en": [
+              "- **root**: the top node. **leaf**: a node without children. **parent/child**.",
+              "- **Depth** of a node: its distance from the root. **Height** of the tree: the longest root-to-leaf path.",
+              "- **Binary tree**: at most two children per node. **Complete**: every level full except the last, filled from the left (like a heap).",
+              "- **Balanced**: height `O(log n)`. **Skewed**: height `O(n)` (effectively a linked list).",
+              "Mental model for recursion: \"a tree = a node + a left subtree + a right subtree\". Solve for the subtrees and combine."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "//        1\n//      /   \\\n//     2     3\n//    / \\\n//   4   5\nconst tree = { v: 1, l: { v: 2, l: { v: 4 }, r: { v: 5 } }, r: { v: 3 } };\n\nconst height = n => (n ? 1 + Math.max(height(n.l), height(n.r)) : 0);\nconst count = n => (n ? 1 + count(n.l) + count(n.r) : 0);\nconst leaves = n => (!n ? 0 : !n.l && !n.r ? 1 : leaves(n.l) + leaves(n.r));\nconst sum = n => (n ? n.v + sum(n.l) + sum(n.r) : 0);\n\nconsole.log('height=' + height(tree) + ' nodes=' + count(tree) + ' leaves=' + leaves(tree) + ' sum=' + sum(tree));\n// height=3 nodes=5 leaves=3 sum=15",
+            "try": {
+              "ar": "اكتب `mirror(n)` اللي بتبدّل الشمال واليمين (invert binary tree).",
+              "en": "Write `mirror(n)` that swaps left and right (invert binary tree)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ DFS: pre و in و post order",
+            "en": "DFS: pre-, in- and post-order"
+          },
+          "body": {
+            "ar": [
+              "التلاتة نفس الـ recursion، الفرق بس **إمتى بتزور الـ node**:",
+              "- **pre-order** (node، شمال، يمين): serialize، نسخ الشجرة، طباعة الـ folders.",
+              "- **in-order** (شمال، node، يمين): القيم المترتبة في BST.",
+              "- **post-order** (شمال، يمين، node): لما محتاج نتايج الأولاد: height، حجم الفولدر، حذف.",
+              "النسخة الـ iterative بـ stack صريح بتحميك من الـ stack overflow في الأشجار العميقة."
+            ],
+            "en": [
+              "All three are the same recursion; they differ only in **when you visit the node**:",
+              "- **Pre-order** (node, left, right): serialize, copy a tree, print folders.",
+              "- **In-order** (left, node, right): sorted values in a BST.",
+              "- **Post-order** (left, right, node): when you need the children's results: height, folder size, deletion.",
+              "The iterative version with an explicit stack protects you from stack overflow on deep trees."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const tree = { v: 'F', l: { v: 'B', l: { v: 'A' }, r: { v: 'D' } }, r: { v: 'G', r: { v: 'I' } } };\n\nfunction dfs(n, order, out = []) {\n  if (!n) return out;\n  if (order === 'pre') out.push(n.v);\n  dfs(n.l, order, out);\n  if (order === 'in') out.push(n.v);\n  dfs(n.r, order, out);\n  if (order === 'post') out.push(n.v);\n  return out;\n}\nfor (const o of ['pre', 'in', 'post']) console.log(o.padEnd(4) + ': ' + dfs(tree, o).join(' '));\n// pre : F B A D G I\n// in  : A B D F G I\n// post: A D B I G F\n\n// Iterative in-order with an explicit stack\nfunction inorderIter(root) {\n  const out = [], stack = [];\n  let cur = root;\n  while (cur || stack.length) {\n    while (cur) { stack.push(cur); cur = cur.l; } // go left as far as possible\n    cur = stack.pop();\n    out.push(cur.v);\n    cur = cur.r;\n  }\n  return out.join(' ');\n}\nconsole.log('iter: ' + inorderIter(tree)); // iter: A B D F G I",
+            "try": {
+              "ar": "اكتب pre-order iterative بـ stack (اعمل push لليمين قبل الشمال).",
+              "en": "Write an iterative pre-order with a stack (push right before left)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ BFS: level-order",
+            "en": "BFS: level-order"
+          },
+          "body": {
+            "ar": [
+              "queue بتبدأ بالـ root. في كل لفة خد **حجم الـ queue الحالي** (ده المستوى كله)، وزوره، وضيف أولاده.",
+              "المسائل: level order، right side view، minimum depth (أول leaf توصلها)، zigzag، average of levels."
+            ],
+            "en": [
+              "A queue starts with the root. Each round, take the **current queue size** (that whole level), visit it, and enqueue the children.",
+              "Problems: level order, right side view, minimum depth (the first leaf you reach), zigzag, average of levels."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const tree = { v: 1, l: { v: 2, r: { v: 5 } }, r: { v: 3, r: { v: 4 } } };\n\nfunction rightSideView(root) {\n  const view = [];\n  let level = root ? [root] : [];\n  while (level.length) {\n    console.log('level: ' + level.map(n => n.v).join(' '));\n    view.push(level[level.length - 1].v);          // last node of the level\n    level = level.flatMap(n => [n.l, n.r].filter(Boolean));\n  }\n  return view;\n}\nconsole.log('right view: ' + rightSideView(tree).join(' '));\n// level: 1\n// level: 2 3\n// level: 5 4\n// right view: 1 3 4",
+            "try": {
+              "ar": "غيّرها ترجع متوسط كل مستوى.",
+              "en": "Change it to return the average of each level."
+            }
+          },
+          "tip": {
+            "ar": "الـ minimum depth بالـ BFS أسرع لأنه بيقف عند أول leaf.",
+            "en": "Minimum depth with BFS is faster because it stops at the first leaf."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الشجرة = node + subtree شمال + subtree يمين.",
+          "pre/in/post بيفرقوا في توقيت زيارة الـ node.",
+          "in-order على BST = مترتب.",
+          "BFS بالمستويات: خد حجم الـ queue في كل لفة.",
+          "الـ space: DFS `O(h)` و BFS `O(width)`."
+        ],
+        "en": [
+          "A tree = a node + a left subtree + a right subtree.",
+          "Pre/in/post differ only in when the node is visited.",
+          "In-order on a BST = sorted.",
+          "BFS by levels: take the queue size each round.",
+          "Space: DFS `O(h)`, BFS `O(width)`."
+        ]
+      },
+      "related": [
+        "dsa-l17"
+      ]
+    },
+    {
+      "id": "dsa-c13",
+      "part": "trees",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Binary Search Trees",
+        "en": "Binary search trees"
+      },
+      "intro": {
+        "ar": "الـ BST بتجمع ميزة الـ binary search مع إمكانية الإضافة والحذف. فهمها بيوضح ليه الـ databases والـ ordered maps بتستخدم balanced trees.",
+        "en": "A BST combines binary search with cheap inserts and deletes. Understanding it explains why databases and ordered maps use balanced trees."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الخاصية والبحث والإضافة",
+            "en": "The property, search and insert"
+          },
+          "body": {
+            "ar": [
+              "الخاصية: لكل node، **كل** اللي في الـ subtree الشمال أصغر، و**كل** اللي في اليمين أكبر.",
+              "البحث بيمشي مسار واحد من الـ root: `O(h)`. الإضافة نفس الكلام: دوّر لحد ما تلاقي مكان فاضي.",
+              "الحذف فيه 3 حالات: leaf (شيلها)، ولد واحد (اربط الولد بالـ parent)، ولدين (استبدلها بالـ in-order successor: أصغر حاجة في اليمين)."
+            ],
+            "en": [
+              "The property: for every node, **all** keys in the left subtree are smaller and **all** keys in the right subtree are larger.",
+              "Search follows one path from the root: `O(h)`. Insert is the same: walk until you find an empty spot.",
+              "Delete has 3 cases: a leaf (remove it), one child (link the child to the parent), two children (replace with the in-order successor: the smallest key on the right)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function insert(node, key) {\n  if (!node) return { key, left: null, right: null };\n  if (key < node.key) node.left = insert(node.left, key);\n  else if (key > node.key) node.right = insert(node.right, key);\n  return node;\n}\nfunction inorder(n, out = []) { if (n) { inorder(n.left, out); out.push(n.key); inorder(n.right, out); } return out; }\nfunction floor(n, x) { // largest key <= x\n  let best = null;\n  while (n) {\n    if (n.key === x) return x;\n    if (n.key < x) { best = n.key; n = n.right; } else n = n.left;\n  }\n  return best;\n}\n\nlet root = null;\nfor (const k of [40, 20, 60, 10, 30, 50, 70]) root = insert(root, k);\nconsole.log('sorted: ' + inorder(root).join(' ')); // sorted: 10 20 30 40 50 60 70\nconsole.log('floor(55) = ' + floor(root, 55));    // floor(55) = 50\nconsole.log('floor(5) = ' + floor(root, 5));      // floor(5) = null",
+            "try": {
+              "ar": "اكتب `ceil(n, x)`: أصغر key ≥ x.",
+              "en": "Write `ceil(n, x)`: the smallest key ≥ x."
+            }
+          },
+          "tip": {
+            "ar": "ميزة الـ BST على الـ hash map: floor/ceil و range queries والترتيب.",
+            "en": "The BST's edge over a hash map: floor/ceil, range queries and ordering."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Validate BST: الغلطة الشائعة",
+            "en": "Validate BST: the common mistake"
+          },
+          "body": {
+            "ar": [
+              "الغلطة: تتأكد إن `left.key < node.key < right.key` بس. ده مش كفاية؛ node في عمق الشجرة ممكن تخالف جد بعيد.",
+              "الصح: مرّر range `(min, max)` لكل node. الشمال بياخد `max = node.key`، واليمين بياخد `min = node.key`."
+            ],
+            "en": [
+              "The mistake: only checking `left.key < node.key < right.key`. That is not enough; a deep node can violate a distant ancestor.",
+              "Correct: pass a `(min, max)` range to every node. The left child gets `max = node.key`, the right gets `min = node.key`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "//      10\n//     /  \\\n//    5    15\n//        /  \\\n//       6    20     <- 6 is in 10's right subtree but smaller than 10\nconst bad = { key: 10, left: { key: 5 }, right: { key: 15, left: { key: 6 }, right: { key: 20 } } };\n\nfunction naiveCheck(n) {\n  if (!n) return true;\n  if (n.left && n.left.key >= n.key) return false;\n  if (n.right && n.right.key <= n.key) return false;\n  return naiveCheck(n.left) && naiveCheck(n.right);\n}\nfunction isValid(n, min = -Infinity, max = Infinity) {\n  if (!n) return true;\n  if (n.key <= min || n.key >= max) return false;\n  return isValid(n.left, min, n.key) && isValid(n.right, n.key, max);\n}\nconsole.log('naive: ' + naiveCheck(bad)); // naive: true (wrong)\nconsole.log('range: ' + isValid(bad));    // range: false",
+            "try": {
+              "ar": "غيّر الـ `6` لـ `12` وشوف الاتنين.",
+              "en": "Change `6` to `12` and check both."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Balancing والعالم الحقيقي",
+            "en": "Balancing and the real world"
+          },
+          "body": {
+            "ar": [
+              "لو دخلت keys مترتبة، الـ BST بتبقى خط مستقيم و `O(n)`. الحل: **self-balancing trees** بتعمل **rotations** بعد الإضافة والحذف عشان الـ height يفضل `O(log n)`.",
+              "- **AVL**: صارمة (الفرق ≤ 1)، بحث أسرع شوية.",
+              "- **Red-Black**: أقل صرامة، تحديث أرخص: `TreeMap` في Java، `std::map` في C++، والـ Linux scheduler.",
+              "- **B-tree / B+tree**: كل node فيها keys كتير، مناسبة للـ disk: الـ indexes في MySQL و PostgreSQL.",
+              "في الإنترفيو مش هيطلبوا منك تكتب Red-Black؛ المطلوب تعرف ليه موجودة وإيه الـ complexity."
+            ],
+            "en": [
+              "With sorted inserts, a BST becomes a straight line with `O(n)` operations. The fix: **self-balancing trees** perform **rotations** after inserts and deletes to keep the height `O(log n)`.",
+              "- **AVL**: strict (difference ≤ 1), slightly faster lookups.",
+              "- **Red-Black**: looser, cheaper updates: Java's `TreeMap`, C++'s `std::map`, the Linux scheduler.",
+              "- **B-tree / B+tree**: many keys per node, disk-friendly: the indexes in MySQL and PostgreSQL.",
+              "Interviews will not ask you to code a Red-Black tree; they want you to know why it exists and its complexity."
+            ]
+          },
+          "tip": {
+            "ar": "قول: \"A balanced BST gives O(log n) insert, delete and ordered queries like floor and range\".",
+            "en": "Say: \"A balanced BST gives O(log n) insert, delete and ordered queries like floor and range\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الخاصية بتنطبق على الـ subtree كلها مش الأولاد بس.",
+          "البحث والإضافة `O(h)`.",
+          "validate بـ range `(min, max)`.",
+          "balanced = `O(log n)`؛ skewed = `O(n)`.",
+          "الـ databases بتستخدم B+trees."
+        ],
+        "en": [
+          "The property applies to the whole subtree, not just children.",
+          "Search and insert are `O(h)`.",
+          "Validate with a `(min, max)` range.",
+          "Balanced = `O(log n)`; skewed = `O(n)`.",
+          "Databases use B+trees."
+        ]
+      },
+      "related": [
+        "dsa-l16",
+        "dsa-l17"
+      ]
+    },
+    {
+      "id": "dsa-c14",
+      "part": "trees",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Heaps والـ Priority queues",
+        "en": "Heaps and priority queues"
+      },
+      "intro": {
+        "ar": "كل ما تسمع \"top k\"، \"أقرب k\"، \"merge k sorted\"، أو \"اعمل الأهم الأول\"، فكّر heap. وفي JS لازم تعرف تكتبها بنفسك.",
+        "en": "Whenever you hear \"top k\", \"k closest\", \"merge k sorted\" or \"do the most important first\", think heap. In JS you must be able to write one yourself."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ heap جوه array",
+            "en": "A heap inside an array"
+          },
+          "body": {
+            "ar": [
+              "الـ min-heap: complete binary tree كل parent فيها ≤ أولاده. متخزنة في array من غير pointers:",
+              "- أولاد `i`: `2i + 1` و `2i + 2`. الـ parent: `(i - 1) >> 1`.",
+              "- **push**: حط في الآخر، و**bubble up** طول ما هو أصغر من الـ parent. `O(log n)`.",
+              "- **pop**: خد `a[0]`، حط آخر عنصر مكانه، و**bubble down** مع الابن الأصغر. `O(log n)`.",
+              "- **peek**: `a[0]` بـ `O(1)`.",
+              "الـ heap **مش** مترتبة؛ بتضمن بس إن الـ root هو الأصغر."
+            ],
+            "en": [
+              "A min-heap is a complete binary tree where each parent ≤ its children, stored in an array without pointers:",
+              "- Children of `i`: `2i + 1` and `2i + 2`. Parent: `(i - 1) >> 1`.",
+              "- **push**: append, then **bubble up** while smaller than the parent. `O(log n)`.",
+              "- **pop**: take `a[0]`, move the last item there, **bubble down** toward the smaller child. `O(log n)`.",
+              "- **peek**: `a[0]` in `O(1)`.",
+              "A heap is **not** sorted; it only guarantees the root is the smallest."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "class MinHeap {\n  constructor(compare = (a, b) => a - b) { this.a = []; this.cmp = compare; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a; a.push(x);\n    for (let i = a.length - 1; i > 0;) {\n      const p = (i - 1) >> 1;\n      if (this.cmp(a[p], a[i]) <= 0) break;\n      [a[p], a[i]] = [a[i], a[p]]; i = p;\n    }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      for (let i = 0; ;) {\n        const l = 2 * i + 1, r = l + 1; let m = i;\n        if (l < a.length && this.cmp(a[l], a[m]) < 0) m = l;\n        if (r < a.length && this.cmp(a[r], a[m]) < 0) m = r;\n        if (m === i) break;\n        [a[m], a[i]] = [a[i], a[m]]; i = m;\n      }\n    }\n    return top;\n  }\n}\n\nconst h = new MinHeap();\nfor (const x of [5, 3, 8, 1, 9, 2]) { h.push(x); console.log('push ' + x + ' -> ' + JSON.stringify(h.a)); }\n// push 5 -> [5]\n// push 3 -> [3,5]\n// push 8 -> [3,5,8]\n// push 1 -> [1,3,8,5]\n// push 9 -> [1,3,8,5,9]\n// push 2 -> [1,3,2,5,9,8]\nconst order = [];\nwhile (h.size) order.push(h.pop());\nconsole.log('pops: ' + order.join(' ')); // pops: 1 2 3 5 8 9",
+            "try": {
+              "ar": "اعمل max-heap بتمرير `(a, b) => b - a`.",
+              "en": "Make a max-heap by passing `(a, b) => b - a`."
+            }
+          },
+          "tip": {
+            "ar": "في الإنترفيو قول: \"JavaScript has no built-in heap, so I'll write a small one\" أو اسأل لو ينفع تفترض واحدة.",
+            "en": "In the interview say: \"JavaScript has no built-in heap, so I'll write a small one\", or ask if you may assume one."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Top-k و merge k sorted",
+            "en": "Top-k and merge k sorted"
+          },
+          "body": {
+            "ar": [
+              "- **Top k largest**: min-heap حجمها `k`. أي عنصر أكبر من الـ root يدخل والـ root يطلع. `O(n log k)` وأحسن من sort `O(n log n)` لما `k` صغيرة.",
+              "- **K closest points**: max-heap حجمها `k` بالمسافة.",
+              "- **Merge k sorted lists**: حط أول عنصر من كل list في min-heap، واسحب الأصغر وحط اللي بعده من نفس الـ list. `O(N log k)`."
+            ],
+            "en": [
+              "- **Top k largest**: a min-heap of size `k`. Anything bigger than the root goes in and the root leaves. `O(n log k)`, better than sorting `O(n log n)` when `k` is small.",
+              "- **K closest points**: a max-heap of size `k` by distance.",
+              "- **Merge k sorted lists**: put each list's first item in a min-heap, pop the smallest, push the next item from the same list. `O(N log k)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: merge k sorted arrays with a tiny priority queue\n// (sorted insert keeps the demo short; a real heap makes each step O(log k))\nfunction mergeK(lists) {\n  const pq = [];\n  const add = item => { const i = pq.findIndex(p => p.value > item.value); i < 0 ? pq.push(item) : pq.splice(i, 0, item); };\n  lists.forEach((list, li) => list.length && add({ value: list[0], li, idx: 0 }));\n  const out = [];\n  while (pq.length) {\n    const { value, li, idx } = pq.shift();\n    out.push(value);\n    if (idx + 1 < lists[li].length) add({ value: lists[li][idx + 1], li, idx: idx + 1 });\n  }\n  return out;\n}\nconsole.log(mergeK([[1, 4, 9], [2, 3, 10], [5, 6]]).join(' ')); // 1 2 3 4 5 6 9 10",
+            "try": {
+              "ar": "استبدل الـ `pq` بالـ `MinHeap` من المثال اللي فات بـ comparator على `value`.",
+              "en": "Replace `pq` with the `MinHeap` from the previous example using a comparator on `value`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Two heaps: الـ median",
+            "en": "Two heaps: the median"
+          },
+          "body": {
+            "ar": [
+              "مسألة \"median من stream\": max-heap للنص الصغير، و min-heap للنص الكبير. بعد كل إضافة وازن الحجمين (الفرق ≤ 1).",
+              "الـ median = root الأكبر حجمًا، أو متوسط الـ roots لو متساويين. add `O(log n)`، median `O(1)`.",
+              "نفس فكرة الـ two heaps بتستخدم في scheduling (مثلًا IPO problem: heap بالتكلفة وheap بالربح)."
+            ],
+            "en": [
+              "\"Median of a stream\": a max-heap for the lower half and a min-heap for the upper half. After each add, rebalance so the sizes differ by at most one.",
+              "The median = the root of the larger heap, or the average of both roots if equal. Add `O(log n)`, median `O(1)`.",
+              "The two-heap idea also appears in scheduling (e.g. the IPO problem: one heap by cost, one by profit)."
+            ]
+          },
+          "tip": {
+            "ar": "بناء heap من array جاهزة (heapify) `O(n)` مش `O(n log n)`.",
+            "en": "Building a heap from an existing array (heapify) is `O(n)`, not `O(n log n)`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "heap = complete tree في array، الـ root هو الأصغر.",
+          "push/pop `O(log n)`، peek `O(1)`.",
+          "top-k: min-heap حجمها `k` ← `O(n log k)`.",
+          "merge k sorted ← `O(N log k)`.",
+          "median stream ← two heaps."
+        ],
+        "en": [
+          "Heap = a complete tree in an array, root is the minimum.",
+          "Push/pop `O(log n)`, peek `O(1)`.",
+          "Top-k: a min-heap of size `k` → `O(n log k)`.",
+          "Merge k sorted → `O(N log k)`.",
+          "Streaming median → two heaps."
+        ]
+      },
+      "related": [
+        "dsa-l19"
+      ]
+    },
+    {
+      "id": "dsa-c15",
+      "part": "trees",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Graphs: التمثيل والـ BFS والـ DFS",
+        "en": "Graphs: representation, BFS and DFS"
+      },
+      "intro": {
+        "ar": "الـ graph هو أعم structure: شبكة علاقات. مسائل الـ grids والـ dependencies والطرق والـ social networks كلها graphs، وكلها بتبدأ بـ BFS أو DFS.",
+        "en": "A graph is the most general structure: a network of relationships. Grid, dependency, route and social network problems are all graphs, and they all start with BFS or DFS."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "تمثيل الـ graph",
+            "en": "Representing a graph"
+          },
+          "body": {
+            "ar": [
+              "- **Adjacency list**: `Map` من الـ node لـ array جيرانها. ميموري `O(V + E)`. الاختيار الافتراضي.",
+              "- **Adjacency matrix**: `V × V`؛ فحص edge `O(1)` بس ميموري `O(V²)`. مناسبة للـ graphs الكثيفة الصغيرة.",
+              "- **Grid**: graph ضمني؛ جيران `(r, c)` هما الأربع اتجاهات اللي جوه الحدود.",
+              "- directed ولا undirected؟ weighted ولا لأ؟ فيه cycles؟ اسأل دايمًا."
+            ],
+            "en": [
+              "- **Adjacency list**: a `Map` from node to an array of neighbours. Memory `O(V + E)`. The default choice.",
+              "- **Adjacency matrix**: `V × V`; edge checks in `O(1)` but memory `O(V²)`. Good for small dense graphs.",
+              "- **Grid**: an implicit graph; the neighbours of `(r, c)` are the four in-bounds directions.",
+              "- Directed or undirected? Weighted? Cycles? Always ask."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Build an undirected adjacency list from an edge list\nconst edges = [['cairo', 'giza'], ['cairo', 'alex'], ['giza', 'fayoum'], ['alex', 'matrouh']];\nconst graph = new Map();\nfor (const [a, b] of edges) {\n  if (!graph.has(a)) graph.set(a, []);\n  if (!graph.has(b)) graph.set(b, []);\n  graph.get(a).push(b);\n  graph.get(b).push(a); // undirected: add both directions\n}\nfor (const [city, nbrs] of graph) console.log(city + ': ' + nbrs.join(', '));\n// cairo: giza, alex\n// giza: cairo, fayoum\n// alex: cairo, matrouh\n// fayoum: giza\n// matrouh: alex",
+            "try": {
+              "ar": "خليه directed (شيل السطر التاني) وشوف الفرق.",
+              "en": "Make it directed (remove the second push) and compare."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "BFS: أقصر مسار على grid",
+            "en": "BFS: shortest path on a grid"
+          },
+          "body": {
+            "ar": [
+              "الـ BFS بيتوسع زي موجة: كل الخانات على بعد 1، بعدين 2، وهكذا. فأول ما توصل لخانة، ده أقصر مسار ليها (لو كل الخطوات بنفس التكلفة).",
+              "مهم: علّم الخانة visited **لما تضيفها للـ queue** مش لما تطلعها، عشان متضيفهاش مرتين.",
+              "Multi-source BFS: حط كل نقط البداية في الـ queue من الأول (rotting oranges، أقرب مستشفى لكل بيت)."
+            ],
+            "en": [
+              "BFS spreads like a wave: all cells at distance 1, then 2, and so on. The first time you reach a cell is the shortest path to it (when every step costs the same).",
+              "Important: mark a cell visited **when you enqueue it**, not when you dequeue it, so it is not added twice.",
+              "Multi-source BFS: put every start point in the queue at the beginning (rotting oranges, nearest hospital for every house)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "const grid = [\n  'S.#.',\n  '..#.',\n  '#...',\n  '..#E',\n];\nfunction shortest(grid) {\n  const R = grid.length, C = grid[0].length;\n  const dist = grid.map(row => [...row].map(ch => (ch === '#' ? '#' : '.')));\n  const queue = [[0, 0]];\n  dist[0][0] = 0;\n  for (let head = 0; head < queue.length; head++) {\n    const [r, c] = queue[head];\n    for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n      const nr = r + dr, nc = c + dc;\n      if (nr < 0 || nc < 0 || nr >= R || nc >= C || dist[nr][nc] !== '.') continue;\n      dist[nr][nc] = dist[r][c] + 1; // mark on enqueue\n      queue.push([nr, nc]);\n    }\n  }\n  dist.forEach(row => console.log(row.join(' ')));\n  return dist[R - 1][C - 1];\n}\nconsole.log('steps to E: ' + shortest(grid));\n// 0 1 # 7\n// 1 2 # 6\n// # 3 4 5\n// 5 4 # 6\n// steps to E: 6",
+            "try": {
+              "ar": "حط `#` في `(2,3)` وشوف المسافة الجديدة.",
+              "en": "Put a `#` at `(2,3)` and see the new distance."
+            }
+          },
+          "tip": {
+            "ar": "الـ queue هنا array مع `head` index بدل `shift`.",
+            "en": "The queue here is an array with a `head` index instead of `shift`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "DFS: islands و topological sort",
+            "en": "DFS: islands and topological sort"
+          },
+          "body": {
+            "ar": [
+              "- **Connected components / islands**: لف على كل الخانات؛ أول ما تلاقي أرض مش متزارة، زوّد العداد واعمل DFS يعلّم الجزيرة كلها.",
+              "- **Cycle في directed graph**: DFS بـ 3 ألوان (لسه، جاري، خلص)؛ لو قابلت node \"جاري\" يبقى فيه cycle.",
+              "- **Topological sort** (Kahn): احسب الـ in-degree، ابدأ بالـ nodes اللي in-degree بتاعها 0، وكل ما تشيل node قلّل جيرانها. لو مخلصتش الكل = cycle.",
+              "كل ده `O(V + E)`."
+            ],
+            "en": [
+              "- **Connected components / islands**: scan every cell; on unvisited land, increment the count and DFS to mark the whole island.",
+              "- **Cycle in a directed graph**: DFS with 3 colours (unvisited, in progress, done); meeting an \"in progress\" node means a cycle.",
+              "- **Topological sort** (Kahn): compute in-degrees, start with in-degree 0 nodes, and each removal decrements its neighbours. If not all nodes are processed, there is a cycle.",
+              "All of these are `O(V + E)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Course schedule: order tasks so every prerequisite comes first (Kahn's algorithm)\nconst deps = [['html', 'css'], ['css', 'react'], ['js', 'react'], ['react', 'next']]; // [before, after]\nfunction topoSort(deps) {\n  const graph = new Map(), indeg = new Map();\n  for (const [a, b] of deps) {\n    for (const n of [a, b]) { if (!graph.has(n)) graph.set(n, []); if (!indeg.has(n)) indeg.set(n, 0); }\n    graph.get(a).push(b);\n    indeg.set(b, indeg.get(b) + 1);\n  }\n  const queue = [...indeg].filter(([, d]) => d === 0).map(([n]) => n);\n  const order = [];\n  for (let i = 0; i < queue.length; i++) {\n    const n = queue[i];\n    order.push(n);\n    for (const next of graph.get(n)) {\n      indeg.set(next, indeg.get(next) - 1);\n      if (indeg.get(next) === 0) queue.push(next);\n    }\n  }\n  return order.length === indeg.size ? order : 'cycle detected';\n}\nconsole.log(topoSort(deps).join(' -> ')); // html -> js -> css -> react -> next\nconsole.log(topoSort([...deps, ['next', 'html']])); // cycle detected",
+            "try": {
+              "ar": "ضيف `['ts', 'next']` وشوف مكانه في الترتيب.",
+              "en": "Add `['ts', 'next']` and see where it lands."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "adjacency list هو الافتراضي: `O(V + E)` ميموري.",
+          "BFS = أقصر مسار من غير أوزان؛ علّم visited عند الإضافة.",
+          "DFS = components، cycles، كل المسارات.",
+          "topological sort بـ Kahn يكشف الـ cycles.",
+          "أوزان مختلفة ← Dijkstra بـ heap."
+        ],
+        "en": [
+          "Adjacency lists are the default: `O(V + E)` memory.",
+          "BFS = unweighted shortest path; mark visited on enqueue.",
+          "DFS = components, cycles, all paths.",
+          "Kahn's topological sort also detects cycles.",
+          "Different weights → Dijkstra with a heap."
+        ]
+      },
+      "related": [
+        "dsa-l18"
+      ]
+    },
+    {
+      "id": "dsa-c16",
+      "part": "trees",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Tries",
+        "en": "Tries"
+      },
+      "intro": {
+        "ar": "الـ trie هي الـ structure المخصوصة للـ strings والـ prefixes: autocomplete، spell check، و word search. ونادرًا ما بتيجي في الإنترفيو من غير ما يكون واضح إنها هي الحل.",
+        "en": "A trie is the structure built for strings and prefixes: autocomplete, spell check, and word search. When it appears in an interview, the prefix-heavy wording usually gives it away."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ structure والعمليات",
+            "en": "Structure and operations"
+          },
+          "body": {
+            "ar": [
+              "كل node فيها `children` (حرف ← node) و `isEnd`. الكلمة = مسار من الـ root. الكلمات اللي بتشترك في prefix بتشترك في نفس الـ nodes.",
+              "- `insert(word)`: امشي/ابني المسار حرف حرف وعلّم آخره. `O(L)`.",
+              "- `search(word)`: امشي المسار؛ لازم يوصل و `isEnd = true`.",
+              "- `startsWith(prefix)`: يكفي إن المسار موجود.",
+              "الوقت مش معتمد على عدد الكلمات خالص، بس على طول الكلمة."
+            ],
+            "en": [
+              "Each node has `children` (char → node) and `isEnd`. A word is a path from the root; words sharing a prefix share the same nodes.",
+              "- `insert(word)`: walk/build the path char by char and mark the end. `O(L)`.",
+              "- `search(word)`: walk the path; it must exist and have `isEnd = true`.",
+              "- `startsWith(prefix)`: the path existing is enough.",
+              "The time does not depend on the number of words at all, only on the word length."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "class Trie {\n  constructor() { this.root = { children: {}, isEnd: false }; this.nodes = 1; }\n  insert(word) {\n    let n = this.root;\n    for (const ch of word) {\n      if (!n.children[ch]) { n.children[ch] = { children: {}, isEnd: false }; this.nodes++; }\n      n = n.children[ch];\n    }\n    n.isEnd = true;\n  }\n  walk(s) { let n = this.root; for (const ch of s) { n = n.children[ch]; if (!n) return null; } return n; }\n  search(w) { const n = this.walk(w); return !!(n && n.isEnd); }\n  startsWith(p) { return this.walk(p) !== null; }\n}\n\nconst t = new Trie();\nfor (const w of ['react', 'read', 'ready', 'redux']) t.insert(w);\nconsole.log('nodes: ' + t.nodes);             // nodes: 11\nconsole.log(t.search('read'), t.search('rea')); // true false\nconsole.log(t.startsWith('rea'), t.startsWith('vue')); // true false",
+            "try": {
+              "ar": "احسب عدد الحروف الكلي في الكلمات وقارنه بعدد الـ nodes.",
+              "en": "Count the total characters in the words and compare with the node count."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Autocomplete وترتيب النتايج",
+            "en": "Autocomplete and ranking results"
+          },
+          "body": {
+            "ar": [
+              "autocomplete = امشي للـ prefix، وبعدين DFS على الـ subtree تجمع الكلمات. لو عايز الأشهر: خزّن count في `isEnd`، أو خزّن في كل node أحسن 3 كلمات جاهزين (أسرع في القراءة، أغلى في الكتابة).",
+              "المسائل: implement trie، search suggestions system، word search II (trie + backtracking على grid)، replace words، longest common prefix."
+            ],
+            "en": [
+              "Autocomplete = walk to the prefix, then DFS the subtree to collect words. For the most popular ones: store a count at `isEnd`, or cache the top 3 words in each node (faster reads, costlier writes).",
+              "Problems: implement trie, search suggestions system, word search II (trie + backtracking on a grid), replace words, longest common prefix."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function buildTrie(entries) {\n  const root = { children: new Map(), count: 0 };\n  for (const [word, count] of entries) {\n    let n = root;\n    for (const ch of word) {\n      if (!n.children.has(ch)) n.children.set(ch, { children: new Map(), count: 0 });\n      n = n.children.get(ch);\n    }\n    n.count = count; // how often this word was searched\n  }\n  return root;\n}\nfunction suggest(root, prefix, k = 3) {\n  let n = root;\n  for (const ch of prefix) { n = n.children.get(ch); if (!n) return []; }\n  const found = [];\n  (function dfs(node, path) {\n    if (node.count) found.push([path, node.count]);\n    for (const [ch, child] of node.children) dfs(child, path + ch);\n  })(n, prefix);\n  return found.sort((a, b) => b[1] - a[1]).slice(0, k).map(([w]) => w);\n}\n\nconst root = buildTrie([['laptop', 50], ['laravel', 90], ['lambda', 30], ['last', 70], ['linux', 60]]);\nconsole.log(suggest(root, 'la').join(', ')); // laravel, last, laptop\nconsole.log(suggest(root, 'li').join(', ')); // linux",
+            "try": {
+              "ar": "جرّب `suggest(root, 'lar')` و `suggest(root, 'x')`.",
+              "en": "Try `suggest(root, 'lar')` and `suggest(root, 'x')`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Trade-offs",
+            "en": "Trade-offs"
+          },
+          "body": {
+            "ar": [
+              "- **الميموري**: node لكل حرف مش متشارك. array 26 لكل node سريعة بس مهدرة؛ `Map`/object أوفر للـ sparse.",
+              "- **Radix (compressed) trie**: يدمج السلاسل اللي مفيهاش تفرع في edge واحد. بيستخدم في الـ routers (مثلًا الـ HTTP routers في Go و Fastify بتستخدم radix tree للـ paths).",
+              "- **Hash set** أحسن لو السؤال exact match بس.",
+              "في الإنترفيو: لو ذكرت الـ trie، اذكر الميموري والبديل."
+            ],
+            "en": [
+              "- **Memory**: one node per unshared character. A 26-slot array per node is fast but wasteful; a `Map`/object is leaner for sparse tries.",
+              "- **Radix (compressed) trie**: merges non-branching chains into one edge. Used in routers (e.g. HTTP routers in Go and Fastify use a radix tree for paths).",
+              "- A **hash set** is better if you only need exact matches.",
+              "In the interview: when you propose a trie, mention memory and the alternative."
+            ]
+          },
+          "tip": {
+            "ar": "قول: \"Insert and lookup are O(L), independent of the number of words\".",
+            "en": "Say: \"Insert and lookup are O(L), independent of the number of words\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "trie = شجرة حروف؛ الـ prefix المشترك بيتشارك.",
+          "insert/search/startsWith بـ `O(L)`.",
+          "autocomplete = walk للـ prefix + DFS.",
+          "التمن ميموري؛ الـ radix trie بيقلله."
+        ],
+        "en": [
+          "Trie = a tree of characters; shared prefixes share nodes.",
+          "Insert/search/startsWith in `O(L)`.",
+          "Autocomplete = walk to the prefix + DFS.",
+          "The price is memory; a radix trie reduces it."
+        ]
+      },
+      "related": [
+        "dsa-l20"
+      ]
+    },
+    {
+      "id": "dsa-c17",
+      "part": "sorting",
+      "level": "intermediate",
+      "title": {
+        "ar": "خوارزميات الـ Sorting",
+        "en": "Sorting algorithms"
+      },
+      "intro": {
+        "ar": "نادرًا ما هتكتب sort بنفسك في الشغل، بس الإنترفيو بيسأل عن merge و quick sort عشان يشوف فهمك للـ divide and conquer والـ trade-offs.",
+        "en": "You rarely write a sort at work, but interviews ask about merge and quick sort to test your grasp of divide and conquer and trade-offs."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ sorts البسيطة: insertion sort",
+            "en": "Simple sorts: insertion sort"
+          },
+          "body": {
+            "ar": [
+              "bubble و selection و insertion كلهم `O(n²)`. أهمهم **insertion sort**: زي ترتيب كروت في إيدك، كل كارت جديد بتزحلقه لحد مكانه.",
+              "- على input **شبه مترتب** بيبقى قريب من `O(n)`.",
+              "- stable و in-place.",
+              "- عشان كده TimSort بيستخدمه للـ runs الصغيرة."
+            ],
+            "en": [
+              "Bubble, selection and insertion sort are all `O(n²)`. The most useful is **insertion sort**: like sorting cards in your hand, each new card slides left into place.",
+              "- On **nearly sorted** input it is close to `O(n)`.",
+              "- Stable and in place.",
+              "- That is why TimSort uses it for small runs."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function insertionSort(a) {\n  for (let i = 1; i < a.length; i++) {\n    const card = a[i];\n    let j = i - 1;\n    while (j >= 0 && a[j] > card) { a[j + 1] = a[j]; j--; } // shift bigger items right\n    a[j + 1] = card;\n    console.log('i=' + i + ': ' + a.join(' '));\n  }\n  return a;\n}\ninsertionSort([5, 2, 4, 6, 1]);\n// i=1: 2 5 4 6 1\n// i=2: 2 4 5 6 1\n// i=3: 2 4 5 6 1\n// i=4: 1 2 4 5 6",
+            "try": {
+              "ar": "عد الـ shifts على `[1,2,3,5,4]` مقابل `[5,4,3,2,1]`.",
+              "en": "Count the shifts on `[1,2,3,5,4]` versus `[5,4,3,2,1]`."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Merge sort و Quick sort",
+            "en": "Merge sort and quick sort"
+          },
+          "body": {
+            "ar": [
+              "- **Merge sort**: قسّم نصين، رتّب كل نص recursively، و merge. دايمًا `O(n log n)`، stable، بس `O(n)` ميموري. ممتاز للـ linked lists والداتا الضخمة على الـ disk.",
+              "- **Quick sort**: اختار pivot، اعمل partition، وكرر على الناحيتين. average `O(n log n)`، in-place، أسرع عمليًا، بس worst `O(n²)` مع pivot وحش (حلّه pivot عشوائي).",
+              "الـ mental model: merge sort بيشتغل **وهو راجع** (في الـ merge)، و quick sort بيشتغل **وهو نازل** (في الـ partition)."
+            ],
+            "en": [
+              "- **Merge sort**: split in half, sort each half recursively, merge. Always `O(n log n)`, stable, but `O(n)` memory. Great for linked lists and huge on-disk data.",
+              "- **Quick sort**: pick a pivot, partition, recurse on both sides. Average `O(n log n)`, in place, faster in practice, but worst `O(n²)` with bad pivots (fix: a random pivot).",
+              "Mental model: merge sort does its work **on the way back up** (merging), quick sort does it **on the way down** (partitioning)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function quickSort(a, lo = 0, hi = a.length - 1, depth = 0) {\n  if (lo >= hi) return a;\n  const pivot = a[hi];\n  let p = lo;\n  for (let i = lo; i < hi; i++) if (a[i] < pivot) { [a[i], a[p]] = [a[p], a[i]]; p++; }\n  [a[p], a[hi]] = [a[hi], a[p]];\n  console.log('  '.repeat(depth) + 'pivot ' + pivot + ' -> ' + JSON.stringify(a.slice(lo, hi + 1)));\n  quickSort(a, lo, p - 1, depth + 1);\n  quickSort(a, p + 1, hi, depth + 1);\n  return a;\n}\nconsole.log('sorted: ' + quickSort([7, 2, 9, 4, 3, 8, 5]).join(' '));\n// pivot 5 -> [2,4,3,5,9,8,7]\n//   pivot 3 -> [2,3,4]\n//   pivot 7 -> [7,8,9]\n// sorted: 2 3 4 5 7 8 9",
+            "try": {
+              "ar": "شغّلها على array مترتبة وشوف العمق: ده الـ worst case.",
+              "en": "Run it on a sorted array and look at the depth: that is the worst case."
+            }
+          },
+          "tip": {
+            "ar": "اسأل نفسك: محتاج stable؟ الميموري محدودة؟ الداتا شبه مترتبة؟",
+            "en": "Ask: do I need stability? Is memory tight? Is the data nearly sorted?"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Sorting في JS والـ O(n) sorts",
+            "en": "Sorting in JS and O(n) sorts"
+          },
+          "body": {
+            "ar": [
+              "- `Array.prototype.sort` في V8 = TimSort، stable، `O(n log n)`. من غير comparator بيرتب كـ strings!",
+              "- `toSorted` (ES2023) بيرجع نسخة من غير ما يعدّل الأصل.",
+              "- الـ comparison sorts حدها الأدنى `O(n log n)`. بس لو الـ keys أرقام صغيرة في range `k`: **counting sort** `O(n + k)`. و **radix sort** للأرقام الطويلة."
+            ],
+            "en": [
+              "- `Array.prototype.sort` in V8 = TimSort, stable, `O(n log n)`. Without a comparator it sorts as strings!",
+              "- `toSorted` (ES2023) returns a copy without mutating.",
+              "- Comparison sorts have an `O(n log n)` lower bound. But if keys are small integers in a range `k`: **counting sort** `O(n + k)`, and **radix sort** for longer numbers."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Counting sort for exam scores 0..10\nfunction countingSort(scores, max) {\n  const count = new Array(max + 1).fill(0);\n  for (const s of scores) count[s]++;\n  console.log('counts: ' + count.join(' '));\n  const out = [];\n  count.forEach((c, value) => { for (let i = 0; i < c; i++) out.push(value); });\n  return out;\n}\nconsole.log(countingSort([7, 3, 10, 3, 7, 7, 0, 5], 10).join(' '));\n// counts: 1 0 0 2 0 1 0 3 0 0 1\n// 0 3 3 5 7 7 7 10\n\nconsole.log([10, 9, 1].sort().join(' '));               // 1 10 9\nconsole.log([10, 9, 1].sort((a, b) => a - b).join(' ')); // 1 9 10",
+            "try": {
+              "ar": "إمتى counting sort يبقى فكرة وحشة؟ جرّب `max = 1e9`.",
+              "en": "When is counting sort a bad idea? Think of `max = 1e9`."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "insertion sort ممتاز للمترتب تقريبًا.",
+          "merge: مضمون و stable بس `O(n)` ميموري.",
+          "quick: in-place وسريع، worst `O(n²)`.",
+          "JS sort = TimSort stable؛ دايمًا comparator للأرقام.",
+          "counting sort `O(n + k)` للـ ranges الصغيرة."
+        ],
+        "en": [
+          "Insertion sort is great for nearly sorted data.",
+          "Merge: guaranteed and stable but `O(n)` memory.",
+          "Quick: in place and fast, worst `O(n²)`.",
+          "JS sort = stable TimSort; always pass a comparator for numbers.",
+          "Counting sort `O(n + k)` for small ranges."
+        ]
+      },
+      "related": [
+        "dsa-l21",
+        "dsa-l23"
+      ]
+    },
+    {
+      "id": "dsa-c18",
+      "part": "sorting",
+      "level": "intermediate",
+      "title": {
+        "ar": "أنماط الـ Binary search",
+        "en": "Binary search patterns"
+      },
+      "intro": {
+        "ar": "الـ binary search أوسع بكتير من \"دوّر في array مترتبة\". لما تفهمه كـ \"أول مكان الشرط بيبقى true\"، هتحل بيه مسائل optimization كاملة.",
+        "en": "Binary search is much broader than \"search a sorted array\". Once you see it as \"the first place a condition becomes true\", it solves whole optimisation problems."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Template واحد يكفيك",
+            "en": "One template is enough"
+          },
+          "body": {
+            "ar": [
+              "تخيل array من `false false false true true`. عايز أول `true`.",
+              "- `lo = 0`، `hi = n` (ممكن الإجابة \"مفيش\").",
+              "- طول ما `lo < hi`: `mid = lo + ((hi - lo) >> 1)`. لو `ok(mid)` يبقى `hi = mid`، غير كده `lo = mid + 1`.",
+              "- في الآخر `lo` هو أول true (أو `n` لو مفيش).",
+              "الـ classic search = أول index فيه `a[i] >= target`، وبعدين اتأكد إنه يساوي."
+            ],
+            "en": [
+              "Picture an array `false false false true true`. You want the first `true`.",
+              "- `lo = 0`, `hi = n` (the answer may be \"none\").",
+              "- While `lo < hi`: `mid = lo + ((hi - lo) >> 1)`. If `ok(mid)` then `hi = mid`, else `lo = mid + 1`.",
+              "- At the end `lo` is the first true (or `n` if none).",
+              "The classic search = the first index with `a[i] >= target`, then check equality."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function firstTrue(n, ok) {\n  let lo = 0, hi = n;\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (ok(mid)) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}\n\nconst prices = [5, 9, 12, 12, 12, 20, 31];\nconst lower = x => firstTrue(prices.length, i => prices[i] >= x);\nconst upper = x => firstTrue(prices.length, i => prices[i] > x);\n\nconsole.log('first 12 at ' + lower(12));                // first 12 at 2\nconsole.log('last 12 at ' + (upper(12) - 1));           // last 12 at 4\nconsole.log('count of 12: ' + (upper(12) - lower(12))); // count of 12: 3\nconst i = lower(15);\nconsole.log('15 found? ' + (prices[i] === 15) + ', insert at ' + i); // 15 found? false, insert at 5",
+            "try": {
+              "ar": "احسب عدد الأسعار بين 9 و 20 بـ `lower` و `upper`.",
+              "en": "Count prices between 9 and 20 using `lower` and `upper`."
+            }
+          },
+          "tip": {
+            "ar": "`mid = lo + ((hi - lo) >> 1)` بيمنع الـ overflow في لغات زي Java.",
+            "en": "`mid = lo + ((hi - lo) >> 1)` avoids overflow in languages like Java."
+          }
+        },
+        {
+          "heading": {
+            "ar": "Binary search على الإجابة",
+            "en": "Binary search on the answer"
+          },
+          "body": {
+            "ar": [
+              "لما السؤال \"أقل X بحيث يتحقق شرط\"، والشرط monotonic (لو X نفع، أي أكبر منه ينفع)، دوّر binary search على قيم X نفسها.",
+              "المسائل: Koko eating bananas، capacity to ship packages، split array largest sum، minimum days to make bouquets، `sqrt(x)`.",
+              "الـ complexity: `O(log(range) × cost of check)`."
+            ],
+            "en": [
+              "When the question is \"the minimum X such that a condition holds\" and the condition is monotonic (if X works, anything larger works), binary search over the values of X.",
+              "Problems: Koko eating bananas, capacity to ship packages, split array largest sum, minimum days to make bouquets, `sqrt(x)`.",
+              "Complexity: `O(log(range) × cost of check)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Koko: minimum eating speed k to finish all piles within h hours\nfunction minSpeed(piles, h) {\n  const hoursAt = k => piles.reduce((sum, p) => sum + Math.ceil(p / k), 0);\n  let lo = 1, hi = Math.max(...piles);\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    const hrs = hoursAt(mid);\n    console.log('try k=' + mid + ' -> ' + hrs + 'h ' + (hrs <= h ? 'ok' : 'too slow'));\n    if (hrs <= h) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}\nconsole.log('answer: ' + minSpeed([3, 6, 7, 11], 8));\n// try k=6 -> 6h ok\n// try k=3 -> 10h too slow\n// try k=5 -> 8h ok\n// try k=4 -> 8h ok\n// answer: 4",
+            "try": {
+              "ar": "جرّب `h = 4`: الإجابة لازم تبقى أكبر pile.",
+              "en": "Try `h = 4`: the answer must be the largest pile."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Rotated sorted array",
+            "en": "Rotated sorted array"
+          },
+          "body": {
+            "ar": [
+              "`[4,5,6,7,0,1,2]`: array مترتبة اتلفت. في أي `mid` نص على الأقل مترتب.",
+              "- لو `a[lo] <= a[mid]` الشمال مترتب: لو الـ target بين `a[lo]` و `a[mid]` روح شمال، غير كده يمين.",
+              "- غير كده اليمين مترتب ونفس المنطق.",
+              "لسه `O(log n)`. وأصغر عنصر (نقطة الدوران) بيتلاقي بنفس الأسلوب بمقارنة `a[mid]` بـ `a[hi]`."
+            ],
+            "en": [
+              "`[4,5,6,7,0,1,2]`: a sorted array that was rotated. At any `mid`, at least one half is sorted.",
+              "- If `a[lo] <= a[mid]` the left half is sorted: if the target lies between `a[lo]` and `a[mid]` go left, else go right.",
+              "- Otherwise the right half is sorted; same logic.",
+              "Still `O(log n)`. The minimum (rotation point) is found the same way by comparing `a[mid]` with `a[hi]`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function searchRotated(a, target) {\n  let lo = 0, hi = a.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    if (a[mid] === target) return mid;\n    if (a[lo] <= a[mid]) {                       // left half sorted\n      if (a[lo] <= target && target < a[mid]) hi = mid - 1; else lo = mid + 1;\n    } else {                                     // right half sorted\n      if (a[mid] < target && target <= a[hi]) lo = mid + 1; else hi = mid - 1;\n    }\n  }\n  return -1;\n}\nconst a = [4, 5, 6, 7, 0, 1, 2];\nconsole.log(searchRotated(a, 0), searchRotated(a, 6), searchRotated(a, 3)); // 4 2 -1",
+            "try": {
+              "ar": "اكتب `findMin(a)` اللي بترجع أصغر عنصر.",
+              "en": "Write `findMin(a)` that returns the minimum."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "فكّر فيه كـ \"أول true\" في شرط monotonic.",
+          "template واحد: `lo < hi`، `hi = mid`، `lo = mid + 1`.",
+          "lower/upper bound للـ first/last/count.",
+          "binary search على الإجابة لمسائل \"أقل X\".",
+          "rotated: نص واحد دايمًا مترتب."
+        ],
+        "en": [
+          "Think \"first true\" of a monotonic condition.",
+          "One template: `lo < hi`, `hi = mid`, `lo = mid + 1`.",
+          "Lower/upper bound for first/last/count.",
+          "Binary search on the answer for \"minimum X\" problems.",
+          "Rotated: one half is always sorted."
+        ]
+      },
+      "related": [
+        "dsa-l22"
+      ]
+    },
+    {
+      "id": "dsa-c19",
+      "part": "dp",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Recursion والـ Backtracking",
+        "en": "Recursion and backtracking"
+      },
+      "intro": {
+        "ar": "الـ recursion هي الطريقة الطبيعية للتفكير في الأشجار والـ DP والـ backtracking. والـ backtracking هو اللي بيحل \"هات كل الاحتمالات\".",
+        "en": "Recursion is the natural way to think about trees, DP and backtracking. Backtracking is what solves \"generate all possibilities\"."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "التفكير بالـ recursion",
+            "en": "Thinking recursively"
+          },
+          "body": {
+            "ar": [
+              "أي recursion محتاجة حاجتين: **base case** (أصغر مسألة إجابتها واضحة) و **recursive case** (حل المسألة بنسخة أصغر).",
+              "الحيلة: **ثق في الـ call**. لما تكتب `sum(rest)` افترض إنها بترجع الإجابة الصح، وركّز إزاي تستخدمها.",
+              "كل call بتاخد frame على الـ stack وبتستنى اللي جواها يخلص؛ عشان كده الطباعة قبل الـ call بتطلع نازلة وبعدها بتطلع طالعة."
+            ],
+            "en": [
+              "Every recursion needs two things: a **base case** (the smallest problem with an obvious answer) and a **recursive case** (solve the problem using a smaller version).",
+              "The trick: **trust the call**. When you write `sum(rest)`, assume it returns the right answer and focus on how to use it.",
+              "Each call takes a stack frame and waits for its inner call; that is why printing before the call goes down and printing after goes back up."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Fast power: x^n in O(log n) multiplications\nfunction power(x, n, depth = 0) {\n  const pad = '  '.repeat(depth);\n  console.log(pad + 'power(' + x + ', ' + n + ')');\n  if (n === 0) return 1;                    // base case\n  const half = power(x, Math.floor(n / 2), depth + 1);\n  const result = n % 2 === 0 ? half * half : half * half * x;\n  console.log(pad + '= ' + result);\n  return result;\n}\npower(2, 10);\n// power(2, 10)\n//   power(2, 5)\n//     power(2, 2)\n//       power(2, 1)\n//         power(2, 0)\n//       = 2\n//     = 4\n//   = 32\n// = 1024",
+            "try": {
+              "ar": "قارن عدد الـ calls بـ loop بتضرب `n` مرة.",
+              "en": "Compare the number of calls with a loop multiplying `n` times."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Backtracking template",
+            "en": "The backtracking template"
+          },
+          "body": {
+            "ar": [
+              "الـ backtracking = DFS على شجرة **القرارات**. في كل مستوى بتختار حاجة، تنزل، وترجع **تلغي الاختيار** عشان تجرب اللي بعده.",
+              "`choose → explore → unchoose`",
+              "المسائل: subsets، permutations، combination sum، letter combinations of a phone number، palindrome partitioning، N-Queens، Sudoku، word search.",
+              "متنساش تنسخ الـ path لما تحفظه (`[...path]`)، لأنك هتعدل فيه بعدين."
+            ],
+            "en": [
+              "Backtracking = DFS over a tree of **decisions**. At each level you pick something, go deeper, then **undo the choice** to try the next one.",
+              "`choose → explore → unchoose`",
+              "Problems: subsets, permutations, combination sum, letter combinations of a phone number, palindrome partitioning, N-Queens, Sudoku, word search.",
+              "Remember to copy the path when saving it (`[...path]`), because you keep modifying it."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function permutations(items) {\n  const out = [], path = [], used = new Array(items.length).fill(false);\n  (function backtrack() {\n    if (path.length === items.length) { out.push(path.join('')); return; }\n    for (let i = 0; i < items.length; i++) {\n      if (used[i]) continue;\n      used[i] = true; path.push(items[i]);   // choose\n      backtrack();                           // explore\n      path.pop(); used[i] = false;           // unchoose\n    }\n  })();\n  return out;\n}\nconsole.log(permutations(['a', 'b', 'c']).join(' ')); // abc acb bac bca cab cba",
+            "try": {
+              "ar": "جرّب `['a','a','b']` وفكّر إزاي تمنع التكرار (sort + skip).",
+              "en": "Try `['a','a','b']` and think how to avoid duplicates (sort + skip)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Pruning: N-Queens",
+            "en": "Pruning: N-Queens"
+          },
+          "body": {
+            "ar": [
+              "الـ backtracking exponential، فالسلاح الوحيد هو **pruning**: اقطع الفرع أول ما تعرف إنه مش هيوصل.",
+              "في N-Queens: بنحط ملكة في كل صف. قبل ما نحطها في عمود، نتأكد بـ 3 sets (العمود، القطر `r - c`، القطر العكسي `r + c`) في `O(1)` إنها مش متهددة."
+            ],
+            "en": [
+              "Backtracking is exponential, so the main weapon is **pruning**: cut a branch as soon as you know it cannot succeed.",
+              "In N-Queens we place one queen per row. Before placing in a column, 3 sets (column, diagonal `r - c`, anti-diagonal `r + c`) check in `O(1)` that it is not attacked."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function nQueens(n) {\n  const cols = new Set(), diag = new Set(), anti = new Set();\n  let solutions = 0, nodes = 0;\n  (function place(r) {\n    if (r === n) { solutions++; return; }\n    for (let c = 0; c < n; c++) {\n      if (cols.has(c) || diag.has(r - c) || anti.has(r + c)) continue; // prune\n      nodes++;\n      cols.add(c); diag.add(r - c); anti.add(r + c);\n      place(r + 1);\n      cols.delete(c); diag.delete(r - c); anti.delete(r + c);\n    }\n  })(0);\n  return { n, solutions, nodes };\n}\nfor (const n of [4, 6, 8]) console.log(JSON.stringify(nQueens(n)));\n// {\"n\":4,\"solutions\":2,\"nodes\":16}\n// {\"n\":6,\"solutions\":4,\"nodes\":152}\n// {\"n\":8,\"solutions\":92,\"nodes\":2056}   (vs 8^8 = 16,777,216 blind placements)",
+            "try": {
+              "ar": "قارن `nodes` بـ `n^n` لتشوف الـ pruning وفّر قد إيه.",
+              "en": "Compare `nodes` with `n^n` to see how much pruning saves."
+            }
+          },
+          "tip": {
+            "ar": "قول الـ complexity بصراحة: \"exponential in the worst case, pruning makes it practical\".",
+            "en": "State the complexity honestly: \"exponential in the worst case; pruning makes it practical\"."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "base case + recursive case، وثق في الـ call.",
+          "كل call = frame على الـ stack.",
+          "backtracking: choose → explore → unchoose.",
+          "انسخ الـ path لما تحفظه.",
+          "الـ pruning هو اللي بيخلي الـ backtracking عملي."
+        ],
+        "en": [
+          "Base case + recursive case; trust the call.",
+          "Each call = a stack frame.",
+          "Backtracking: choose → explore → unchoose.",
+          "Copy the path when saving it.",
+          "Pruning is what makes backtracking practical."
+        ]
+      },
+      "related": [
+        "dsa-l24",
+        "dsa-l04"
+      ]
+    },
+    {
+      "id": "dsa-c20",
+      "part": "dp",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Dynamic programming: من الـ recursion للجدول",
+        "en": "Dynamic programming: from recursion to a table"
+      },
+      "intro": {
+        "ar": "الـ DP بيخوّف ناس كتير، بس هو في الحقيقة \"recursion مع ذاكرة\". الفصل ده بيدّيك طريقة ثابتة توصل بيها لأي حل DP.",
+        "en": "DP scares many people, but it is really \"recursion with memory\". This chapter gives you a repeatable path to any DP solution."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "من recursion لـ memoization",
+            "en": "From recursion to memoization"
+          },
+          "body": {
+            "ar": [
+              "الـ DP بينفع لما فيه:",
+              "- **Overlapping subproblems**: الـ recursion بتحسب نفس الـ arguments كذا مرة.",
+              "- **Optimal substructure**: الإجابة الكبيرة مبنية من إجابات أصغر.",
+              "الخطوات: اكتب الـ recursion الساذجة → لاحظ التكرار → ضيف `Map` كـ cache بالـ arguments. الـ complexity بتبقى (عدد الـ states) × (الشغل لكل state)."
+            ],
+            "en": [
+              "DP applies when there are:",
+              "- **Overlapping subproblems**: the recursion computes the same arguments many times.",
+              "- **Optimal substructure**: the big answer is built from smaller answers.",
+              "Steps: write the naive recursion → spot the repetition → add a `Map` cache keyed by the arguments. Complexity becomes (number of states) × (work per state)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Grid paths: ways to go from top-left to bottom-right moving only right/down\nlet naiveCalls = 0, memoCalls = 0;\nfunction pathsNaive(r, c) {\n  naiveCalls++;\n  if (r === 0 || c === 0) return 1;\n  return pathsNaive(r - 1, c) + pathsNaive(r, c - 1);\n}\nconst memo = new Map();\nfunction pathsMemo(r, c) {\n  memoCalls++;\n  if (r === 0 || c === 0) return 1;\n  const key = r + ',' + c;\n  if (memo.has(key)) return memo.get(key);\n  const v = pathsMemo(r - 1, c) + pathsMemo(r, c - 1);\n  memo.set(key, v);\n  return v;\n}\nconsole.log('naive: ' + pathsNaive(10, 10) + ' in ' + naiveCalls + ' calls'); // naive: 184756 in 369511 calls\nconsole.log('memo:  ' + pathsMemo(10, 10) + ' in ' + memoCalls + ' calls'); // memo:  184756 in 201 calls",
+            "try": {
+              "ar": "جرّب `(16, 16)` على الاتنين.",
+              "en": "Try `(16, 16)` with both."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ Tabulation وتوفير الميموري",
+            "en": "Tabulation and saving memory"
+          },
+          "body": {
+            "ar": [
+              "الـ tabulation بيقلب الاتجاه: بدل ما تنزل من الكبير، ابني الجدول من الأصغر للأكبر بـ loop. مفيش recursion، فمفيش stack overflow.",
+              "لما الـ transition بيبص على آخر صف أو آخر قيمتين بس، احتفظ بيهم بس: من `O(n)` لـ `O(1)` ميموري.",
+              "مثال: **house robber**: `dp[i] = max(dp[i-1], dp[i-2] + nums[i])` (يا تسيب البيت ده، يا تسرقه وتسيب اللي قبله)."
+            ],
+            "en": [
+              "Tabulation flips the direction: instead of descending from the big problem, build the table from small to large with a loop. No recursion, so no stack overflow.",
+              "When the transition only reads the last row or the last two values, keep only those: `O(n)` down to `O(1)` memory.",
+              "Example: **house robber**: `dp[i] = max(dp[i-1], dp[i-2] + nums[i])` (skip this house, or rob it and skip the previous one)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function rob(houses) {\n  const dp = [];\n  for (let i = 0; i < houses.length; i++) {\n    const skip = i >= 1 ? dp[i - 1] : 0;\n    const take = houses[i] + (i >= 2 ? dp[i - 2] : 0);\n    dp[i] = Math.max(skip, take);\n    console.log('house ' + i + ' (' + houses[i] + '): skip=' + skip + ' take=' + take + ' -> ' + dp[i]);\n  }\n  return dp[houses.length - 1];\n}\nconsole.log('best: ' + rob([2, 7, 9, 3, 1]));\n// house 0 (2): skip=0 take=2 -> 2\n// house 1 (7): skip=2 take=7 -> 7\n// house 2 (9): skip=7 take=11 -> 11\n// house 3 (3): skip=11 take=10 -> 11\n// house 4 (1): skip=11 take=12 -> 12\n// best: 12\n\nfunction robO1(houses) {      // same logic, two variables\n  let prev2 = 0, prev1 = 0;\n  for (const h of houses) [prev2, prev1] = [prev1, Math.max(prev1, prev2 + h)];\n  return prev1;\n}\nconsole.log('O(1) space: ' + robO1([2, 7, 9, 3, 1])); // O(1) space: 12",
+            "try": {
+              "ar": "جرّب البيوت في دايرة (أول وآخر بيت جيران): شغّلها مرتين.",
+              "en": "Try houses in a circle (first and last are neighbours): run it twice."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "وصفة أي DP",
+            "en": "A recipe for any DP"
+          },
+          "body": {
+            "ar": [
+              "1. **State**: عرّف `dp[i]` (أو `dp[i][j]`) بجملة واحدة واضحة. \"أقصى ربح من أول `i` بيوت\".",
+              "2. **Transition**: إزاي `dp[i]` بتتحسب من states أصغر؟ (فكر في آخر قرار.)",
+              "3. **Base cases**: القيم اللي مش محتاجة حساب.",
+              "4. **Order**: لف بحيث كل state محتاجاها تكون اتحسبت.",
+              "5. **Answer**: فين؟ `dp[n]`؟ `max(dp)`؟",
+              "6. **Optimize space** لو ينفع.",
+              "لو مش لاقي الـ state: اكتب الـ recursion الأول، والـ arguments بتاعتها هي الـ state."
+            ],
+            "en": [
+              "1. **State**: define `dp[i]` (or `dp[i][j]`) in one clear sentence. \"The max loot from the first `i` houses\".",
+              "2. **Transition**: how is `dp[i]` computed from smaller states? (Think about the last decision.)",
+              "3. **Base cases**: values that need no computation.",
+              "4. **Order**: iterate so every needed state is already computed.",
+              "5. **Answer**: where is it? `dp[n]`? `max(dp)`?",
+              "6. **Optimise space** if possible.",
+              "If you cannot find the state: write the recursion first; its arguments are the state."
+            ]
+          },
+          "tip": {
+            "ar": "في الإنترفيو قول الـ state بصوت عالي قبل ما تكتب أي كود؛ ده نص الحل.",
+            "en": "In the interview, say the state out loud before writing any code; it is half the solution."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "DP = overlapping subproblems + optimal substructure.",
+          "memoization: recursion + cache.",
+          "tabulation: loop من الصغير للكبير، ومن غير stack.",
+          "complexity = states × work per state.",
+          "الـ state في جملة واحدة الأول."
+        ],
+        "en": [
+          "DP = overlapping subproblems + optimal substructure.",
+          "Memoization: recursion + cache.",
+          "Tabulation: a loop from small to large, no stack.",
+          "Complexity = states × work per state.",
+          "State it in one sentence first."
+        ]
+      },
+      "related": [
+        "dsa-l25"
+      ]
+    },
+    {
+      "id": "dsa-c21",
+      "part": "dp",
+      "level": "advanced",
+      "title": {
+        "ar": "مسائل الـ DP الكلاسيكية",
+        "en": "Classic DP problems"
+      },
+      "intro": {
+        "ar": "أغلب أسئلة الـ DP في الإنترفيو تنويعات على عدد صغير من المسائل. لو فهمت الـ state والـ transition بتوع دول، هتعرف تتعامل مع الباقي.",
+        "en": "Most interview DP questions are variations on a few problems. Understand their states and transitions and you can handle the rest."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "1D: coin change بنوعيه",
+            "en": "1D: coin change, both flavours"
+          },
+          "body": {
+            "ar": [
+              "- **أقل عدد coins**: `dp[a] = min over coins (dp[a - c] + 1)`، و `dp[0] = 0`.",
+              "- **عدد الطرق** (combinations): `dp[0] = 1`، و loop على الـ coins برا والـ amounts جوا، `dp[a] += dp[a - c]`. لو عكست الـ loops هتعد permutations (الترتيب بيفرق).",
+              "الاتنين `O(amount × coins)`. والـ greedy (أكبر coin الأول) مش مضمون."
+            ],
+            "en": [
+              "- **Minimum coins**: `dp[a] = min over coins (dp[a - c] + 1)`, with `dp[0] = 0`.",
+              "- **Number of ways** (combinations): `dp[0] = 1`, coins in the outer loop and amounts inside, `dp[a] += dp[a - c]`. Swapping the loops counts permutations (order matters).",
+              "Both are `O(amount × coins)`. Greedy (largest coin first) is not guaranteed."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function ways(coins, amount, coinsOutside = true) {\n  const dp = new Array(amount + 1).fill(0);\n  dp[0] = 1;\n  if (coinsOutside) {\n    for (const c of coins) for (let a = c; a <= amount; a++) dp[a] += dp[a - c];\n  } else {\n    for (let a = 1; a <= amount; a++) for (const c of coins) if (c <= a) dp[a] += dp[a - c];\n  }\n  return dp[amount];\n}\nconsole.log('combinations of 5: ' + ways([1, 2, 5], 5));        // combinations of 5: 4\nconsole.log('ordered sequences: ' + ways([1, 2, 5], 5, false)); // ordered sequences: 9",
+            "try": {
+              "ar": "اكتب الـ 4 combinations بإيدك عشان تتأكد.",
+              "en": "Write out the 4 combinations by hand to check."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "2D على two strings: edit distance",
+            "en": "2D over two strings: edit distance"
+          },
+          "body": {
+            "ar": [
+              "`dp[i][j]` = أقل عدد عمليات (insert، delete، replace) لتحويل أول `i` حروف من `a` لأول `j` من `b`.",
+              "- لو الحرفين زي بعض: `dp[i-1][j-1]`.",
+              "- غير كده: `1 + min(delete dp[i-1][j], insert dp[i][j-1], replace dp[i-1][j-1])`.",
+              "- base: `dp[i][0] = i` و `dp[0][j] = j`.",
+              "نفس الشكل: LCS، longest common substring، distinct subsequences. `O(n·m)`."
+            ],
+            "en": [
+              "`dp[i][j]` = the minimum operations (insert, delete, replace) to turn the first `i` chars of `a` into the first `j` of `b`.",
+              "- If the characters match: `dp[i-1][j-1]`.",
+              "- Otherwise: `1 + min(delete dp[i-1][j], insert dp[i][j-1], replace dp[i-1][j-1])`.",
+              "- Base: `dp[i][0] = i` and `dp[0][j] = j`.",
+              "Same shape: LCS, longest common substring, distinct subsequences. `O(n·m)`."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function editDistance(a, b) {\n  const dp = Array.from({ length: a.length + 1 }, (_, i) =>\n    Array.from({ length: b.length + 1 }, (_, j) => (i === 0 ? j : j === 0 ? i : 0)));\n  for (let i = 1; i <= a.length; i++)\n    for (let j = 1; j <= b.length; j++)\n      dp[i][j] = a[i - 1] === b[j - 1]\n        ? dp[i - 1][j - 1]\n        : 1 + Math.min(dp[i - 1][j], dp[i][j - 1], dp[i - 1][j - 1]);\n  console.log('    ' + ['-', ...b].join(' '));\n  dp.forEach((row, i) => console.log((i ? a[i - 1] : '-') + ' | ' + row.join(' ')));\n  return dp[a.length][b.length];\n}\nconsole.log('distance: ' + editDistance('cat', 'cut'));\n//     - c u t\n// - | 0 1 2 3\n// c | 1 0 1 2\n// a | 2 1 1 2\n// t | 3 2 2 1\n// distance: 1",
+            "try": {
+              "ar": "جرّب `'horse'` و `'ros'` (الإجابة 3).",
+              "en": "Try `'horse'` and `'ros'` (the answer is 3)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "Knapsack و LIS",
+            "en": "Knapsack and LIS"
+          },
+          "body": {
+            "ar": [
+              "- **0/1 knapsack**: items بوزن وقيمة وسعة `W`؛ كل item مرة. `dp[w] = max(dp[w], dp[w - wt] + val)` مع loop للـ `w` **نازل** عشان الـ item ميتاخدش مرتين. `O(n·W)`. ده شكل مسائل \"partition equal subset sum\" و \"target sum\".",
+              "- **LIS** (أطول subsequence متزايدة): `O(n²)` بـ `dp[i] = 1 + max(dp[j])`، أو `O(n log n)` بـ array `tails` + binary search (`tails[k]` = أصغر نهاية لـ subsequence طولها `k+1`)."
+            ],
+            "en": [
+              "- **0/1 knapsack**: items with weight and value, capacity `W`; each item once. `dp[w] = max(dp[w], dp[w - wt] + val)` with `w` looping **downward** so an item is not reused. `O(n·W)`. This is the shape of \"partition equal subset sum\" and \"target sum\".",
+              "- **LIS** (longest increasing subsequence): `O(n²)` with `dp[i] = 1 + max(dp[j])`, or `O(n log n)` with a `tails` array + binary search (`tails[k]` = the smallest ending of an increasing subsequence of length `k+1`)."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "function knapsack(items, W) {\n  const dp = new Array(W + 1).fill(0);\n  for (const { name, wt, val } of items) {\n    for (let w = W; w >= wt; w--) dp[w] = Math.max(dp[w], dp[w - wt] + val); // downward = 0/1\n    console.log('after ' + name.padEnd(6) + ': ' + dp.join(' '));\n  }\n  return dp[W];\n}\nconst best = knapsack([{ name: 'laptop', wt: 3, val: 4 }, { name: 'camera', wt: 2, val: 3 }, { name: 'book', wt: 1, val: 1 }], 5);\nconsole.log('best value: ' + best);\n// after laptop: 0 0 0 4 4 4\n// after camera: 0 0 3 4 4 7\n// after book  : 0 1 3 4 5 7\n// best value: 7\n\nfunction lis(nums) {\n  const tails = [];\n  for (const x of nums) {\n    let lo = 0, hi = tails.length;\n    while (lo < hi) { const m = (lo + hi) >> 1; if (tails[m] < x) lo = m + 1; else hi = m; }\n    tails[lo] = x;\n  }\n  return tails.length;\n}\nconsole.log('LIS length: ' + lis([10, 9, 2, 5, 3, 7, 101, 18])); // LIS length: 4",
+            "try": {
+              "ar": "خلّي الـ loop طالع (`w = wt; w <= W`) وشوف الـ laptop هيتاخد كام مرة.",
+              "en": "Make the loop go upward (`w = wt; w <= W`) and see how many laptops get taken."
+            }
+          },
+          "tip": {
+            "ar": "`tails` مش هي الـ LIS نفسها؛ طولها بس هو الإجابة.",
+            "en": "`tails` is not the LIS itself; only its length is the answer."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "coin change: min و ways، وترتيب الـ loops بيفرق.",
+          "two strings ← `dp[i][j]` على الـ prefixes.",
+          "0/1 knapsack ← loop نازل.",
+          "LIS: `O(n²)` أو `O(n log n)` بـ tails.",
+          "ابدأ دايمًا بتعريف الـ state."
+        ],
+        "en": [
+          "Coin change: min and ways; loop order matters.",
+          "Two strings → `dp[i][j]` over prefixes.",
+          "0/1 knapsack → downward loop.",
+          "LIS: `O(n²)` or `O(n log n)` with tails.",
+          "Always start by defining the state."
+        ]
+      },
+      "related": [
+        "dsa-l26",
+        "dsa-l25"
+      ]
+    },
+    {
+      "id": "dsa-c22",
+      "part": "dp",
+      "level": "advanced",
+      "title": {
+        "ar": "إزاي تحل مسألة في الإنترفيو",
+        "en": "How to solve a problem in the interview"
+      },
+      "intro": {
+        "ar": "المعرفة لوحدها مش كفاية؛ الإنترفيو بيقيّم طريقة تفكيرك وتواصلك. الفصل ده بيجمع كل اللي فات في طريقة ثابتة تمشي عليها تحت الضغط.",
+        "en": "Knowledge alone is not enough; interviews grade how you think and communicate. This chapter ties everything together into a routine you can follow under pressure."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الخطوات الست",
+            "en": "The six steps"
+          },
+          "body": {
+            "ar": [
+              "1. **Clarify**: حجم الـ input، سالب؟ duplicates؟ مترتب؟ فاضي؟ المطلوب بالظبط إيه؟",
+              "2. **Examples**: مثال صغير بإيدك + edge cases.",
+              "3. **Brute force**: قوله مع الـ complexity، حتى لو هتسيبه.",
+              "4. **Optimize**: فين الشغل المتكرر؟ أنهي نمط بيشيله؟ اتفق مع الـ interviewer على الفكرة قبل الكود.",
+              "5. **Code**: أسماء واضحة، helper functions، وكمّل كلام.",
+              "6. **Test**: امشي على المثال سطر سطر، بعدين الـ edge cases، وقول الـ time والـ space."
+            ],
+            "en": [
+              "1. **Clarify**: input size, negatives, duplicates, sorted, empty? What exactly is expected?",
+              "2. **Examples**: a small hand example + edge cases.",
+              "3. **Brute force**: state it with its complexity, even if you drop it.",
+              "4. **Optimise**: where is the repeated work? Which pattern removes it? Agree on the idea with the interviewer before coding.",
+              "5. **Code**: clear names, helper functions, keep talking.",
+              "6. **Test**: trace the example line by line, then edge cases, and state time and space."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Worked example: \"find the length of the longest run of consecutive numbers\" (unsorted input)\n// Brute force idea: sort and scan -> O(n log n). Optimised idea: a Set -> O(n).\n\nfunction longestConsecutive(nums) {\n  const set = new Set(nums);\n  let best = 0;\n  for (const x of set) {\n    if (set.has(x - 1)) continue;            // only start counting at the beginning of a run\n    let len = 1;\n    while (set.has(x + len)) len++;\n    best = Math.max(best, len);\n  }\n  return best;\n}\n\n// Step 6: test normal and edge cases\nconst tests = [[[100, 4, 200, 1, 3, 2], 4], [[], 0], [[7], 1], [[1, 2, 2, 3], 3], [[-1, 0, 1], 3]];\nfor (const [input, expected] of tests) {\n  const got = longestConsecutive(input);\n  console.log((got === expected ? 'PASS ' : 'FAIL ') + JSON.stringify(input) + ' -> ' + got);\n}\n// PASS [100,4,200,1,3,2] -> 4\n// PASS [] -> 0\n// PASS [7] -> 1\n// PASS [1,2,2,3] -> 3\n// PASS [-1,0,1] -> 3",
+            "try": {
+              "ar": "شيل سطر `continue` وفكّر الـ complexity بقت كام.",
+              "en": "Remove the `continue` line and work out the new complexity."
+            }
+          },
+          "tip": {
+            "ar": "الـ `while` جوه الـ `for` هنا لسه `O(n)` إجمالًا، لأن كل run بتتعد مرة واحدة؛ قول كده.",
+            "en": "The `while` inside the `for` is still `O(n)` overall, because each run is counted once; say so."
+          }
+        },
+        {
+          "heading": {
+            "ar": "خريطة الأنماط",
+            "en": "The pattern map"
+          },
+          "body": {
+            "ar": [
+              "اقرا السؤال ودوّر على الإشارات:",
+              "- \"sorted array\" ← binary search، two pointers.",
+              "- \"subarray/substring متصل\" + longest/shortest ← sliding window؛ + sum = k ← prefix sums + map.",
+              "- \"pair/complement/seen before/count\" ← hash map/set.",
+              "- \"top k/kth/closest k\" ← heap.",
+              "- \"أقرب/أقل عدد خطوات\" على grid أو graph ← BFS. \"connected/islands/cycle/order\" ← DFS أو topological sort.",
+              "- \"prefix/words/autocomplete\" ← trie.",
+              "- \"كل الاحتمالات/combinations/permutations\" ← backtracking.",
+              "- \"عدد الطرق/أقل تكلفة/ينفع ولا لأ\" مع اختيارات ← DP.",
+              "- \"أقرب أكبر/أصغر/أقواس\" ← stack (monotonic).",
+              "- \"أقل X يحقق شرط\" ← binary search على الإجابة."
+            ],
+            "en": [
+              "Read the prompt and look for cues:",
+              "- \"sorted array\" → binary search, two pointers.",
+              "- \"contiguous subarray/substring\" + longest/shortest → sliding window; + sum = k → prefix sums + map.",
+              "- \"pair/complement/seen before/count\" → hash map/set.",
+              "- \"top k/kth/k closest\" → heap.",
+              "- \"nearest/fewest steps\" on a grid or graph → BFS. \"connected/islands/cycle/order\" → DFS or topological sort.",
+              "- \"prefix/words/autocomplete\" → trie.",
+              "- \"all possibilities/combinations/permutations\" → backtracking.",
+              "- \"number of ways/min cost/is it possible\" over choices → DP.",
+              "- \"next greater/smaller, brackets\" → (monotonic) stack.",
+              "- \"minimum X that satisfies a condition\" → binary search on the answer."
+            ]
+          },
+          "tip": {
+            "ar": "حجم `n`: ≤ 20 ← `2ⁿ`؛ ≤ 10³ ← `n²`؛ ≤ 10⁵–10⁶ ← `n log n` أو `n`.",
+            "en": "Size of `n`: ≤ 20 → `2ⁿ`; ≤ 10³ → `n²`; ≤ 10⁵–10⁶ → `n log n` or `n`."
+          }
+        },
+        {
+          "heading": {
+            "ar": "التواصل: تقول إيه وإزاي",
+            "en": "Communication: what to say and how"
+          },
+          "body": {
+            "ar": [
+              "الـ interviewer عايز يشوف إزاي بتفكر، فخلّي تفكيرك مسموع. جمل جاهزة بالإنجليزي:",
+              "- \"Let me make sure I understand: …\"",
+              "- \"A brute-force approach would be …, which is O(n²) because …\"",
+              "- \"The repeated work is …, so I can use a hash map to make that lookup O(1).\"",
+              "- \"Before I code, does this approach sound good to you?\"",
+              "- \"Let me trace through this example to check it.\"",
+              "- \"This runs in O(n) time and O(n) extra space. If memory mattered, I could …\"",
+              "لو اتلخبطت: قول انت فين، ارجع للمثال الصغير، وجرّب خريطة الأنماط. الـ hint مش عيب؛ استخدامه كويس بيتحسب لك."
+            ],
+            "en": [
+              "The interviewer wants to see how you think, so make your thinking audible. Ready-made phrases:",
+              "- \"Let me make sure I understand: …\"",
+              "- \"A brute-force approach would be …, which is O(n²) because …\"",
+              "- \"The repeated work is …, so I can use a hash map to make that lookup O(1).\"",
+              "- \"Before I code, does this approach sound good to you?\"",
+              "- \"Let me trace through this example to check it.\"",
+              "- \"This runs in O(n) time and O(n) extra space. If memory mattered, I could …\"",
+              "If you get stuck: say where you are, go back to the small example, and run through the pattern map. A hint is not a failure; using it well counts in your favour."
+            ]
+          },
+          "tip": {
+            "ar": "متسكتش أكتر من 30–60 ثانية؛ حتى \"I'm considering X vs Y\" أحسن من السكوت.",
+            "en": "Do not stay silent for more than 30–60 seconds; even \"I'm considering X vs Y\" beats silence."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "clarify → examples → brute force → optimize → code → test.",
+          "اتفق على الفكرة قبل الكود.",
+          "الإشارات في السؤال بتدلك على النمط.",
+          "حجم `n` بيدلك على الـ complexity.",
+          "فكّر بصوت عالي وقول الـ time والـ space في الآخر."
+        ],
+        "en": [
+          "Clarify → examples → brute force → optimise → code → test.",
+          "Agree on the idea before coding.",
+          "Cues in the prompt point to the pattern.",
+          "The size of `n` points to the complexity.",
+          "Think out loud and finish with time and space."
+        ]
+      },
+      "related": [
+        "dsa-l27",
+        "dsa-l28"
+      ]
+    }
+  ]
+}

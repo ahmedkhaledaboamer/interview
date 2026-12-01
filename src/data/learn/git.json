@@ -1,0 +1,1675 @@
+{
+  "trackId": "git",
+  "intro": {
+    "ar": "الـ Git هو نظام الـ version control اللي كل فريق برمجة بيستخدمه. الكورس ده بياخدك من أول commit لحد الـ rebase والـ PR workflow والـ releases، وبعدين يفتح Git من جوه (objects و hashes) ويخلّص بأدوات زي bisect والـ hooks والتعامل مع secrets اتسرّبت.",
+    "en": "Git is the version control system every software team uses. This course takes you from your first commit through rebase, the PR workflow and releases, then opens up Git's internals (objects and hashes) and finishes with tools like bisect, hooks and handling leaked secrets."
+  },
+  "parts": [
+    {
+      "id": "basics",
+      "title": {
+        "ar": "الأساسيات",
+        "en": "Basics"
+      }
+    },
+    {
+      "id": "branching",
+      "title": {
+        "ar": "الـ Branching والـ Merging",
+        "en": "Branching & merging"
+      }
+    },
+    {
+      "id": "undoing",
+      "title": {
+        "ar": "التراجع والتصليح",
+        "en": "Undoing things"
+      }
+    },
+    {
+      "id": "collab",
+      "title": {
+        "ar": "الـ Remote والتعاون",
+        "en": "Remote & collaboration"
+      }
+    },
+    {
+      "id": "internals",
+      "title": {
+        "ar": "تحت الغطا وإضافات",
+        "en": "Under the hood & extras"
+      }
+    }
+  ],
+  "chapters": [
+    {
+      "id": "git-c01",
+      "part": "basics",
+      "level": "basics",
+      "title": {
+        "ar": "يعني إيه Git؟ وأول repo",
+        "en": "What Git is and your first repository"
+      },
+      "intro": {
+        "ar": "قبل الأوامر لازم تفهم Git بيحل مشكلة إيه، وإزاي تجهّزه صح من أول مرة.",
+        "en": "Before the commands, understand what problem Git solves and how to set it up correctly from day one."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "Version control موزّع",
+            "en": "Distributed version control"
+          },
+          "body": {
+            "ar": [
+              "الـ Git نظام version control بيسجّل تاريخ المشروع كسلسلة snapshots، فتقدر ترجع لأي نقطة وتعرف مين غيّر إيه وليه.",
+              "كلمة **distributed** معناها إن كل clone فيه التاريخ كله؛ تقدر تعمل commit و branch و log وانت offline، والـ GitHub/GitLab مجرد نسخة متفق إنها \"المركزية\".",
+              "- Git ≠ GitHub: Git هو الأداة، GitHub/GitLab/Bitbucket خدمات hosting فوقه بتضيف PRs و CI و issues.",
+              "- أغلب العمليات محلية فبتبقى سريعة جدًا."
+            ],
+            "en": [
+              "Git is a version control system that records project history as a series of snapshots, so you can return to any point and see who changed what and why.",
+              "**Distributed** means every clone has the full history; you can commit, branch and read the log offline, and GitHub/GitLab is just a copy everyone agrees is \"central\".",
+              "- Git ≠ GitHub: Git is the tool, GitHub/GitLab/Bitbucket are hosting services on top that add PRs, CI and issues.",
+              "- Most operations are local, which makes them very fast."
+            ]
+          },
+          "tip": {
+            "ar": "في الإنترفيو: \"Git is a distributed VCS؛ كل clone فيه التاريخ كامل\".",
+            "en": "In the interview: \"Git is a distributed VCS; every clone holds the full history\"."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الإعداد وأول repo",
+            "en": "Setup and the first repository"
+          },
+          "body": {
+            "ar": [
+              "أول حاجة تظبط اسمك وإيميلك لأنهم بيتسجلوا في كل commit، واسم الـ branch الافتراضي.",
+              "الـ `git init` بيعمل فولدر `.git` مخفي، وده هو الـ repository نفسه؛ لو مسحته المشروع يبقى فولدر عادي.",
+              "الـ `git clone <url>` بيجيب repo موجود بالتاريخ كله ويظبط الـ remote اسمه `origin`."
+            ],
+            "en": [
+              "First set your name and email, because they are recorded in every commit, plus the default branch name.",
+              "`git init` creates a hidden `.git` folder, which is the repository itself; delete it and the project is just a folder again.",
+              "`git clone <url>` downloads an existing repository with its full history and sets up a remote called `origin`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git config --global user.name \"Ahmed Khaled\"\n$ git config --global user.email \"ahmed@example.com\"\n$ git config --global init.defaultBranch main\n\n$ mkdir shop && cd shop\n$ git init\nInitialized empty Git repository in /home/ahmed/shop/.git/\n\n$ ls -a\n.  ..  .git\n\n$ git status\nOn branch main\nNo commits yet\nnothing to commit (create/copy files and use \"git add\" to track)\n",
+            "try": {
+              "ar": "جرّب `git config --list --show-origin` عشان تشوف كل إعداد جاي منين.",
+              "en": "Run `git config --list --show-origin` to see where each setting comes from."
+            }
+          },
+          "tip": {
+            "ar": "استخدم إيميل الشغل في repos الشغل بـ `git config user.email` من غير `--global`.",
+            "en": "Use your work email in work repos with `git config user.email` without `--global`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Git = distributed VCS: كل clone فيه التاريخ كامل.",
+          "Git هو الأداة و GitHub خدمة hosting.",
+          "ظبط `user.name` و `user.email` و `init.defaultBranch`.",
+          "الـ repo هو فولدر `.git`."
+        ],
+        "en": [
+          "Git is a distributed VCS: every clone has the full history.",
+          "Git is the tool; GitHub is a hosting service.",
+          "Configure `user.name`, `user.email` and `init.defaultBranch`.",
+          "The repository is the `.git` folder."
+        ]
+      },
+      "related": [
+        "git-l01"
+      ]
+    },
+    {
+      "id": "git-c02",
+      "part": "basics",
+      "level": "basics",
+      "title": {
+        "ar": "التلات مناطق: working tree و index و repository",
+        "en": "The three areas: working tree, index and repository"
+      },
+      "intro": {
+        "ar": "أهم mental model في Git كله؛ أغلب اللخبطة في الأوامر بتختفي لما تفهمه.",
+        "en": "The single most important mental model in Git; most command confusion disappears once you get it."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "رحلة التعديل",
+            "en": "The journey of a change"
+          },
+          "body": {
+            "ar": [
+              "أي تعديل بيبدأ في الـ **working tree** (ملفاتك)، بعدين `git add` ينقله للـ **index** (المسودة بتاعة الـ commit الجاي)، وبعدين `git commit` يحفظ الـ index كـ snapshot في الـ **repository**.",
+              "- `git status` بيقولك كل ملف في أنهي مرحلة.",
+              "- `git diff` = working tree مقابل index، و `git diff --staged` = index مقابل آخر commit.",
+              "الـ index موجود عشان تختار: ممكن تكون معدّل 5 ملفات وتعمل commit لـ 2 بس."
+            ],
+            "en": [
+              "Every change starts in the **working tree** (your files), `git add` moves it to the **index** (the draft of the next commit), and `git commit` saves the index as a snapshot in the **repository**.",
+              "- `git status` tells you which stage each file is in.",
+              "- `git diff` = working tree vs index; `git diff --staged` = index vs the last commit.",
+              "The index exists so you can choose: you may have edited 5 files and commit only 2."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ echo \"console.log('cart')\" > cart.js\n$ git status --short\n?? cart.js                 # untracked (working tree only)\n$ git add cart.js\n$ git status --short\nA  cart.js                 # staged (in the index)\n$ git commit -m \"feat: add cart\"\n[main (root-commit) 1c2d3e4] feat: add cart\n 1 file changed, 1 insertion(+)\n create mode 100644 cart.js\n\n   working tree ──git add──▶ index ──git commit──▶ repository\n        ▲                                              │\n        └──────────── git restore / switch ◀───────────┘\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "محاكاة التلات مناطق",
+            "en": "Simulating the three areas"
+          },
+          "body": {
+            "ar": [
+              "الكود ده بيمثّل الـ 3 مناطق كـ objects عادية، عشان تشوف إن الـ commit بياخد من الـ index مش من الملفات.",
+              "لاحظ إن التعديل اللي حصل بعد `add` ما دخلش الـ commit."
+            ],
+            "en": [
+              "This code models the three areas as plain objects, so you can see that commit reads the index, not your files.",
+              "Notice that the edit made after `add` did not go into the commit."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: working tree -> index -> repository\nconst workingTree = {}, index = {}, commits = [];\nconst add = (file) => { index[file] = workingTree[file]; };\nconst commit = (msg) => commits.push({ msg, snapshot: { ...index } });\nconst status = () => Object.keys(workingTree).map((f) =>\n  !(f in index) ? '?? ' + f : index[f] !== workingTree[f] ? ' M ' + f : '   ' + f);\n\nworkingTree['cart.js'] = 'v1';\nadd('cart.js');\nworkingTree['cart.js'] = 'v2';       // edited AFTER git add\ncommit('feat: add cart');\n\nconsole.log(commits[0].snapshot);    // { 'cart.js': 'v1' }\nconsole.log(status());               // [ ' M cart.js' ]  (v2 is still unstaged)\n",
+            "try": {
+              "ar": "ضيف `add('cart.js')` تاني قبل الـ commit وشوف الـ snapshot بقى v2.",
+              "en": "Call `add('cart.js')` again before committing and see the snapshot become v2."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "commits صغيرة بـ `git add -p`",
+            "en": "Small commits with `git add -p`"
+          },
+          "body": {
+            "ar": [
+              "الـ `git add -p` بيعرض كل جزء متغير (hunk) ويسألك `y/n/s`، فتقدر تفصل الـ bug fix عن الـ refactor حتى لو في نفس الملف.",
+              "الـ commit الكويس = تغيير منطقي واحد، وده بيخلي الـ review والـ revert والـ bisect أسهل بكتير."
+            ],
+            "en": [
+              "`git add -p` shows each changed hunk and asks `y/n/s`, so you can separate a bug fix from a refactor even inside one file.",
+              "A good commit = one logical change, which makes review, revert and bisect much easier."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git add -p src/price.js\n@@ -10,7 +10,7 @@ export function total(items) {\n-  return sum;\n+  return Math.round(sum * 100) / 100;\n(1/2) Stage this hunk [y,n,q,a,d,s,e,?]? y\n@@ -30,3 +30,5 @@\n+// TODO: extract tax helper\n(2/2) Stage this hunk [y,n,q,a,d,s,e,?]? n\n"
+          },
+          "tip": {
+            "ar": "شغّل `git diff --staged` قبل كل commit؛ ده الـ self-review الأسرع.",
+            "en": "Run `git diff --staged` before every commit; it is the fastest self-review."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "working tree ← index ← repository.",
+          "`git add` للـ index و `git commit` بياخد الـ index.",
+          "`git diff` مقابل `git diff --staged`.",
+          "`git add -p` = commits صغيرة ومركزة."
+        ],
+        "en": [
+          "Working tree → index → repository.",
+          "`git add` fills the index; `git commit` records it.",
+          "`git diff` vs `git diff --staged`.",
+          "`git add -p` = small, focused commits."
+        ]
+      },
+      "related": [
+        "git-l01"
+      ]
+    },
+    {
+      "id": "git-c03",
+      "part": "basics",
+      "level": "basics",
+      "title": {
+        "ar": "الـ HEAD والتاريخ والتنقل",
+        "en": "HEAD, history and navigation"
+      },
+      "intro": {
+        "ar": "عشان تتحرك في التاريخ بثقة لازم تعرف إزاي تقرا الـ log وإيه هو الـ HEAD.",
+        "en": "To move through history with confidence you need to read the log and understand HEAD."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قراءة التاريخ",
+            "en": "Reading history"
+          },
+          "body": {
+            "ar": [
+              "الـ `git log --oneline --graph --all` أكتر أمر هتستخدمه عشان تشوف شكل الـ branches.",
+              "- `git log -p file` = كل تغيير حصل في ملف.",
+              "- `git log --author=ahmed --since=\"2 weeks ago\"`.",
+              "- `git show <hash>` = تفاصيل commit واحد، و `git blame file` = مين آخر حد عدّل كل سطر."
+            ],
+            "en": [
+              "`git log --oneline --graph --all` is the command you will use most to see the shape of branches.",
+              "- `git log -p file` = every change to one file.",
+              "- `git log --author=ahmed --since=\"2 weeks ago\"`.",
+              "- `git show <hash>` = one commit in detail; `git blame file` = who last changed each line."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git log --oneline --graph --all\n* e2b7d10 (origin/main) feat: order history\n| * 7f3a9c1 (HEAD -> feature/coupon) feat: coupon field\n|/\n* 41c9a8d (main) fix: header overflow\n* 1c2d3e4 feat: add cart\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ HEAD و الـ detached HEAD",
+            "en": "HEAD and detached HEAD"
+          },
+          "body": {
+            "ar": [
+              "الـ `HEAD` هو \"انت فين دلوقتي\". عادةً بيشاور على branch (`ref: refs/heads/main`)، والـ branch بيشاور على commit.",
+              "لو عملت switch لـ commit أو tag مباشرة يبقى **detached HEAD**: تقدر تتفرج وتجرب، بس أي commit جديد مش على branch، فاعمل `git switch -c name` لو عايز تحتفظ بيه.",
+              "- `HEAD~1` الـ parent، `HEAD~3` تلات خطوات لورا، `HEAD^2` الـ parent التاني في merge."
+            ],
+            "en": [
+              "`HEAD` means \"where you are now\". Normally it points to a branch (`ref: refs/heads/main`), which points to a commit.",
+              "Switching directly to a commit or tag gives a **detached HEAD**: fine for looking around, but new commits are on no branch, so run `git switch -c name` to keep them.",
+              "- `HEAD~1` is the parent, `HEAD~3` three steps back, `HEAD^2` the second parent of a merge."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ cat .git/HEAD\nref: refs/heads/main\n$ git switch --detach HEAD~1\nHEAD is now at 1c2d3e4 feat: add cart\n$ git status\nHEAD detached at 1c2d3e4\n\n  1c2d3e4 ── 41c9a8d   main\n     ▲\n    HEAD   (points at a commit, not a branch)\n\n$ git switch main           # back to normal\n"
+          },
+          "tip": {
+            "ar": "استخدم `git switch` للـ branches و `git restore` للملفات بدل `checkout` اللي بيعمل الاتنين.",
+            "en": "Use `git switch` for branches and `git restore` for files instead of `checkout`, which does both."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`git log --oneline --graph --all` يوريك الشكل.",
+          "`HEAD` ← branch ← commit.",
+          "detached HEAD = HEAD على commit مباشرة.",
+          "`~` للأجيال و `^` لرقم الـ parent."
+        ],
+        "en": [
+          "`git log --oneline --graph --all` shows the shape.",
+          "`HEAD` → branch → commit.",
+          "Detached HEAD = HEAD on a commit directly.",
+          "`~` walks generations, `^` picks a parent."
+        ]
+      },
+      "related": [
+        "git-l02"
+      ]
+    },
+    {
+      "id": "git-c04",
+      "part": "branching",
+      "level": "basics",
+      "title": {
+        "ar": "الـ branches: مجرد pointers",
+        "en": "Branches are just pointers"
+      },
+      "intro": {
+        "ar": "لما تفهم إن الـ branch مجرد اسم بيشاور على commit، الـ merge والـ rebase والـ reset كلهم بيبقوا منطقيين.",
+        "en": "Once you see a branch as a name pointing at a commit, merge, rebase and reset all make sense."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ branch = ملف فيه hash",
+            "en": "A branch = a file holding a hash"
+          },
+          "body": {
+            "ar": [
+              "الـ branch `main` مجرد ملف `.git/refs/heads/main` فيه 40 حرف hash. عمل branch جديد = ملف جديد؛ عشان كده رخيص جدًا.",
+              "لما تعمل commit، Git بيعمل commit جديد الـ parent بتاعه هو الحالي، وبعدين يحرّك الـ branch اللي `HEAD` بيشاور عليه.",
+              "- `git switch -c feature` = branch جديد من مكانك وتروح عليه.",
+              "- `git branch -d feature` يمسح الـ pointer بس، مش الـ commits."
+            ],
+            "en": [
+              "The `main` branch is just the file `.git/refs/heads/main` containing a 40-character hash. A new branch = a new file, which is why branches are so cheap.",
+              "When you commit, Git creates a commit whose parent is the current one, then moves the branch that `HEAD` points to.",
+              "- `git switch -c feature` = create a branch here and switch to it.",
+              "- `git branch -d feature` deletes the pointer only, not the commits."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: branches are names pointing at commits\nconst commits = {}; const refs = { main: null }; let HEAD = 'main'; let n = 0;\nfunction commit(msg) {\n  const id = 'c' + (++n);\n  commits[id] = { msg, parent: refs[HEAD] };\n  refs[HEAD] = id;                     // only the current branch moves\n}\nconst log = (b) => { const out = []; for (let c = refs[b]; c; c = commits[c].parent) out.push(c); return out.join(' <- '); };\n\ncommit('init'); commit('add cart');\nrefs.feature = refs.main;              // git branch feature (just copy a hash)\nHEAD = 'feature';                      // git switch feature\ncommit('coupon field');\n\nconsole.log(refs);          // { main: 'c2', feature: 'c3' }\nconsole.log(log('feature')); // c3 <- c2 <- c1\nconsole.log(log('main'));    // c2 <- c1\n",
+            "try": {
+              "ar": "اعمل `HEAD = 'main'` وبعدين commit وشوف الـ branchين اتفرعوا.",
+              "en": "Set `HEAD = 'main'`, commit, and watch the branches diverge."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "أوامر الـ branches اليومية",
+            "en": "Everyday branch commands"
+          },
+          "body": {
+            "ar": [
+              "- `git branch` يعرض المحلي، و `-a` يعرض الـ remote كمان، و `-vv` يعرض الـ upstream وحالة ahead/behind.",
+              "- `git branch -m old new` لتغيير الاسم.",
+              "- `git branch -D` للمسح بالقوة لو مش متعمله merge (خلي بالك).",
+              "- `git branch --merged main` يوريك الـ branches اللي ممكن تمسحها بأمان.",
+              "سمّي الـ branches بشكل واضح: `feat/order-export`، `fix/login-redirect`."
+            ],
+            "en": [
+              "- `git branch` lists local branches, `-a` adds remote ones, `-vv` shows upstream and ahead/behind.",
+              "- `git branch -m old new` renames.",
+              "- `git branch -D` force-deletes an unmerged branch (careful).",
+              "- `git branch --merged main` lists branches safe to delete.",
+              "Name branches clearly: `feat/order-export`, `fix/login-redirect`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git branch -vv\n  feature/coupon 7f3a9c1 [origin/feature/coupon: ahead 1] feat: coupon field\n* main           41c9a8d [origin/main: behind 1] fix: header overflow\n\n$ git branch --merged main\n  fix/header\n* main\n$ git branch -d fix/header\nDeleted branch fix/header (was 2a9e0b1).\n"
+          },
+          "tip": {
+            "ar": "الـ hash اللي بيطبعه `branch -d` (\"was ...\") يرجّعلك الـ branch لو مسحته بالغلط.",
+            "en": "The hash printed by `branch -d` (\"was ...\") lets you recreate a branch you deleted by mistake."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ branch = ملف فيه commit hash.",
+          "الـ commit بيحرّك الـ branch اللي عليه HEAD بس.",
+          "مسح branch = مسح pointer.",
+          "`git branch -vv` يوريك ahead/behind."
+        ],
+        "en": [
+          "A branch is a file holding a commit hash.",
+          "Committing moves only the branch HEAD points to.",
+          "Deleting a branch deletes a pointer.",
+          "`git branch -vv` shows ahead/behind."
+        ]
+      },
+      "related": [
+        "git-l03"
+      ]
+    },
+    {
+      "id": "git-c05",
+      "part": "branching",
+      "level": "basics",
+      "title": {
+        "ar": "الـ Merging: fast-forward و 3-way",
+        "en": "Merging: fast-forward and three-way"
+      },
+      "intro": {
+        "ar": "الـ merge هو إزاي شغل branchين بيرجع يبقى واحد؛ لازم تعرف إمتى بيعمل commit جديد وإزاي بيقرر.",
+        "en": "Merging is how two lines of work become one; know when it creates a commit and how it decides."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "fast-forward مقابل merge commit",
+            "en": "Fast-forward vs merge commit"
+          },
+          "body": {
+            "ar": [
+              "لو الـ branch اللي بتدمج فيه ما اتحركش، Git بيحرّك الـ pointer لقدام بس (**fast-forward**) ومفيش commit جديد.",
+              "لو الاتنين فيهم commits جديدة، Git بيعمل **merge commit** ليه two parents.",
+              "- `--no-ff` يجبر merge commit، و `--ff-only` يرفض أي حاجة غير fast-forward."
+            ],
+            "en": [
+              "If the branch you merge into has not moved, Git just slides the pointer forward (**fast-forward**) with no new commit.",
+              "If both have new commits, Git creates a **merge commit** with two parents.",
+              "- `--no-ff` forces a merge commit; `--ff-only` refuses anything but a fast-forward."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# fast-forward\n$ git switch main && git merge feature/header\nUpdating 41c9a8d..9a8b7c6\nFast-forward\n src/header.css | 4 ++--\n\n# three-way (both sides moved)\n$ git merge feature/coupon\nMerge made by the 'ort' strategy.\n\n  A──B──E──────M   main\n      \\       /\n       C────D      feature/coupon\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ 3-way merge بيقرر إزاي",
+            "en": "How a three-way merge decides"
+          },
+          "body": {
+            "ar": [
+              "Git بيلاقي الـ **merge base** (آخر commit مشترك) ويقارن كل ناحية بيه سطر بسطر:",
+              "- اتغير في ناحية واحدة بس ← ياخد التغيير.",
+              "- اتغير في الناحيتين بنفس الشكل ← ياخده مرة.",
+              "- اتغير في الناحيتين بشكل مختلف ← **conflict**.",
+              "السيمولاشن دي مبسطة (بتفترض إن عدد السطور ما اتغيرش) بس بتوضح المنطق."
+            ],
+            "en": [
+              "Git finds the **merge base** (latest common commit) and compares each side to it line by line:",
+              "- Changed on one side only → take that change.",
+              "- Changed identically on both → take it once.",
+              "- Changed differently on both → **conflict**.",
+              "This simulation is simplified (it assumes the line count did not change) but shows the logic."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: line-based three-way merge (same number of lines on all sides)\nfunction merge3(base, ours, theirs) {\n  const out = []; let conflicts = 0;\n  base.forEach((b, i) => {\n    const o = ours[i], t = theirs[i];\n    if (o === t) out.push(o);             // same on both sides\n    else if (o === b) out.push(t);        // only theirs changed\n    else if (t === b) out.push(o);        // only ours changed\n    else { conflicts++; out.push('<<<<<<< ours', o, '=======', t, '>>>>>>> theirs'); }\n  });\n  return { out, conflicts };\n}\n\nconst base   = ['const tax = 0;',    'const fee = 10;', 'const discount = 0;'];\nconst ours   = ['const tax = 0.14;', 'const fee = 10;', 'const discount = 0;'];\nconst theirs = ['const tax = 0;',    'const fee = 10;', 'const discount = 5;'];\nlet r = merge3(base, ours, theirs);\nconsole.log(r.conflicts, r.out.join(' | '));\n// 0 const tax = 0.14; | const fee = 10; | const discount = 5;\n\nr = merge3(base, ours, ['const tax = 0.1;', 'const fee = 10;', 'const discount = 0;']);\nconsole.log(r.conflicts); // 1  (both changed the tax line differently)\n",
+            "try": {
+              "ar": "خلي الناحيتين يغيّروا `fee` لنفس القيمة وشوف إنه مش conflict.",
+              "en": "Make both sides change `fee` to the same value and see that it is not a conflict."
+            }
+          },
+          "tip": {
+            "ar": "`git merge-base main feature` يطبعلك الـ base اللي Git بيقارن بيه.",
+            "en": "`git merge-base main feature` prints the base Git compares against."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "fast-forward = تحريك pointer من غير commit.",
+          "merge commit ليه two parents.",
+          "الـ 3-way: base + ours + theirs.",
+          "conflict = الناحيتين غيروا نفس السطر بشكل مختلف."
+        ],
+        "en": [
+          "Fast-forward = moving a pointer, no commit.",
+          "A merge commit has two parents.",
+          "Three-way: base + ours + theirs.",
+          "Conflict = both sides changed the same line differently."
+        ]
+      },
+      "related": [
+        "git-l03",
+        "git-l06"
+      ]
+    },
+    {
+      "id": "git-c06",
+      "part": "branching",
+      "level": "basics",
+      "title": {
+        "ar": "حل الـ conflicts خطوة بخطوة",
+        "en": "Resolving conflicts step by step"
+      },
+      "intro": {
+        "ar": "الـ conflicts جزء طبيعي من الشغل الجماعي؛ المهم تحلها بهدوء وصح.",
+        "en": "Conflicts are a normal part of teamwork; what matters is resolving them calmly and correctly."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "قراءة الـ markers",
+            "en": "Reading the markers"
+          },
+          "body": {
+            "ar": [
+              "Git بيكتب الناحيتين جوه الملف بين markers: `<<<<<<< HEAD` (ناحيتك)، `=======`، و `>>>>>>> branch` (الناحية التانية).",
+              "لو فعّلت `merge.conflictStyle zdiff3` هتشوف كمان `|||||||` بالنسخة الأصلية، وده بيوضح مين غيّر إيه بالظبط."
+            ],
+            "en": [
+              "Git writes both sides into the file between markers: `<<<<<<< HEAD` (your side), `=======`, and `>>>>>>> branch` (the other side).",
+              "With `merge.conflictStyle zdiff3` you also see `|||||||` with the original version, which shows exactly who changed what."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git config --global merge.conflictStyle zdiff3\n$ git merge feature/discount\nCONFLICT (content): Merge conflict in src/price.js\n\n$ cat src/price.js\n<<<<<<< HEAD\nconst total = subtotal * 1.14;\n||||||| merged common ancestors\nconst total = subtotal;\n=======\nconst total = subtotal - discount;\n>>>>>>> feature/discount\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "خطوات الحل",
+            "en": "The resolution steps"
+          },
+          "body": {
+            "ar": [
+              "- `git status` ← الملفات اللي فيها \"both modified\".",
+              "- افهم النية في الناحيتين، واكتب النتيجة الصح (غالبًا دمج الاتنين)، وامسح الـ markers.",
+              "- شغّل التستات.",
+              "- `git add file` ← `git commit` (في الـ merge) أو `git rebase --continue` (في الـ rebase).",
+              "- عايز تبدأ من الأول؟ `git merge --abort`."
+            ],
+            "en": [
+              "- `git status` → files marked \"both modified\".",
+              "- Understand both intents, write the correct result (often combining both), remove the markers.",
+              "- Run the tests.",
+              "- `git add file` → `git commit` (merge) or `git rebase --continue` (rebase).",
+              "- Want to start over? `git merge --abort`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# resolved content keeps both intents\nconst total = (subtotal - discount) * 1.14;\n\n$ npm test\n ✓ price.test.js (6 tests)\n$ git add src/price.js\n$ git commit --no-edit\n[main 5d1c0b2] Merge branch 'feature/discount'\n"
+          },
+          "tip": {
+            "ar": "ما تاخدش \"Accept current\" أو \"Accept incoming\" من غير ما تفهم؛ أغلب الأوقات الصح هو الاتنين.",
+            "en": "Do not click \"Accept current\" or \"Accept incoming\" blindly; usually the right answer is both."
+          }
+        },
+        {
+          "heading": {
+            "ar": "تقليل الـ conflicts",
+            "en": "Reducing conflicts"
+          },
+          "body": {
+            "ar": [
+              "- PRs صغيرة وقصيرة العمر.",
+              "- حدّث الـ branch من `main` كتير (`git pull --rebase` أو `git rebase origin/main`).",
+              "- formatter موحد (Prettier) عشان تغييرات المسافات ما تعملش conflicts.",
+              "- `git config rerere.enabled true` يفتكر حلولك ويكررها."
+            ],
+            "en": [
+              "- Small, short-lived PRs.",
+              "- Sync the branch with `main` often (`git pull --rebase` or `git rebase origin/main`).",
+              "- A shared formatter (Prettier) so whitespace changes do not conflict.",
+              "- `git config rerere.enabled true` remembers and replays your resolutions."
+            ]
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "markers: ours / base / theirs.",
+          "افهم النية قبل ما تحل.",
+          "add ← commit أو rebase --continue.",
+          "`--abort` يرجعك لما قبل.",
+          "PRs صغيرة = conflicts أقل."
+        ],
+        "en": [
+          "Markers: ours / base / theirs.",
+          "Understand intent before resolving.",
+          "add → commit or rebase --continue.",
+          "`--abort` returns you to the start.",
+          "Small PRs = fewer conflicts."
+        ]
+      },
+      "related": [
+        "git-l06"
+      ]
+    },
+    {
+      "id": "git-c07",
+      "part": "branching",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Rebase والـ Interactive rebase والـ squash",
+        "en": "Rebase, interactive rebase and squash"
+      },
+      "intro": {
+        "ar": "الـ rebase بيديك تاريخ نضيف، بس لازم تعرف إمتى يبقى خطر.",
+        "en": "Rebase gives you clean history, but you must know when it becomes dangerous."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ rebase بيعمل إيه بالظبط",
+            "en": "What rebase really does"
+          },
+          "body": {
+            "ar": [
+              "الـ `git rebase main` وانت على `feature` بياخد كل commit من بتوعك اللي مش في `main` ويعيد تطبيقه (replay) واحد واحد فوق آخر `main`.",
+              "النتيجة commits جديدة (`C'` و `D'`) بنفس التغييرات بس hashes مختلفة، والتاريخ خط مستقيم."
+            ],
+            "en": [
+              "Running `git rebase main` on `feature` takes each of your commits not in `main` and replays it, one by one, on top of the latest `main`.",
+              "The result is new commits (`C'`, `D'`) with the same changes but different hashes, and a linear history."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "BEFORE                              AFTER  git rebase main\n  A──B──E        main                 A──B──E            main\n      \\                                       \\\n       C──D      feature                       C'──D'   feature\n\n$ git switch feature\n$ git rebase main\nSuccessfully rebased and updated refs/heads/feature.\n$ git switch main && git merge --ff-only feature   # now a clean fast-forward\n"
+          },
+          "tip": {
+            "ar": "القاعدة الذهبية: ما تعملش rebase لـ commits متشاركة حد بيبني عليها.",
+            "en": "Golden rule: never rebase shared commits that others build on."
+          }
+        },
+        {
+          "heading": {
+            "ar": "ليه الـ hashes بتتغير؟ محاكاة",
+            "en": "Why hashes change: a simulation"
+          },
+          "body": {
+            "ar": [
+              "الـ hash بيتحسب من محتوى الـ commit **بما فيه الـ parent**. لو الـ parent اتغير، الـ hash لازم يتغير، حتى لو التغيير نفسه هو هو."
+            ],
+            "en": [
+              "A commit hash is computed from its content **including the parent**. If the parent changes, the hash must change, even if the change itself is identical."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: commit id = hash(parent + change); rebase = same change, new parent\nasync function id(parent, change) {\n  const bytes = new TextEncoder().encode(`parent ${parent}\\n${change}`);\n  const d = await crypto.subtle.digest('SHA-1', bytes);\n  return [...new Uint8Array(d)].map(b => b.toString(16).padStart(2, '0')).join('').slice(0, 7);\n}\nconst B = await id('A', 'fix header'), E = await id(B, 'order history');\nconst C1 = await id(B, 'coupon field');      // feature commit on old base B\nconst C2 = await id(E, 'coupon field');      // same change replayed on E\nconsole.log(C1 === C2);                       // false -> new commit after rebase\nconsole.log(C1.length, C2.length);            // 7 7\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Interactive rebase و squash",
+            "en": "Interactive rebase and squash"
+          },
+          "body": {
+            "ar": [
+              "الـ `git rebase -i HEAD~3` بيفتح list تقدر فيها: `pick` (سيبه)، `reword` (غيّر الـ message)، `squash`/`fixup` (ادمجه في اللي قبله)، `drop` (امسحه)، وتغيّر الترتيب.",
+              "البديل على GitHub هو **Squash and merge**: الـ PR كله يبقى commit واحد على `main`."
+            ],
+            "en": [
+              "`git rebase -i HEAD~3` opens a list where you can `pick` (keep), `reword` (edit message), `squash`/`fixup` (meld into the previous), `drop` (remove), and reorder.",
+              "The GitHub alternative is **Squash and merge**: the whole PR becomes one commit on `main`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git rebase -i HEAD~3\npick 3b8e9f1 feat: add coupon field\nfixup 7c2d410 wip\nfixup a91f3e2 fix typo\n# Commands: p pick, r reword, s squash, f fixup, d drop\n\n$ git commit --fixup 3b8e9f1          # later: target a commit directly\n$ git rebase -i --autosquash main     # fixups are placed automatically\n"
+          },
+          "tip": {
+            "ar": "لو اتلخبطت في نص rebase: `git rebase --abort`، ولو خلص وطلع غلط: `git reset --hard ORIG_HEAD`.",
+            "en": "Lost mid-rebase: `git rebase --abort`; finished but wrong: `git reset --hard ORIG_HEAD`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ rebase = replay للـ commits فوق base جديد.",
+          "hashes جديدة لأن الـ parent اتغير.",
+          "ما تعملش rebase لتاريخ متشارك.",
+          "fixup/squash/reword/drop في `rebase -i`."
+        ],
+        "en": [
+          "Rebase = replaying commits on a new base.",
+          "New hashes because the parent changed.",
+          "Do not rebase shared history.",
+          "fixup/squash/reword/drop in `rebase -i`."
+        ]
+      },
+      "related": [
+        "git-l04",
+        "git-l05"
+      ]
+    },
+    {
+      "id": "git-c08",
+      "part": "undoing",
+      "level": "intermediate",
+      "title": {
+        "ar": "التراجع: restore و reset و revert",
+        "en": "Undoing: restore, reset and revert"
+      },
+      "intro": {
+        "ar": "كل أمر تراجع بيشتغل على طبقة مختلفة؛ الاختيار الغلط ممكن يضيّع شغل أو يبوّظ تاريخ الفريق.",
+        "en": "Each undo command works on a different layer; picking the wrong one can lose work or break the team's history."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "`restore`: للملفات",
+            "en": "`restore`: for files"
+          },
+          "body": {
+            "ar": [
+              "- `git restore file` يرمي تعديلات الـ working tree ويرجّع الملف زي الـ index.",
+              "- `git restore --staged file` يعمل unstage (يرجّع الـ index زي HEAD) ويسيب تعديلاتك.",
+              "- `git restore --source=HEAD~3 file` يجيب نسخة قديمة من ملف.",
+              "مفيش أي commit بيتغير."
+            ],
+            "en": [
+              "- `git restore file` discards working-tree edits, resetting the file to the index.",
+              "- `git restore --staged file` unstages (resets the index to HEAD) and keeps your edits.",
+              "- `git restore --source=HEAD~3 file` brings back an older version of a file.",
+              "No commit changes."
+            ]
+          }
+        },
+        {
+          "heading": {
+            "ar": "`reset`: يحرّك الـ branch",
+            "en": "`reset`: moves the branch"
+          },
+          "body": {
+            "ar": [
+              "الـ reset بيحرّك الـ branch الحالي لـ commit تاني، والـ mode بيحدد هيلمس أنهي طبقات كمان:",
+              "- `--soft`: الـ branch بس ← التغييرات staged.",
+              "- `--mixed` (default): الـ branch + الـ index ← التغييرات في الملفات unstaged.",
+              "- `--hard`: الـ branch + الـ index + الـ working tree ← التغييرات راحت."
+            ],
+            "en": [
+              "Reset moves the current branch to another commit, and the mode decides which other layers it touches:",
+              "- `--soft`: the branch only → changes stay staged.",
+              "- `--mixed` (default): branch + index → changes remain in files, unstaged.",
+              "- `--hard`: branch + index + working tree → changes are gone."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: what each reset mode touches\nconst commits = { c1: { 'app.js': 'v1' }, c2: { 'app.js': 'v2' } };\nfunction reset(mode, state, target) {\n  const s = structuredClone(state);\n  s.branch = target;                                    // all modes move the branch\n  if (mode !== 'soft') s.index = { ...commits[target] }; // mixed + hard reset the index\n  if (mode === 'hard') s.work = { ...commits[target] };  // hard also resets files\n  return s;\n}\nconst state = { branch: 'c2', index: { 'app.js': 'v2' }, work: { 'app.js': 'v2' } };\nfor (const mode of ['soft', 'mixed', 'hard']) {\n  const s = reset(mode, state, 'c1');\n  console.log(mode.padEnd(5), s.branch, 'index=' + s.index['app.js'], 'work=' + s.work['app.js']);\n}\n// soft  c1 index=v2 work=v2   -> v2 is staged\n// mixed c1 index=v1 work=v2   -> v2 is unstaged\n// hard  c1 index=v1 work=v1   -> v2 is gone\n",
+            "try": {
+              "ar": "ضيف ملف جديد للـ working tree بس وشوف مين بيمسحه.",
+              "en": "Add a file to the working tree only and see which mode removes it."
+            }
+          },
+          "tip": {
+            "ar": "`--hard` بيمسح الشغل اللي مش committed نهائيًا؛ شغّل `git status` الأول.",
+            "en": "`--hard` permanently destroys uncommitted work; run `git status` first."
+          }
+        },
+        {
+          "heading": {
+            "ar": "`revert`: التراجع الآمن للتاريخ المتشارك",
+            "en": "`revert`: the safe undo for shared history"
+          },
+          "body": {
+            "ar": [
+              "الـ `git revert <hash>` بيعمل commit **جديد** عكس التغيير القديم، فالتاريخ ما بيتغيرش والكل يقدر يعمل pull عادي. ده الصح لأي حاجة على `main`.",
+              "لـ merge commit: `git revert -m 1 <merge>` (الـ parent رقم 1 هو الـ mainline).",
+              "القاعدة: **local → reset، pushed → revert، ملف واحد → restore**."
+            ],
+            "en": [
+              "`git revert <hash>` creates a **new** commit that inverts the old change, so history is not rewritten and everyone can pull normally. This is right for anything on `main`.",
+              "For a merge commit: `git revert -m 1 <merge>` (parent 1 is the mainline).",
+              "Rule: **local → reset, pushed → revert, one file → restore**."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git revert c3d9e10\n[main 0f4e8b1] Revert \"feat: new checkout flow\"\n 3 files changed, 12 insertions(+), 48 deletions(-)\n\n  2e7f0aa──8a1b2f4──c3d9e10──0f4e8b1   main\n                     (bad)    (undo of c3d9e10, history preserved)\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "restore = ملفات، مش commits.",
+          "reset بيحرك الـ branch: soft/mixed/hard.",
+          "revert = commit عكسي، آمن على main.",
+          "local ← reset، pushed ← revert."
+        ],
+        "en": [
+          "restore = files, not commits.",
+          "reset moves the branch: soft/mixed/hard.",
+          "revert = an inverse commit, safe on main.",
+          "Local → reset, pushed → revert."
+        ]
+      },
+      "related": [
+        "git-l07",
+        "git-l08"
+      ]
+    },
+    {
+      "id": "git-c09",
+      "part": "undoing",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ reflog والـ amend والـ cherry-pick",
+        "en": "Reflog, amend and cherry-pick"
+      },
+      "intro": {
+        "ar": "أدوات الإنقاذ والتصليح: ترجّع commits ضاعت، تصلّح آخر commit، وتنقل تصليح من branch لـ branch.",
+        "en": "Rescue and repair tools: recover lost commits, fix the last commit, and move a fix between branches."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ reflog: شبكة الأمان",
+            "en": "The reflog: your safety net"
+          },
+          "body": {
+            "ar": [
+              "Git بيسجل كل حركة لـ `HEAD` ولكل branch محليًا في الـ **reflog**. الـ commits اللي محدش بيشاور عليها ما بتتمسحش فورًا (بتفضل أسابيع لحد الـ `gc`).",
+              "فبعد reset أو rebase غلط أو branch اتمسح: `git reflog` ← لاقي الـ hash ← `git reset --hard <hash>` أو `git branch rescue <hash>`.",
+              "- `ORIG_HEAD` = مكانك قبل آخر rebase/reset/merge.",
+              "- الـ reflog محلي ومش بيحمي شغل عمره ما اتعمله commit."
+            ],
+            "en": [
+              "Git logs every local move of `HEAD` and each branch in the **reflog**. Unreferenced commits are not deleted immediately (they stay for weeks until `gc`).",
+              "So after a bad reset, rebase or a deleted branch: `git reflog` → find the hash → `git reset --hard <hash>` or `git branch rescue <hash>`.",
+              "- `ORIG_HEAD` = where you were before the last rebase/reset/merge.",
+              "- The reflog is local and cannot protect work that was never committed."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git reset --hard HEAD~3\n$ git reflog -4\n41c9a8d HEAD@{0}: reset: moving to HEAD~3\ne8f7a12 HEAD@{1}: commit: feat: payment webhook\n9d3c4b0 HEAD@{2}: commit: feat: payment model\n6a2e1f9 HEAD@{3}: commit: chore: add stripe sdk\n$ git reset --hard HEAD@{1}\nHEAD is now at e8f7a12 feat: payment webhook\n"
+          },
+          "tip": {
+            "ar": "الدرس: اعمل commit كتير (حتى WIP)، لأن أي حاجة committed تقريبًا مستحيل تضيع.",
+            "en": "Lesson: commit often (even WIP), because anything committed is almost impossible to lose."
+          }
+        },
+        {
+          "heading": {
+            "ar": "`--amend`: صلّح آخر commit",
+            "en": "`--amend`: fix the last commit"
+          },
+          "body": {
+            "ar": [
+              "- نسيت ملف: `git add file && git commit --amend --no-edit`.",
+              "- message غلط: `git commit --amend -m \"fix: ...\"`.",
+              "الـ amend بيعمل commit جديد بدل القديم (hash جديد)، فلو اتعمله push لازم `--force-with-lease`، وده مقبول على branch بتاعك بس."
+            ],
+            "en": [
+              "- Forgot a file: `git add file && git commit --amend --no-edit`.",
+              "- Wrong message: `git commit --amend -m \"fix: ...\"`.",
+              "Amend creates a new commit replacing the old one (new hash), so if it was pushed you need `--force-with-lease`, acceptable only on your own branch."
+            ]
+          }
+        },
+        {
+          "heading": {
+            "ar": "`cherry-pick`: انقل commit واحد",
+            "en": "`cherry-pick`: copy one commit"
+          },
+          "body": {
+            "ar": [
+              "الـ `git cherry-pick <hash>` بيطبّق تغيير commit معيّن على الـ branch الحالي كـ commit جديد. الاستخدام الكلاسيكي: backport لـ hotfix من `main` لـ `release/2.3`.",
+              "استخدم `-x` عشان الـ message تسجّل المصدر، وما تستخدمهوش بدل الـ merge لـ branches كاملة."
+            ],
+            "en": [
+              "`git cherry-pick <hash>` applies one commit's change onto the current branch as a new commit. Classic use: backporting a hotfix from `main` to `release/2.3`.",
+              "Use `-x` so the message records the source, and do not use it instead of merging whole branches."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "  A──B──F──G   main          F = fix: crash on empty cart\n   \\\n    R1──R2     release/2.3\n\n$ git switch release/2.3\n$ git cherry-pick -x F\n[release/2.3 7e6d5c4] fix: crash on empty cart\n\n    R1──R2──F'  release/2.3  (same diff, new hash,\n                              message ends with \"cherry picked from commit F\")\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`git reflog` يرجّع أي commit ضاع.",
+          "`ORIG_HEAD` = قبل آخر عملية خطيرة.",
+          "`--amend` بيستبدل آخر commit.",
+          "`cherry-pick -x` للـ backports."
+        ],
+        "en": [
+          "`git reflog` brings back any lost commit.",
+          "`ORIG_HEAD` = before the last risky operation.",
+          "`--amend` replaces the last commit.",
+          "`cherry-pick -x` for backports."
+        ]
+      },
+      "related": [
+        "git-l09",
+        "git-l10",
+        "git-l11"
+      ]
+    },
+    {
+      "id": "git-c10",
+      "part": "collab",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Remotes: fetch و pull و push",
+        "en": "Remotes: fetch, pull and push"
+      },
+      "intro": {
+        "ar": "الشغل الجماعي كله بيعدي على الـ remote؛ لازم تعرف بالظبط كل أمر بيغيّر إيه.",
+        "en": "All teamwork flows through the remote; you must know exactly what each command changes."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ remote والـ remote-tracking branches",
+            "en": "Remotes and remote-tracking branches"
+          },
+          "body": {
+            "ar": [
+              "الـ remote (`origin`) مجرد اسم لـ URL. الـ `origin/main` نسخة محلية read-only من آخر حاجة شفتها على السيرفر، وما بتتحدثش لوحدها.",
+              "- `git remote -v` يعرض الـ remotes.",
+              "- `git push -u origin feature` يرفع الـ branch ويربطه كـ upstream.",
+              "- `git status` بيقارن بـ `origin/...` المحلي، فممكن يقولك \"up to date\" وانت فعلًا متأخر لو ما عملتش fetch."
+            ],
+            "en": [
+              "A remote (`origin`) is just a name for a URL. `origin/main` is a local read-only copy of what you last saw on the server, and it does not update by itself.",
+              "- `git remote -v` lists remotes.",
+              "- `git push -u origin feature` pushes the branch and sets it as upstream.",
+              "- `git status` compares against your local `origin/...`, so it may say \"up to date\" while you are actually behind if you have not fetched."
+            ]
+          }
+        },
+        {
+          "heading": {
+            "ar": "fetch مقابل pull",
+            "en": "fetch vs pull"
+          },
+          "body": {
+            "ar": [
+              "- `git fetch`: ينزّل الجديد ويحدّث `origin/*` بس. آمن 100%.",
+              "- `git pull`: fetch + merge (أو rebase) في الـ branch الحالي.",
+              "لو الـ branchين اتفرعوا، `pull` العادي بيعمل merge commit مالوش لازمة، عشان كده أغلب الناس بتظبط `pull.rebase true`."
+            ],
+            "en": [
+              "- `git fetch`: downloads new work and updates `origin/*` only. 100% safe.",
+              "- `git pull`: fetch + merge (or rebase) into the current branch.",
+              "If the branches diverged, a plain `pull` makes a pointless merge commit, which is why most people set `pull.rebase true`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git fetch\n   41c9a8d..e2b7d10  main -> origin/main\n$ git log --oneline main..origin/main      # what is new upstream\ne2b7d10 feat: order history\n\n$ git config --global pull.rebase true\n$ git pull\nSuccessfully rebased and updated refs/heads/main.\n\n  before:  A──B──X  main        origin/main: A──B──Y\n  after :  A──B──Y──X'  main    (X replayed on top of Y)\n"
+          },
+          "tip": {
+            "ar": "`git fetch --prune` بينضّف الـ branches اللي اتمسحت من السيرفر.",
+            "en": "`git fetch --prune` cleans up branches deleted on the server."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ push المرفوض والـ force",
+            "en": "Rejected pushes and force"
+          },
+          "body": {
+            "ar": [
+              "لو حد رفع قبلك هيترفض الـ push بـ \"non-fast-forward\". الحل `git pull --rebase` وبعدين push، مش `--force`.",
+              "بعد rebase أو amend على branch بتاعك محتاج force؛ استخدم دايمًا `--force-with-lease` اللي بيرفض لو الـ remote اتغير عن آخر حاجة شفتها."
+            ],
+            "en": [
+              "If someone pushed first, your push is rejected as \"non-fast-forward\". The fix is `git pull --rebase` then push, not `--force`.",
+              "After a rebase or amend on your own branch you do need a force; always use `--force-with-lease`, which refuses if the remote changed since you last saw it."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git push\n ! [rejected]        main -> main (fetch first)\nhint: Updates were rejected because the remote contains work that you do not have locally.\n\n$ git pull --rebase && git push\n   e2b7d10..5f6a7b8  main -> main\n\n# after rebasing my own PR branch:\n$ git push --force-with-lease\n + 3f1a2b9...8c7d6e5 feature/cart -> feature/cart (forced update)\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "`origin/main` نسخة محلية بتتحدث بالـ fetch.",
+          "pull = fetch + merge/rebase.",
+          "ظبط `pull.rebase true`.",
+          "push مرفوض ← pull --rebase مش force.",
+          "لو لازم force ← `--force-with-lease`."
+        ],
+        "en": [
+          "`origin/main` is a local copy updated by fetch.",
+          "pull = fetch + merge/rebase.",
+          "Set `pull.rebase true`.",
+          "Rejected push → pull --rebase, not force.",
+          "If you must force → `--force-with-lease`."
+        ]
+      },
+      "related": [
+        "git-l12",
+        "git-l13"
+      ]
+    },
+    {
+      "id": "git-c11",
+      "part": "collab",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Pull Requests والـ code review والـ protected branches",
+        "en": "Pull requests, code review and protected branches"
+      },
+      "intro": {
+        "ar": "ده الجزء اللي الإنترفيوهات بتسأل فيه عن \"إزاي بتشتغل مع فريق\".",
+        "en": "This is where interviews ask \"how do you work with a team\"."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "دورة حياة الـ PR",
+            "en": "The PR lifecycle"
+          },
+          "body": {
+            "ar": [
+              "- branch من `main` باسم واضح ← commits صغيرة ← push ← افتح PR (Draft لو عايز feedback بدري).",
+              "- الوصف: المشكلة، الحل، إزاي تختبره، screenshots، لينك الـ ticket.",
+              "- الـ CI: lint + types + tests + build + preview.",
+              "- review ← تعديلات ← approval ← merge (squash غالبًا) ← مسح الـ branch ← deploy.",
+              "الـ PR الكويس صغير (مئات السطور مش آلاف) ومركّز على حاجة واحدة."
+            ],
+            "en": [
+              "- Branch from `main` with a clear name → small commits → push → open a PR (Draft for early feedback).",
+              "- Description: the problem, the solution, how to test, screenshots, ticket link.",
+              "- CI: lint + types + tests + build + preview.",
+              "- Review → changes → approval → merge (often squash) → delete branch → deploy.",
+              "A good PR is small (hundreds of lines, not thousands) and focused on one thing."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git switch -c feat/order-export\n$ git commit -am \"feat(orders): export orders as CSV\"\n$ git push -u origin feat/order-export\n$ gh pr create --title \"feat(orders): export orders as CSV\" --body-file pr.md\nhttps://github.com/acme/shop/pull/482\n$ gh pr checks 482\n✓ lint   ✓ test   ✓ build\n$ gh pr merge 482 --squash --delete-branch\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "آداب الـ code review",
+            "en": "Code review etiquette"
+          },
+          "body": {
+            "ar": [
+              "**كرفيور**: علّق على الكود مش الشخص، اسأل بدل ما تأمر (\"ممكن نستخدم X عشان Y؟\")، ركّز على الصح والأمان والتصميم والتستات، وعلّم التعليقات `nit:` / `blocking:`، وراجع بسرعة.",
+              "**كصاحب PR**: self-review الأول، اشرح الـ \"ليه\"، رد على كل تعليق، وما تاخدش الكلام بشكل شخصي. النقاش طوّل؟ مكالمة 5 دقايق.",
+              "سيب الـ formatting والـ style للأدوات (Prettier، ESLint) عشان الـ review يركّز على المهم."
+            ],
+            "en": [
+              "**Reviewer**: comment on the code not the person, ask rather than command (\"Could we use X because Y?\"), focus on correctness, security, design and tests, label comments `nit:` / `blocking:`, and review promptly.",
+              "**Author**: self-review first, explain the \"why\", answer every comment, and do not take it personally. Long thread? A 5-minute call.",
+              "Leave formatting and style to tools (Prettier, ESLint) so reviews focus on what matters."
+            ]
+          },
+          "tip": {
+            "ar": "في الإنترفيو اذكر مثال حقيقي لتعليق review غيّر رأيك أو علّمك حاجة.",
+            "en": "In the interview, mention a real review comment that changed your mind or taught you something."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ protected branches والـ rulesets",
+            "en": "Protected branches and rulesets"
+          },
+          "body": {
+            "ar": [
+              "بدل ما تعتمد على إن الناس تلتزم، الـ repo نفسه بيفرض القواعد على `main`:",
+              "- require PR + عدد approvals + CODEOWNERS.",
+              "- required status checks (CI لازم يبقى أخضر)، وممكن \"up to date with main\" أو **merge queue**.",
+              "- block force pushes و deletions، وممكن signed commits و linear history."
+            ],
+            "en": [
+              "Instead of relying on discipline, the repository enforces rules on `main`:",
+              "- Require a PR + N approvals + CODEOWNERS.",
+              "- Required status checks (CI must be green), optionally \"up to date with main\" or a **merge queue**.",
+              "- Block force pushes and deletions; optionally signed commits and linear history."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "# .github/CODEOWNERS\n/apps/api/     @acme/backend\n/infra/        @acme/devops\n*.sql          @acme/dba\n\n$ git push origin main\nremote: error: GH013: Repository rule violations found for refs/heads/main.\nremote: - Changes must be made through a pull request.\n ! [remote rejected] main -> main (push declined due to repository rule violations)\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "PR صغير ومشروح + CI أخضر.",
+          "review على الكود مش الشخص، و nit ≠ blocking.",
+          "protected branch بيفرض PR و checks و reviews.",
+          "CODEOWNERS للـ ownership.",
+          "merge queue يحافظ على main أخضر."
+        ],
+        "en": [
+          "Small, explained PR + green CI.",
+          "Review the code not the person; nit ≠ blocking.",
+          "Protected branches enforce PRs, checks and reviews.",
+          "CODEOWNERS for ownership.",
+          "A merge queue keeps main green."
+        ]
+      },
+      "related": [
+        "git-l14",
+        "git-l15",
+        "git-l13"
+      ]
+    },
+    {
+      "id": "git-c12",
+      "part": "collab",
+      "level": "intermediate",
+      "title": {
+        "ar": "الـ Workflows والـ releases",
+        "en": "Workflows and releases"
+      },
+      "intro": {
+        "ar": "كل فريق محتاج اتفاق على إزاي الـ branches بتتعمل والـ versions بتطلع.",
+        "en": "Every team needs an agreement on how branches are made and how versions ship."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "GitFlow و GitHub flow و trunk-based",
+            "en": "GitFlow, GitHub flow and trunk-based"
+          },
+          "body": {
+            "ar": [
+              "- **GitFlow**: `main` + `develop` + `feature/*` + `release/*` + `hotfix/*`. مناسب لـ releases مجدولة أو versions متعددة (mobile، on-prem)، بس تقيل.",
+              "- **GitHub flow**: `main` دايمًا deployable، feature branch ← PR ← merge ← deploy.",
+              "- **Trunk-based**: branches بتعيش ساعات، merge يومي في `main`، والشغل الناقص ورا **feature flags**.",
+              "كل ما الدمج يبقى أكتر تكرارًا، الـ conflicts تبقى أصغر والـ feedback أسرع."
+            ],
+            "en": [
+              "- **GitFlow**: `main` + `develop` + `feature/*` + `release/*` + `hotfix/*`. Suits scheduled releases or multiple versions (mobile, on-prem), but heavy.",
+              "- **GitHub flow**: `main` is always deployable; feature branch → PR → merge → deploy.",
+              "- **Trunk-based**: branches live hours, merged daily into `main`, unfinished work behind **feature flags**.",
+              "The more often you integrate, the smaller the conflicts and the faster the feedback."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "GitFlow                                   Trunk-based\nmain    ●────────────●────●  v1.0 v1.1    main ●─●─●─●─●─●─●─●  deploy each merge\n         \\          /    /                      \\/ \\/  \\/\nrelease   \\    ●──●    hotfix                   tiny branches + feature flags\ndevelop    ●─●─●──●─●─●\n            \\/     \\/\nfeature     ●●      ●●\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "Conventional commits و SemVer أوتوماتيك",
+            "en": "Conventional commits and automatic SemVer"
+          },
+          "body": {
+            "ar": [
+              "الـ SemVer `MAJOR.MINOR.PATCH`: fix ← PATCH، feat ← MINOR، breaking ← MAJOR.",
+              "لو الـ commits ماشية على Conventional Commits (`feat:`، `fix:`، `feat!:`)، أدوات زي semantic-release أو release-please تحسب الـ version الجاي لوحدها. السيمولاشن دي بتعمل نفس المنطق."
+            ],
+            "en": [
+              "SemVer `MAJOR.MINOR.PATCH`: fix → PATCH, feat → MINOR, breaking → MAJOR.",
+              "If commits follow Conventional Commits (`feat:`, `fix:`, `feat!:`), tools like semantic-release or release-please compute the next version automatically. This simulation does the same logic."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: compute the next SemVer from conventional commit messages\nconst RE = /^(\\w+)(\\([\\w-]+\\))?(!)?: .+/;\nfunction nextVersion(current, messages) {\n  let [major, minor, patch] = current.split('.').map(Number);\n  let bump = null;\n  for (const msg of messages) {\n    const m = msg.match(RE);\n    if (!m) { console.log('invalid:', msg); continue; }\n    const [, type, , bang] = m;\n    if (bang || msg.includes('BREAKING CHANGE:')) bump = 'major';\n    else if (type === 'feat' && bump !== 'major') bump = 'minor';\n    else if (type === 'fix' && !bump) bump = 'patch';\n  }\n  if (bump === 'major') return `${major + 1}.0.0`;\n  if (bump === 'minor') return `${major}.${minor + 1}.0`;\n  if (bump === 'patch') return `${major}.${minor}.${patch + 1}`;\n  return current;\n}\nconsole.log(nextVersion('2.7.3', ['fix(cart): keep coupon', 'docs: readme']));      // 2.7.4\nconsole.log(nextVersion('2.7.3', ['feat(orders): CSV export', 'fix: rounding']));   // 2.8.0\nconsole.log(nextVersion('2.7.3', ['feat(api)!: drop v1 tokens', 'added stuff']));   // invalid: added stuff, then 3.0.0\n",
+            "try": {
+              "ar": "جرّب `chore: deps` لوحدها: الـ version مش هيتغير.",
+              "en": "Try only `chore: deps`: the version stays the same."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ tags والـ release",
+            "en": "Tags and releases"
+          },
+          "body": {
+            "ar": [
+              "الـ release بيتعلّم بـ **annotated tag** (فيه tagger وتاريخ و message): `git tag -a v2.8.0 -m \"...\"`، والـ tags لازم تتعمل push صراحةً.",
+              "الـ CI يشتغل على الـ tag: build ← changelog ← GitHub Release ← deploy/publish. والـ tag المنشور ما يتحركش؛ لو غلط اعمل version جديد."
+            ],
+            "en": [
+              "A release is marked with an **annotated tag** (tagger, date, message): `git tag -a v2.8.0 -m \"...\"`, and tags must be pushed explicitly.",
+              "CI runs on the tag: build → changelog → GitHub Release → deploy/publish. A published tag never moves; if it is wrong, ship a new version."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git tag -a v2.8.0 -m \"CSV export, rounding fix\"\n$ git push origin v2.8.0\n * [new tag]         v2.8.0 -> v2.8.0\n$ git tag --list \"v2.*\" --sort=-v:refname | head -3\nv2.8.0\nv2.7.3\nv2.7.2\n$ git describe --tags\nv2.8.0\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "GitFlow للـ releases المجدولة، trunk-based للـ CD.",
+          "feature flags تفصل deploy عن release.",
+          "fix=PATCH، feat=MINOR، `!`=MAJOR.",
+          "annotated tags للـ releases وما تتحركش."
+        ],
+        "en": [
+          "GitFlow for scheduled releases, trunk-based for CD.",
+          "Feature flags separate deploy from release.",
+          "fix=PATCH, feat=MINOR, `!`=MAJOR.",
+          "Annotated tags for releases, never moved."
+        ]
+      },
+      "related": [
+        "git-l16",
+        "git-l17",
+        "git-l18"
+      ]
+    },
+    {
+      "id": "git-c13",
+      "part": "internals",
+      "level": "advanced",
+      "title": {
+        "ar": "Git من جوه: blobs و trees و commits",
+        "en": "Git internals: blobs, trees and commits"
+      },
+      "intro": {
+        "ar": "لما تشوف Git كـ database بسيطة من objects، كل الأوامر التانية بتبان منطقية.",
+        "en": "Once you see Git as a simple database of objects, every other command makes sense."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ content-addressed store",
+            "en": "A content-addressed store"
+          },
+          "body": {
+            "ar": [
+              "كل حاجة في `.git/objects` بتتخزن باسم الـ hash بتاع محتواها (SHA-1، أو SHA-256 في repos `--object-format=sha256`). نفس المحتوى ← نفس الاسم ← بيتخزن مرة واحدة.",
+              "- **blob**: محتوى ملف بس (من غير اسم).",
+              "- **tree**: فولدر: list من (mode، اسم، hash) لـ blobs و trees.",
+              "- **commit**: hash لـ root tree + parent(s) + author/committer + message.",
+              "- **tag** (annotated): بيشاور على commit ومعاه message."
+            ],
+            "en": [
+              "Everything in `.git/objects` is stored under the hash of its content (SHA-1, or SHA-256 in `--object-format=sha256` repos). Same content → same name → stored once.",
+              "- **blob**: file content only (no name).",
+              "- **tree**: a directory: a list of (mode, name, hash) for blobs and trees.",
+              "- **commit**: root tree hash + parent(s) + author/committer + message.",
+              "- **tag** (annotated): points to a commit with a message."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git cat-file -p HEAD\ntree 9c3f1d0e7b2a4c5d6e7f8091a2b3c4d5e6f70812\nparent 41c9a8d6f2e1b0c9a8d7e6f5a4b3c2d1e0f9a8b7\nauthor Ahmed Khaled <ahmed@example.com> 1764500000 +0200\ncommitter Ahmed Khaled <ahmed@example.com> 1764500000 +0200\n\nfeat: add cart\n\n$ git cat-file -p 9c3f1d0\n100644 blob ce013625030ba8dba906f756967f9e9ca394464a    README.md\n040000 tree 5b7c9d1e2f3a4b5c6d7e8f9a0b1c2d3e4f5a6b7c    src\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "ابني object store صغير",
+            "en": "Build a tiny object store"
+          },
+          "body": {
+            "ar": [
+              "الكود ده بيحسب hash الـ blob بنفس طريقة Git بالظبط (`\"blob <size>\\0\" + content` بـ SHA-1)، فتقدر تقارنه بـ `git hash-object`.",
+              "وبعدين بيعمل tree و commit مبسطين (Git الحقيقي بيخزن الـ tree بصيغة binary) عشان تشوف إن تغيير ملف واحد بيغيّر الـ tree والـ commit، بس الملف اللي ما اتغيرش بيفضل نفس الـ blob."
+            ],
+            "en": [
+              "This code hashes a blob exactly as Git does (`\"blob <size>\\0\" + content` with SHA-1), so you can compare it to `git hash-object`.",
+              "It then builds simplified trees and commits (real Git stores trees in a binary format) to show that changing one file changes the tree and commit, while an unchanged file keeps the same blob."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a content-addressed object store like .git/objects\nconst store = new Map();\nasync function put(type, content) {\n  const body = new TextEncoder().encode(content);\n  const head = new TextEncoder().encode(`${type} ${body.length}\\0`);\n  const all = new Uint8Array([...head, ...body]);\n  const hex = [...new Uint8Array(await crypto.subtle.digest('SHA-1', all))]\n    .map(b => b.toString(16).padStart(2, '0')).join('');\n  store.set(hex, { type, content });          // same content -> same key (dedup)\n  return hex;\n}\nasync function snapshot(files, parent, msg) {\n  let tree = '';\n  for (const [name, text] of Object.entries(files)) tree += `100644 blob ${await put('blob', text)} ${name}\\n`;\n  const treeId = await put('tree', tree);   // simplified text tree\n  return put('commit', `tree ${treeId}\\n${parent ? 'parent ' + parent + '\\n' : ''}\\n${msg}\\n`);\n}\n\nconsole.log(await put('blob', 'hello\\n')); // ce013625030ba8dba906f756967f9e9ca394464a (matches git)\nconst c1 = await snapshot({ 'README.md': 'hello\\n', 'cart.js': 'v1' }, null, 'init');\nconst c2 = await snapshot({ 'README.md': 'hello\\n', 'cart.js': 'v2' }, c1, 'update cart');\nconsole.log(c1 !== c2);   // true\nconsole.log([...store.values()].filter(o => o.type === 'blob').length); // 3 (README stored once)\nconsole.log(store.size);  // 7 objects: 3 blobs + 2 trees + 2 commits\n",
+            "try": {
+              "ar": "غيّر الـ message بس في الـ commit التاني وشوف إن الـ tree بيفضل نفسه.",
+              "en": "Change only the second commit's message and see the tree stay the same."
+            }
+          },
+          "tip": {
+            "ar": "ده اللي بيخلي التاريخ tamper-evident: تغيير أي byte قديم بيغيّر كل الـ hashes اللي بعده.",
+            "en": "This is what makes history tamper-evident: changing any old byte changes every hash after it."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ refs والـ packfiles",
+            "en": "Refs and packfiles"
+          },
+          "body": {
+            "ar": [
+              "- الـ branches والـ tags مجرد ملفات في `.git/refs` (أو `packed-refs`) فيها hashes؛ و `HEAD` بيشاور على واحد منهم.",
+              "- الـ objects بتتخزن مضغوطة (zlib)، و `git gc` بيجمعها في **packfiles** بـ deltas، فالـ repo بيفضل صغير رغم إن كل commit snapshot كامل.",
+              "- الـ objects اللي محدش بيشاور عليها (ولا الـ reflog) بتتمسح في الـ gc بعد فترة."
+            ],
+            "en": [
+              "- Branches and tags are just files in `.git/refs` (or `packed-refs`) containing hashes; `HEAD` points to one of them.",
+              "- Objects are stored compressed (zlib), and `git gc` gathers them into **packfiles** using deltas, so the repo stays small even though every commit is a full snapshot.",
+              "- Objects referenced by nothing (not even the reflog) are pruned by gc after a while."
+            ]
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "Git = key-value store بالـ hash.",
+          "blob = محتوى، tree = فولدر، commit = snapshot + parent.",
+          "نفس المحتوى بيتخزن مرة واحدة.",
+          "الـ refs مجرد أسماء لـ hashes.",
+          "packfiles + deltas بتوفر المساحة."
+        ],
+        "en": [
+          "Git = a key-value store keyed by hash.",
+          "blob = content, tree = folder, commit = snapshot + parent.",
+          "Identical content is stored once.",
+          "Refs are just names for hashes.",
+          "Packfiles + deltas save space."
+        ]
+      },
+      "related": [
+        "git-l19"
+      ]
+    },
+    {
+      "id": "git-c14",
+      "part": "internals",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ .gitignore والـ stash والـ worktree",
+        "en": ".gitignore, stash and worktree"
+      },
+      "intro": {
+        "ar": "أدوات يومية بتنضّف الـ repo وبتخليك تقطع شغلك وترجعله من غير ما تخسر حاجة.",
+        "en": "Everyday tools that keep the repo clean and let you interrupt and resume work without losing anything."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ .gitignore",
+            "en": ".gitignore"
+          },
+          "body": {
+            "ar": [
+              "الـ `.gitignore` بيمنع الملفات **الـ untracked** إنها تدخل: `node_modules/`، `dist/`، `.env`، `*.log`. والـ `!` للاستثناء.",
+              "الملف اللي اتعمله commit قبل كده مش هيتأثر؛ لازم `git rm --cached file` وبعدين commit. ولو كان فيه secret، لسه موجود في التاريخ.",
+              "- `git check-ignore -v path` يقولك أنهي rule.",
+              "- حاجات الـ editor/OS حطها في global ignore (`core.excludesFile`)."
+            ],
+            "en": [
+              "`.gitignore` keeps **untracked** files out: `node_modules/`, `dist/`, `.env`, `*.log`, with `!` to re-include.",
+              "A file committed earlier is not affected; you need `git rm --cached file` and a commit. If it held a secret, it is still in history.",
+              "- `git check-ignore -v path` tells you which rule applies.",
+              "- Put editor/OS files in a global ignore (`core.excludesFile`)."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ cat .gitignore\nnode_modules/\ndist/\n.env*\n!.env.example\n*.log\n\n$ git check-ignore -v .env.local\n.gitignore:3:.env*\t.env.local\n$ git rm --cached .env && git commit -m \"chore: stop tracking .env\"\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ stash",
+            "en": "stash"
+          },
+          "body": {
+            "ar": [
+              "الـ `git stash` بيحط تعديلاتك اللي مش committed على stack ويرجّعلك working tree نضيف، تروح تعمل حاجة تانية وترجع بـ `pop`.",
+              "- `-u` يضم الـ untracked، و `-m` يدي اسم.",
+              "- `pop` = apply + drop؛ ولو حصل conflict ما بيعملش drop.",
+              "- `git stash branch new-branch` يحوّل الـ stash لـ branch."
+            ],
+            "en": [
+              "`git stash` puts uncommitted changes on a stack and gives you a clean working tree; do something else and come back with `pop`.",
+              "- `-u` includes untracked files, `-m` names it.",
+              "- `pop` = apply + drop; on a conflict it does not drop.",
+              "- `git stash branch new-branch` turns a stash into a branch."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git stash push -u -m \"wip: coupon\"\nSaved working directory and index state On feature/coupon: wip: coupon\n$ git stash list\nstash@{0}: On feature/coupon: wip: coupon\n$ git switch main          # fix the urgent bug...\n$ git switch feature/coupon\n$ git stash pop\nDropped refs/stash@{0} (5b3c9e1...)\n"
+          },
+          "tip": {
+            "ar": "الـ stash مش مخزن طويل المدى؛ الأحسن WIP commit على الـ branch.",
+            "en": "Stash is not long-term storage; a WIP commit on the branch is better."
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ worktree: branchين في نفس الوقت",
+            "en": "worktree: two branches at once"
+          },
+          "body": {
+            "ar": [
+              "الـ `git worktree add ../shop-hotfix main` بيعمل فولدر تاني مربوط بنفس الـ `.git` وفيه branch تاني، فتقدر تصلّح bug أو تعمل review لـ PR من غير ما تعمل stash لشغلك."
+            ],
+            "en": [
+              "`git worktree add ../shop-hotfix main` creates a second folder sharing the same `.git` with another branch checked out, so you can fix a bug or review a PR without stashing your work."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git worktree add ../shop-hotfix main\nPreparing worktree (checking out 'main')\n$ git worktree list\n/home/ahmed/shop         7f3a9c1 [feature/coupon]\n/home/ahmed/shop-hotfix  41c9a8d [main]\n$ git worktree remove ../shop-hotfix\n"
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "الـ ignore للـ untracked بس؛ tracked ← `rm --cached`.",
+          "`stash -u -m` و `pop`.",
+          "conflict في الـ pop ما بيمسحش الـ stash.",
+          "worktree = فولدر تاني لـ branch تاني."
+        ],
+        "en": [
+          "Ignore affects untracked files only; tracked → `rm --cached`.",
+          "`stash -u -m` and `pop`.",
+          "A conflicting pop keeps the stash.",
+          "worktree = another folder for another branch."
+        ]
+      },
+      "related": [
+        "git-l20",
+        "git-l21"
+      ]
+    },
+    {
+      "id": "git-c15",
+      "part": "internals",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ bisect والـ hooks",
+        "en": "bisect and hooks"
+      },
+      "intro": {
+        "ar": "أداتين بيفرقوا المحترف: واحدة تلاقي الـ bug في دقايق، والتانية تمنعه من الأول.",
+        "en": "Two tools that mark a pro: one finds a bug in minutes, the other stops it from landing."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "`git bisect`: binary search في التاريخ",
+            "en": "`git bisect`: binary search through history"
+          },
+          "body": {
+            "ar": [
+              "تقول لـ Git commit \"bad\" (فيه الـ bug) و commit \"good\" (قبله)، وهو يقف في النص. كل إجابة بتقسم المسافة نصين: 1000 commit ← حوالي 10 خطوات.",
+              "ومع `git bisect run <cmd>` بيعملها لوحده: exit 0 = good، 1–127 = bad، 125 = skip."
+            ],
+            "en": [
+              "Tell Git a \"bad\" commit (has the bug) and a \"good\" one (before it), and it checks out the middle. Each answer halves the range: 1000 commits → about 10 steps.",
+              "With `git bisect run <cmd>` it runs by itself: exit 0 = good, 1–127 = bad, 125 = skip."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: git bisect over 100 commits; the bug was introduced at commit #73\nconst commits = Array.from({ length: 100 }, (_, i) => ({ id: 'c' + i, buggy: i >= 73 }));\nlet good = 0, bad = 99, steps = 0;           // c0 is good, c99 is bad\nwhile (bad - good > 1) {\n  const mid = Math.floor((good + bad) / 2);\n  steps++;\n  const isBad = commits[mid].buggy;           // \"run the test\" on the checked-out commit\n  console.log(`step ${steps}: test ${commits[mid].id} -> ${isBad ? 'bad' : 'good'}`);\n  if (isBad) bad = mid; else good = mid;\n}\nconsole.log(`${commits[bad].id} is the first bad commit (${steps} steps)`);\n// last line: c73 is the first bad commit (7 steps)\n",
+            "try": {
+              "ar": "غيّر عدد الـ commits لـ 1000 وشوف عدد الخطوات (حوالي 10).",
+              "en": "Change the commit count to 1000 and see the steps (about 10)."
+            }
+          }
+        },
+        {
+          "heading": {
+            "ar": "bisect حقيقي",
+            "en": "A real bisect"
+          },
+          "body": {
+            "ar": [
+              "خلي الـ script برا الـ tracked files عشان يفضل موجود في كل commit، وخلص دايمًا بـ `git bisect reset`."
+            ],
+            "en": [
+              "Keep the script outside tracked files so it exists at every commit, and always finish with `git bisect reset`."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git bisect start\n$ git bisect bad HEAD\n$ git bisect good v2.3.0\nBisecting: 37 revisions left to test after this (roughly 5 steps)\n$ git bisect run node ../check-total.mjs\n...\na7b8c9d is the first bad commit\n    perf: cache tax rate per request\n$ git bisect reset\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "الـ hooks مع husky و lint-staged",
+            "en": "Hooks with husky and lint-staged"
+          },
+          "body": {
+            "ar": [
+              "الـ hooks سكربتات بتشتغل عند `pre-commit` و `commit-msg` و `pre-push`. فولدر `.git/hooks` مش بيتعمله commit، فـ **husky** بيحطها في `.husky/` ويظبط `core.hooksPath`.",
+              "- `pre-commit` ← `lint-staged` (lint/format للملفات الـ staged بس).",
+              "- `commit-msg` ← `commitlint`.",
+              "- `pre-push` ← type check / tests سريعة.",
+              "الـ hooks ممكن تتعدى بـ `--no-verify`، فالـ CI لازم يعيد نفس الفحوصات."
+            ],
+            "en": [
+              "Hooks are scripts that run on `pre-commit`, `commit-msg` and `pre-push`. The `.git/hooks` folder is not committed, so **husky** keeps them in `.husky/` and sets `core.hooksPath`.",
+              "- `pre-commit` → `lint-staged` (lint/format staged files only).",
+              "- `commit-msg` → `commitlint`.",
+              "- `pre-push` → type check / quick tests.",
+              "Hooks can be skipped with `--no-verify`, so CI must repeat the same checks."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ npx husky init\n$ echo \"npx lint-staged\" > .husky/pre-commit\n$ echo 'npx --no -- commitlint --edit \"$1\"' > .husky/commit-msg\n\n$ git commit -m \"feat: add coupon\"\n✔ Preparing lint-staged...\n✔ Running tasks for staged files...\n  ✔ *.{ts,tsx} — 2 files\n    ✔ eslint --fix\n    ✔ prettier --write\n[feature/coupon 4d5e6f7] feat: add coupon\n"
+          },
+          "tip": {
+            "ar": "خلي الـ hooks تخلص في ثواني، وإلا الفريق هيستخدم `--no-verify`.",
+            "en": "Keep hooks under a few seconds, or the team will reach for `--no-verify`."
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "bisect = binary search: log₂(n) خطوة.",
+          "`bisect run` بيأتمت الموضوع بالـ exit codes.",
+          "husky للـ hooks في الـ repo، lint-staged للملفات الـ staged.",
+          "CI هو الحارس الحقيقي."
+        ],
+        "en": [
+          "bisect = binary search: log₂(n) steps.",
+          "`bisect run` automates it via exit codes.",
+          "husky keeps hooks in the repo; lint-staged targets staged files.",
+          "CI is the real gatekeeper."
+        ]
+      },
+      "related": [
+        "git-l22",
+        "git-l23"
+      ]
+    },
+    {
+      "id": "git-c16",
+      "part": "internals",
+      "level": "advanced",
+      "title": {
+        "ar": "الـ Monorepos والـ secrets اللي اتعملها commit",
+        "en": "Monorepos and committed secrets"
+      },
+      "intro": {
+        "ar": "موضوعين بيظهروا في إنترفيوهات الـ senior: إزاي Git بيكبر مع repo ضخم، وإزاي تتصرف في حادثة أمنية.",
+        "en": "Two senior-level topics: how Git scales to a huge repo, and how to handle a security incident."
+      },
+      "sections": [
+        {
+          "heading": {
+            "ar": "الـ monorepo",
+            "en": "The monorepo"
+          },
+          "body": {
+            "ar": [
+              "repo واحد فيه كذا app و package (مثلًا `apps/web` و `apps/api` و `packages/ui`). الميزة الكبيرة: تغيير الـ API ومستخدميه في **PR واحد**، ومشاركة الكود من غير publish.",
+              "- workspaces (pnpm/npm) بتربط الـ packages.",
+              "- Turborepo/Nx: caching و \"affected\" عشان الـ CI يبني المتأثر بس.",
+              "- Git مع repo ضخم: `clone --filter=blob:none` و `sparse-checkout` و `git maintenance`.",
+              "العيوب: CI أعقد، صلاحيات أصعب، ومحتاج CODEOWNERS لكل فولدر."
+            ],
+            "en": [
+              "One repository with several apps and packages (e.g. `apps/web`, `apps/api`, `packages/ui`). The big win: change an API and its consumers in **one PR**, and share code without publishing.",
+              "- Workspaces (pnpm/npm) link the packages.",
+              "- Turborepo/Nx: caching and \"affected\" so CI builds only what changed.",
+              "- Git at scale: `clone --filter=blob:none`, `sparse-checkout` and `git maintenance`.",
+              "Downsides: more complex CI, harder permissions, and CODEOWNERS per folder."
+            ]
+          },
+          "example": {
+            "lang": "bash",
+            "runnable": false,
+            "code": "$ git clone --filter=blob:none --sparse git@github.com:acme/shop.git\n$ cd shop && git sparse-checkout set apps/web packages/ui\n$ ls apps\nweb\n\n$ pnpm turbo run build --filter=\"...[origin/main]\"\n• Packages in scope: @shop/ui, web\n Tasks:    2 successful, 2 total\nCached:    1 cached, 2 total\n"
+          }
+        },
+        {
+          "heading": {
+            "ar": "secret اتعمله commit: الخطوات",
+            "en": "A secret was committed: the steps"
+          },
+          "body": {
+            "ar": [
+              "1) **Rotate/revoke فورًا** عند الـ provider؛ اعتبره اتسرّب (البوتات بتمسح GitHub في ثواني).",
+              "2) شيله من الكود وحطه في env vars أو secret manager.",
+              "3) لو لازم تنضّف التاريخ: `git filter-repo --replace-text` أو BFG، ثم force push لكل الـ branches والـ tags، والفريق يعمل re-clone.",
+              "4) راجع logs الـ provider، وضيف منع: push protection، gitleaks في pre-commit و CI، و `.env` في `.gitignore`."
+            ],
+            "en": [
+              "1) **Rotate/revoke immediately** at the provider; treat it as leaked (bots scan GitHub within seconds).",
+              "2) Remove it from the code into env vars or a secret manager.",
+              "3) If history must be cleaned: `git filter-repo --replace-text` or BFG, then force-push all branches and tags, and the team re-clones.",
+              "4) Check the provider's logs and add prevention: push protection, gitleaks in pre-commit and CI, `.env` in `.gitignore`."
+            ]
+          },
+          "tip": {
+            "ar": "مسح الملف في commit جديد مش حل؛ القيمة لسه في التاريخ والـ forks.",
+            "en": "Deleting the file in a new commit is not a fix; the value is still in history and forks."
+          }
+        },
+        {
+          "heading": {
+            "ar": "ماسح secrets صغير (زي pre-commit hook)",
+            "en": "A tiny secret scanner (like a pre-commit hook)"
+          },
+          "body": {
+            "ar": [
+              "أدوات زي gitleaks بتدوّر في الـ diff على patterns معروفة. السيمولاشن دي بتفحص سطور مضافة وترفض الـ commit لو لقت حاجة."
+            ],
+            "en": [
+              "Tools like gitleaks search the diff for known patterns. This simulation scans added lines and rejects the commit if it finds something."
+            ]
+          },
+          "example": {
+            "lang": "js",
+            "runnable": true,
+            "code": "// Simulation: a pre-commit secret scan over the staged diff\nconst rules = [\n  { id: 'aws-access-key', re: /AKIA[0-9A-Z]{16}/ },\n  { id: 'stripe-live-key', re: /sk_live_[0-9a-zA-Z]{10,}/ },\n  { id: 'private-key', re: /-----BEGIN [A-Z ]*PRIVATE KEY-----/ },\n];\nconst stagedDiff = `\n+++ b/src/pay.js\n+const stripe = new Stripe('sk_live_51HxAbCdEfGhIjKl');\n+const region = 'eu-central-1';\n+++ b/.env.example\n+STRIPE_KEY=your-key-here`;\n\nconst findings = [];\nstagedDiff.split('\\n').forEach((line, i) => {\n  if (!line.startsWith('+') || line.startsWith('+++')) return;\n  for (const r of rules) if (r.re.test(line)) findings.push(`line ${i}: ${r.id}`);\n});\nconsole.log(findings);   // [ 'line 2: stripe-live-key' ]\nconsole.log(findings.length ? 'commit blocked (exit 1)' : 'ok (exit 0)'); // commit blocked (exit 1)\n",
+            "try": {
+              "ar": "ضيف سطر فيه `AKIAABCDEFGHIJKLMNOP` وشوف القاعدة التانية تمسكه.",
+              "en": "Add a line with `AKIAABCDEFGHIJKLMNOP` and see the AWS rule catch it."
+            }
+          }
+        }
+      ],
+      "summary": {
+        "ar": [
+          "monorepo = تغييرات atomic عبر الـ projects.",
+          "Turborepo/Nx + affected + cache.",
+          "partial clone و sparse-checkout للـ repos الضخمة.",
+          "secret اتسرّب ← rotate الأول.",
+          "filter-repo لتنضيف التاريخ + منع بـ push protection و gitleaks."
+        ],
+        "en": [
+          "Monorepo = atomic cross-project changes.",
+          "Turborepo/Nx + affected + caching.",
+          "Partial clone and sparse-checkout for huge repos.",
+          "Leaked secret → rotate first.",
+          "filter-repo to clean history + prevention with push protection and gitleaks."
+        ]
+      },
+      "related": [
+        "git-l24",
+        "git-l25"
+      ]
+    }
+  ]
+}

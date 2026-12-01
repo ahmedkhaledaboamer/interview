@@ -1,0 +1,52 @@
+[
+  { "group": { "ar": "البداية والتعريف", "en": "Opening" }, "items": [
+    { "en": "Thanks for having me. I'm really excited about this role.", "ar": "شكرًا إنكم استضفتوني، أنا متحمس جدًا للوظيفة دي." },
+    { "en": "Sure, let me give you a quick overview of my background.", "ar": "أكيد، خليني أديك لمحة سريعة عن خبرتي." },
+    { "en": "I've been working as a full-stack developer for the past three years.", "ar": "أنا شغال full-stack developer بقالي تلات سنين." },
+    { "en": "Most of my recent work has been with React, Node, and PostgreSQL.", "ar": "أغلب شغلي الأخير كان بـ React وNode وPostgreSQL." },
+    { "en": "What I enjoy most is turning messy requirements into clean, working features.", "ar": "أكتر حاجة بحبها إني أحوّل متطلبات ملخبطة لـ features نضيفة وشغالة." }
+  ] },
+  { "group": { "ar": "تكسب وقت تفكّر", "en": "Buying time" }, "items": [
+    { "en": "That's a great question. Let me think about it for a second.", "ar": "سؤال حلو، اديني ثانية أفكر." },
+    { "en": "Let me think out loud so you can follow my reasoning.", "ar": "خليني أفكر بصوت عالي عشان تتابع تفكيري." },
+    { "en": "Before I answer, let me make sure I understand the question correctly.", "ar": "قبل ما أجاوب، خليني أتأكد إني فاهم السؤال صح." },
+    { "en": "There are a couple of ways to approach this. Let me start with the simplest one.", "ar": "فيه كذا طريقة للحل، خليني أبدأ بأبسطها." }
+  ] },
+  { "group": { "ar": "توضيح السؤال", "en": "Clarifying" }, "items": [
+    { "en": "Just to clarify, are we optimizing for speed or for memory here?", "ar": "بس عشان أوضّح، إحنا عايزين نحسّن السرعة ولا الذاكرة؟" },
+    { "en": "Can I assume the input is always valid, or should I handle edge cases?", "ar": "أقدر أفترض إن الـ input دايمًا سليم، ولا أتعامل مع الـ edge cases؟" },
+    { "en": "Roughly how many users are we expecting?", "ar": "تقريبًا متوقعين كام user؟" },
+    { "en": "Do you want me to write the code, or just walk you through the approach?", "ar": "عايزني أكتب الكود، ولا أشرحلك الفكرة بس؟" }
+  ] },
+  { "group": { "ar": "شرح الحل", "en": "Explaining" }, "items": [
+    { "en": "The main idea is to use a hash map so each lookup is constant time.", "ar": "الفكرة الأساسية إننا نستخدم hash map عشان كل بحث ياخد وقت ثابت." },
+    { "en": "The trade-off here is that we use more memory to get faster reads.", "ar": "الـ trade-off هنا إننا بنستهلك ذاكرة أكتر عشان القراءة تبقى أسرع." },
+    { "en": "In my last project, we solved this by adding a cache in front of the database.", "ar": "في آخر مشروع، حلينا المشكلة دي بإننا حطينا cache قدام الداتابيز." },
+    { "en": "This runs in linear time, and it uses constant extra space.", "ar": "ده بيشتغل في وقت خطي، وبيستخدم مساحة إضافية ثابتة." },
+    { "en": "Let me walk you through an example to show how it works.", "ar": "خليني أمشي معاك في مثال عشان أوضّح بيشتغل إزاي." },
+    { "en": "If I had more time, I would add tests for the edge cases.", "ar": "لو معايا وقت أكتر، كنت هضيف tests للـ edge cases." }
+  ] },
+  { "group": { "ar": "لما متعرفش", "en": "When you don't know" }, "items": [
+    { "en": "I haven't used that in production, but here is how I understand it works.", "ar": "مستخدمتهاش في production، بس ده فهمي لطريقة شغلها." },
+    { "en": "I'm not sure about the exact detail, but I would check the documentation and test it.", "ar": "مش متأكد من التفصيلة بالظبط، بس هراجع الـ documentation وأجرّب." },
+    { "en": "I don't know, but I'd love to learn more about how you use it here.", "ar": "معرفش، بس يهمني أعرف أكتر إنتوا بتستخدموها إزاي هنا." }
+  ] },
+  { "group": { "ar": "الاختلاف بأدب", "en": "Disagreeing politely" }, "items": [
+    { "en": "I see your point. Another option we could consider is a queue.", "ar": "فاهم وجهة نظرك. فيه اختيار تاني ممكن نفكر فيه وهو الـ queue." },
+    { "en": "That could work. My only concern is how it behaves under heavy load.", "ar": "ممكن تنفع. قلقي الوحيد هو هتتصرف إزاي تحت ضغط كبير." },
+    { "en": "I'd suggest we measure it first, and then decide based on the numbers.", "ar": "اقتراحي إننا نقيس الأول، وبعدين نقرر على حسب الأرقام." }
+  ] },
+  { "group": { "ar": "قصص وتجارب", "en": "Stories" }, "items": [
+    { "en": "Let me tell you about a time when a release went wrong.", "ar": "خليني أحكيلك عن مرة release باظ." },
+    { "en": "My responsibility was to fix the issue without stopping the checkout.", "ar": "مسؤوليتي كانت إني أصلّح المشكلة من غير ما أوقّف الـ checkout." },
+    { "en": "As a result, page load time dropped from four seconds to under one second.", "ar": "والنتيجة إن وقت تحميل الصفحة نزل من أربع ثواني لأقل من ثانية." },
+    { "en": "What I learned from that is to add monitoring before a problem happens, not after.", "ar": "اللي اتعلمته إني أضيف monitoring قبل ما المشكلة تحصل، مش بعدها." }
+  ] },
+  { "group": { "ar": "الختام والأسئلة", "en": "Closing" }, "items": [
+    { "en": "What does a typical day look like for someone in this role?", "ar": "اليوم العادي لحد في الوظيفة دي شكله عامل إزاي؟" },
+    { "en": "How does the team handle code reviews and deployments?", "ar": "الفريق بيتعامل إزاي مع الـ code reviews والـ deployments؟" },
+    { "en": "What would success look like in the first three months?", "ar": "النجاح في أول تلات شهور شكله إيه بالنسبالكم؟" },
+    { "en": "Thank you for your time. I really enjoyed our conversation.", "ar": "شكرًا على وقتك، استمتعت جدًا بكلامنا." },
+    { "en": "Is there anything else I can clarify about my experience?", "ar": "فيه أي حاجة تانية أقدر أوضّحها عن خبرتي؟" }
+  ] }
+]

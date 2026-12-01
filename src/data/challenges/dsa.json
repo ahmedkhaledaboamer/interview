@@ -1,0 +1,2250 @@
+[
+  {
+    "id": "dsa-ch01",
+    "track": "dsa",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Hashing",
+      "en": "Hashing"
+    },
+    "title": {
+      "ar": "هل الكلمتين anagram؟",
+      "en": "Valid anagram"
+    },
+    "prompt": {
+      "en": [
+        "Write `isAnagram(s, t)` that returns `true` if `t` uses exactly the same characters as `s`, the same number of times each (in any order), otherwise `false`. Comparison is case-sensitive.",
+        "- isAnagram('anagram', 'nagaram') → true",
+        "- isAnagram('rat', 'car') → false",
+        "- isAnagram('aab', 'abb') → false (same letters, different counts)",
+        "Edge cases checked: two empty strings → `true`, different lengths → `false`, and strings of 50,000 characters must be handled in well under half a second."
+      ],
+      "ar": [
+        "اكتب `isAnagram(s, t)` اللي بترجع `true` لو `t` فيها نفس حروف `s` بالظبط وكل حرف بنفس العدد (بأي ترتيب)، غير كده `false`. المقارنة case-sensitive.",
+        "- isAnagram('anagram', 'nagaram') → true",
+        "- isAnagram('rat', 'car') → false",
+        "- isAnagram('aab', 'abb') → false (نفس الحروف بس العدد مختلف)",
+        "خلي بالك: string فاضيين → `true`، أطوال مختلفة → `false`، ولازم تخلص على strings طولها 50,000 حرف في أقل من نص ثانية بكتير."
+      ]
+    },
+    "starter": "function isAnagram(s, t) {\n  // TODO: count characters\n}\n",
+    "solution": "function isAnagram(s, t) {\n  if (s.length !== t.length) return false;\n  const count = new Map();\n  for (const ch of s) count.set(ch, (count.get(ch) || 0) + 1);\n  for (const ch of t) {\n    const c = count.get(ch);\n    if (!c) return false;\n    count.set(ch, c - 1);\n  }\n  return true;\n}\n",
+    "tests": [
+      {
+        "name": "isAnagram('anagram', 'nagaram') → true",
+        "code": "expect(isAnagram('anagram', 'nagaram')).toBe(true);"
+      },
+      {
+        "name": "isAnagram('rat', 'car') → false",
+        "code": "expect(isAnagram('rat', 'car')).toBe(false);"
+      },
+      {
+        "name": "same letters, different counts → false",
+        "code": "expect(isAnagram('aab', 'abb')).toBe(false);\nexpect(isAnagram('aabbcc', 'abcabc')).toBe(true);"
+      },
+      {
+        "name": "different lengths → false",
+        "code": "expect(isAnagram('abc', 'abcc')).toBe(false);\nexpect(isAnagram('a', '')).toBe(false);"
+      },
+      {
+        "name": "two empty strings → true",
+        "code": "expect(isAnagram('', '')).toBe(true);"
+      },
+      {
+        "name": "case-sensitive",
+        "code": "expect(isAnagram('Abc', 'abc')).toBe(false);"
+      },
+      {
+        "name": "50,000 chars in < 500 ms",
+        "code": "let __seed = 12345;\nconst rnd = (m) => { __seed = (__seed * 48271) % 2147483647; return __seed % m; };\nlet s = '';\nfor (let i = 0; i < 50000; i++) s += String.fromCharCode(97 + rnd(26));\nconst t = s.split('').reverse().join('');\nconst t0 = Date.now();\nexpect(isAnagram(s, t)).toBe(true);\nexpect(isAnagram(s, 'z' + t.slice(1))).toBe(s[s.length - 1] === 'z');\nexpect(Date.now() - t0).toBeLessThan(500);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Order doesn't matter, only how many times each character appears.",
+        "Count the characters of `s` in a `Map` (or an object), then walk `t` and decrement.",
+        "Return `false` early if lengths differ; while walking `t`, if a count is missing or already 0 return `false`; otherwise it's an anagram."
+      ],
+      "ar": [
+        "الترتيب مش فارق، اللي فارق كل حرف اتكرر كام مرة.",
+        "عدّ حروف `s` في `Map` (أو object)، وبعدين لف على `t` وانقص العداد.",
+        "لو الأطوال مختلفة رجّع `false` على طول؛ وانت بتلف على `t` لو العداد مش موجود أو بقى 0 رجّع `false`؛ غير كده يبقى anagram."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Two strings are anagrams exactly when their character-frequency tables are equal. One pass builds the table from `s`, a second pass consumes it with `t`; equal lengths guarantee nothing is left over.",
+        "The sort approach (`[...s].sort().join('') === [...t].sort().join('')`) is correct and fine as a first answer, but it's O(n log n). The really wrong approaches are comparing `new Set(s)` (ignores counts — fails `'aab'` vs `'abb'`) or deleting characters with `indexOf` + `replace` in a loop, which is O(n²).",
+        "The interviewer is checking that you reach for a hash map for counting problems and that you think about early exits.",
+        "**Follow-up:** what if the input is Unicode with emoji? (`for...of` iterates code points, `s[i]` doesn't.) **Follow-up:** group a list of words into anagram groups."
+      ],
+      "ar": [
+        "الكلمتين يبقوا anagram بالظبط لما جدول تكرار الحروف بتاعهم يبقى واحد. لفة واحدة بتبني الجدول من `s`، ولفة تانية بتستهلكه بـ `t`؛ وطالما الأطوال متساوية يبقى مفيش حاجة هتفضل.",
+        "حل الـ sort (`[...s].sort().join('') === [...t].sort().join('')`) صح وينفع كأول إجابة، بس هو O(n log n). الحلول الغلط بجد هي إنك تقارن `new Set(s)` (بيتجاهل العدد — يقع في `'aab'` و `'abb'`) أو إنك تمسح الحروف بـ `indexOf` + `replace` جوه loop، وده O(n²).",
+        "الـ interviewer عايز يشوف إنك بتفكر في hash map أول ما تشوف مشكلة عدّ، وإنك بتفكر في الـ early exit.",
+        "**سؤال متابعة:** لو الـ input فيه Unicode وemoji؟ (`for...of` بيلف على code points، لكن `s[i]` لأ). **سؤال متابعة:** جمّع list كلمات في مجموعات anagrams."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(k) لعدد الحروف المختلفة k",
+      "en": "Time O(n), space O(k) for k distinct characters"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "dsa-ch02",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Hashing",
+      "en": "Hashing"
+    },
+    "title": {
+      "ar": "أكتر K عناصر تكراراً",
+      "en": "Top K frequent elements"
+    },
+    "prompt": {
+      "en": [
+        "Write `topKFrequent(nums, k)` that returns the `k` most frequent numbers in `nums`.",
+        "The result must be ordered by frequency, highest first; when two numbers have the same frequency, the **smaller number comes first**. `k` is always between 1 and the number of distinct values.",
+        "- topKFrequent([1, 1, 1, 2, 2, 3], 2) → [1, 2]",
+        "- topKFrequent([4, 4, 1, 1, 2], 2) → [1, 4] (tie → smaller first)",
+        "- topKFrequent([5], 1) → [5]",
+        "It must handle 100,000 numbers in under half a second. Aim for better than sorting all of `nums`: count first, then pick with a heap or bucket sort."
+      ],
+      "ar": [
+        "اكتب `topKFrequent(nums, k)` اللي بترجع أكتر `k` أرقام اتكرروا في `nums`.",
+        "النتيجة لازم تكون مترتبة بالتكرار من الأكبر للأصغر؛ ولو رقمين ليهم نفس التكرار، **الرقم الأصغر ييجي الأول**. `k` دايماً ما بين 1 وعدد القيم المختلفة.",
+        "- topKFrequent([1, 1, 1, 2, 2, 3], 2) → [1, 2]",
+        "- topKFrequent([4, 4, 1, 1, 2], 2) → [1, 4] (تعادل → الأصغر الأول)",
+        "- topKFrequent([5], 1) → [5]",
+        "لازم تخلص على 100,000 رقم في أقل من نص ثانية. حاول تعمل أحسن من إنك ترتب `nums` كلها: اعمل count الأول، وبعدين اختار بـ heap أو bucket sort."
+      ]
+    },
+    "starter": "function topKFrequent(nums, k) {\n  // TODO\n}\n",
+    "solution": "function topKFrequent(nums, k) {\n  const count = new Map();\n  for (const n of nums) count.set(n, (count.get(n) || 0) + 1);\n  // bucket[f] = numbers that appear exactly f times\n  const buckets = Array.from({ length: nums.length + 1 }, () => []);\n  for (const [n, f] of count) buckets[f].push(n);\n  const out = [];\n  for (let f = buckets.length - 1; f > 0 && out.length < k; f--) {\n    if (buckets[f].length === 0) continue;\n    buckets[f].sort((a, b) => a - b);\n    for (const n of buckets[f]) {\n      if (out.length === k) break;\n      out.push(n);\n    }\n  }\n  return out;\n}\n",
+    "tests": [
+      {
+        "name": "topKFrequent([1,1,1,2,2,3], 2) → [1, 2]",
+        "code": "expect(topKFrequent([1, 1, 1, 2, 2, 3], 2)).toEqual([1, 2]);"
+      },
+      {
+        "name": "topKFrequent([5], 1) → [5]",
+        "code": "expect(topKFrequent([5], 1)).toEqual([5]);"
+      },
+      {
+        "name": "ties → smaller number first",
+        "code": "expect(topKFrequent([4, 4, 1, 1, 2], 2)).toEqual([1, 4]);\nexpect(topKFrequent([3, 2, 1], 2)).toEqual([1, 2]);"
+      },
+      {
+        "name": "negative numbers",
+        "code": "expect(topKFrequent([-1, -1, 2, 2, 2, -3], 2)).toEqual([2, -1]);"
+      },
+      {
+        "name": "k = number of distinct values",
+        "code": "expect(topKFrequent([7, 8, 8, 9, 9, 9], 3)).toEqual([9, 8, 7]);"
+      },
+      {
+        "name": "100,000 numbers in < 500 ms",
+        "code": "let __seed = 12345;\nconst rnd = (m) => { __seed = (__seed * 48271) % 2147483647; return __seed % m; };\nconst nums = [];\nfor (let i = 0; i < 100000; i++) nums.push(rnd(1000));\nfor (let i = 0; i < 5000; i++) nums.push(42);\nconst t0 = Date.now();\nconst res = topKFrequent(nums, 10);\nexpect(Date.now() - t0).toBeLessThan(500);\nexpect(res).toHaveLength(10);\nexpect(res[0]).toBe(42);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Split the problem in two: count how often each number appears, then choose the top `k` by count.",
+        "A frequency can never exceed `nums.length`, so you can use an array of buckets indexed by frequency.",
+        "Count with a `Map`; put each number into `buckets[freq]`; walk the buckets from high to low, sorting each bucket ascending for the tie rule, until you have `k` numbers."
+      ],
+      "ar": [
+        "قسّم المشكلة نصين: اعدّ كل رقم اتكرر كام مرة، وبعدين اختار أعلى `k` بالعدد.",
+        "التكرار عمره ما هيعدي `nums.length`، فتقدر تستخدم array من الـ buckets الـ index بتاعها هو التكرار.",
+        "اعدّ بـ `Map`؛ حط كل رقم في `buckets[freq]`؛ لف على الـ buckets من الأعلى للأقل، ورتب كل bucket تصاعدي عشان قاعدة التعادل، لحد ما يبقى معاك `k` أرقام."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Counting is O(n). Bucket sort then uses the fact that frequencies are bounded by n: walking buckets from the top gives the most frequent numbers first without a full comparison sort over all distinct values.",
+        "A min-heap of size `k` is the other classic answer (O(n log k)), and it's what interviewers expect when `k` is small and the data is a stream. Sorting the distinct entries by count (O(m log m)) is acceptable as a first step — say out loud why you'd improve it.",
+        "The common bug is the tie-break: `sort((a, b) => b[1] - a[1])` alone leaves ties in insertion order, which is not what the spec asks.",
+        "**Follow-up:** the numbers arrive as an endless stream — how do you keep the top k up to date? **Follow-up:** top k frequent *words* sorted alphabetically on ties."
+      ],
+      "ar": [
+        "الـ counting بياخد O(n). والـ bucket sort بيستغل إن التكرار أقصاه n: لما تلف على الـ buckets من فوق بتاخد الأكتر تكراراً الأول من غير ما تعمل sort مقارنات على كل القيم.",
+        "الحل الكلاسيكي التاني هو min-heap حجمه `k` (O(n log k))، وده اللي الـ interviewer مستنيه لما `k` صغيرة والداتا جاية stream. إنك ترتب القيم المختلفة بالعدد (O(m log m)) مقبول كبداية — بس قول بصوت عالي هتحسنه إزاي.",
+        "الغلطة المشهورة في الـ tie-break: `sort((a, b) => b[1] - a[1])` لوحدها بتسيب التعادل بترتيب الإدخال، وده مش المطلوب.",
+        "**سؤال متابعة:** لو الأرقام جاية stream مش بيخلص، هتحافظ على الـ top k إزاي؟ **سؤال متابعة:** أكتر k *كلمات* تكراراً مع ترتيب أبجدي في التعادل."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) للعدّ والـ buckets (زائد ترتيب التعادل)، والمساحة O(n)",
+      "en": "Time O(n) for counting + buckets (plus sorting ties), space O(n)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "dsa-ch03",
+    "track": "dsa",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "أكبر مجموع subarray (Kadane)",
+      "en": "Maximum subarray sum (Kadane)"
+    },
+    "prompt": {
+      "en": [
+        "Write `maxSubArray(nums)` that returns the largest sum of a **contiguous, non-empty** subarray of `nums` (`nums` has at least one element).",
+        "- maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]) → 6 (the slice [4, -1, 2, 1])",
+        "- maxSubArray([5, 4, -1, 7, 8]) → 23",
+        "- maxSubArray([-3, -1, -2]) → -1 (all negative: pick the largest single element)",
+        "It must run in O(n): an array of 50,000 numbers must finish in under 300 ms, so checking every pair of start/end indices is too slow."
+      ],
+      "ar": [
+        "اكتب `maxSubArray(nums)` اللي بترجع أكبر مجموع لـ subarray **متصلة ومش فاضية** من `nums` (`nums` فيها عنصر واحد على الأقل).",
+        "- maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4]) → 6 (الحتة [4, -1, 2, 1])",
+        "- maxSubArray([5, 4, -1, 7, 8]) → 23",
+        "- maxSubArray([-3, -1, -2]) → -1 (كله سالب: خد أكبر عنصر لوحده)",
+        "لازم تبقى O(n): array فيها 50,000 رقم لازم تخلص في أقل من 300 ms، يعني إنك تجرب كل بداية ونهاية هيبقى بطيء."
+      ]
+    },
+    "starter": "function maxSubArray(nums) {\n  // TODO\n}\n",
+    "solution": "function maxSubArray(nums) {\n  let best = nums[0];\n  let current = nums[0];\n  for (let i = 1; i < nums.length; i++) {\n    // either extend the previous run or start fresh at nums[i]\n    current = Math.max(nums[i], current + nums[i]);\n    best = Math.max(best, current);\n  }\n  return best;\n}\n",
+    "tests": [
+      {
+        "name": "classic example → 6",
+        "code": "expect(maxSubArray([-2, 1, -3, 4, -1, 2, 1, -5, 4])).toBe(6);"
+      },
+      {
+        "name": "whole array → 23",
+        "code": "expect(maxSubArray([5, 4, -1, 7, 8])).toBe(23);"
+      },
+      {
+        "name": "single element",
+        "code": "expect(maxSubArray([1])).toBe(1);\nexpect(maxSubArray([-7])).toBe(-7);"
+      },
+      {
+        "name": "all negative → largest element",
+        "code": "expect(maxSubArray([-3, -1, -2])).toBe(-1);"
+      },
+      {
+        "name": "best run is at the end",
+        "code": "expect(maxSubArray([3, -10, 2, 2, 2])).toBe(6);"
+      },
+      {
+        "name": "50,000 numbers in < 300 ms",
+        "code": "let __seed = 12345;\nconst rnd = (m) => { __seed = (__seed * 48271) % 2147483647; return __seed % m; };\nconst nums = [];\nfor (let i = 0; i < 50000; i++) nums.push(rnd(201) - 100);\nconst t0 = Date.now();\nconst res = maxSubArray(nums);\nexpect(Date.now() - t0).toBeLessThan(300);\nlet best = -Infinity, cur = 0;\nfor (const n of nums) { cur = Math.max(n, cur + n); best = Math.max(best, cur); }\nexpect(res).toBe(best);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Think about the best subarray that **ends** at index `i`.",
+        "The best subarray ending at `i` is either `nums[i]` alone or the best one ending at `i - 1` plus `nums[i]`.",
+        "Keep `current` (best ending here) and `best` (best so far). Start both at `nums[0]` — not at 0 — so all-negative arrays work."
+      ],
+      "ar": [
+        "فكر في أحسن subarray **بتخلص** عند index `i`.",
+        "أحسن subarray بتخلص عند `i` يا إما `nums[i]` لوحده، يا إما أحسن واحدة بتخلص عند `i - 1` زائد `nums[i]`.",
+        "خلي معاك `current` (أحسن واحدة بتخلص هنا) و `best` (أحسن حاجة لحد دلوقتي). ابدأهم الاتنين بـ `nums[0]` — مش بـ 0 — عشان الـ arrays اللي كلها سالب تشتغل."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Kadane's algorithm is a tiny dynamic programme: `current` is the best sum of a subarray ending at `i`. A negative running sum can only hurt what comes next, so you drop it and restart at `nums[i]`.",
+        "The classic bug is initializing `best = 0` (or resetting `current` to 0) — it returns 0 for `[-3, -1, -2]`, which is not a non-empty subarray sum.",
+        "The brute force tries every (start, end) pair in O(n²); the interviewer wants to see you recognize the \"best ending here\" sub-problem.",
+        "**Follow-up:** return the start and end indices too. **Follow-up:** maximum sum in a *circular* array (answer: max of Kadane and total minus the minimum subarray)."
+      ],
+      "ar": [
+        "Kadane عبارة عن dynamic programming صغير: `current` هو أحسن مجموع لـ subarray بتخلص عند `i`. ولو المجموع الجاري بقى سالب فهو هيضر اللي جاي بس، فبترميه وتبدأ من `nums[i]` من جديد.",
+        "الغلطة المشهورة إنك تبدأ `best = 0` (أو ترجّع `current` لـ 0) — فترجع 0 لـ `[-3, -1, -2]`، وده مش مجموع subarray مش فاضية.",
+        "الـ brute force بيجرب كل (بداية، نهاية) في O(n²)؛ والـ interviewer عايز يشوفك بتلاقي المشكلة الفرعية \"أحسن واحدة بتخلص هنا\".",
+        "**سؤال متابعة:** رجّع index البداية والنهاية كمان. **سؤال متابعة:** أكبر مجموع في array *دائرية* (الحل: الأكبر ما بين Kadane والمجموع الكلي ناقص أصغر subarray)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(1)",
+      "en": "Time O(n), space O(1)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "dsa-ch04",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "حاصل ضرب الـ array ما عدا العنصر نفسه",
+      "en": "Product of array except self"
+    },
+    "prompt": {
+      "en": [
+        "Write `productExceptSelf(nums)` that returns a new array `out` where `out[i]` is the product of every element of `nums` except `nums[i]`.",
+        "Rules: **do not use division**, and run in O(n) — 50,000 numbers must finish in under 300 ms.",
+        "- productExceptSelf([1, 2, 3, 4]) → [24, 12, 8, 6]",
+        "- productExceptSelf([-1, 1, 0, -3, 3]) → [0, 0, 9, 0, 0]",
+        "Edge cases checked: one zero, two zeros, negative numbers, and the input must not be modified."
+      ],
+      "ar": [
+        "اكتب `productExceptSelf(nums)` اللي بترجع array جديدة `out` فيها `out[i]` هو حاصل ضرب كل عناصر `nums` ما عدا `nums[i]`.",
+        "القواعد: **ممنوع القسمة**، ولازم تبقى O(n) — 50,000 رقم لازم يخلصوا في أقل من 300 ms.",
+        "- productExceptSelf([1, 2, 3, 4]) → [24, 12, 8, 6]",
+        "- productExceptSelf([-1, 1, 0, -3, 3]) → [0, 0, 9, 0, 0]",
+        "خلي بالك من: صفر واحد، صفرين، أرقام سالبة، وإن الـ input ما يتعدلش."
+      ]
+    },
+    "starter": "function productExceptSelf(nums) {\n  // TODO: no division allowed\n}\n",
+    "solution": "function productExceptSelf(nums) {\n  const n = nums.length;\n  const out = new Array(n);\n  // out[i] = product of everything to the left of i\n  let left = 1;\n  for (let i = 0; i < n; i++) {\n    out[i] = left;\n    left *= nums[i];\n  }\n  // multiply by the product of everything to the right of i\n  let right = 1;\n  for (let i = n - 1; i >= 0; i--) {\n    out[i] *= right;\n    right *= nums[i];\n  }\n  return out;\n}\n",
+    "tests": [
+      {
+        "name": "[1,2,3,4] → [24,12,8,6]",
+        "code": "const norm = (a) => a.map((x) => (x === 0 ? 0 : x)); // treat -0 as 0\nexpect(norm(productExceptSelf([1, 2, 3, 4]))).toEqual([24, 12, 8, 6]);"
+      },
+      {
+        "name": "one zero",
+        "code": "const norm = (a) => a.map((x) => (x === 0 ? 0 : x)); // treat -0 as 0\nexpect(norm(productExceptSelf([-1, 1, 0, -3, 3]))).toEqual([0, 0, 9, 0, 0]);"
+      },
+      {
+        "name": "two zeros → all zeros",
+        "code": "const norm = (a) => a.map((x) => (x === 0 ? 0 : x)); // treat -0 as 0\nexpect(norm(productExceptSelf([0, 4, 0]))).toEqual([0, 0, 0]);"
+      },
+      {
+        "name": "two elements",
+        "code": "const norm = (a) => a.map((x) => (x === 0 ? 0 : x)); // treat -0 as 0\nexpect(norm(productExceptSelf([3, -5]))).toEqual([-5, 3]);"
+      },
+      {
+        "name": "does not mutate the input",
+        "code": "const norm = (a) => a.map((x) => (x === 0 ? 0 : x)); // treat -0 as 0\nconst a = [2, 3, 4];\nproductExceptSelf(a);\nexpect(a).toEqual([2, 3, 4]);"
+      },
+      {
+        "name": "50,000 numbers in < 300 ms",
+        "code": "const norm = (a) => a.map((x) => (x === 0 ? 0 : x)); // treat -0 as 0\nconst nums = [];\nfor (let i = 0; i < 50000; i++) nums.push(i % 7 === 0 ? -1 : 1);\nconst t0 = Date.now();\nconst res = productExceptSelf(nums);\nexpect(Date.now() - t0).toBeLessThan(300);\nconst neg = nums.filter((x) => x === -1).length;\nconst total = neg % 2 === 0 ? 1 : -1;\nexpect(res[0]).toBe(total * nums[0]);\nexpect(res[1]).toBe(total * nums[1]);\nexpect(res).toHaveLength(50000);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The answer for `i` is (product of everything left of `i`) × (product of everything right of `i`).",
+        "You can compute all the \"left products\" in one pass from the start, and all the \"right products\" in one pass from the end.",
+        "Fill `out[i]` with a running left product going forward, then walk backwards keeping a running right product and multiply it into `out[i]`."
+      ],
+      "ar": [
+        "الإجابة عند `i` هي (حاصل ضرب كل اللي على شمال `i`) × (حاصل ضرب كل اللي على يمين `i`).",
+        "تقدر تحسب كل \"الضرب من الشمال\" في لفة واحدة من الأول، وكل \"الضرب من اليمين\" في لفة واحدة من الآخر.",
+        "املا `out[i]` بـ running product من الشمال وانت ماشي لقدام، وبعدين ارجع لورا ومعاك running product من اليمين واضربه في `out[i]`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Prefix and suffix products split the \"everything except me\" product into two halves that can each be built incrementally. Reusing the output array for the prefix pass keeps extra space at O(1) (not counting the result).",
+        "The tempting shortcut — multiply everything, then divide by `nums[i]` — breaks on zeros (division by zero, or 0/0 = NaN) and is explicitly banned. The other wrong answer is the O(n²) double loop.",
+        "The interviewer is testing the prefix/suffix pattern, which shows up in many array problems (trapping rain water, candy distribution…).",
+        "**Follow-up:** do it with O(1) extra space besides the output (this solution already does). **Follow-up:** what about overflow with huge products? (BigInt, or log-sums if you only need comparisons.)"
+      ],
+      "ar": [
+        "الـ prefix والـ suffix products بيقسموا \"كل حاجة ما عدايا\" لنصين تقدر تبني كل واحد فيهم تدريجياً. وإنك تستخدم الـ output array نفسها للـ prefix بيخلي المساحة الزيادة O(1) (من غير الـ result).",
+        "الطريق المختصر المغري — اضرب كله واقسم على `nums[i]` — بيقع مع الأصفار (قسمة على صفر أو 0/0 = NaN)، وكمان ممنوع صراحة. والإجابة الغلط التانية هي الـ double loop بتاع O(n²).",
+        "الـ interviewer بيختبر pattern الـ prefix/suffix، وده بيظهر في مشاكل array كتير (trapping rain water، توزيع الحلويات…).",
+        "**سؤال متابعة:** اعملها بمساحة O(1) غير الـ output (الحل ده بيعمل كده أصلاً). **سؤال متابعة:** طب لو حاصل الضرب ضخم وعمل overflow؟ (BigInt، أو جمع logs لو محتاج مقارنة بس)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة الزيادة O(1) غير الـ output",
+      "en": "Time O(n), extra space O(1) besides the output"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "dsa-ch05",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Arrays",
+      "en": "Arrays"
+    },
+    "title": {
+      "ar": "ادمج الـ intervals المتداخلة",
+      "en": "Merge overlapping intervals"
+    },
+    "prompt": {
+      "en": [
+        "Write `mergeIntervals(intervals)` where each interval is `[start, end]` with `start <= end`. Return a new array where all overlapping intervals are merged, sorted by start.",
+        "Intervals that only **touch** (`[1, 4]` and `[4, 5]`) count as overlapping. The input may be unsorted and must not be modified.",
+        "- mergeIntervals([[1, 3], [2, 6], [8, 10], [15, 18]]) → [[1, 6], [8, 10], [15, 18]]",
+        "- mergeIntervals([[1, 4], [4, 5]]) → [[1, 5]]",
+        "- mergeIntervals([[1, 10], [2, 3]]) → [[1, 10]] (one interval inside another)",
+        "`mergeIntervals([])` → `[]`."
+      ],
+      "ar": [
+        "اكتب `mergeIntervals(intervals)` وكل interval عبارة عن `[start, end]` و `start <= end`. رجّع array جديدة كل الـ intervals المتداخلة فيها مدموجة، ومترتبة بالـ start.",
+        "الـ intervals اللي بس **بتلمس** بعض (`[1, 4]` و `[4, 5]`) تتحسب متداخلة. الـ input ممكن يكون مش مترتب، وممنوع تعدّله.",
+        "- mergeIntervals([[1, 3], [2, 6], [8, 10], [15, 18]]) → [[1, 6], [8, 10], [15, 18]]",
+        "- mergeIntervals([[1, 4], [4, 5]]) → [[1, 5]]",
+        "- mergeIntervals([[1, 10], [2, 3]]) → [[1, 10]] (interval جوه التاني)",
+        "`mergeIntervals([])` → `[]`."
+      ]
+    },
+    "starter": "function mergeIntervals(intervals) {\n  // TODO\n}\n",
+    "solution": "function mergeIntervals(intervals) {\n  const sorted = intervals.map(([s, e]) => [s, e]).sort((a, b) => a[0] - b[0]);\n  const out = [];\n  for (const [start, end] of sorted) {\n    const last = out[out.length - 1];\n    if (last && start <= last[1]) {\n      last[1] = Math.max(last[1], end); // overlap: extend\n    } else {\n      out.push([start, end]);\n    }\n  }\n  return out;\n}\n",
+    "tests": [
+      {
+        "name": "classic example",
+        "code": "expect(mergeIntervals([[1, 3], [2, 6], [8, 10], [15, 18]])).toEqual([[1, 6], [8, 10], [15, 18]]);"
+      },
+      {
+        "name": "touching intervals merge",
+        "code": "expect(mergeIntervals([[1, 4], [4, 5]])).toEqual([[1, 5]]);"
+      },
+      {
+        "name": "contained interval",
+        "code": "expect(mergeIntervals([[1, 10], [2, 3], [4, 5]])).toEqual([[1, 10]]);"
+      },
+      {
+        "name": "unsorted input",
+        "code": "expect(mergeIntervals([[8, 10], [1, 3], [2, 6]])).toEqual([[1, 6], [8, 10]]);"
+      },
+      {
+        "name": "mergeIntervals([]) → []",
+        "code": "expect(mergeIntervals([])).toEqual([]);"
+      },
+      {
+        "name": "does not mutate the input",
+        "code": "const a = [[5, 6], [1, 3], [2, 4]];\nconst res = mergeIntervals(a);\nexpect(res).toEqual([[1, 4], [5, 6]]);\nexpect(a).toEqual([[5, 6], [1, 3], [2, 4]]);"
+      },
+      {
+        "name": "merges a long chain",
+        "code": "const a = [];\nfor (let i = 0; i < 1000; i++) a.push([i, i + 1]);\nexpect(mergeIntervals(a)).toEqual([[0, 1000]]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Overlaps are hard to see in random order. What order would make them easy?",
+        "Sort by start. Then an interval can only overlap the **last** interval you've kept.",
+        "Copy + sort by start; for each interval, if `start <= last[1]` set `last[1] = Math.max(last[1], end)`, else push a new interval."
+      ],
+      "ar": [
+        "التداخل صعب تشوفه والترتيب عشوائي. أنهي ترتيب هيخليه سهل؟",
+        "رتب بالـ start. ساعتها أي interval ممكن يتداخل بس مع **آخر** interval انت محتفظ بيه.",
+        "اعمل نسخة ورتبها بالـ start؛ ولكل interval، لو `start <= last[1]` خلي `last[1] = Math.max(last[1], end)`، غير كده اعمل push لـ interval جديد."
+      ]
+    },
+    "explain": {
+      "en": [
+        "After sorting by start, intervals that overlap are adjacent, so one linear sweep that compares with the last merged interval is enough.",
+        "Two classic bugs: setting `last[1] = end` instead of `Math.max(last[1], end)` (breaks when an interval is fully contained), and sorting the input in place — `Array.prototype.sort` mutates, and so does editing the caller's inner arrays.",
+        "The interviewer is checking that you know sorting is often the key that turns an O(n²) comparison problem into O(n log n).",
+        "**Follow-up:** insert a new interval into an already merged list in O(n). **Follow-up:** minimum number of meeting rooms needed for these intervals."
+      ],
+      "ar": [
+        "بعد ما ترتب بالـ start، الـ intervals المتداخلة بتبقى جنب بعض، فلفة واحدة بتقارن بآخر interval مدموج كفاية.",
+        "فيه غلطتين مشهورين: إنك تكتب `last[1] = end` بدل `Math.max(last[1], end)` (بيقع لما interval يبقى جوه التاني بالكامل)، وإنك ترتب الـ input نفسه — `Array.prototype.sort` بيعمل mutation، وتعديل الـ arrays الداخلية بتاعة الـ caller كمان mutation.",
+        "الـ interviewer بيشوف إنك عارف إن الـ sort غالباً هو المفتاح اللي بيحول مشكلة مقارنات O(n²) لـ O(n log n).",
+        "**سؤال متابعة:** دخّل interval جديد في list مدموجة أصلاً في O(n). **سؤال متابعة:** أقل عدد meeting rooms محتاجينه للـ intervals دي."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n log n) بسبب الـ sort والمساحة O(n)",
+      "en": "Time O(n log n) for the sort, space O(n)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "dsa-ch06",
+    "track": "dsa",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Strings",
+      "en": "Strings"
+    },
+    "title": {
+      "ar": "صلّح الـ sliding window بتاع أطول substring",
+      "en": "Fix the longest-substring sliding window"
+    },
+    "prompt": {
+      "en": [
+        "`lengthOfLongestSubstring(s)` should return the length of the longest substring of `s` with **no repeated characters**, in O(n) using a sliding window.",
+        "It returns answers that are too big by one in many cases:",
+        "- lengthOfLongestSubstring('abcabcbb') → should be 3 ('abc'), returns 4",
+        "- lengthOfLongestSubstring('bbbbb') → should be 1, returns 2",
+        "Find and fix the bug. Keep it O(n): a 30,000-character string must still finish in under 300 ms."
+      ],
+      "ar": [
+        "`lengthOfLongestSubstring(s)` المفروض ترجع طول أطول substring في `s` **مفيهاش أي حرف متكرر**، في O(n) باستخدام sliding window.",
+        "بس بترجع إجابات أكبر بواحد في حالات كتير:",
+        "- lengthOfLongestSubstring('abcabcbb') → المفروض 3 ('abc')، بترجع 4",
+        "- lengthOfLongestSubstring('bbbbb') → المفروض 1، بترجع 2",
+        "لاقي الـ bug وصلّحه. وخليها O(n): string طولها 30,000 حرف لازم تخلص في أقل من 300 ms."
+      ]
+    },
+    "starter": "function lengthOfLongestSubstring(s) {\n  const lastSeen = new Map(); // char -> last index where it appeared\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const ch = s[right];\n    if (lastSeen.has(ch)) {\n      left = Math.max(left, lastSeen.get(ch));\n    }\n    lastSeen.set(ch, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+    "solution": "function lengthOfLongestSubstring(s) {\n  const lastSeen = new Map(); // char -> last index where it appeared\n  let left = 0;\n  let best = 0;\n  for (let right = 0; right < s.length; right++) {\n    const ch = s[right];\n    if (lastSeen.has(ch)) {\n      left = Math.max(left, lastSeen.get(ch) + 1); // fixed: start right AFTER the previous copy\n    }\n    lastSeen.set(ch, right);\n    best = Math.max(best, right - left + 1);\n  }\n  return best;\n}\n",
+    "tests": [
+      {
+        "name": "'abcabcbb' → 3",
+        "code": "expect(lengthOfLongestSubstring('abcabcbb')).toBe(3);"
+      },
+      {
+        "name": "'bbbbb' → 1",
+        "code": "expect(lengthOfLongestSubstring('bbbbb')).toBe(1);"
+      },
+      {
+        "name": "'pwwkew' → 3",
+        "code": "expect(lengthOfLongestSubstring('pwwkew')).toBe(3);"
+      },
+      {
+        "name": "'' → 0 and 'a' → 1",
+        "code": "expect(lengthOfLongestSubstring('')).toBe(0);\nexpect(lengthOfLongestSubstring('a')).toBe(1);"
+      },
+      {
+        "name": "'abba' → 2 (left never moves back)",
+        "code": "expect(lengthOfLongestSubstring('abba')).toBe(2);"
+      },
+      {
+        "name": "'dvdf' → 3",
+        "code": "expect(lengthOfLongestSubstring('dvdf')).toBe(3);"
+      },
+      {
+        "name": "30,000 chars in < 300 ms",
+        "code": "let s = '';\nfor (let i = 0; i < 30000; i++) s += String.fromCharCode(0x4e00 + (i % 10000));\nconst t0 = Date.now();\nexpect(lengthOfLongestSubstring(s)).toBe(10000);\nexpect(Date.now() - t0).toBeLessThan(300);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Trace `'bbbbb'` by hand: what are `left` and `right` when the second `b` arrives?",
+        "`lastSeen.get(ch)` is the index of the *previous* copy of `ch`. Can that index be inside a window with no repeats?",
+        "The new window must start one position after the previous copy: `lastSeen.get(ch) + 1`. Keep the `Math.max` so `left` never moves backwards."
+      ],
+      "ar": [
+        "امشي على `'bbbbb'` بإيدك: `left` و `right` قيمتهم كام لما الـ `b` التانية توصل؟",
+        "`lastSeen.get(ch)` هو index النسخة *القديمة* من `ch`. ينفع الـ index ده يبقى جوه window مفيهاش تكرار؟",
+        "الـ window الجديدة لازم تبدأ بعد النسخة القديمة بخطوة: `lastSeen.get(ch) + 1`. وسيب الـ `Math.max` عشان `left` عمره ما يرجع لورا."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The window `[left, right]` must never contain two copies of a character. When `ch` repeats, the old copy sits at `lastSeen.get(ch)`, so the earliest valid start is the index right after it. Using the old index itself keeps both copies in the window — an off-by-one that inflates the answer by 1.",
+        "The `Math.max(left, …)` matters too: in `'abba'`, when the second `a` arrives its old index (0) is already left of the window; without `max`, `left` would jump backwards and the answer would be 3.",
+        "Sliding-window bugs are almost always about inclusive vs exclusive bounds. Interviewers like this one because tests on random strings often pass while specific patterns fail — tracing small inputs by hand is the skill being checked.",
+        "**Follow-up:** longest substring with at most `k` distinct characters. **Follow-up:** return the substring itself, not just its length."
+      ],
+      "ar": [
+        "الـ window `[left, right]` لازم عمرها ما يبقى فيها نسختين من نفس الحرف. لما `ch` يتكرر، النسخة القديمة موجودة عند `lastSeen.get(ch)`، فأول بداية صح هي الـ index اللي بعدها على طول. لو استخدمت الـ index القديم نفسه، النسختين بيفضلوا جوه الـ window — off-by-one بيكبّر الإجابة بواحد.",
+        "والـ `Math.max(left, …)` مهمة برضه: في `'abba'`، لما الـ `a` التانية توصل الـ index القديم بتاعها (0) بيبقى أصلاً على شمال الـ window؛ من غير `max` هيرجع `left` لورا والإجابة تطلع 3.",
+        "bugs الـ sliding window تقريباً دايماً بتبقى في inclusive ولا exclusive. والـ interviewers بيحبوا الـ bug ده عشان الـ tests على strings عشوائية ممكن تعدي، وأنماط معينة بس اللي بتقع — والمهارة المطلوبة إنك تمشي على input صغير بإيدك.",
+        "**سؤال متابعة:** أطول substring فيها `k` حروف مختلفة على الأكتر. **سؤال متابعة:** رجّع الـ substring نفسها مش طولها بس."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(k) لعدد الحروف",
+      "en": "Time O(n), space O(k) for the alphabet"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "dsa-ch07",
+    "track": "dsa",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Strings",
+      "en": "Strings"
+    },
+    "title": {
+      "ar": "اعمل Trie فيه بحث بـ wildcard",
+      "en": "Implement a Trie with wildcard search"
+    },
+    "prompt": {
+      "en": [
+        "Implement a class `Trie` (prefix tree) for lowercase words with these methods:",
+        "- `insert(word)` — adds the word.",
+        "- `search(word)` → `true` only if that exact word was inserted.",
+        "- `startsWith(prefix)` → `true` if any inserted word starts with `prefix` (every word starts with `''`).",
+        "- `match(pattern)` → like `search`, but `.` in the pattern matches any single letter: after inserting `'bad'`, `match('b.d')` → true, `match('.a')` → false.",
+        "Each `Trie` instance is independent. Inserting a word twice is fine. A prefix of an inserted word is **not** a word: after `insert('apple')`, `search('app')` → false but `startsWith('app')` → true.",
+        "Don't store a flat list of words and scan it: 20,000 inserts plus 20,000 lookups must finish in under 500 ms."
+      ],
+      "ar": [
+        "اعمل class اسمه `Trie` (prefix tree) لكلمات lowercase وفيه الـ methods دي:",
+        "- `insert(word)` — بتضيف الكلمة.",
+        "- `search(word)` → `true` بس لو الكلمة دي بالظبط اتضافت.",
+        "- `startsWith(prefix)` → `true` لو فيه أي كلمة متضافة بتبدأ بـ `prefix` (كل الكلمات بتبدأ بـ `''`).",
+        "- `match(pattern)` → زي `search`، بس الـ `.` في الـ pattern بتطابق أي حرف واحد: بعد `insert('bad')`، `match('b.d')` → true و `match('.a')` → false.",
+        "كل instance من `Trie` مستقل عن التاني. إضافة نفس الكلمة مرتين عادي. والـ prefix بتاع كلمة متضافة **مش** كلمة: بعد `insert('apple')`، `search('app')` → false لكن `startsWith('app')` → true.",
+        "ما تخزنش list كلمات وتلف عليها: 20,000 insert و 20,000 lookup لازم يخلصوا في أقل من 500 ms."
+      ]
+    },
+    "starter": "class Trie {\n  constructor() {\n    // TODO\n  }\n\n  insert(word) {}\n\n  search(word) {}\n\n  startsWith(prefix) {}\n\n  match(pattern) {}\n}\n",
+    "solution": "class Trie {\n  constructor() {\n    this.root = { children: new Map(), end: false };\n  }\n\n  insert(word) {\n    let node = this.root;\n    for (const ch of word) {\n      if (!node.children.has(ch)) node.children.set(ch, { children: new Map(), end: false });\n      node = node.children.get(ch);\n    }\n    node.end = true;\n  }\n\n  walk(prefix) {\n    let node = this.root;\n    for (const ch of prefix) {\n      node = node.children.get(ch);\n      if (!node) return null;\n    }\n    return node;\n  }\n\n  search(word) {\n    const node = this.walk(word);\n    return node !== null && node.end;\n  }\n\n  startsWith(prefix) {\n    return this.walk(prefix) !== null;\n  }\n\n  match(pattern) {\n    const dfs = (node, i) => {\n      if (i === pattern.length) return node.end;\n      const ch = pattern[i];\n      if (ch === '.') {\n        for (const child of node.children.values()) {\n          if (dfs(child, i + 1)) return true;\n        }\n        return false;\n      }\n      const next = node.children.get(ch);\n      return next ? dfs(next, i + 1) : false;\n    };\n    return dfs(this.root, 0);\n  }\n}\n",
+    "tests": [
+      {
+        "name": "insert + search exact word",
+        "code": "const t = new Trie();\nt.insert('apple');\nexpect(t.search('apple')).toBe(true);\nexpect(t.search('apples')).toBe(false);"
+      },
+      {
+        "name": "a prefix is not a word",
+        "code": "const t = new Trie();\nt.insert('apple');\nexpect(t.search('app')).toBe(false);\nexpect(t.startsWith('app')).toBe(true);\nt.insert('app');\nexpect(t.search('app')).toBe(true);"
+      },
+      {
+        "name": "startsWith edge cases",
+        "code": "const t = new Trie();\nt.insert('cat');\nexpect(t.startsWith('')).toBe(true);\nexpect(t.startsWith('cat')).toBe(true);\nexpect(t.startsWith('cats')).toBe(false);\nexpect(t.startsWith('dog')).toBe(false);"
+      },
+      {
+        "name": "match with '.' wildcards",
+        "code": "const t = new Trie();\n['bad', 'dad', 'mad'].forEach((w) => t.insert(w));\nexpect(t.match('pad')).toBe(false);\nexpect(t.match('bad')).toBe(true);\nexpect(t.match('.ad')).toBe(true);\nexpect(t.match('b..')).toBe(true);\nexpect(t.match('...')).toBe(true);\nexpect(t.match('..')).toBe(false);\nexpect(t.match('b.')).toBe(false);"
+      },
+      {
+        "name": "instances are independent",
+        "code": "const a = new Trie();\nconst b = new Trie();\na.insert('hello');\nexpect(b.search('hello')).toBe(false);\nexpect(b.startsWith('h')).toBe(false);"
+      },
+      {
+        "name": "20,000 words in < 500 ms",
+        "code": "let __seed = 12345;\nconst rnd = (m) => { __seed = (__seed * 48271) % 2147483647; return __seed % m; };\nconst t = new Trie();\nconst words = [];\nfor (let i = 0; i < 20000; i++) {\n  let w = '';\n  const len = 4 + rnd(6);\n  for (let j = 0; j < len; j++) w += String.fromCharCode(97 + rnd(26));\n  words.push(w);\n}\nconst t0 = Date.now();\nfor (const w of words) t.insert(w);\nlet found = 0;\nfor (const w of words) if (t.search(w) && t.startsWith(w.slice(0, 3))) found++;\nexpect(Date.now() - t0).toBeLessThan(500);\nexpect(found).toBe(20000);\nexpect(t.search('zzzzzzzzzzzz')).toBe(false);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Each node represents a prefix; its children are keyed by the next letter. You also need to know whether a word **ends** at a node.",
+        "`search` and `startsWith` share the same walk down the tree — the only difference is whether you require the end-of-word flag at the last node.",
+        "For `match`, recurse with (node, index): a normal letter follows one child; `.` tries every child and returns true if any branch succeeds; at the end of the pattern return `node.end`."
+      ],
+      "ar": [
+        "كل node بتمثل prefix، والـ children بتوعها متخزنين بالحرف اللي بعده. ومحتاج كمان تعرف هل فيه كلمة **بتخلص** عند الـ node دي.",
+        "`search` و `startsWith` بيمشوا نفس المشوار في الشجرة — الفرق الوحيد هل محتاج علامة نهاية الكلمة عند آخر node ولا لأ.",
+        "في `match` اعمل recursion بـ (node, index): الحرف العادي يمشي في child واحد؛ الـ `.` تجرب كل الـ children وترجع true لو أي فرع نجح؛ ولما الـ pattern يخلص رجّع `node.end`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "A trie makes every operation cost O(L) for a word of length L, independent of how many words are stored, because words that share a prefix share the same path.",
+        "The most common bug is forgetting the end-of-word flag, so `search('app')` returns true after inserting only `'apple'`. Another is keeping state in a module-level variable, so two tries leak into each other.",
+        "The wildcard is where the interviewer sees whether you can switch from iteration to a DFS/backtracking search: a `.` branches into every child, so the worst case is O(26^L) but in practice the tree prunes most paths.",
+        "**Follow-up:** autocomplete — return the top 3 words for a prefix. **Follow-up:** delete a word and prune nodes that no longer lead to any word."
+      ],
+      "ar": [
+        "الـ trie بيخلي كل عملية تاخد O(L) لكلمة طولها L، مهما كان عدد الكلمات المتخزنة، لأن الكلمات اللي ليها نفس الـ prefix بتشارك نفس الطريق.",
+        "أشهر bug إنك تنسى علامة نهاية الكلمة، فـ `search('app')` ترجع true بعد ما ضفت `'apple'` بس. وفيه كمان إنك تحط الـ state في variable برا الـ class، فالـ tries تخلط في بعض.",
+        "الـ wildcard هو المكان اللي الـ interviewer بيشوف فيه هل تقدر تنقل من iteration لـ DFS/backtracking: الـ `.` بتتفرع لكل الـ children، فأسوأ حالة O(26^L)، بس عملياً الشجرة بتقطع أغلب الطرق.",
+        "**سؤال متابعة:** autocomplete — رجّع أحسن 3 كلمات لـ prefix. **سؤال متابعة:** امسح كلمة وشيل الـ nodes اللي مبقتش بتوصل لأي كلمة."
+      ]
+    },
+    "complexity": {
+      "ar": "insert/search/startsWith في O(L)؛ و match في O(L) من غير نقط، ولحد O(26^L) في أسوأ حالة",
+      "en": "insert/search/startsWith O(L); match O(L) without dots, up to O(26^L) worst case"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "dsa-ch08",
+    "track": "dsa",
+    "kind": "bug",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Searching",
+      "en": "Searching"
+    },
+    "title": {
+      "ar": "صلّح الـ binary search اللي بيعلّق",
+      "en": "Fix the binary search that hangs"
+    },
+    "prompt": {
+      "en": [
+        "`binarySearch(arr, target)` should return the index of `target` in the sorted array `arr` (distinct numbers), or `-1` if it's not there.",
+        "It works for some targets, but for others the page freezes — the loop never ends:",
+        "- binarySearch([1, 3, 5, 7, 9], 5) → 2 (works)",
+        "- binarySearch([1, 3, 5, 7, 9], 9) → should be 4, hangs",
+        "- binarySearch([1, 3, 5, 7, 9], 10) → should be -1, hangs",
+        "Find and fix the bug. (The tests stop your function after too many array reads, so you'll see an error instead of a frozen tab.)"
+      ],
+      "ar": [
+        "`binarySearch(arr, target)` المفروض ترجع index الـ `target` في الـ array المترتبة `arr` (أرقام مش متكررة)، أو `-1` لو مش موجود.",
+        "شغالة مع targets معينة، بس مع غيرها الصفحة بتعلّق — الـ loop مش بيخلص:",
+        "- binarySearch([1, 3, 5, 7, 9], 5) → 2 (شغالة)",
+        "- binarySearch([1, 3, 5, 7, 9], 9) → المفروض 4، بتعلّق",
+        "- binarySearch([1, 3, 5, 7, 9], 10) → المفروض -1، بتعلّق",
+        "لاقي الـ bug وصلّحه. (الـ tests بتوقف الـ function بعد عدد كبير من قراءات الـ array، فهتشوف error بدل ما الـ tab يعلّق.)"
+      ]
+    },
+    "starter": "function binarySearch(arr, target) {\n  let lo = 0;\n  let hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) {\n      lo = mid;\n    } else {\n      hi = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "solution": "function binarySearch(arr, target) {\n  let lo = 0;\n  let hi = arr.length - 1;\n  while (lo <= hi) {\n    const mid = Math.floor((lo + hi) / 2);\n    if (arr[mid] === target) return mid;\n    if (arr[mid] < target) {\n      lo = mid + 1; // fixed: mid is already ruled out, so the range must shrink\n    } else {\n      hi = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "tests": [
+      {
+        "name": "target in the middle",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst { arr } = watch([1, 3, 5, 7, 9], 200);\nexpect(binarySearch(arr, 5)).toBe(2);"
+      },
+      {
+        "name": "first element",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst { arr } = watch([1, 3, 5, 7, 9], 200);\nexpect(binarySearch(arr, 1)).toBe(0);"
+      },
+      {
+        "name": "last element",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst { arr } = watch([1, 3, 5, 7, 9], 200);\nexpect(binarySearch(arr, 9)).toBe(4);"
+      },
+      {
+        "name": "missing, bigger than all → -1",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst { arr } = watch([1, 3, 5, 7, 9], 200);\nexpect(binarySearch(arr, 10)).toBe(-1);"
+      },
+      {
+        "name": "missing, in a gap → -1",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst { arr } = watch([1, 3, 5, 7, 9], 200);\nexpect(binarySearch(arr, 4)).toBe(-1);\nexpect(binarySearch(arr, 0)).toBe(-1);"
+      },
+      {
+        "name": "empty array → -1",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(binarySearch([], 3)).toBe(-1);"
+      },
+      {
+        "name": "every element of 100,000 found in O(log n)",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst data = Array.from({ length: 100000 }, (_, i) => i * 2);\nconst { arr, stats } = watch(data, 2000);\nfor (const i of [0, 1, 4999, 50000, 99998, 99999]) {\n  stats.reads = 0;\n  expect(binarySearch(arr, i * 2)).toBe(i);\n  expect(stats.reads).toBeLessThanOrEqual(40);\n}"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Trace `[1, 3, 5, 7, 9]` with target 9 and write down `lo`, `hi` and `mid` after each step.",
+        "When `lo === hi - 1` or `lo === hi`, `mid` equals `lo`. If `lo` is set back to `mid`, does the range ever shrink?",
+        "`arr[mid]` was just checked and is too small, so it can be excluded: the update must be `lo = mid + 1`."
+      ],
+      "ar": [
+        "امشي على `[1, 3, 5, 7, 9]` بالـ target 9 واكتب `lo` و `hi` و `mid` بعد كل خطوة.",
+        "لما `lo === hi - 1` أو `lo === hi`، الـ `mid` بيبقى نفس `lo`. لو رجّعت `lo` لـ `mid`، هل الـ range هيصغر أصلاً؟",
+        "`arr[mid]` لسه متشيكة وطلعت أصغر، يبقى تقدر تستبعدها: التحديث لازم يبقى `lo = mid + 1`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Binary search terminates because every iteration strictly shrinks `[lo, hi]`. With an inclusive range and `while (lo <= hi)`, both updates must skip `mid`: `lo = mid + 1` and `hi = mid - 1`. Because `Math.floor` rounds down, `mid` can equal `lo`, so `lo = mid` makes no progress and the loop spins forever.",
+        "The bug hides because targets found on the way (like the middle element, or anything reached through the `hi = mid - 1` branch) return before the stuck state is reached.",
+        "Interviewers use this to check that you can reason about loop invariants instead of memorizing a template. Pick one convention (inclusive `[lo, hi]` or half-open `[lo, hi)`) and make every line agree with it.",
+        "**Follow-up:** why is `lo + Math.floor((hi - lo) / 2)` preferred in languages with fixed-size integers? **Follow-up:** turn this into `lowerBound` that returns the insertion position."
+      ],
+      "ar": [
+        "الـ binary search بيخلص لأن كل لفة بتصغّر `[lo, hi]` فعلاً. ولما الـ range inclusive و `while (lo <= hi)`، التحديثين لازم يتخطوا `mid`: `lo = mid + 1` و `hi = mid - 1`. وعشان `Math.floor` بيقرّب لتحت، الـ `mid` ممكن يساوي `lo`، فـ `lo = mid` مش بيحرك حاجة والـ loop يلف للأبد.",
+        "الـ bug مستخبي لأن الـ targets اللي بتتلاقى في السكة (زي العنصر اللي في النص، أو أي حاجة بنوصلها من فرع `hi = mid - 1`) بترجع قبل ما نوصل للحالة اللي بتعلّق.",
+        "الـ interviewers بيستخدموا ده عشان يشوفوا هل تقدر تفكر في الـ loop invariants بدل ما تحفظ template. اختار convention واحد (inclusive `[lo, hi]` أو half-open `[lo, hi)`) وخلي كل سطر ماشي عليه.",
+        "**سؤال متابعة:** ليه `lo + Math.floor((hi - lo) / 2)` أحسن في اللغات اللي فيها integers بحجم ثابت؟ **سؤال متابعة:** حوّلها لـ `lowerBound` بترجع مكان الإدخال."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(log n) والمساحة O(1)",
+      "en": "Time O(log n), space O(1)"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "dsa-ch09",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Searching",
+      "en": "Searching"
+    },
+    "title": {
+      "ar": "أول وآخر مكان للـ target",
+      "en": "First and last position of a target"
+    },
+    "prompt": {
+      "en": [
+        "Write `searchRange(nums, target)` where `nums` is sorted ascending and may contain duplicates. Return `[first, last]` — the first and last index of `target` — or `[-1, -1]` if it isn't present.",
+        "It must be O(log n) even when the target repeats many times: the tests count array reads, and finding the target then walking left/right is too slow when all 100,000 elements are equal.",
+        "- searchRange([5, 7, 7, 8, 8, 10], 8) → [3, 4]",
+        "- searchRange([5, 7, 7, 8, 8, 10], 6) → [-1, -1]",
+        "- searchRange([], 0) → [-1, -1]"
+      ],
+      "ar": [
+        "اكتب `searchRange(nums, target)` و `nums` مترتبة تصاعدي وممكن يبقى فيها تكرار. رجّع `[first, last]` — أول وآخر index للـ `target` — أو `[-1, -1]` لو مش موجود.",
+        "لازم تبقى O(log n) حتى لو الـ target متكرر كتير: الـ tests بتعدّ قراءات الـ array، وإنك تلاقي الـ target وبعدين تمشي شمال ويمين هيبقى بطيء لما الـ 100,000 عنصر يبقوا كلهم نفس الرقم.",
+        "- searchRange([5, 7, 7, 8, 8, 10], 8) → [3, 4]",
+        "- searchRange([5, 7, 7, 8, 8, 10], 6) → [-1, -1]",
+        "- searchRange([], 0) → [-1, -1]"
+      ]
+    },
+    "starter": "function searchRange(nums, target) {\n  // TODO: two binary searches\n}\n",
+    "solution": "function searchRange(nums, target) {\n  // first index i with nums[i] >= x (or nums.length)\n  const lowerBound = (x) => {\n    let lo = 0;\n    let hi = nums.length;\n    while (lo < hi) {\n      const mid = (lo + hi) >> 1;\n      if (nums[mid] < x) lo = mid + 1;\n      else hi = mid;\n    }\n    return lo;\n  };\n  const first = lowerBound(target);\n  if (first === nums.length || nums[first] !== target) return [-1, -1];\n  const last = lowerBound(target + 1) - 1;\n  return [first, last];\n}\n",
+    "tests": [
+      {
+        "name": "[5,7,7,8,8,10], 8 → [3, 4]",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRange([5, 7, 7, 8, 8, 10], 8)).toEqual([3, 4]);"
+      },
+      {
+        "name": "missing target → [-1, -1]",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRange([5, 7, 7, 8, 8, 10], 6)).toEqual([-1, -1]);\nexpect(searchRange([5, 7, 7, 8, 8, 10], 11)).toEqual([-1, -1]);\nexpect(searchRange([5, 7, 7, 8, 8, 10], 1)).toEqual([-1, -1]);"
+      },
+      {
+        "name": "empty array → [-1, -1]",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRange([], 0)).toEqual([-1, -1]);"
+      },
+      {
+        "name": "single occurrence",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRange([1, 2, 3], 2)).toEqual([1, 1]);\nexpect(searchRange([4], 4)).toEqual([0, 0]);"
+      },
+      {
+        "name": "target at both ends",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRange([2, 2, 3, 4, 4], 2)).toEqual([0, 1]);\nexpect(searchRange([2, 2, 3, 4, 4], 4)).toEqual([3, 4]);"
+      },
+      {
+        "name": "100,000 equal elements in O(log n) reads",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst { arr, stats } = watch(new Array(100000).fill(7), 200);\nexpect(searchRange(arr, 7)).toEqual([0, 99999]);\nexpect(stats.reads).toBeLessThanOrEqual(80);"
+      },
+      {
+        "name": "big array, wide run in the middle",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst data = [];\nfor (let i = 0; i < 100000; i++) data.push(i < 30000 ? 1 : i < 70000 ? 5 : 9);\nconst { arr } = watch(data, 200);\nexpect(searchRange(arr, 5)).toEqual([30000, 69999]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "One binary search finds *a* match, not necessarily the first or last. Can you change what the search looks for?",
+        "Write a binary search that finds the **leftmost** index whose value is `>= x` (a \"lower bound\"). Don't stop when you see a match — keep shrinking towards the left.",
+        "`first = lowerBound(target)`; if `nums[first] !== target` return `[-1, -1]`; for integers `last = lowerBound(target + 1) - 1` (or write a second search for the rightmost match)."
+      ],
+      "ar": [
+        "binary search واحد بيلاقي *أي* تطابق، مش لازم الأول أو الآخر. تقدر تغيّر الحاجة اللي الـ search بيدور عليها؟",
+        "اكتب binary search بيلاقي **أول** index قيمته `>= x` (اسمه \"lower bound\"). ما توقفش أول ما تلاقي تطابق — كمّل اقفل ناحية الشمال.",
+        "`first = lowerBound(target)`؛ لو `nums[first] !== target` رجّع `[-1, -1]`؛ وبما إنها integers يبقى `last = lowerBound(target + 1) - 1` (أو اكتب search تاني لآخر تطابق)."
+      ]
+    },
+    "explain": {
+      "en": [
+        "`lowerBound` uses a half-open range `[lo, hi)` and never returns early: when `nums[mid] >= x` the answer could be `mid` itself, so `hi = mid`; otherwise `lo = mid + 1`. The loop ends with `lo` at the first position where `x` could be inserted.",
+        "The common wrong answer finds any match and then expands left and right with a while loop. It's correct, but the expansion is O(k) for k duplicates — O(n) when the whole array is the target, which is exactly what the read-count test catches.",
+        "Interviewers want to see that you can bend binary search to a *condition* (\"first index where predicate is true\") instead of only exact matches. That skill solves dozens of other problems.",
+        "**Follow-up:** count occurrences of `target` in O(log n) (it's `last - first + 1`). **Follow-up:** binary search on the answer, e.g. minimum ship capacity to deliver packages in D days."
+      ],
+      "ar": [
+        "`lowerBound` بيستخدم range نص مفتوح `[lo, hi)` وعمره ما بيرجع بدري: لما `nums[mid] >= x` الإجابة ممكن تبقى `mid` نفسه، فـ `hi = mid`؛ غير كده `lo = mid + 1`. والـ loop بيخلص و `lo` واقف على أول مكان ينفع يتحط فيه `x`.",
+        "الإجابة الغلط المشهورة: تلاقي أي تطابق وبعدين توسّع شمال ويمين بـ while loop. صح، بس التوسيع بياخد O(k) لعدد التكرار k — يعني O(n) لما الـ array كلها تبقى الـ target، وده بالظبط اللي test عدّ القراءات بيمسكه.",
+        "الـ interviewers عايزين يشوفوا إنك تقدر تطوّع الـ binary search لـ *شرط* (\"أول index الشرط فيه صح\") مش بس تطابق مباشر. المهارة دي بتحل عشرات المشاكل التانية.",
+        "**سؤال متابعة:** عدّ مرات ظهور `target` في O(log n) (هي `last - first + 1`). **سؤال متابعة:** binary search على الإجابة، زي أقل سعة مركب توصّل الشحنات في D يوم."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(log n) والمساحة O(1)",
+      "en": "Time O(log n), space O(1)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "dsa-ch10",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Searching",
+      "en": "Searching"
+    },
+    "title": {
+      "ar": "دوّر في array مترتبة ومتلفّة",
+      "en": "Search in a rotated sorted array"
+    },
+    "prompt": {
+      "en": [
+        "A sorted array of **distinct** numbers was rotated at an unknown pivot, e.g. `[0, 1, 2, 4, 5, 6, 7]` became `[4, 5, 6, 7, 0, 1, 2]`.",
+        "Write `searchRotated(nums, target)` that returns the index of `target`, or `-1`. It must be O(log n) — the tests count array reads on 100,000 elements.",
+        "- searchRotated([4, 5, 6, 7, 0, 1, 2], 0) → 4",
+        "- searchRotated([4, 5, 6, 7, 0, 1, 2], 3) → -1",
+        "- searchRotated([1], 1) → 0",
+        "The array may also be not rotated at all, and may be empty."
+      ],
+      "ar": [
+        "array مترتبة فيها أرقام **مش متكررة** اتلفّت عند pivot مش معروف، مثلاً `[0, 1, 2, 4, 5, 6, 7]` بقت `[4, 5, 6, 7, 0, 1, 2]`.",
+        "اكتب `searchRotated(nums, target)` اللي بترجع index الـ `target` أو `-1`. لازم تبقى O(log n) — الـ tests بتعدّ قراءات الـ array على 100,000 عنصر.",
+        "- searchRotated([4, 5, 6, 7, 0, 1, 2], 0) → 4",
+        "- searchRotated([4, 5, 6, 7, 0, 1, 2], 3) → -1",
+        "- searchRotated([1], 1) → 0",
+        "الـ array ممكن كمان تكون مش متلفّة خالص، وممكن تكون فاضية."
+      ]
+    },
+    "starter": "function searchRotated(nums, target) {\n  // TODO\n}\n",
+    "solution": "function searchRotated(nums, target) {\n  let lo = 0;\n  let hi = nums.length - 1;\n  while (lo <= hi) {\n    const mid = (lo + hi) >> 1;\n    const m = nums[mid];\n    if (m === target) return mid;\n    const l = nums[lo];\n    const h = nums[hi];\n    if (l <= m) {\n      // left half [lo, mid] is sorted\n      if (l <= target && target < m) hi = mid - 1;\n      else lo = mid + 1;\n    } else {\n      // right half [mid, hi] is sorted\n      if (m < target && target <= h) lo = mid + 1;\n      else hi = mid - 1;\n    }\n  }\n  return -1;\n}\n",
+    "tests": [
+      {
+        "name": "[4,5,6,7,0,1,2], 0 → 4",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRotated([4, 5, 6, 7, 0, 1, 2], 0)).toBe(4);"
+      },
+      {
+        "name": "missing → -1",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRotated([4, 5, 6, 7, 0, 1, 2], 3)).toBe(-1);\nexpect(searchRotated([4, 5, 6, 7, 0, 1, 2], 8)).toBe(-1);"
+      },
+      {
+        "name": "every element is found",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst a = [6, 7, 9, 15, 19, 2, 3];\na.forEach((v, i) => expect(searchRotated(a, v)).toBe(i));"
+      },
+      {
+        "name": "not rotated",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRotated([1, 2, 3, 4, 5], 4)).toBe(3);"
+      },
+      {
+        "name": "tiny and empty arrays",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nexpect(searchRotated([1], 1)).toBe(0);\nexpect(searchRotated([1], 0)).toBe(-1);\nexpect(searchRotated([3, 1], 1)).toBe(1);\nexpect(searchRotated([], 5)).toBe(-1);"
+      },
+      {
+        "name": "100,000 elements in O(log n) reads",
+        "code": "const watch = (arr, limit) => {\n  const stats = { reads: 0 };\n  const proxy = new Proxy(arr, {\n    get(t, k, rcv) {\n      if (typeof k === 'string' && /^\\d+$/.test(k) && ++stats.reads > limit) {\n        throw new Error('more than ' + limit + ' array reads - infinite loop or linear scan?');\n      }\n      return Reflect.get(t, k, rcv);\n    },\n  });\n  return { arr: proxy, stats };\n};\nconst n = 100000, k = 61234;\nconst data = Array.from({ length: n }, (_, i) => ((i + k) % n) * 3);\nconst { arr, stats } = watch(data, 1e9);\nfor (const i of [0, 1, n - k - 1, n - k, 50000, n - 1]) {\n  stats.reads = 0;\n  expect(searchRotated(arr, data[i])).toBe(i);\n  expect(stats.reads).toBeLessThanOrEqual(120);\n}\nstats.reads = 0;\nexpect(searchRotated(arr, 1)).toBe(-1);\nexpect(stats.reads).toBeLessThanOrEqual(120);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Cut the array at `mid`: even though the whole array isn't sorted, at least one of the two halves always is.",
+        "Compare `nums[lo]` with `nums[mid]` to know which half is sorted. In a sorted half you can check with two comparisons whether `target` is inside it.",
+        "If the left half is sorted and `nums[lo] <= target < nums[mid]`, go left; else go right. Mirror that logic when the right half is sorted."
+      ],
+      "ar": [
+        "اقسم الـ array عند `mid`: حتى لو الـ array كلها مش مترتبة، فيه نص واحد على الأقل دايماً مترتب.",
+        "قارن `nums[lo]` بـ `nums[mid]` عشان تعرف أنهي نص مترتب. وفي النص المترتب تقدر تعرف بمقارنتين هل `target` جواه ولا لأ.",
+        "لو النص الشمال مترتب و `nums[lo] <= target < nums[mid]` روح شمال؛ غير كده روح يمين. واعكس نفس المنطق لو النص اليمين هو المترتب."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The rotation creates at most one \"drop\" in the array, so whichever side of `mid` doesn't contain the drop is sorted. A sorted range tells you for certain whether the target can be in it, so you discard half of the array every step.",
+        "The usual mistakes are using `<` instead of `<=` in `nums[lo] <= nums[mid]` (fails when `lo === mid`, e.g. `[3, 1]`) and off-by-one in the range checks. Another valid approach is to first binary-search the pivot (smallest element), then binary-search the correct side.",
+        "A linear `indexOf` gives the right answer but ignores the whole point; the read-count test fails it.",
+        "**Follow-up:** what if the array can contain duplicates? (`[1, 1, 1, 3, 1]` — when `nums[lo] === nums[mid]` you can't tell which half is sorted, and the worst case becomes O(n).) **Follow-up:** find the minimum of a rotated array."
+      ],
+      "ar": [
+        "اللفّة بتعمل \"نزلة\" واحدة بالكتير في الـ array، فأي ناحية من `mid` مفيهاش النزلة دي تبقى مترتبة. والـ range المترتب بيقولك بالتأكيد هل الـ target ممكن يبقى جواه، فبترمي نص الـ array كل خطوة.",
+        "الغلطات المعتادة: إنك تستخدم `<` بدل `<=` في `nums[lo] <= nums[mid]` (بيقع لما `lo === mid`، زي `[3, 1]`)، وoff-by-one في شروط الـ range. وفيه حل تاني صح: اعمل binary search على الـ pivot (أصغر عنصر) الأول، وبعدين binary search على الناحية الصح.",
+        "`indexOf` العادي بيجيب الإجابة صح بس بيضيّع الفكرة كلها؛ والـ test بتاع عدّ القراءات بيوقّعه.",
+        "**سؤال متابعة:** طب لو الـ array فيها تكرار؟ (`[1, 1, 1, 3, 1]` — لما `nums[lo] === nums[mid]` مش هتعرف أنهي نص مترتب، وأسوأ حالة تبقى O(n)). **سؤال متابعة:** لاقي أصغر عنصر في array متلفّة."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(log n) والمساحة O(1)",
+      "en": "Time O(log n), space O(1)"
+    },
+    "minutes": 18
+  },
+  {
+    "id": "dsa-ch11",
+    "track": "dsa",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Linked lists",
+      "en": "Linked lists"
+    },
+    "title": {
+      "ar": "اعكس linked list",
+      "en": "Reverse a linked list"
+    },
+    "prompt": {
+      "en": [
+        "A singly linked list is built from the `ListNode` class given in the starter (`val`, `next`).",
+        "Write `reverseList(head)` that reverses the list **in place** (re-point the `next` pointers, don't create new nodes) and returns the new head.",
+        "- 1 → 2 → 3 → 4 → 5 becomes 5 → 4 → 3 → 2 → 1",
+        "- reverseList(null) → null",
+        "It must handle a list of 100,000 nodes (a naive recursive version may overflow the call stack)."
+      ],
+      "ar": [
+        "الـ singly linked list متكونة من class اسمه `ListNode` موجود في الـ starter (`val`, `next`).",
+        "اكتب `reverseList(head)` اللي بتعكس الـ list **in place** (غيّر اتجاه الـ `next` pointers، ما تعملش nodes جديدة) وترجع الـ head الجديد.",
+        "- 1 → 2 → 3 → 4 → 5 تبقى 5 → 4 → 3 → 2 → 1",
+        "- reverseList(null) → null",
+        "لازم تشتغل على list فيها 100,000 node (الـ recursion العادي ممكن يعمل overflow للـ call stack)."
+      ]
+    },
+    "starter": "class ListNode {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction reverseList(head) {\n  // TODO\n}\n",
+    "solution": "class ListNode {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction reverseList(head) {\n  let prev = null;\n  let curr = head;\n  while (curr) {\n    const next = curr.next; // save before overwriting\n    curr.next = prev;\n    prev = curr;\n    curr = next;\n  }\n  return prev;\n}\n",
+    "tests": [
+      {
+        "name": "1→2→3→4→5 → 5→4→3→2→1",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nexpect(toArray(reverseList(fromArray([1, 2, 3, 4, 5])))).toEqual([5, 4, 3, 2, 1]);"
+      },
+      {
+        "name": "reverseList(null) → null",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nexpect(reverseList(null)).toBeNull();"
+      },
+      {
+        "name": "single node",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst n = new ListNode(7);\nconst res = reverseList(n);\nexpect(res).toBe(n);\nexpect(res.next).toBeNull();"
+      },
+      {
+        "name": "two nodes",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nexpect(toArray(reverseList(fromArray([1, 2])))).toEqual([2, 1]);"
+      },
+      {
+        "name": "reuses the same nodes (in place)",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst head = fromArray([1, 2, 3]);\nconst second = head.next;\nconst third = second.next;\nconst res = reverseList(head);\nexpect(res).toBe(third);\nexpect(res.next).toBe(second);\nexpect(second.next).toBe(head);\nexpect(head.next).toBeNull();"
+      },
+      {
+        "name": "100,000 nodes",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst a = Array.from({ length: 100000 }, (_, i) => i);\nconst res = toArray(reverseList(fromArray(a)));\nexpect(res.length).toBe(100000);\nexpect(res[0]).toBe(99999);\nexpect(res[99999]).toBe(0);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Walk the list once and flip each `next` arrow to point backwards.",
+        "You need three references: the previous node, the current node, and the next node — save `next` before you overwrite `curr.next`.",
+        "`prev = null, curr = head`; loop: `next = curr.next; curr.next = prev; prev = curr; curr = next`; return `prev`."
+      ],
+      "ar": [
+        "لف على الـ list مرة واحدة واقلب كل سهم `next` يشاور لورا.",
+        "محتاج 3 references: الـ node اللي قبل، والحالية، واللي بعدها — احفظ `next` قبل ما تكتب على `curr.next`.",
+        "`prev = null, curr = head`؛ وفي الـ loop: `next = curr.next; curr.next = prev; prev = curr; curr = next`؛ وفي الآخر رجّع `prev`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "At every step, the part before `curr` is already reversed and `prev` is its head. Flipping `curr.next` and advancing both pointers grows that reversed part by one node; when `curr` is null, `prev` is the new head.",
+        "The classic bug is overwriting `curr.next` before saving it — you lose the rest of the list. Another is forgetting that the old head's `next` must become `null`, which creates a cycle.",
+        "The recursive version is elegant but uses O(n) stack, and in JavaScript 100,000 frames usually throws `RangeError: Maximum call stack size exceeded`. Mention that trade-off.",
+        "**Follow-up:** reverse only the nodes between positions `left` and `right`. **Follow-up:** reverse in groups of k."
+      ],
+      "ar": [
+        "في كل خطوة، الجزء اللي قبل `curr` بيبقى اتعكس خلاص و `prev` هو الـ head بتاعه. لما تقلب `curr.next` وتحرك الـ pointers الاتنين، الجزء المعكوس بيكبر node واحدة؛ ولما `curr` يبقى null، يبقى `prev` هو الـ head الجديد.",
+        "الغلطة الكلاسيكية إنك تكتب على `curr.next` قبل ما تحفظه — فتضيع باقي الـ list. وفيه كمان إنك تنسى إن `next` بتاع الـ head القديم لازم يبقى `null`، فيتعمل cycle.",
+        "النسخة الـ recursive شكلها حلو بس بتاخد O(n) stack، وفي JavaScript الـ 100,000 frame غالباً بيرمي `RangeError: Maximum call stack size exceeded`. اذكر الـ trade-off ده.",
+        "**سؤال متابعة:** اعكس بس الـ nodes اللي ما بين المكان `left` والمكان `right`. **سؤال متابعة:** اعكس كل k nodes لوحدهم."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(1)",
+      "en": "Time O(n), space O(1)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "dsa-ch12",
+    "track": "dsa",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Linked lists",
+      "en": "Linked lists"
+    },
+    "title": {
+      "ar": "اكتشف الـ cycle في linked list",
+      "en": "Detect a cycle in a linked list"
+    },
+    "prompt": {
+      "en": [
+        "Using the `ListNode` class from the starter, write `hasCycle(head)` that returns `true` if following `next` pointers from `head` ever revisits a node, otherwise `false`.",
+        "Don't modify the nodes (no marking them with extra properties, no changing `next`). Aim for O(1) extra memory — Floyd's tortoise and hare.",
+        "- 3 → 2 → 0 → -4 → (back to 2) → true",
+        "- 1 → 2 → null → false",
+        "- a single node whose `next` is itself → true; `hasCycle(null)` → false"
+      ],
+      "ar": [
+        "باستخدام class `ListNode` اللي في الـ starter، اكتب `hasCycle(head)` اللي بترجع `true` لو وانت ماشي ورا الـ `next` من `head` رجعت لـ node شفتها قبل كده، غير كده `false`.",
+        "ممنوع تعدّل الـ nodes (ما تعلّمش عليها بـ properties زيادة، وما تغيّرش `next`). حاول تخليها O(1) memory زيادة — السلحفاة والأرنب بتاع Floyd.",
+        "- 3 → 2 → 0 → -4 → (ترجع لـ 2) → true",
+        "- 1 → 2 → null → false",
+        "- node واحدة الـ `next` بتاعها هي نفسها → true؛ و `hasCycle(null)` → false"
+      ]
+    },
+    "starter": "class ListNode {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction hasCycle(head) {\n  // TODO\n}\n",
+    "solution": "class ListNode {\n  constructor(val, next = null) {\n    this.val = val;\n    this.next = next;\n  }\n}\n\nfunction hasCycle(head) {\n  let slow = head;\n  let fast = head;\n  while (fast && fast.next) {\n    slow = slow.next; // 1 step\n    fast = fast.next.next; // 2 steps\n    if (slow === fast) return true;\n  }\n  return false;\n}\n",
+    "tests": [
+      {
+        "name": "cycle back to index 1 → true",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst withCycle = (a, pos) => {\n  const head = fromArray(a);\n  let tail = head, target = null, i = 0;\n  while (tail.next) { if (i === pos) target = tail; tail = tail.next; i++; }\n  if (i === pos) target = tail;\n  tail.next = target;\n  return head;\n};\nconst nodesOf = (head, n) => { const out = []; for (let i = 0; i < n; i++) { out.push(head); head = head.next; } return out; };\nexpect(hasCycle(withCycle([3, 2, 0, -4], 1))).toBe(true);"
+      },
+      {
+        "name": "no cycle → false",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst withCycle = (a, pos) => {\n  const head = fromArray(a);\n  let tail = head, target = null, i = 0;\n  while (tail.next) { if (i === pos) target = tail; tail = tail.next; i++; }\n  if (i === pos) target = tail;\n  tail.next = target;\n  return head;\n};\nconst nodesOf = (head, n) => { const out = []; for (let i = 0; i < n; i++) { out.push(head); head = head.next; } return out; };\nexpect(hasCycle(fromArray([1, 2]))).toBe(false);\nexpect(hasCycle(fromArray([1, 2, 3, 4, 5]))).toBe(false);"
+      },
+      {
+        "name": "empty and single node",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst withCycle = (a, pos) => {\n  const head = fromArray(a);\n  let tail = head, target = null, i = 0;\n  while (tail.next) { if (i === pos) target = tail; tail = tail.next; i++; }\n  if (i === pos) target = tail;\n  tail.next = target;\n  return head;\n};\nconst nodesOf = (head, n) => { const out = []; for (let i = 0; i < n; i++) { out.push(head); head = head.next; } return out; };\nexpect(hasCycle(null)).toBe(false);\nexpect(hasCycle(new ListNode(1))).toBe(false);"
+      },
+      {
+        "name": "node pointing to itself → true",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst withCycle = (a, pos) => {\n  const head = fromArray(a);\n  let tail = head, target = null, i = 0;\n  while (tail.next) { if (i === pos) target = tail; tail = tail.next; i++; }\n  if (i === pos) target = tail;\n  tail.next = target;\n  return head;\n};\nconst nodesOf = (head, n) => { const out = []; for (let i = 0; i < n; i++) { out.push(head); head = head.next; } return out; };\nconst n = new ListNode(1);\nn.next = n;\nexpect(hasCycle(n)).toBe(true);"
+      },
+      {
+        "name": "cycle back to the head → true",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst withCycle = (a, pos) => {\n  const head = fromArray(a);\n  let tail = head, target = null, i = 0;\n  while (tail.next) { if (i === pos) target = tail; tail = tail.next; i++; }\n  if (i === pos) target = tail;\n  tail.next = target;\n  return head;\n};\nconst nodesOf = (head, n) => { const out = []; for (let i = 0; i < n; i++) { out.push(head); head = head.next; } return out; };\nexpect(hasCycle(withCycle([1, 2, 3, 4, 5, 6], 0))).toBe(true);"
+      },
+      {
+        "name": "nodes are not modified",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst withCycle = (a, pos) => {\n  const head = fromArray(a);\n  let tail = head, target = null, i = 0;\n  while (tail.next) { if (i === pos) target = tail; tail = tail.next; i++; }\n  if (i === pos) target = tail;\n  tail.next = target;\n  return head;\n};\nconst nodesOf = (head, n) => { const out = []; for (let i = 0; i < n; i++) { out.push(head); head = head.next; } return out; };\nconst head = withCycle([1, 2, 3, 4], 2);\nconst nodes = nodesOf(head, 4);\nconst nexts = nodes.map((n) => n.next);\nhasCycle(head);\nnodes.forEach((n, i) => {\n  expect(Object.keys(n).sort()).toEqual(['next', 'val']);\n  expect(n.next).toBe(nexts[i]);\n});"
+      },
+      {
+        "name": "long list (100,000 nodes) both ways",
+        "code": "const fromArray = (a) => { let h = null; for (let i = a.length - 1; i >= 0; i--) h = new ListNode(a[i], h); return h; };\nconst toArray = (h) => {\n  const out = [];\n  while (h) { out.push(h.val); h = h.next; if (out.length > 300000) throw new Error('list never ends - did you create a cycle?'); }\n  return out;\n};\nconst withCycle = (a, pos) => {\n  const head = fromArray(a);\n  let tail = head, target = null, i = 0;\n  while (tail.next) { if (i === pos) target = tail; tail = tail.next; i++; }\n  if (i === pos) target = tail;\n  tail.next = target;\n  return head;\n};\nconst nodesOf = (head, n) => { const out = []; for (let i = 0; i < n; i++) { out.push(head); head = head.next; } return out; };\nconst a = Array.from({ length: 100000 }, (_, i) => i);\nexpect(hasCycle(fromArray(a))).toBe(false);\nexpect(hasCycle(withCycle(a, 50000))).toBe(true);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "A `Set` of visited nodes works, but uses O(n) memory. Can two pointers moving at different speeds tell you the same thing?",
+        "If there is a cycle, a pointer moving 2 steps at a time will eventually land on the same node as one moving 1 step at a time.",
+        "`slow = fast = head`; while `fast && fast.next`: advance slow by 1 and fast by 2; if they are the same node return `true`. Falling off the end means `false`."
+      ],
+      "ar": [
+        "`Set` فيه الـ nodes اللي زرتها هيشتغل، بس بياخد O(n) memory. هل pointers اتنين ماشيين بسرعات مختلفة ممكن يقولولك نفس المعلومة؟",
+        "لو فيه cycle، الـ pointer اللي ماشي خطوتين خطوتين هيقف في الآخر على نفس الـ node بتاعة اللي ماشي خطوة خطوة.",
+        "`slow = fast = head`؛ وطول ما `fast && fast.next`: حرك slow خطوة و fast خطوتين؛ لو بقوا نفس الـ node رجّع `true`. ولو وصلت للآخر يبقى `false`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Inside a cycle, the fast pointer gains exactly one node on the slow pointer each step, so the gap between them shrinks by one until it hits zero — they must meet, within one lap. Without a cycle, `fast` reaches `null` first.",
+        "The common crash is checking only `fast.next.next` without checking `fast` and `fast.next` first (TypeError on lists of length 0 or 1). Marking nodes (`node.visited = true`) is the other banned shortcut — it mutates shared data.",
+        "The interviewer wants the O(1)-space idea and a clear argument for why the pointers meet.",
+        "**Follow-up:** return the node where the cycle starts (reset one pointer to `head` after meeting and move both one step at a time). **Follow-up:** find the middle of a list with the same two-speed trick."
+      ],
+      "ar": [
+        "جوه الـ cycle، الـ pointer السريع بيكسب node واحدة بالظبط على البطيء كل خطوة، فالمسافة بينهم بتقل واحد واحد لحد ما توصل صفر — لازم يتقابلوا، في أقل من لفة. ولو مفيش cycle، `fast` هيوصل لـ `null` الأول.",
+        "الـ crash المشهور إنك تشيك على `fast.next.next` من غير ما تشيك على `fast` و `fast.next` الأول (TypeError مع lists طولها 0 أو 1). وإنك تعلّم على الـ nodes (`node.visited = true`) ده الطريق المختصر الممنوع التاني — بيعدّل داتا مشتركة.",
+        "الـ interviewer عايز فكرة الـ O(1) space وتفسير واضح ليه الـ pointers لازم يتقابلوا.",
+        "**سؤال متابعة:** رجّع الـ node اللي الـ cycle بيبدأ عندها (رجّع pointer واحد للـ `head` بعد ما يتقابلوا وحرك الاتنين خطوة خطوة). **سؤال متابعة:** لاقي نص الـ list بنفس فكرة السرعتين."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(1)",
+      "en": "Time O(n), space O(1)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "dsa-ch13",
+    "track": "dsa",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Stacks & queues",
+      "en": "Stacks & queues"
+    },
+    "title": {
+      "ar": "الأقواس صح ولا لأ",
+      "en": "Valid parentheses"
+    },
+    "prompt": {
+      "en": [
+        "Write `isValid(s)` for a string containing only `()[]{}`. Return `true` if every opening bracket is closed by the same type of bracket, in the correct order.",
+        "- isValid('()[]{}') → true",
+        "- isValid('{[]}') → true",
+        "- isValid('([)]') → false (wrong nesting order)",
+        "- isValid('(]') → false",
+        "Edge cases checked: `''` → true, only openers like `'(('` → false, a closer with nothing open like `')('` → false."
+      ],
+      "ar": [
+        "اكتب `isValid(s)` لـ string فيها بس `()[]{}`. رجّع `true` لو كل قوس مفتوح اتقفل بقوس من نفس النوع، وبالترتيب الصح.",
+        "- isValid('()[]{}') → true",
+        "- isValid('{[]}') → true",
+        "- isValid('([)]') → false (الترتيب غلط)",
+        "- isValid('(]') → false",
+        "خلي بالك: `''` → true، أقواس فاتحة بس زي `'(('` → false، وقوس قافل ومفيش حاجة مفتوحة زي `')('` → false."
+      ]
+    },
+    "starter": "function isValid(s) {\n  // TODO\n}\n",
+    "solution": "function isValid(s) {\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const ch of s) {\n    if (ch === '(' || ch === '[' || ch === '{') {\n      stack.push(ch);\n    } else if (stack.pop() !== pairs[ch]) {\n      return false;\n    }\n  }\n  return stack.length === 0;\n}\n",
+    "tests": [
+      {
+        "name": "'()[]{}' → true",
+        "code": "expect(isValid('()[]{}')).toBe(true);"
+      },
+      {
+        "name": "nested '{[]}' → true",
+        "code": "expect(isValid('{[]}')).toBe(true);\nexpect(isValid('([{}])[]')).toBe(true);"
+      },
+      {
+        "name": "'(]' → false",
+        "code": "expect(isValid('(]')).toBe(false);"
+      },
+      {
+        "name": "wrong order '([)]' → false",
+        "code": "expect(isValid('([)]')).toBe(false);"
+      },
+      {
+        "name": "'' → true",
+        "code": "expect(isValid('')).toBe(true);"
+      },
+      {
+        "name": "unclosed openers → false",
+        "code": "expect(isValid('((')).toBe(false);\nexpect(isValid('{[]')).toBe(false);"
+      },
+      {
+        "name": "closer first → false",
+        "code": "expect(isValid(')(')).toBe(false);\nexpect(isValid(']')).toBe(false);"
+      },
+      {
+        "name": "equal counts are not enough",
+        "code": "expect(isValid('(){}}{')).toBe(false);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The most recently opened bracket must be the first one closed. Which data structure gives you \"last in, first out\"?",
+        "Push every opening bracket on a stack. On a closing bracket, the top of the stack must be its matching opener.",
+        "Map each closer to its opener; on a closer `pop()` and compare (an empty stack pops `undefined`, which fails the comparison). At the end the stack must be empty."
+      ],
+      "ar": [
+        "آخر قوس اتفتح لازم يبقى أول واحد يتقفل. أنهي data structure بتديك \"آخر واحد دخل أول واحد يطلع\"؟",
+        "اعمل push لكل قوس فاتح في stack. ولما ييجي قوس قافل، اللي فوق الـ stack لازم يبقى الفاتح بتاعه.",
+        "اعمل map من كل قافل للفاتح بتاعه؛ ومع القافل اعمل `pop()` وقارن (الـ stack الفاضي بيرجع `undefined` فالمقارنة هتفشل). وفي الآخر الـ stack لازم يبقى فاضي."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Brackets form a nested structure: the innermost open bracket must close first, which is exactly stack order. Every closer must match the top of the stack, and anything left on the stack at the end was never closed.",
+        "Counting brackets of each type is the common wrong approach — `'([)]'` and `'(){}}{'` have balanced counts but are invalid. Forgetting the final `stack.length === 0` check accepts `'(('`.",
+        "The interviewer is checking that you recognize a stack problem quickly and handle the edge cases (empty stack on a closer, leftovers at the end).",
+        "**Follow-up:** return the length of the longest valid parentheses substring. **Follow-up:** minimum number of insertions to make the string valid."
+      ],
+      "ar": [
+        "الأقواس عاملة structure متداخل: أعمق قوس مفتوح لازم يتقفل الأول، وده بالظبط ترتيب الـ stack. كل قافل لازم يطابق اللي فوق الـ stack، وأي حاجة فاضلة في الـ stack في الآخر يبقى عمرها ما اتقفلت.",
+        "إنك تعدّ الأقواس من كل نوع ده الحل الغلط المشهور — `'([)]'` و `'(){}}{'` العدد فيهم متساوي بس غلط. ولو نسيت تشيك `stack.length === 0` في الآخر هتقبل `'(('`.",
+        "الـ interviewer عايز يشوف إنك بتعرف مشكلة الـ stack بسرعة وبتتعامل مع الـ edge cases (stack فاضي مع قافل، وحاجات فاضلة في الآخر).",
+        "**سؤال متابعة:** رجّع طول أطول substring أقواسها صح. **سؤال متابعة:** أقل عدد أقواس تضيفها عشان الـ string تبقى صح."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n)",
+      "en": "Time O(n), space O(n)"
+    },
+    "minutes": 7
+  },
+  {
+    "id": "dsa-ch14",
+    "track": "dsa",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Stacks & queues",
+      "en": "Stacks & queues"
+    },
+    "title": {
+      "ar": "Min stack فيه getMin في O(1)",
+      "en": "Min stack with O(1) getMin"
+    },
+    "prompt": {
+      "en": [
+        "Implement a class `MinStack` with these methods, **all O(1)**:",
+        "- `push(x)` — pushes a number.",
+        "- `pop()` — removes and returns the top value (`undefined` if empty).",
+        "- `top()` — returns the top value without removing it (`undefined` if empty).",
+        "- `getMin()` — returns the smallest value currently in the stack (`undefined` if empty).",
+        "Example: push 5, push 2, push 7 → getMin() = 2; pop() → 7; pop() → 2; getMin() = 5.",
+        "Duplicates must work (push 1, push 1, pop → min is still 1). Scanning the stack in `getMin` is too slow: 30,000 pushes each followed by `getMin()` must finish in under 200 ms."
+      ],
+      "ar": [
+        "اعمل class اسمه `MinStack` فيه الـ methods دي، **كلها O(1)**:",
+        "- `push(x)` — بتحط رقم.",
+        "- `pop()` — بتشيل القيمة اللي فوق وترجعها (`undefined` لو فاضي).",
+        "- `top()` — بترجع القيمة اللي فوق من غير ما تشيلها (`undefined` لو فاضي).",
+        "- `getMin()` — بترجع أصغر قيمة موجودة في الـ stack دلوقتي (`undefined` لو فاضي).",
+        "مثال: push 5، push 2، push 7 → getMin() = 2؛ pop() → 7؛ pop() → 2؛ getMin() = 5.",
+        "التكرار لازم يشتغل (push 1، push 1، pop → الـ min لسه 1). وإنك تلف على الـ stack في `getMin` بطيء: 30,000 push وبعد كل واحدة `getMin()` لازم يخلصوا في أقل من 200 ms."
+      ]
+    },
+    "starter": "class MinStack {\n  constructor() {\n    // TODO\n  }\n\n  push(x) {}\n\n  pop() {}\n\n  top() {}\n\n  getMin() {}\n}\n",
+    "solution": "class MinStack {\n  constructor() {\n    this.items = [];\n    this.mins = []; // mins[i] = minimum of items[0..i]\n  }\n\n  push(x) {\n    this.items.push(x);\n    const m = this.mins.length ? Math.min(x, this.mins[this.mins.length - 1]) : x;\n    this.mins.push(m);\n  }\n\n  pop() {\n    this.mins.pop();\n    return this.items.pop();\n  }\n\n  top() {\n    return this.items[this.items.length - 1];\n  }\n\n  getMin() {\n    return this.mins[this.mins.length - 1];\n  }\n}\n",
+    "tests": [
+      {
+        "name": "push/pop/top basics",
+        "code": "const s = new MinStack();\ns.push(5);\ns.push(2);\ns.push(7);\nexpect(s.top()).toBe(7);\nexpect(s.pop()).toBe(7);\nexpect(s.top()).toBe(2);"
+      },
+      {
+        "name": "getMin follows pops",
+        "code": "const s = new MinStack();\ns.push(5);\ns.push(2);\ns.push(7);\nexpect(s.getMin()).toBe(2);\ns.pop();\nexpect(s.getMin()).toBe(2);\ns.pop();\nexpect(s.getMin()).toBe(5);"
+      },
+      {
+        "name": "duplicate minimums",
+        "code": "const s = new MinStack();\ns.push(3);\ns.push(1);\ns.push(1);\ns.pop();\nexpect(s.getMin()).toBe(1);\ns.pop();\nexpect(s.getMin()).toBe(3);"
+      },
+      {
+        "name": "negative numbers",
+        "code": "const s = new MinStack();\ns.push(-2);\ns.push(0);\ns.push(-3);\nexpect(s.getMin()).toBe(-3);\ns.pop();\nexpect(s.top()).toBe(0);\nexpect(s.getMin()).toBe(-2);"
+      },
+      {
+        "name": "empty stack → undefined",
+        "code": "const s = new MinStack();\nexpect(s.pop()).toBeUndefined();\nexpect(s.top()).toBeUndefined();\nexpect(s.getMin()).toBeUndefined();\ns.push(4);\ns.pop();\nexpect(s.getMin()).toBeUndefined();"
+      },
+      {
+        "name": "instances are independent",
+        "code": "const a = new MinStack();\nconst b = new MinStack();\na.push(1);\nb.push(9);\nexpect(a.getMin()).toBe(1);\nexpect(b.getMin()).toBe(9);"
+      },
+      {
+        "name": "30,000 push + getMin in < 200 ms",
+        "code": "const s = new MinStack();\nconst t0 = Date.now();\nlet last;\nfor (let i = 30000; i > 0; i--) {\n  s.push(i % 2 === 0 ? i : 100000 - i);\n  last = s.getMin();\n}\nfor (let i = 0; i < 15000; i++) s.pop();\nconst afterPops = s.getMin();\nexpect(Date.now() - t0).toBeLessThan(200);\nexpect(last).toBe(2);\nexpect(afterPops).toBe(15002);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "When the current minimum is popped, you need to know the *previous* minimum instantly. Where could you remember it?",
+        "Store, next to every pushed value, what the minimum was at that moment.",
+        "Keep a second array `mins` where `mins[i] = Math.min(x, mins[i - 1])`. Push and pop it together with the main array; `getMin` reads its last element."
+      ],
+      "ar": [
+        "لما الـ minimum الحالي يتشال، محتاج تعرف الـ minimum *اللي قبله* فوراً. ممكن تفتكره فين؟",
+        "خزّن جنب كل قيمة بتعملها push الـ minimum كان كام في اللحظة دي.",
+        "خلي معاك array تانية `mins` فيها `mins[i] = Math.min(x, mins[i - 1])`. اعمل push و pop ليها مع الـ array الأساسية؛ و `getMin` بتقرا آخر عنصر فيها."
+      ]
+    },
+    "explain": {
+      "en": [
+        "A stack only changes at the top, so the minimum of the stack after any number of pops is exactly the minimum recorded when the current top was pushed. Storing that snapshot per element makes every operation O(1).",
+        "The common wrong answers: a single `min` variable (can't recover after popping the minimum) or `Math.min(...this.items)` in `getMin` (O(n) per call — the timing test fails it).",
+        "Space optimization: push onto `mins` only when `x <= currentMin`, and pop from it only when the popped value equals its top. The `<=` (not `<`) is what keeps duplicates correct.",
+        "**Follow-up:** implement a max-queue with O(1) amortized `getMax` (monotonic deque). **Follow-up:** can you do it with a single stack storing differences?"
+      ],
+      "ar": [
+        "الـ stack بيتغير من فوق بس، فالـ minimum بعد أي عدد من الـ pops هو بالظبط الـ minimum اللي اتسجل لما الـ top الحالي اتعمله push. وإنك تخزن الـ snapshot ده مع كل عنصر بيخلي كل العمليات O(1).",
+        "الحلول الغلط المشهورة: variable واحد `min` (مش هتعرف ترجع لما الـ minimum يتشال)، أو `Math.min(...this.items)` جوه `getMin` (O(n) في كل call — والـ timing test بيوقّعه).",
+        "تحسين المساحة: اعمل push في `mins` بس لما `x <= currentMin`، واعمل pop منها بس لما القيمة اللي اتشالت تساوي اللي فوقها. الـ `<=` (مش `<`) هي اللي بتخلي التكرار يشتغل صح.",
+        "**سؤال متابعة:** اعمل max-queue فيها `getMax` في O(1) amortized (monotonic deque). **سؤال متابعة:** تقدر تعملها بـ stack واحد بيخزن الفروق؟"
+      ]
+    },
+    "complexity": {
+      "ar": "كل العمليات O(1) والمساحة O(n)",
+      "en": "Every operation O(1), space O(n)"
+    },
+    "minutes": 10
+  },
+  {
+    "id": "dsa-ch15",
+    "track": "dsa",
+    "kind": "code",
+    "level": "easy",
+    "lang": "js",
+    "topic": {
+      "ar": "Trees",
+      "en": "Trees"
+    },
+    "title": {
+      "ar": "اقلب binary tree واحسب عمقها",
+      "en": "Invert a binary tree and find its depth"
+    },
+    "prompt": {
+      "en": [
+        "Using the `TreeNode` class from the starter (`val`, `left`, `right`), write two functions:",
+        "- `maxDepth(root)` → the number of nodes on the longest path from the root down to a leaf. `maxDepth(null)` → 0, a single node → 1.",
+        "- `invertTree(root)` → mirrors the tree **in place** (swap `left` and `right` at every node) and returns the same root. `invertTree(null)` → null.",
+        "In level-order notation (with `null` for missing children): `[4, 2, 7, 1, 3, 6, 9]` inverted is `[4, 7, 2, 9, 6, 3, 1]`, and its depth is 3."
+      ],
+      "ar": [
+        "باستخدام class `TreeNode` اللي في الـ starter (`val`, `left`, `right`)، اكتب functions اتنين:",
+        "- `maxDepth(root)` → عدد الـ nodes في أطول طريق من الـ root لحد leaf. `maxDepth(null)` → 0، و node واحدة → 1.",
+        "- `invertTree(root)` → تعمل mirror للشجرة **in place** (بدّل `left` و `right` عند كل node) وترجع نفس الـ root. `invertTree(null)` → null.",
+        "بالـ level-order (و `null` مكان الـ child الناقص): `[4, 2, 7, 1, 3, 6, 9]` بعد القلب تبقى `[4, 7, 2, 9, 6, 3, 1]`، والعمق بتاعها 3."
+      ]
+    },
+    "starter": "class TreeNode {\n  constructor(val, left = null, right = null) {\n    this.val = val;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction maxDepth(root) {\n  // TODO\n}\n\nfunction invertTree(root) {\n  // TODO\n}\n",
+    "solution": "class TreeNode {\n  constructor(val, left = null, right = null) {\n    this.val = val;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction maxDepth(root) {\n  if (!root) return 0;\n  return 1 + Math.max(maxDepth(root.left), maxDepth(root.right));\n}\n\nfunction invertTree(root) {\n  if (!root) return null;\n  const left = root.left;\n  root.left = invertTree(root.right);\n  root.right = invertTree(left);\n  return root;\n}\n",
+    "tests": [
+      {
+        "name": "maxDepth basic",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(maxDepth(fromLevel([3, 9, 20, null, null, 15, 7]))).toBe(3);"
+      },
+      {
+        "name": "maxDepth(null) → 0, single node → 1",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(maxDepth(null)).toBe(0);\nexpect(maxDepth(new TreeNode(1))).toBe(1);"
+      },
+      {
+        "name": "maxDepth of a skewed tree",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(maxDepth(fromLevel([1, null, 2, null, 3, null, 4]))).toBe(4);\nexpect(maxDepth(fromLevel([1, 2, null, 3]))).toBe(3);"
+      },
+      {
+        "name": "invertTree mirrors the tree",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(toLevel(invertTree(fromLevel([4, 2, 7, 1, 3, 6, 9])))).toEqual([4, 7, 2, 9, 6, 3, 1]);"
+      },
+      {
+        "name": "invertTree with missing children",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(toLevel(invertTree(fromLevel([1, 2, null, 3])))).toEqual([1, null, 2, null, 3]);"
+      },
+      {
+        "name": "invertTree(null) → null",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(invertTree(null)).toBeNull();"
+      },
+      {
+        "name": "inverts in place and returns the same root",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nconst root = fromLevel([2, 1, 3]);\nconst l = root.left, rt = root.right;\nexpect(invertTree(root)).toBe(root);\nexpect(root.left).toBe(rt);\nexpect(root.right).toBe(l);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Both problems have the same shape: solve it for the left subtree, solve it for the right subtree, combine at the current node.",
+        "Depth = 1 + the larger depth of the two subtrees; an empty tree has depth 0. Inverting = invert both subtrees and swap them.",
+        "`maxDepth`: `if (!root) return 0; return 1 + Math.max(...)`. `invertTree`: save `root.left` in a temp before you overwrite it, then assign the inverted subtrees crosswise."
+      ],
+      "ar": [
+        "المشكلتين ليهم نفس الشكل: حلّها للـ subtree الشمال، وحلّها لليمين، وادمج عند الـ node الحالية.",
+        "العمق = 1 + أكبر عمق من الـ subtrees الاتنين؛ والشجرة الفاضية عمقها 0. والقلب = اقلب الـ subtrees الاتنين وبدّلهم.",
+        "`maxDepth`: `if (!root) return 0; return 1 + Math.max(...)`. `invertTree`: احفظ `root.left` في متغير قبل ما تكتب عليه، وبعدين حط الـ subtrees المقلوبة بالعكس."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Trees are recursive by definition, so most tree problems reduce to \"answer for the children, then combine\". The base case (`null`) is what makes the recursion stop and handles empty trees for free.",
+        "The classic `invertTree` bug is `root.left = invertTree(root.right); root.right = invertTree(root.left);` — by the second line `root.left` was already overwritten, so both sides end up the same subtree.",
+        "The interviewer checks that you write clean base cases and can explain DFS recursion depth: O(h) stack, which is O(n) for a skewed tree.",
+        "**Follow-up:** do both iteratively with a queue (BFS). **Follow-up:** minimum depth — careful, a node with one child is not a leaf."
+      ],
+      "ar": [
+        "الأشجار recursive بطبيعتها، فأغلب مشاكلها بتتلخص في \"هات الإجابة من الـ children وادمجها\". والـ base case (`null`) هو اللي بيوقف الـ recursion وبيتعامل مع الشجرة الفاضية ببلاش.",
+        "الـ bug الكلاسيكي في `invertTree`: `root.left = invertTree(root.right); root.right = invertTree(root.left);` — في السطر التاني `root.left` كان اتكتب عليه خلاص، فالناحيتين بيبقوا نفس الـ subtree.",
+        "الـ interviewer بيشوف إنك بتكتب base cases نضيفة وبتعرف تشرح عمق الـ recursion في الـ DFS: O(h) stack، يعني O(n) لو الشجرة مايلة على ناحية واحدة.",
+        "**سؤال متابعة:** اعمل الاتنين iterative بـ queue (BFS). **سؤال متابعة:** الـ minimum depth — خلي بالك، الـ node اللي ليها child واحد مش leaf."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(h) للـ recursion (h = ارتفاع الشجرة)",
+      "en": "Time O(n), space O(h) for recursion (h = tree height)"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "dsa-ch16",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Trees",
+      "en": "Trees"
+    },
+    "title": {
+      "ar": "لف على الشجرة level by level",
+      "en": "Binary tree level-order traversal"
+    },
+    "prompt": {
+      "en": [
+        "Using the `TreeNode` class from the starter, write `levelOrder(root)` that returns the values level by level, left to right, as an array of arrays.",
+        "- tree `[3, 9, 20, null, null, 15, 7]` → [[3], [9, 20], [15, 7]]",
+        "- levelOrder(null) → []",
+        "- a single node `[1]` → [[1]]",
+        "Missing children must not create empty levels or `null` entries."
+      ],
+      "ar": [
+        "باستخدام class `TreeNode` اللي في الـ starter، اكتب `levelOrder(root)` اللي بترجع القيم level ورا level، من الشمال لليمين، كـ array of arrays.",
+        "- الشجرة `[3, 9, 20, null, null, 15, 7]` → [[3], [9, 20], [15, 7]]",
+        "- levelOrder(null) → []",
+        "- node واحدة `[1]` → [[1]]",
+        "الـ children الناقصة ما ينفعش تعمل levels فاضية أو قيم `null`."
+      ]
+    },
+    "starter": "class TreeNode {\n  constructor(val, left = null, right = null) {\n    this.val = val;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction levelOrder(root) {\n  // TODO\n}\n",
+    "solution": "class TreeNode {\n  constructor(val, left = null, right = null) {\n    this.val = val;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction levelOrder(root) {\n  if (!root) return [];\n  const result = [];\n  let level = [root];\n  while (level.length > 0) {\n    result.push(level.map((n) => n.val));\n    const next = [];\n    for (const node of level) {\n      if (node.left) next.push(node.left);\n      if (node.right) next.push(node.right);\n    }\n    level = next;\n  }\n  return result;\n}\n",
+    "tests": [
+      {
+        "name": "[3,9,20,null,null,15,7] → [[3],[9,20],[15,7]]",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(levelOrder(fromLevel([3, 9, 20, null, null, 15, 7]))).toEqual([[3], [9, 20], [15, 7]]);"
+      },
+      {
+        "name": "levelOrder(null) → []",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(levelOrder(null)).toEqual([]);"
+      },
+      {
+        "name": "single node → [[1]]",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(levelOrder(new TreeNode(1))).toEqual([[1]]);"
+      },
+      {
+        "name": "full tree",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(levelOrder(fromLevel([1, 2, 3, 4, 5, 6, 7]))).toEqual([[1], [2, 3], [4, 5, 6, 7]]);"
+      },
+      {
+        "name": "gaps in a level",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(levelOrder(fromLevel([1, 2, 3, null, 4, null, 5]))).toEqual([[1], [2, 3], [4, 5]]);"
+      },
+      {
+        "name": "skewed tree",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(levelOrder(fromLevel([1, null, 2, null, 3]))).toEqual([[1], [2], [3]]);"
+      },
+      {
+        "name": "zero values are kept",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(levelOrder(fromLevel([0, 0, 0]))).toEqual([[0], [0, 0]]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Depth-first recursion visits nodes branch by branch. Which traversal visits them in \"rings\" around the root?",
+        "Breadth-first search with a queue. The trick is knowing where one level ends and the next begins.",
+        "Process the queue one level at a time: either remember `queue.length` before the inner loop, or build a `next` array of children for each level."
+      ],
+      "ar": [
+        "الـ recursion بتاع DFS بيزور الـ nodes فرع فرع. أنهي traversal بيزورهم \"حلقات\" حوالين الـ root؟",
+        "BFS بـ queue. الحركة إنك تعرف level بيخلص فين واللي بعده بيبدأ فين.",
+        "اشتغل على الـ queue level واحد كل مرة: يا تحفظ `queue.length` قبل الـ loop الداخلي، يا تبني array `next` فيها الـ children لكل level."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Processing the tree one level at a time guarantees that the array built for level k contains exactly the nodes at distance k from the root, in left-to-right order, because children are appended in that order.",
+        "A frequent bug is checking `if (node.left && node.right)` or pushing `null` children, which creates `null` values or empty arrays. Another is using `queue.shift()` on a huge queue — it's O(n) per call in theory; using an index pointer or swapping level arrays avoids that.",
+        "A DFS that passes `depth` and does `result[depth].push(val)` also works; the interviewer mostly wants you to explain why BFS fits naturally.",
+        "**Follow-up:** zigzag order (alternate directions). **Follow-up:** the right side view of the tree (last value of each level)."
+      ],
+      "ar": [
+        "إنك تشتغل على الشجرة level واحد كل مرة بيضمن إن الـ array بتاعة level رقم k فيها بالظبط الـ nodes اللي على بعد k من الـ root، ومن الشمال لليمين، لأن الـ children بتتضاف بنفس الترتيب ده.",
+        "bug متكرر إنك تشيك `if (node.left && node.right)` أو تعمل push لـ children بـ `null`، فيطلعلك قيم `null` أو arrays فاضية. وفيه كمان `queue.shift()` على queue ضخم — نظرياً O(n) في كل call؛ وإنك تستخدم index pointer أو تبدّل arrays الـ levels بيحل ده.",
+        "DFS بيبعت `depth` ويعمل `result[depth].push(val)` برضه شغال؛ بس الـ interviewer غالباً عايزك تشرح ليه الـ BFS مناسب طبيعي هنا.",
+        "**سؤال متابعة:** zigzag order (الاتجاه بيتبدل كل level). **سؤال متابعة:** الـ right side view للشجرة (آخر قيمة في كل level)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(w) لأعرض level",
+      "en": "Time O(n), space O(w) for the widest level"
+    },
+    "minutes": 12
+  },
+  {
+    "id": "dsa-ch17",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Trees",
+      "en": "Trees"
+    },
+    "title": {
+      "ar": "اتأكد إن الشجرة BST صح",
+      "en": "Validate a binary search tree"
+    },
+    "prompt": {
+      "en": [
+        "Using the `TreeNode` class from the starter, write `isValidBST(root)` that returns `true` if the tree is a valid binary search tree:",
+        "- every value in a node's **left subtree** is strictly smaller than the node's value,",
+        "- every value in its **right subtree** is strictly greater,",
+        "- and both subtrees are themselves valid BSTs. Duplicates make it invalid; an empty tree is valid.",
+        "Examples (level order): `[2, 1, 3]` → true; `[5, 1, 4, null, null, 3, 6]` → false; `[5, 4, 6, null, null, 3, 7]` → false (3 is in the right subtree of 5 even though it's a valid left child of 6)."
+      ],
+      "ar": [
+        "باستخدام class `TreeNode` اللي في الـ starter، اكتب `isValidBST(root)` اللي بترجع `true` لو الشجرة binary search tree صح:",
+        "- كل قيمة في الـ **left subtree** بتاع أي node أصغر من قيمتها (أصغر بس، مش يساوي)،",
+        "- وكل قيمة في الـ **right subtree** أكبر منها،",
+        "- والـ subtrees الاتنين نفسهم BST صح. التكرار يخليها غلط؛ والشجرة الفاضية صح.",
+        "أمثلة (level order): `[2, 1, 3]` → true؛ `[5, 1, 4, null, null, 3, 6]` → false؛ `[5, 4, 6, null, null, 3, 7]` → false (الـ 3 في الـ right subtree بتاع 5 حتى لو هي left child صح لـ 6)."
+      ]
+    },
+    "starter": "class TreeNode {\n  constructor(val, left = null, right = null) {\n    this.val = val;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction isValidBST(root) {\n  // TODO\n}\n",
+    "solution": "class TreeNode {\n  constructor(val, left = null, right = null) {\n    this.val = val;\n    this.left = left;\n    this.right = right;\n  }\n}\n\nfunction isValidBST(root, low = -Infinity, high = Infinity) {\n  if (!root) return true;\n  // every node must fit the (low, high) range inherited from ALL its ancestors\n  if (root.val <= low || root.val >= high) return false;\n  return isValidBST(root.left, low, root.val) && isValidBST(root.right, root.val, high);\n}\n",
+    "tests": [
+      {
+        "name": "[2,1,3] → true",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(isValidBST(fromLevel([2, 1, 3]))).toBe(true);"
+      },
+      {
+        "name": "[5,1,4,null,null,3,6] → false",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(isValidBST(fromLevel([5, 1, 4, null, null, 3, 6]))).toBe(false);"
+      },
+      {
+        "name": "grandchild breaks the rule → false",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(isValidBST(fromLevel([5, 4, 6, null, null, 3, 7]))).toBe(false);\nexpect(isValidBST(fromLevel([10, 5, 15, null, 12]))).toBe(false);"
+      },
+      {
+        "name": "empty tree and single node → true",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(isValidBST(null)).toBe(true);\nexpect(isValidBST(new TreeNode(0))).toBe(true);"
+      },
+      {
+        "name": "duplicates → false",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(isValidBST(fromLevel([2, 2, 2]))).toBe(false);\nexpect(isValidBST(fromLevel([1, 1]))).toBe(false);\nexpect(isValidBST(fromLevel([1, null, 1]))).toBe(false);"
+      },
+      {
+        "name": "larger valid tree",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(isValidBST(fromLevel([8, 4, 12, 2, 6, 10, 14, 1, 3, 5, 7, 9, 11, 13, 15]))).toBe(true);"
+      },
+      {
+        "name": "negative and extreme values",
+        "code": "const fromLevel = (a) => {\n  if (!a.length || a[0] === null) return null;\n  const root = new TreeNode(a[0]);\n  const q = [root];\n  let i = 1;\n  while (i < a.length) {\n    const node = q.shift();\n    if (i < a.length && a[i] !== null) { node.left = new TreeNode(a[i]); q.push(node.left); }\n    i++;\n    if (i < a.length && a[i] !== null) { node.right = new TreeNode(a[i]); q.push(node.right); }\n    i++;\n  }\n  return root;\n};\nconst toLevel = (root) => {\n  const out = [];\n  const q = [root];\n  while (q.length) {\n    const n = q.shift();\n    if (n) { out.push(n.val); q.push(n.left, n.right); } else out.push(null);\n  }\n  while (out.length && out[out.length - 1] === null) out.pop();\n  return out;\n};\nexpect(isValidBST(fromLevel([0, -1e9, 1e9]))).toBe(true);\nexpect(isValidBST(fromLevel([-5, -10, 0, null, null, -6, 3]))).toBe(false);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Checking only `left.val < node.val < right.val` for each node is not enough — look at the third example.",
+        "Each node must lie in a range inherited from all its ancestors. Going left lowers the upper bound; going right raises the lower bound.",
+        "Recurse with `(node, low, high)` starting at `(-Infinity, Infinity)`; fail if `val <= low || val >= high`; recurse left with `(low, val)` and right with `(val, high)`. (An in-order traversal that must be strictly increasing also works.)"
+      ],
+      "ar": [
+        "إنك تشيك `left.val < node.val < right.val` لكل node لوحدها مش كفاية — بص على المثال التالت.",
+        "كل node لازم تبقى جوه range جاي من كل الـ ancestors بتوعها. لما تروح شمال الحد الأعلى بيقل؛ ولما تروح يمين الحد الأدنى بيعلى.",
+        "اعمل recursion بـ `(node, low, high)` وابدأ بـ `(-Infinity, Infinity)`؛ رجّع false لو `val <= low || val >= high`؛ وروح شمال بـ `(low, val)` ويمين بـ `(val, high)`. (الـ in-order traversal اللي لازم يطلع متزايد بالظبط برضه شغال.)"
+      ]
+    },
+    "explain": {
+      "en": [
+        "The BST property is global: a node must be greater than **every** ancestor it sits to the right of and smaller than every ancestor it sits to the left of. Passing a `(low, high)` window down the recursion encodes exactly those constraints, checked in one O(n) pass.",
+        "The famous wrong answer compares each node only with its direct children; it accepts `[5, 4, 6, null, null, 3, 7]`. Another trap is using `<` / `>` in the wrong place so duplicates slip through.",
+        "Using `-Infinity`/`Infinity` (or `null` meaning \"no bound\") instead of magic numbers like `0` or `Number.MIN_VALUE` avoids failures on negative values — `Number.MIN_VALUE` is the smallest *positive* number.",
+        "**Follow-up:** find the k-th smallest element in a BST (in-order). **Follow-up:** two nodes of a BST were swapped by mistake — recover the tree."
+      ],
+      "ar": [
+        "خاصية الـ BST عامة: الـ node لازم تبقى أكبر من **كل** ancestor هي على يمينه وأصغر من كل ancestor هي على شماله. وإنك تبعت window `(low, high)` في الـ recursion بيعبّر عن القيود دي بالظبط، وبيشيك عليها في لفة واحدة O(n).",
+        "الحل الغلط الشهير بيقارن كل node بالـ children المباشرين بس؛ فبيقبل `[5, 4, 6, null, null, 3, 7]`. وفيه فخ تاني إنك تحط `<` / `>` في مكان غلط فالتكرار يعدي.",
+        "استخدام `-Infinity`/`Infinity` (أو `null` بمعنى \"مفيش حد\") بدل أرقام سحرية زي `0` أو `Number.MIN_VALUE` بيمنع الوقوع مع القيم السالبة — `Number.MIN_VALUE` ده أصغر رقم *موجب*.",
+        "**سؤال متابعة:** لاقي k-th smallest في BST (in-order). **سؤال متابعة:** node اتنين في BST اتبدلوا بالغلط — صلّح الشجرة."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(h) للـ recursion",
+      "en": "Time O(n), space O(h) for recursion"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "dsa-ch18",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Graphs",
+      "en": "Graphs"
+    },
+    "title": {
+      "ar": "عدد الجزر",
+      "en": "Number of islands"
+    },
+    "prompt": {
+      "en": [
+        "Write `numIslands(grid)` where `grid` is an array of rows, each row an array of `'1'` (land) and `'0'` (water). Return how many islands there are.",
+        "An island is a group of land cells connected **horizontally or vertically** (not diagonally). Everything outside the grid is water.",
+        "- numIslands([['1','1','0'], ['1','0','0'], ['0','0','1']]) → 2",
+        "- numIslands([['1','0'], ['0','1']]) → 2 (diagonal doesn't connect)",
+        "- numIslands([]) → 0",
+        "Grids can be up to 150 × 150. You may modify `grid`."
+      ],
+      "ar": [
+        "اكتب `numIslands(grid)` و `grid` عبارة عن array من الصفوف، كل صف array فيها `'1'` (أرض) و `'0'` (مية). رجّع عدد الجزر.",
+        "الجزيرة هي مجموعة خانات أرض متصلة **أفقي أو رأسي** (مش قُطري). وكل حاجة برا الـ grid مية.",
+        "- numIslands([['1','1','0'], ['1','0','0'], ['0','0','1']]) → 2",
+        "- numIslands([['1','0'], ['0','1']]) → 2 (القُطري ما بيوصلش)",
+        "- numIslands([]) → 0",
+        "الـ grid ممكن توصل لـ 150 × 150. مسموحلك تعدّل `grid`."
+      ]
+    },
+    "starter": "function numIslands(grid) {\n  // TODO\n}\n",
+    "solution": "function numIslands(grid) {\n  const rows = grid.length;\n  if (rows === 0) return 0;\n  const cols = grid[0].length;\n  let count = 0;\n  for (let r = 0; r < rows; r++) {\n    for (let c = 0; c < cols; c++) {\n      if (grid[r][c] !== '1') continue;\n      count++;\n      // sink the whole island with an explicit stack (no deep recursion)\n      const stack = [[r, c]];\n      grid[r][c] = '0';\n      while (stack.length) {\n        const [y, x] = stack.pop();\n        for (const [dy, dx] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {\n          const ny = y + dy;\n          const nx = x + dx;\n          if (ny >= 0 && ny < rows && nx >= 0 && nx < cols && grid[ny][nx] === '1') {\n            grid[ny][nx] = '0';\n            stack.push([ny, nx]);\n          }\n        }\n      }\n    }\n  }\n  return count;\n}\n",
+    "tests": [
+      {
+        "name": "one big island",
+        "code": "const g = (...rows) => rows.map((row) => row.split(''));\nexpect(numIslands(g('11110', '11010', '11000', '00000'))).toBe(1);"
+      },
+      {
+        "name": "three islands",
+        "code": "const g = (...rows) => rows.map((row) => row.split(''));\nexpect(numIslands(g('11000', '11000', '00100', '00011'))).toBe(3);"
+      },
+      {
+        "name": "diagonals don't connect",
+        "code": "const g = (...rows) => rows.map((row) => row.split(''));\nexpect(numIslands(g('10', '01'))).toBe(2);\nexpect(numIslands(g('101', '010', '101'))).toBe(5);"
+      },
+      {
+        "name": "empty grid and all water → 0",
+        "code": "const g = (...rows) => rows.map((row) => row.split(''));\nexpect(numIslands([])).toBe(0);\nexpect(numIslands(g('000', '000'))).toBe(0);"
+      },
+      {
+        "name": "U-shaped island counts once",
+        "code": "const g = (...rows) => rows.map((row) => row.split(''));\nexpect(numIslands(g('101', '101', '111'))).toBe(1);"
+      },
+      {
+        "name": "single row and single column",
+        "code": "const g = (...rows) => rows.map((row) => row.split(''));\nexpect(numIslands(g('1011101'))).toBe(3);\nexpect(numIslands(g('1', '1', '0', '1'))).toBe(2);"
+      },
+      {
+        "name": "150×150 snake + checkerboard",
+        "code": "const g = (...rows) => rows.map((row) => row.split(''));\nconst rows = [];\nfor (let y = 0; y < 150; y++) {\n  let row = '';\n  for (let x = 0; x < 150; x++) {\n    if (y % 2 === 0) row += '1';\n    else row += (y % 4 === 1 ? x === 149 : x === 0) ? '1' : '0';\n  }\n  rows.push(row);\n}\nexpect(numIslands(g(...rows))).toBe(1);\nconst board = [];\nfor (let y = 0; y < 100; y++) {\n  let row = '';\n  for (let x = 0; x < 100; x++) row += (x + y) % 2 === 0 ? '1' : '0';\n  board.push(row);\n}\nexpect(numIslands(g(...board))).toBe(5000);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Scan every cell. When you hit land that you haven't counted yet, that's a new island — but then you must make sure the rest of that island isn't counted again.",
+        "From that cell, flood-fill (DFS or BFS) through all connected land and mark it as visited (e.g. turn it into `'0'`).",
+        "Double loop over cells; on `'1'`: `count++`, then use a stack/queue to visit 4 neighbours, checking bounds and `=== '1'`, marking each as `'0'` when you push it."
+      ],
+      "ar": [
+        "لف على كل خانة. لما تقابل أرض لسه ما اتعدّتش، دي جزيرة جديدة — بس ساعتها لازم تتأكد إن باقي الجزيرة دي ما يتعدّش تاني.",
+        "من الخانة دي اعمل flood-fill (DFS أو BFS) على كل الأرض المتصلة وعلّم عليها إنها اتزارت (مثلاً حوّلها لـ `'0'`).",
+        "double loop على الخانات؛ ولما تلاقي `'1'`: `count++`، وبعدين استخدم stack/queue وزور الـ 4 جيران، وشيك على الحدود و `=== '1'`، وعلّم كل واحدة `'0'` وانت بتعمل لها push."
+      ]
+    },
+    "explain": {
+      "en": [
+        "The grid is an implicit graph: cells are nodes and the 4 neighbours are edges. Counting islands is counting connected components, and each flood fill removes exactly one component, so the number of fills is the answer.",
+        "Common bugs: forgetting bounds checks (reading `grid[-1][x]` throws), checking diagonals, and marking cells as visited when they are *popped* instead of when they are *pushed*, which lets the same cell be queued many times.",
+        "Recursive DFS is the shortest code, but a 150-row snake makes the recursion very deep; an explicit stack avoids `Maximum call stack size exceeded`. Mention it — it shows you know JS stack limits.",
+        "**Follow-up:** size of the largest island. **Follow-up:** islands appear one by one (`addLand` calls) — count after each addition using Union-Find."
+      ],
+      "ar": [
+        "الـ grid عبارة عن graph مستخبي: الخانات nodes والـ 4 جيران edges. وعدّ الجزر هو عدّ الـ connected components، وكل flood fill بيشيل component واحد بالظبط، فعدد مرات الـ fill هو الإجابة.",
+        "bugs مشهورة: إنك تنسى تشيك على الحدود (قراءة `grid[-1][x]` بترمي error)، أو تشيك القُطري، أو تعلّم الخانة إنها اتزارت لما تطلعها *pop* بدل لما تعملها *push*، فنفس الخانة تدخل الـ queue كذا مرة.",
+        "الـ DFS الـ recursive أقصر كود، بس الـ snake اللي فيها 150 صف بتخلي الـ recursion عميق جداً؛ والـ stack الصريح بيتفادى `Maximum call stack size exceeded`. اذكرها — بتبيّن إنك عارف حدود الـ stack في JS.",
+        "**سؤال متابعة:** مساحة أكبر جزيرة. **سؤال متابعة:** الأرض بتظهر خانة خانة (calls لـ `addLand`) — اعدّ بعد كل إضافة باستخدام Union-Find."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(rows × cols) والمساحة O(rows × cols) في أسوأ حالة للـ stack",
+      "en": "Time O(rows × cols), space O(rows × cols) worst case for the stack"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "dsa-ch19",
+    "track": "dsa",
+    "kind": "bug",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Graphs",
+      "en": "Graphs"
+    },
+    "title": {
+      "ar": "صلّح الـ BFS بتاع أقصر طريق",
+      "en": "Fix the shortest-path BFS"
+    },
+    "prompt": {
+      "en": [
+        "`shortestPath(graph, start, target)` should return the minimum number of edges from `start` to `target` in an unweighted graph, or `-1` if `target` can't be reached. `graph` is an object mapping each node to an array of neighbours (undirected graphs list each edge both ways). `start === target` → 0.",
+        "A teammate's version has **two** bugs. On tiny graphs it sometimes works, but:",
+        "- on some graphs it returns a path that is longer than the shortest one;",
+        "- on graphs with cycles where `target` is unreachable it never stops, and on bigger graphs it explores the same nodes again and again.",
+        "Find and fix both. The tests count how many times each node's neighbour list is read — a correct BFS reads each node at most once — and stop runaway loops with an error."
+      ],
+      "ar": [
+        "`shortestPath(graph, start, target)` المفروض ترجع أقل عدد edges من `start` لـ `target` في graph من غير أوزان، أو `-1` لو مش هينفع توصل لـ `target`. الـ `graph` عبارة عن object بيربط كل node بـ array الجيران بتوعها (والـ graph الـ undirected بيكتب كل edge في الاتجاهين). و `start === target` → 0.",
+        "النسخة اللي كتبها زميلك فيها **2** bugs. على graphs صغيرة ساعات بتشتغل، بس:",
+        "- في graphs معينة بترجع طريق أطول من أقصر طريق؛",
+        "- وفي graphs فيها cycles والـ `target` مش متوصلّه، مش بتقف خالص، وفي الـ graphs الأكبر بتزور نفس الـ nodes تاني وتالت.",
+        "لاقي الاتنين وصلّحهم. الـ tests بتعدّ كام مرة list الجيران بتاعة كل node اتقرت — الـ BFS الصح بيقرا كل node مرة واحدة على الأكتر — وبتوقف الـ loops اللي مش بتخلص بـ error."
+      ]
+    },
+    "starter": "function shortestPath(graph, start, target) {\n  const queue = [[start, 0]];\n  while (queue.length > 0) {\n    const [node, dist] = queue.pop();\n    if (node === target) return dist;\n    for (const next of graph[node] || []) {\n      queue.push([next, dist + 1]);\n    }\n  }\n  return -1;\n}\n",
+    "solution": "function shortestPath(graph, start, target) {\n  const queue = [[start, 0]];\n  const visited = new Set([start]); // fixed: never enqueue a node twice\n  let head = 0;\n  while (head < queue.length) {\n    const [node, dist] = queue[head++]; // fixed: FIFO (pop() made it a DFS)\n    if (node === target) return dist;\n    for (const next of graph[node] || []) {\n      if (!visited.has(next)) {\n        visited.add(next);\n        queue.push([next, dist + 1]);\n      }\n    }\n  }\n  return -1;\n}\n",
+    "tests": [
+      {
+        "name": "simple chain A-B-C → 2",
+        "code": "const track = (graph, limit = 2000) => {\n  const reads = {};\n  let total = 0;\n  const proxy = new Proxy(graph, {\n    get(t, k) {\n      if (typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k)) {\n        reads[k] = (reads[k] || 0) + 1;\n        if (++total > limit) throw new Error('read neighbour lists more than ' + limit + ' times - runaway loop?');\n      }\n      return t[k];\n    },\n  });\n  return { graph: proxy, reads, maxReads: () => Math.max(0, ...Object.values(reads)) };\n};\nconst undirected = (edges) => {\n  const g = {};\n  for (const [a, b] of edges) {\n    (g[a] = g[a] || []).push(b);\n    (g[b] = g[b] || []).push(a);\n  }\n  return g;\n};\nconst { graph } = track(undirected([['A', 'B'], ['B', 'C']]));\nexpect(shortestPath(graph, 'A', 'C')).toBe(2);"
+      },
+      {
+        "name": "start === target → 0",
+        "code": "const track = (graph, limit = 2000) => {\n  const reads = {};\n  let total = 0;\n  const proxy = new Proxy(graph, {\n    get(t, k) {\n      if (typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k)) {\n        reads[k] = (reads[k] || 0) + 1;\n        if (++total > limit) throw new Error('read neighbour lists more than ' + limit + ' times - runaway loop?');\n      }\n      return t[k];\n    },\n  });\n  return { graph: proxy, reads, maxReads: () => Math.max(0, ...Object.values(reads)) };\n};\nconst undirected = (edges) => {\n  const g = {};\n  for (const [a, b] of edges) {\n    (g[a] = g[a] || []).push(b);\n    (g[b] = g[b] || []).push(a);\n  }\n  return g;\n};\nconst { graph } = track(undirected([['A', 'B']]));\nexpect(shortestPath(graph, 'A', 'A')).toBe(0);"
+      },
+      {
+        "name": "picks the shortest of two routes",
+        "code": "const track = (graph, limit = 2000) => {\n  const reads = {};\n  let total = 0;\n  const proxy = new Proxy(graph, {\n    get(t, k) {\n      if (typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k)) {\n        reads[k] = (reads[k] || 0) + 1;\n        if (++total > limit) throw new Error('read neighbour lists more than ' + limit + ' times - runaway loop?');\n      }\n      return t[k];\n    },\n  });\n  return { graph: proxy, reads, maxReads: () => Math.max(0, ...Object.values(reads)) };\n};\nconst undirected = (edges) => {\n  const g = {};\n  for (const [a, b] of edges) {\n    (g[a] = g[a] || []).push(b);\n    (g[b] = g[b] || []).push(a);\n  }\n  return g;\n};\nconst { graph } = track({ A: ['D', 'B'], B: ['C'], C: ['E'], D: ['E'], E: [] });\nexpect(shortestPath(graph, 'A', 'E')).toBe(2);\nconst t2 = track(undirected([['S', 'T'], ['S', 'X'], ['X', 'Y'], ['Y', 'Z'], ['Z', 'T']]));\nexpect(shortestPath(t2.graph, 'S', 'T')).toBe(1);"
+      },
+      {
+        "name": "unreachable target in a cyclic graph → -1",
+        "code": "const track = (graph, limit = 2000) => {\n  const reads = {};\n  let total = 0;\n  const proxy = new Proxy(graph, {\n    get(t, k) {\n      if (typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k)) {\n        reads[k] = (reads[k] || 0) + 1;\n        if (++total > limit) throw new Error('read neighbour lists more than ' + limit + ' times - runaway loop?');\n      }\n      return t[k];\n    },\n  });\n  return { graph: proxy, reads, maxReads: () => Math.max(0, ...Object.values(reads)) };\n};\nconst undirected = (edges) => {\n  const g = {};\n  for (const [a, b] of edges) {\n    (g[a] = g[a] || []).push(b);\n    (g[b] = g[b] || []).push(a);\n  }\n  return g;\n};\nconst g = undirected([['A', 'B'], ['B', 'C'], ['C', 'A']]);\ng.Z = [];\nconst { graph } = track(g);\nexpect(shortestPath(graph, 'A', 'Z')).toBe(-1);"
+      },
+      {
+        "name": "each neighbour list is read at most once",
+        "code": "const track = (graph, limit = 2000) => {\n  const reads = {};\n  let total = 0;\n  const proxy = new Proxy(graph, {\n    get(t, k) {\n      if (typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k)) {\n        reads[k] = (reads[k] || 0) + 1;\n        if (++total > limit) throw new Error('read neighbour lists more than ' + limit + ' times - runaway loop?');\n      }\n      return t[k];\n    },\n  });\n  return { graph: proxy, reads, maxReads: () => Math.max(0, ...Object.values(reads)) };\n};\nconst undirected = (edges) => {\n  const g = {};\n  for (const [a, b] of edges) {\n    (g[a] = g[a] || []).push(b);\n    (g[b] = g[b] || []).push(a);\n  }\n  return g;\n};\nconst edges = [];\nconst names = 'ABCDEFGH'.split('');\nfor (let i = 0; i < names.length; i++) for (let j = i + 1; j < names.length; j++) edges.push([names[i], names[j]]);\nconst t = track(undirected(edges));\nexpect(shortestPath(t.graph, 'A', 'H')).toBe(1);\nconst grid = [];\nfor (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) {\n  if (x < 5) grid.push([y + ',' + x, y + ',' + (x + 1)]);\n  if (y < 5) grid.push([y + ',' + x, (y + 1) + ',' + x]);\n}\nconst t2 = track(undirected(grid));\nexpect(shortestPath(t2.graph, '0,0', '5,5')).toBe(10);\nexpect(t2.maxReads()).toBeLessThanOrEqual(1);"
+      },
+      {
+        "name": "node without an entry is a dead end",
+        "code": "const track = (graph, limit = 2000) => {\n  const reads = {};\n  let total = 0;\n  const proxy = new Proxy(graph, {\n    get(t, k) {\n      if (typeof k === 'string' && Object.prototype.hasOwnProperty.call(t, k)) {\n        reads[k] = (reads[k] || 0) + 1;\n        if (++total > limit) throw new Error('read neighbour lists more than ' + limit + ' times - runaway loop?');\n      }\n      return t[k];\n    },\n  });\n  return { graph: proxy, reads, maxReads: () => Math.max(0, ...Object.values(reads)) };\n};\nconst undirected = (edges) => {\n  const g = {};\n  for (const [a, b] of edges) {\n    (g[a] = g[a] || []).push(b);\n    (g[b] = g[b] || []).push(a);\n  }\n  return g;\n};\nconst { graph } = track({ A: ['B'], B: ['C'] });\nexpect(shortestPath(graph, 'A', 'C')).toBe(2);\nexpect(shortestPath(graph, 'A', 'Q')).toBe(-1);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Two separate questions: in what order does this code take nodes out of `queue`, and what stops it from adding a node it has already seen?",
+        "`pop()` takes the **newest** item (a stack → depth-first), so the first time it reaches `target` isn't necessarily the shortest way. And nothing remembers visited nodes, so cycles are walked forever.",
+        "Take items from the front (`shift()`, or better a moving `head` index) and keep a `visited` Set: add `start` at the beginning and add each neighbour when you **enqueue** it, skipping ones already in the set."
+      ],
+      "ar": [
+        "سؤالين منفصلين: الكود ده بيطلّع الـ nodes من `queue` بأنهي ترتيب، وإيه اللي بيمنعه يضيف node شافها قبل كده؟",
+        "`pop()` بتاخد **أحدث** عنصر (يعني stack → depth-first)، فأول مرة يوصل فيها لـ `target` مش لازم تبقى أقصر طريق. ومفيش حاجة بتفتكر الـ nodes اللي اتزارت، فالـ cycles بتتلف للأبد.",
+        "خد العناصر من الأول (`shift()`، أو أحسن index اسمه `head` بيتحرك) وخلي معاك `visited` Set: ضيف `start` من الأول، وضيف كل جار لما **تعمله enqueue**، وعدّي على اللي موجود في الـ set."
+      ]
+    },
+    "explain": {
+      "en": [
+        "BFS finds shortest paths in unweighted graphs only because it explores nodes in order of distance: a FIFO queue guarantees every node at distance d is processed before any node at distance d + 1. Using `pop()` turns it into DFS, which can reach the target first along a long detour.",
+        "Without a visited set, every edge is walked in both directions forever on any cycle (A → B → A → …). Even when the target is reachable the queue grows exponentially. Marking nodes when they are **enqueued** (not when dequeued) keeps each node in the queue at most once, giving O(V + E).",
+        "`queue.shift()` is fine for small inputs but is O(n) in theory; a head index (or a real deque) keeps BFS linear — a nice detail to mention.",
+        "**Follow-up:** return the actual path (store a `parent` map and walk back from the target). **Follow-up:** what changes when edges have weights? (You need Dijkstra.)"
+      ],
+      "ar": [
+        "الـ BFS بيلاقي أقصر طريق في الـ graphs من غير أوزان بس لأنه بيزور الـ nodes بترتيب المسافة: الـ FIFO queue بيضمن إن كل node على مسافة d تتعالج قبل أي node على مسافة d + 1. واستخدام `pop()` بيحوّله DFS، وده ممكن يوصل للـ target الأول عن طريق لفة طويلة.",
+        "من غير visited set، كل edge بيتمشي في الاتجاهين للأبد في أي cycle (A → B → A → …). وحتى لو الـ target متوصلّه، الـ queue بيكبر exponential. وإنك تعلّم الـ node لما **تعملها enqueue** (مش لما تطلعها) بيخلي كل node تدخل الـ queue مرة واحدة بالكتير، فيبقى O(V + E).",
+        "`queue.shift()` تمام للـ inputs الصغيرة بس نظرياً O(n)؛ والـ head index (أو deque حقيقي) بيخلي الـ BFS linear — تفصيلة حلوة تذكرها.",
+        "**سؤال متابعة:** رجّع الطريق نفسه (خزّن `parent` map وارجع من الـ target). **سؤال متابعة:** إيه اللي بيتغير لو الـ edges ليها أوزان؟ (محتاج Dijkstra)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(V + E) والمساحة O(V)",
+      "en": "Time O(V + E), space O(V)"
+    },
+    "minutes": 20
+  },
+  {
+    "id": "dsa-ch20",
+    "track": "dsa",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Graphs",
+      "en": "Graphs"
+    },
+    "title": {
+      "ar": "ترتيب الكورسات (topological sort)",
+      "en": "Course schedule order (topological sort)"
+    },
+    "prompt": {
+      "en": [
+        "There are `numCourses` courses labelled `0 … numCourses - 1`. Each pair `[a, b]` in `prerequisites` means you must take `b` **before** `a`.",
+        "Write `findOrder(numCourses, prerequisites)` that returns **any** valid order containing every course exactly once, or `[]` if it's impossible (there is a cycle).",
+        "- findOrder(2, [[1, 0]]) → [0, 1]",
+        "- findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]) → [0, 1, 2, 3] or [0, 2, 1, 3]",
+        "- findOrder(2, [[1, 0], [0, 1]]) → [] (cycle)",
+        "Edge cases checked: no prerequisites, a course that requires itself, disconnected groups, and a chain of 5,000 courses."
+      ],
+      "ar": [
+        "عندك `numCourses` كورس مترقمين `0 … numCourses - 1`. كل زوج `[a, b]` في `prerequisites` معناه لازم تاخد `b` **قبل** `a`.",
+        "اكتب `findOrder(numCourses, prerequisites)` اللي بترجع **أي** ترتيب صح فيه كل كورس مرة واحدة بالظبط، أو `[]` لو مستحيل (فيه cycle).",
+        "- findOrder(2, [[1, 0]]) → [0, 1]",
+        "- findOrder(4, [[1, 0], [2, 0], [3, 1], [3, 2]]) → [0, 1, 2, 3] أو [0, 2, 1, 3]",
+        "- findOrder(2, [[1, 0], [0, 1]]) → [] (cycle)",
+        "خلي بالك من: مفيش prerequisites خالص، كورس محتاج نفسه، مجموعات مش متصلة ببعض، وسلسلة 5,000 كورس."
+      ]
+    },
+    "starter": "function findOrder(numCourses, prerequisites) {\n  // TODO\n}\n",
+    "solution": "function findOrder(numCourses, prerequisites) {\n  // Kahn's algorithm: repeatedly take a course with no remaining prerequisites\n  const next = Array.from({ length: numCourses }, () => []);\n  const indegree = new Array(numCourses).fill(0);\n  for (const [course, pre] of prerequisites) {\n    next[pre].push(course);\n    indegree[course]++;\n  }\n  const queue = [];\n  for (let c = 0; c < numCourses; c++) if (indegree[c] === 0) queue.push(c);\n  const order = [];\n  for (let i = 0; i < queue.length; i++) {\n    const c = queue[i];\n    order.push(c);\n    for (const n of next[c]) {\n      if (--indegree[n] === 0) queue.push(n);\n    }\n  }\n  // courses stuck on a cycle never reach indegree 0\n  return order.length === numCourses ? order : [];\n}\n",
+    "tests": [
+      {
+        "name": "findOrder(2, [[1,0]]) → [0, 1]",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nexpect(findOrder(2, [[1, 0]])).toEqual([0, 1]);"
+      },
+      {
+        "name": "diamond: any valid order",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nconst p = [[1, 0], [2, 0], [3, 1], [3, 2]];\nexpect(isValidOrder(4, p, findOrder(4, p))).toBe(true);"
+      },
+      {
+        "name": "two-course cycle → []",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nexpect(findOrder(2, [[1, 0], [0, 1]])).toEqual([]);"
+      },
+      {
+        "name": "longer cycle and self-loop → []",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nexpect(findOrder(4, [[1, 0], [2, 1], [3, 2], [1, 3]])).toEqual([]);\nexpect(findOrder(3, [[0, 0]])).toEqual([]);"
+      },
+      {
+        "name": "no prerequisites → every course once",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nconst res = findOrder(3, []);\nexpect(isValidOrder(3, [], res)).toBe(true);"
+      },
+      {
+        "name": "disconnected groups",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nconst p = [[1, 0], [3, 2], [5, 4], [4, 3]];\nexpect(isValidOrder(6, p, findOrder(6, p))).toBe(true);"
+      },
+      {
+        "name": "duplicate prerequisite pairs",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nconst p = [[1, 0], [1, 0], [2, 1]];\nexpect(isValidOrder(3, p, findOrder(3, p))).toBe(true);"
+      },
+      {
+        "name": "chain of 5,000 courses",
+        "code": "const isValidOrder = (n, prereqs, order) => {\n  if (!Array.isArray(order) || order.length !== n) return false;\n  const pos = new Map();\n  order.forEach((c, i) => pos.set(c, i));\n  if (pos.size !== n) return false;\n  for (let c = 0; c < n; c++) if (!pos.has(c)) return false;\n  return prereqs.every(([a, b]) => pos.get(b) < pos.get(a));\n};\nconst n = 5000;\nconst p = [];\nfor (let i = 1; i < n; i++) p.push([i, i - 1]);\nconst t0 = Date.now();\nconst res = findOrder(n, p);\nexpect(Date.now() - t0).toBeLessThan(500);\nexpect(isValidOrder(n, p, res)).toBe(true);\np.push([0, n - 1]);\nexpect(findOrder(n, p)).toEqual([]);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Model it as a directed graph: an edge `b → a` for each `[a, b]`. You need an ordering where every edge points forward — a topological sort.",
+        "A course with no remaining prerequisites (in-degree 0) can always be taken now. Taking it may free up other courses.",
+        "Kahn's algorithm: count in-degrees, queue every course with in-degree 0, pop one, append it to the order and decrement its neighbours (queue those that hit 0). If the order is shorter than `numCourses`, there was a cycle → `[]`."
+      ],
+      "ar": [
+        "اعتبرها directed graph: edge `b → a` لكل `[a, b]`. ومحتاج ترتيب كل edge فيه بيشاور لقدام — ده اسمه topological sort.",
+        "الكورس اللي مفيش عليه prerequisites فاضلة (in-degree = 0) ينفع تاخده دلوقتي على طول. وإنك تاخده ممكن يفك كورسات تانية.",
+        "Kahn's algorithm: اعدّ الـ in-degrees، وحط في queue كل كورس الـ in-degree بتاعه 0، طلّع واحد وضيفه للترتيب وقلل الجيران بتوعه (واللي يوصل 0 دخّله الـ queue). لو الترتيب طلع أقصر من `numCourses` يبقى فيه cycle → `[]`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Kahn's algorithm only ever outputs a course after all its prerequisites have been output, so the order is valid by construction. Courses on a cycle wait for each other forever and never reach in-degree 0 — that's why comparing `order.length` with `numCourses` detects the cycle with no extra work.",
+        "The DFS alternative uses three colours (unvisited / in progress / done): reaching an \"in progress\" node means a cycle, and the reverse post-order is the answer. A common bug there is using a single `visited` set, which can't distinguish a cycle from a node reached twice through a diamond.",
+        "Other traps: reversing the edge direction (`[a, b]` means b first), forgetting isolated courses with no edges, and recursion depth on long chains when using recursive DFS.",
+        "**Follow-up:** minimum number of semesters if you can take any number of courses per semester (BFS by levels). **Follow-up:** detect *which* courses form the cycle."
+      ],
+      "ar": [
+        "Kahn's algorithm عمره ما بيطلّع كورس غير بعد ما كل الـ prerequisites بتوعه طلعوا، فالترتيب صح من أساسه. والكورسات اللي على cycle بتستنى بعض للأبد ومش بتوصل in-degree 0 — وعشان كده مقارنة `order.length` بـ `numCourses` بتكشف الـ cycle من غير أي شغل زيادة.",
+        "البديل بالـ DFS بيستخدم 3 ألوان (مش متزار / شغال عليه / خلص): لو وصلت لـ node \"شغال عليها\" يبقى فيه cycle، والـ reverse post-order هو الإجابة. والـ bug المشهور هناك إنك تستخدم `visited` set واحد، وده مش بيفرّق بين cycle و node وصلتلها مرتين من شكل diamond.",
+        "فخاخ تانية: إنك تعكس اتجاه الـ edge (`[a, b]` معناها b الأول)، أو تنسى الكورسات اللي ملهاش edges خالص، أو عمق الـ recursion في السلاسل الطويلة لو بتستخدم DFS recursive.",
+        "**سؤال متابعة:** أقل عدد ترمات لو ينفع تاخد أي عدد كورسات في الترم (BFS بالـ levels). **سؤال متابعة:** طلّع *أنهي* كورسات عاملة الـ cycle."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(V + E) والمساحة O(V + E)",
+      "en": "Time O(V + E), space O(V + E)"
+    },
+    "minutes": 25
+  },
+  {
+    "id": "dsa-ch21",
+    "track": "dsa",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Graphs",
+      "en": "Graphs"
+    },
+    "title": {
+      "ar": "أقصر مسافات بـ Dijkstra",
+      "en": "Shortest distances with Dijkstra"
+    },
+    "prompt": {
+      "en": [
+        "Write `dijkstra(n, edges, src)` for a **directed** graph with nodes `0 … n - 1`. Each edge is `[from, to, weight]` with `weight >= 0`.",
+        "Return an array `dist` of length `n` where `dist[i]` is the length of the shortest path from `src` to `i`, `0` for `src` itself, and `Infinity` if `i` is unreachable.",
+        "- dijkstra(3, [[0, 1, 4], [0, 2, 1], [2, 1, 2]], 0) → [0, 3, 1] (going through 2 is cheaper than the direct edge)",
+        "- dijkstra(3, [[0, 1, 5]], 0) → [0, 5, Infinity]",
+        "There may be several edges between the same pair, zero-weight edges, and cycles. Graphs in the tests have up to 2,000 nodes and 10,000 edges (must finish in under 1 s). A simple O(V²) scan or a binary heap are both fine."
+      ],
+      "ar": [
+        "اكتب `dijkstra(n, edges, src)` لـ graph **directed** فيه nodes من `0 … n - 1`. كل edge عبارة عن `[from, to, weight]` و `weight >= 0`.",
+        "رجّع array `dist` طولها `n` فيها `dist[i]` طول أقصر طريق من `src` لـ `i`، و `0` للـ `src` نفسه، و `Infinity` لو `i` مش متوصلّه.",
+        "- dijkstra(3, [[0, 1, 4], [0, 2, 1], [2, 1, 2]], 0) → [0, 3, 1] (إنك تعدي على 2 أرخص من الـ edge المباشر)",
+        "- dijkstra(3, [[0, 1, 5]], 0) → [0, 5, Infinity]",
+        "ممكن يبقى فيه كذا edge بين نفس الاتنين nodes، و edges وزنها صفر، و cycles. الـ graphs في الـ tests فيها لحد 2,000 node و 10,000 edge (لازم تخلص في أقل من ثانية). الـ O(V²) البسيط أو الـ binary heap الاتنين تمام."
+      ]
+    },
+    "starter": "function dijkstra(n, edges, src) {\n  // TODO\n}\n",
+    "solution": "function dijkstra(n, edges, src) {\n  const adj = Array.from({ length: n }, () => []);\n  for (const [u, v, w] of edges) adj[u].push([v, w]);\n  const dist = new Array(n).fill(Infinity);\n  dist[src] = 0;\n\n  // binary min-heap of [distance, node]\n  const heap = [[0, src]];\n  const push = (item) => {\n    heap.push(item);\n    let i = heap.length - 1;\n    while (i > 0) {\n      const p = (i - 1) >> 1;\n      if (heap[p][0] <= heap[i][0]) break;\n      [heap[p], heap[i]] = [heap[i], heap[p]];\n      i = p;\n    }\n  };\n  const popMin = () => {\n    const top = heap[0];\n    const last = heap.pop();\n    if (heap.length > 0) {\n      heap[0] = last;\n      let i = 0;\n      for (;;) {\n        const l = 2 * i + 1;\n        const r = l + 1;\n        let m = i;\n        if (l < heap.length && heap[l][0] < heap[m][0]) m = l;\n        if (r < heap.length && heap[r][0] < heap[m][0]) m = r;\n        if (m === i) break;\n        [heap[m], heap[i]] = [heap[i], heap[m]];\n        i = m;\n      }\n    }\n    return top;\n  };\n\n  while (heap.length > 0) {\n    const [d, u] = popMin();\n    if (d > dist[u]) continue; // stale entry: u was already settled with a shorter distance\n    for (const [v, w] of adj[u]) {\n      if (d + w < dist[v]) {\n        dist[v] = d + w;\n        push([dist[v], v]);\n      }\n    }\n  }\n  return dist;\n}\n",
+    "tests": [
+      {
+        "name": "indirect path is cheaper",
+        "code": "expect(dijkstra(3, [[0, 1, 4], [0, 2, 1], [2, 1, 2]], 0)).toEqual([0, 3, 1]);"
+      },
+      {
+        "name": "unreachable → Infinity",
+        "code": "expect(dijkstra(3, [[0, 1, 5]], 0)).toEqual([0, 5, Infinity]);\nexpect(dijkstra(1, [], 0)).toEqual([0]);"
+      },
+      {
+        "name": "edges are directed",
+        "code": "expect(dijkstra(3, [[1, 0, 1], [2, 1, 1]], 0)).toEqual([0, Infinity, Infinity]);\nexpect(dijkstra(3, [[1, 0, 1], [0, 2, 7]], 1)).toEqual([1, 0, 8]);"
+      },
+      {
+        "name": "more edges but lower total wins",
+        "code": "const edges = [[0, 4, 10], [0, 1, 1], [1, 2, 1], [2, 3, 1], [3, 4, 1]];\nexpect(dijkstra(5, edges, 0)).toEqual([0, 1, 2, 3, 4]);"
+      },
+      {
+        "name": "parallel edges, zero weights, cycles",
+        "code": "const edges = [[0, 1, 7], [0, 1, 2], [1, 2, 0], [2, 0, 1], [2, 3, 3], [3, 1, 0]];\nexpect(dijkstra(4, edges, 0)).toEqual([0, 2, 2, 5]);"
+      },
+      {
+        "name": "late improvement must propagate",
+        "code": "const edges = [[0, 1, 1], [0, 2, 5], [1, 2, 1], [2, 3, 1], [3, 4, 1], [1, 4, 10]];\nexpect(dijkstra(5, edges, 0)).toEqual([0, 1, 2, 3, 4]);"
+      },
+      {
+        "name": "2,000 nodes / 10,000 edges in < 1 s",
+        "code": "let __seed = 12345;\nconst rnd = (m) => { __seed = (__seed * 48271) % 2147483647; return __seed % m; };\nconst n = 2000;\nconst edges = [];\nfor (let i = 0; i + 1 < n; i++) edges.push([i, i + 1, 100]);\nfor (let i = 0; i < 8001; i++) edges.push([rnd(n), rnd(n), 50 + rnd(500)]);\nconst t0 = Date.now();\nconst dist = dijkstra(n, edges, 0);\nexpect(Date.now() - t0).toBeLessThan(1000);\n// verify with Bellman-Ford style relaxation: no edge can still improve a distance\nexpect(dist[0]).toBe(0);\nfor (const [u, v, w] of edges) expect(dist[u] + w >= dist[v]).toBe(true);\nexpect(dist[n - 1]).toBeLessThanOrEqual(100 * (n - 1));"
+      }
+    ],
+    "hints": {
+      "en": [
+        "BFS counts edges, not weights. You need to always expand the node whose tentative distance is currently the smallest.",
+        "Keep `dist[]` initialized to `Infinity` (0 for `src`). Repeatedly pick the unsettled node with the smallest `dist`, then try to relax each outgoing edge: `dist[u] + w < dist[v]`.",
+        "Build an adjacency list first. Either scan all nodes for the minimum (O(V²)) with a `done[]` array, or push `[dist, node]` into a min-heap and skip entries whose distance is larger than the current `dist[node]`."
+      ],
+      "ar": [
+        "الـ BFS بيعدّ edges مش أوزان. محتاج دايماً تفتح الـ node اللي المسافة المؤقتة بتاعتها هي الأصغر دلوقتي.",
+        "خلي `dist[]` كلها `Infinity` (و 0 للـ `src`). وكل مرة اختار الـ node اللي لسه ما اتقفلتش وعندها أصغر `dist`، وجرب تعمل relax لكل edge طالع منها: `dist[u] + w < dist[v]`.",
+        "ابني adjacency list الأول. وبعدين يا تلف على كل الـ nodes تدور على الأصغر (O(V²)) ومعاك array `done[]`، يا تعمل push لـ `[dist, node]` في min-heap وتعدّي على أي entry مسافتها أكبر من `dist[node]` الحالية."
+      ]
+    },
+    "explain": {
+      "en": [
+        "With non-negative weights, the unsettled node with the smallest tentative distance can't be improved later — any other route would go through a node that is already at least as far. So settling nodes in increasing order of distance gives correct final distances.",
+        "JavaScript has no built-in priority queue, so you either write a small binary heap (O((V + E) log V)) or use the O(V²) scan, which is actually fine for dense graphs. With the \"lazy\" heap, stale entries are skipped with `if (d > dist[u]) continue`.",
+        "Classic mistakes: using BFS (wrong with weights), marking a node done when it's *pushed* instead of when it's *popped*, sorting the whole queue on every step, and forgetting that edges are directed. Dijkstra breaks with negative weights — that's Bellman-Ford's job.",
+        "**Follow-up:** return the actual path to a target (keep a `prev[]` array). **Follow-up:** network delay time / cheapest flight with at most k stops."
+      ],
+      "ar": [
+        "طالما الأوزان مش سالبة، الـ node اللي لسه ما اتقفلتش واللي عندها أصغر مسافة مؤقتة مستحيل تتحسن بعد كده — لأن أي طريق تاني لازم يعدي على node بعيدة على الأقل نفس البعد. فإنك تقفل الـ nodes بترتيب المسافة من الأصغر بيدّيك المسافات النهائية الصح.",
+        "JavaScript مفيهاش priority queue جاهزة، فيا تكتب binary heap صغيرة (O((V + E) log V))، يا تستخدم الـ scan بتاع O(V²)، وده فعلاً كويس للـ graphs الكثيفة. ومع الـ heap \"الكسلانة\"، الـ entries القديمة بتتعدّي بـ `if (d > dist[u]) continue`.",
+        "غلطات كلاسيكية: إنك تستخدم BFS (غلط مع الأوزان)، أو تقفل الـ node لما تعملها *push* بدل لما تطلعها *pop*، أو ترتب الـ queue كلها كل خطوة، أو تنسى إن الـ edges directed. و Dijkstra بيبوظ مع الأوزان السالبة — دي شغلانة Bellman-Ford.",
+        "**سؤال متابعة:** رجّع الطريق نفسه لـ target (خلي معاك array `prev[]`). **سؤال متابعة:** network delay time / أرخص رحلة طيران بـ k محطات على الأكتر."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O((V + E) log V) بالـ heap (و O(V²) بالـ scan)، والمساحة O(V + E)",
+      "en": "Time O((V + E) log V) with a heap (O(V²) with a scan), space O(V + E)"
+    },
+    "minutes": 30
+  },
+  {
+    "id": "dsa-ch22",
+    "track": "dsa",
+    "kind": "bug",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Dynamic programming",
+      "en": "Dynamic programming"
+    },
+    "title": {
+      "ar": "صلّح climbStairs اللي فيها memo ولسه بطيئة",
+      "en": "Fix the memoized climbStairs that is still slow"
+    },
+    "prompt": {
+      "en": [
+        "`climbStairs(n)` returns how many distinct ways there are to climb `n` steps (n ≥ 1) taking 1 or 2 steps at a time. `climbStairs(1)` → 1, `climbStairs(2)` → 2, `climbStairs(5)` → 8.",
+        "The author added memoization, so it should be O(n). The answers are right, but it still freezes for `n` around 35–40 and `climbStairs(70)` never finishes.",
+        "Find and fix the bug — keep the recursive, memoized design. `climbStairs(35)` must take well under 200 ms and `climbStairs(70)` must return `308061521170129`."
+      ],
+      "ar": [
+        "`climbStairs(n)` بترجع عدد الطرق المختلفة إنك تطلع `n` سلمة (n ≥ 1) وانت بتطلع سلمة أو سلمتين كل مرة. `climbStairs(1)` → 1، `climbStairs(2)` → 2، `climbStairs(5)` → 8.",
+        "اللي كتبها ضاف memoization، فالمفروض تبقى O(n). الإجابات صح، بس لسه بتعلّق مع `n` حوالين 35–40، و `climbStairs(70)` عمرها ما بتخلص.",
+        "لاقي الـ bug وصلّحه — وخلي التصميم recursive و memoized زي ما هو. `climbStairs(35)` لازم تاخد أقل من 200 ms بكتير، و `climbStairs(70)` لازم ترجع `308061521170129`."
+      ]
+    },
+    "starter": "function climbStairs(n, memo = new Map()) {\n  if (n <= 2) return n;\n  if (memo.has(n)) return memo.get(n);\n  const ways = climbStairs(n - 1) + climbStairs(n - 2);\n  memo.set(n, ways);\n  return ways;\n}\n",
+    "solution": "function climbStairs(n, memo = new Map()) {\n  if (n <= 2) return n;\n  if (memo.has(n)) return memo.get(n);\n  const ways = climbStairs(n - 1, memo) + climbStairs(n - 2, memo); // fixed: share the same memo with recursive calls\n  memo.set(n, ways);\n  return ways;\n}\n",
+    "tests": [
+      {
+        "name": "small values",
+        "code": "expect(climbStairs(1)).toBe(1);\nexpect(climbStairs(2)).toBe(2);\nexpect(climbStairs(3)).toBe(3);\nexpect(climbStairs(5)).toBe(8);"
+      },
+      {
+        "name": "climbStairs(10) → 89",
+        "code": "expect(climbStairs(10)).toBe(89);"
+      },
+      {
+        "name": "climbStairs(35) in < 200 ms",
+        "code": "const t0 = Date.now();\nexpect(climbStairs(35)).toBe(14930352);\nexpect(Date.now() - t0).toBeLessThan(200);"
+      },
+      {
+        "name": "climbStairs(70) → 308061521170129",
+        "code": "const t0 = Date.now();\nclimbStairs(30);\nif (Date.now() - t0 > 20) throw new Error('climbStairs(30) alone took ' + (Date.now() - t0) + ' ms - n = 70 would never finish');\nexpect(climbStairs(70)).toBe(308061521170129);"
+      },
+      {
+        "name": "repeated calls stay correct",
+        "code": "expect(climbStairs(20)).toBe(10946);\nexpect(climbStairs(4)).toBe(5);\nexpect(climbStairs(20)).toBe(10946);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "The cache logic (`has` → `get`, then `set`) looks right. Ask: how many different `memo` Maps exist while computing `climbStairs(35)`?",
+        "A default parameter is evaluated on **every** call where the argument is missing. Look at what the recursive calls pass.",
+        "The recursive calls don't pass `memo`, so each one gets a brand-new empty Map and nothing is ever reused. Pass `memo` down: `climbStairs(n - 1, memo)`."
+      ],
+      "ar": [
+        "منطق الـ cache (`has` → `get`، وبعدين `set`) شكله سليم. اسأل نفسك: فيه كام `memo` Map مختلفة موجودة وانت بتحسب `climbStairs(35)`؟",
+        "الـ default parameter بيتحسب في **كل** call الـ argument بتاعها مش متبعت. بص الـ recursive calls بتبعت إيه.",
+        "الـ recursive calls مش بتبعت `memo`، فكل واحدة بتاخد Map جديدة فاضية ومفيش حاجة بتتعاد. ابعت `memo` لتحت: `climbStairs(n - 1, memo)`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Memoization only helps if every recursive call reads and writes the **same** cache. Because `memo = new Map()` is a default parameter and the recursive calls omit the argument, each call creates its own empty Map, writes one entry, and throws it away — the code is plain exponential recursion (about 2 × fib(n) calls) with extra allocations.",
+        "Passing `memo` down makes each `n` computed once: O(n) time and O(n) space. It's still recursive, so very large n (tens of thousands) would overflow the stack — the bottom-up version with two variables is O(1) space and has no recursion.",
+        "Interviewers like this bug because the code *looks* memoized and gives correct answers; only timing reveals it. It checks that you understand default-parameter evaluation and can reason about how many times a function runs.",
+        "**Follow-up:** you can climb 1, 2 or 3 steps, or any step size from a given list. **Follow-up:** what happens to the result past n ≈ 78? (It exceeds `Number.MAX_SAFE_INTEGER` — use `BigInt`.)"
+      ],
+      "ar": [
+        "الـ memoization بتفيد بس لو كل الـ recursive calls بتقرا وتكتب في **نفس** الـ cache. وبما إن `memo = new Map()` default parameter والـ recursive calls مش بتبعت الـ argument، فكل call بتعمل Map فاضية خاصة بيها، وتكتب فيها entry واحد وترميها — يعني الكود ده recursion exponential عادي (حوالي 2 × fib(n) call) وفوقيه allocations زيادة.",
+        "لما تبعت `memo` لتحت، كل `n` بيتحسب مرة واحدة: الوقت O(n) والمساحة O(n). بس لسه recursive، فلو n كبير جداً (عشرات الآلاف) هيعمل stack overflow — والنسخة bottom-up بمتغيرين O(1) space ومفيهاش recursion خالص.",
+        "الـ interviewers بيحبوا الـ bug ده لأن الكود *شكله* memoized وبيدّي إجابات صح؛ والتوقيت بس هو اللي بيكشفه. وبيختبر إنك فاهم الـ default parameters بتتحسب إمتى، وتقدر تفكر الـ function بتشتغل كام مرة.",
+        "**سؤال متابعة:** لو ينفع تطلع 1 أو 2 أو 3 سلالم، أو أي خطوة من list معينة. **سؤال متابعة:** إيه اللي بيحصل للنتيجة بعد n ≈ 78؟ (بتعدي `Number.MAX_SAFE_INTEGER` — استخدم `BigInt`)."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n) والمساحة O(n) للـ memo والـ recursion",
+      "en": "Time O(n), space O(n) for the memo and recursion"
+    },
+    "minutes": 8
+  },
+  {
+    "id": "dsa-ch23",
+    "track": "dsa",
+    "kind": "code",
+    "level": "medium",
+    "lang": "js",
+    "topic": {
+      "ar": "Dynamic programming",
+      "en": "Dynamic programming"
+    },
+    "title": {
+      "ar": "Coin change (أقل عدد عملات)",
+      "en": "Coin change (fewest coins)"
+    },
+    "prompt": {
+      "en": [
+        "Write `coinChange(coins, amount)` that returns the **fewest** coins needed to make exactly `amount`, using each coin value as many times as you like. Return `-1` if it can't be made.",
+        "- coinChange([1, 2, 5], 11) → 3 (5 + 5 + 1)",
+        "- coinChange([2], 3) → -1",
+        "- coinChange([1], 0) → 0",
+        "- coinChange([1, 3, 4], 6) → 2 (3 + 3 — taking the biggest coin first gives 4 + 1 + 1 = 3 coins, which is wrong)",
+        "Amounts go up to 10,000 and must finish in under 500 ms."
+      ],
+      "ar": [
+        "اكتب `coinChange(coins, amount)` اللي بترجع **أقل** عدد عملات تعمل بيهم `amount` بالظبط، وتقدر تستخدم كل قيمة عملة عدد مرات مفتوح. رجّع `-1` لو مش ممكن.",
+        "- coinChange([1, 2, 5], 11) → 3 (5 + 5 + 1)",
+        "- coinChange([2], 3) → -1",
+        "- coinChange([1], 0) → 0",
+        "- coinChange([1, 3, 4], 6) → 2 (3 + 3 — لو خدت أكبر عملة الأول هيطلع 4 + 1 + 1 = 3 عملات، وده غلط)",
+        "الـ amount ممكن يوصل 10,000 ولازم يخلص في أقل من 500 ms."
+      ]
+    },
+    "starter": "function coinChange(coins, amount) {\n  // TODO\n}\n",
+    "solution": "function coinChange(coins, amount) {\n  // dp[a] = fewest coins to make amount a\n  const dp = new Array(amount + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let a = 1; a <= amount; a++) {\n    for (const c of coins) {\n      if (c <= a && dp[a - c] + 1 < dp[a]) dp[a] = dp[a - c] + 1;\n    }\n  }\n  return dp[amount] === Infinity ? -1 : dp[amount];\n}\n",
+    "tests": [
+      {
+        "name": "coinChange([1,2,5], 11) → 3",
+        "code": "expect(coinChange([1, 2, 5], 11)).toBe(3);"
+      },
+      {
+        "name": "impossible → -1",
+        "code": "expect(coinChange([2], 3)).toBe(-1);\nexpect(coinChange([5, 10], 3)).toBe(-1);"
+      },
+      {
+        "name": "amount 0 → 0",
+        "code": "expect(coinChange([1], 0)).toBe(0);\nexpect(coinChange([7], 0)).toBe(0);"
+      },
+      {
+        "name": "greedy is wrong: [1,3,4], 6 → 2",
+        "code": "expect(coinChange([1, 3, 4], 6)).toBe(2);\nexpect(coinChange([9, 6, 5, 1], 11)).toBe(2);"
+      },
+      {
+        "name": "unsorted coins, exact single coin",
+        "code": "expect(coinChange([25, 10, 5], 25)).toBe(1);\nexpect(coinChange([3, 7, 405, 436], 8839)).toBe(25);"
+      },
+      {
+        "name": "[186,419,83,408], 6249 → 20",
+        "code": "expect(coinChange([186, 419, 83, 408], 6249)).toBe(20);"
+      },
+      {
+        "name": "amount 10,000 in < 500 ms",
+        "code": "const t0 = Date.now();\nexpect(coinChange([1, 5, 10, 25, 50], 10000)).toBe(200);\nexpect(coinChange([7, 13, 29], 9999)).toBe(347);\nexpect(Date.now() - t0).toBeLessThan(500);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Greedy (largest coin first) fails — see `[1, 3, 4]`. Think about smaller amounts instead: if you knew the answer for every amount below `a`, could you get `a`?",
+        "The last coin used to make `a` is some `c` from `coins`, so `best(a) = 1 + min over c of best(a - c)`.",
+        "Bottom-up: `dp = Array(amount + 1).fill(Infinity)`, `dp[0] = 0`; for each `a` from 1 to `amount` and each coin `c <= a`, `dp[a] = Math.min(dp[a], dp[a - c] + 1)`. Answer `dp[amount]`, or -1 if it's still `Infinity`."
+      ],
+      "ar": [
+        "الـ greedy (أكبر عملة الأول) بيقع — بص على `[1, 3, 4]`. فكر في المبالغ الأصغر بدالها: لو عارف الإجابة لكل مبلغ أقل من `a`، تقدر توصل لـ `a`؟",
+        "آخر عملة استخدمتها عشان تعمل `a` هي `c` من `coins`، يبقى `best(a) = 1 + min على كل c لـ best(a - c)`.",
+        "bottom-up: `dp = Array(amount + 1).fill(Infinity)` و `dp[0] = 0`؛ ولكل `a` من 1 لـ `amount` ولكل عملة `c <= a`: `dp[a] = Math.min(dp[a], dp[a - c] + 1)`. والإجابة `dp[amount]`، أو -1 لو لسه `Infinity`."
+      ]
+    },
+    "explain": {
+      "en": [
+        "Every way to make `a` ends with some coin `c`, leaving `a - c` that must itself be made optimally (optimal substructure). Filling `dp` from 0 upwards guarantees `dp[a - c]` is final before it's used.",
+        "Greedy works for some coin systems (like real currency) but not in general — the `[1, 3, 4]` test is there to catch it. Plain recursion without memo recomputes the same amounts exponentially many times; recursion **with** memo is correct but may hit stack limits for amount = 10,000.",
+        "Using `Infinity` as \"impossible\" keeps the code clean: `Infinity + 1` is still `Infinity`, so impossible sub-amounts never win a `min`.",
+        "**Follow-up:** count the number of *combinations* that make the amount (coin change II — loop coins outside, amounts inside, to avoid counting permutations). **Follow-up:** return the actual coins used."
+      ],
+      "ar": [
+        "أي طريقة تعمل بيها `a` بتخلص بعملة `c`، وبيفضل `a - c` واللي لازم يتعمل هو كمان بأحسن طريقة (optimal substructure). وإنك تملا `dp` من 0 لفوق بيضمن إن `dp[a - c]` نهائية قبل ما تستخدمها.",
+        "الـ greedy بيشتغل مع أنظمة عملات معينة (زي الفلوس الحقيقية) بس مش دايماً — والـ test بتاع `[1, 3, 4]` موجود عشان يمسكه. والـ recursion العادي من غير memo بيحسب نفس المبالغ عدد مرات exponential؛ والـ recursion **بالـ** memo صح بس ممكن يخبط في حد الـ stack مع amount = 10,000.",
+        "إنك تستخدم `Infinity` بمعنى \"مستحيل\" بيخلي الكود نضيف: `Infinity + 1` لسه `Infinity`، فالمبالغ المستحيلة عمرها ما تكسب في `min`.",
+        "**سؤال متابعة:** عدّ عدد *التوافيق* اللي بتعمل المبلغ (coin change II — لف على العملات برا والمبالغ جوه عشان ما تعدّش الـ permutations). **سؤال متابعة:** رجّع العملات نفسها اللي استخدمتها."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(amount × coins) والمساحة O(amount)",
+      "en": "Time O(amount × coins), space O(amount)"
+    },
+    "minutes": 15
+  },
+  {
+    "id": "dsa-ch24",
+    "track": "dsa",
+    "kind": "code",
+    "level": "hard",
+    "lang": "js",
+    "topic": {
+      "ar": "Dynamic programming",
+      "en": "Dynamic programming"
+    },
+    "title": {
+      "ar": "أطول subsequence مشتركة (الطول + واحدة منها)",
+      "en": "Longest common subsequence (length + one LCS)"
+    },
+    "prompt": {
+      "en": [
+        "A subsequence keeps characters in order but may skip some: `'ace'` is a subsequence of `'abcde'`, `'aec'` is not.",
+        "Write `lcs(a, b)` that returns an object `{ length, sequence }`: the length of the longest common subsequence of `a` and `b`, and **one** such subsequence (any one, if several exist).",
+        "- lcs('abcde', 'ace') → { length: 3, sequence: 'ace' }",
+        "- lcs('abc', 'def') → { length: 0, sequence: '' }",
+        "- lcs('abcbdab', 'bdcaba') → length 4 (e.g. 'bcba' or 'bdab')",
+        "Strings go up to 1,500 characters each and must finish in under 1 s, so trying all subsequences (or recursion without memo) won't work."
+      ],
+      "ar": [
+        "الـ subsequence بتحافظ على ترتيب الحروف بس ممكن تتخطى حروف: `'ace'` subsequence من `'abcde'`، لكن `'aec'` لأ.",
+        "اكتب `lcs(a, b)` اللي بترجع object `{ length, sequence }`: طول أطول subsequence مشتركة بين `a` و `b`، و subsequence **واحدة** منهم (أي واحدة لو فيه أكتر من واحدة).",
+        "- lcs('abcde', 'ace') → { length: 3, sequence: 'ace' }",
+        "- lcs('abc', 'def') → { length: 0, sequence: '' }",
+        "- lcs('abcbdab', 'bdcaba') → الطول 4 (مثلاً 'bcba' أو 'bdab')",
+        "الـ strings ممكن توصل 1,500 حرف لكل واحدة ولازم تخلص في أقل من ثانية، يعني إنك تجرب كل الـ subsequences (أو recursion من غير memo) مش هينفع."
+      ]
+    },
+    "starter": "function lcs(a, b) {\n  // TODO: return { length, sequence }\n}\n",
+    "solution": "function lcs(a, b) {\n  const n = a.length;\n  const m = b.length;\n  // dp[i][j] = LCS length of a[i..] and b[j..]\n  const dp = Array.from({ length: n + 1 }, () => new Array(m + 1).fill(0));\n  for (let i = n - 1; i >= 0; i--) {\n    for (let j = m - 1; j >= 0; j--) {\n      dp[i][j] = a[i] === b[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);\n    }\n  }\n  // walk the table forwards to rebuild one LCS\n  let i = 0;\n  let j = 0;\n  const out = [];\n  while (i < n && j < m) {\n    if (a[i] === b[j]) {\n      out.push(a[i]);\n      i++;\n      j++;\n    } else if (dp[i + 1][j] >= dp[i][j + 1]) {\n      i++;\n    } else {\n      j++;\n    }\n  }\n  return { length: dp[0][0], sequence: out.join('') };\n}\n",
+    "tests": [
+      {
+        "name": "lcs('abcde', 'ace') → 3, 'ace'",
+        "code": "const isSubseq = (s, t) => { let i = 0; for (const ch of t) if (ch === s[i]) i++; return i === s.length; };\nconst checkLcs = (a, b, len) => {\n  const res = lcs(a, b);\n  expect(res.length).toBe(len);\n  expect(typeof res.sequence).toBe('string');\n  expect(res.sequence.length).toBe(len);\n  expect(isSubseq(res.sequence, a)).toBe(true);\n  expect(isSubseq(res.sequence, b)).toBe(true);\n};\nexpect(lcs('abcde', 'ace')).toEqual({ length: 3, sequence: 'ace' });"
+      },
+      {
+        "name": "no common characters → 0, ''",
+        "code": "const isSubseq = (s, t) => { let i = 0; for (const ch of t) if (ch === s[i]) i++; return i === s.length; };\nconst checkLcs = (a, b, len) => {\n  const res = lcs(a, b);\n  expect(res.length).toBe(len);\n  expect(typeof res.sequence).toBe('string');\n  expect(res.sequence.length).toBe(len);\n  expect(isSubseq(res.sequence, a)).toBe(true);\n  expect(isSubseq(res.sequence, b)).toBe(true);\n};\nexpect(lcs('abc', 'def')).toEqual({ length: 0, sequence: '' });"
+      },
+      {
+        "name": "empty strings",
+        "code": "const isSubseq = (s, t) => { let i = 0; for (const ch of t) if (ch === s[i]) i++; return i === s.length; };\nconst checkLcs = (a, b, len) => {\n  const res = lcs(a, b);\n  expect(res.length).toBe(len);\n  expect(typeof res.sequence).toBe('string');\n  expect(res.sequence.length).toBe(len);\n  expect(isSubseq(res.sequence, a)).toBe(true);\n  expect(isSubseq(res.sequence, b)).toBe(true);\n};\nexpect(lcs('', 'abc')).toEqual({ length: 0, sequence: '' });\nexpect(lcs('', '')).toEqual({ length: 0, sequence: '' });"
+      },
+      {
+        "name": "identical strings",
+        "code": "const isSubseq = (s, t) => { let i = 0; for (const ch of t) if (ch === s[i]) i++; return i === s.length; };\nconst checkLcs = (a, b, len) => {\n  const res = lcs(a, b);\n  expect(res.length).toBe(len);\n  expect(typeof res.sequence).toBe('string');\n  expect(res.sequence.length).toBe(len);\n  expect(isSubseq(res.sequence, a)).toBe(true);\n  expect(isSubseq(res.sequence, b)).toBe(true);\n};\nexpect(lcs('hello', 'hello')).toEqual({ length: 5, sequence: 'hello' });"
+      },
+      {
+        "name": "several valid answers",
+        "code": "const isSubseq = (s, t) => { let i = 0; for (const ch of t) if (ch === s[i]) i++; return i === s.length; };\nconst checkLcs = (a, b, len) => {\n  const res = lcs(a, b);\n  expect(res.length).toBe(len);\n  expect(typeof res.sequence).toBe('string');\n  expect(res.sequence.length).toBe(len);\n  expect(isSubseq(res.sequence, a)).toBe(true);\n  expect(isSubseq(res.sequence, b)).toBe(true);\n};\ncheckLcs('abcbdab', 'bdcaba', 4);\ncheckLcs('AGGTAB', 'GXTXAYB', 4);"
+      },
+      {
+        "name": "order matters",
+        "code": "const isSubseq = (s, t) => { let i = 0; for (const ch of t) if (ch === s[i]) i++; return i === s.length; };\nconst checkLcs = (a, b, len) => {\n  const res = lcs(a, b);\n  expect(res.length).toBe(len);\n  expect(typeof res.sequence).toBe('string');\n  expect(res.sequence.length).toBe(len);\n  expect(isSubseq(res.sequence, a)).toBe(true);\n  expect(isSubseq(res.sequence, b)).toBe(true);\n};\ncheckLcs('abc', 'cba', 1);\ncheckLcs('xyzxyz', 'zyxzyx', 3);"
+      },
+      {
+        "name": "1,500 × 1,500 in < 1 s",
+        "code": "const isSubseq = (s, t) => { let i = 0; for (const ch of t) if (ch === s[i]) i++; return i === s.length; };\nconst checkLcs = (a, b, len) => {\n  const res = lcs(a, b);\n  expect(res.length).toBe(len);\n  expect(typeof res.sequence).toBe('string');\n  expect(res.sequence.length).toBe(len);\n  expect(isSubseq(res.sequence, a)).toBe(true);\n  expect(isSubseq(res.sequence, b)).toBe(true);\n};\nlet __seed = 12345;\nconst rnd = (m) => { __seed = (__seed * 48271) % 2147483647; return __seed % m; };\nlet a = '', b = '';\nfor (let i = 0; i < 1500; i++) { a += 'ACGT'[rnd(4)]; b += 'ACGT'[rnd(4)]; }\nconst t0 = Date.now();\nconst res = lcs(a, b);\nexpect(Date.now() - t0).toBeLessThan(1000);\nexpect(res.length).toBeGreaterThan(900);\nexpect(res.sequence.length).toBe(res.length);\nexpect(isSubseq(res.sequence, a) && isSubseq(res.sequence, b)).toBe(true);"
+      }
+    ],
+    "hints": {
+      "en": [
+        "Compare the first characters of `a` and `b`. If they match, they can both be used. If not, at least one of them is not in the LCS.",
+        "Define `dp[i][j]` = LCS length of the suffixes `a[i..]` and `b[j..]`. Match → `1 + dp[i+1][j+1]`; otherwise `max(dp[i+1][j], dp[i][j+1])`.",
+        "Fill the table from the bottom-right (`i = n-1 … 0`, `j = m-1 … 0`) with an extra row/column of zeros. To rebuild the sequence, start at (0, 0): on a match take the char and move diagonally, otherwise move towards the larger neighbour."
+      ],
+      "ar": [
+        "قارن أول حرف في `a` بأول حرف في `b`. لو متطابقين ينفع تستخدمهم الاتنين. لو لأ، يبقى واحد منهم على الأقل مش في الـ LCS.",
+        "عرّف `dp[i][j]` = طول الـ LCS للـ suffixes `a[i..]` و `b[j..]`. تطابق → `1 + dp[i+1][j+1]`؛ غير كده `max(dp[i+1][j], dp[i][j+1])`.",
+        "املا الجدول من تحت يمين (`i = n-1 … 0`، `j = m-1 … 0`) ومعاك صف وعمود زيادة أصفار. وعشان تبني الـ sequence، ابدأ من (0, 0): لو تطابق خد الحرف وامشي قُطري، غير كده امشي ناحية الجار الأكبر."
+      ]
+    },
+    "explain": {
+      "en": [
+        "If `a[i] === b[j]`, some LCS uses that pair, so the answer is 1 + the LCS of the rest. If not, one of the two characters can be dropped, so the answer is the better of dropping either. Those two cases cover everything, and there are only (n+1)(m+1) distinct sub-problems — O(n·m) instead of exponential.",
+        "Reconstruction reuses the table: at each step move in a direction that keeps the remaining LCS length, which is exactly what the `>=` comparison does. Building the string inside every cell (storing whole strings in `dp`) also works but costs O(n·m·L) memory and time.",
+        "Common mistakes: confusing subsequence with substring (the substring version resets to 0 on a mismatch), off-by-one in the extra row/column, and recursion without memo that times out.",
+        "**Follow-up:** reduce memory to O(min(n, m)) for the length only (keep two rows). **Follow-up:** edit distance between two strings — same table shape, different recurrence."
+      ],
+      "ar": [
+        "لو `a[i] === b[j]`، فيه LCS بتستخدم الزوج ده، فالإجابة 1 + الـ LCS لباقي الحروف. لو لأ، ينفع تستغنى عن واحد من الحرفين، فالإجابة هي الأحسن ما بين إنك تشيل ده أو ده. الحالتين دول بيغطوا كل حاجة، وعدد المشاكل الفرعية المختلفة (n+1)(m+1) بس — يعني O(n·m) بدل exponential.",
+        "إعادة البناء بتستخدم نفس الجدول: في كل خطوة امشي في اتجاه بيحافظ على طول الـ LCS الفاضل، وده بالظبط اللي مقارنة الـ `>=` بتعمله. وإنك تبني الـ string في كل خانة (تخزن strings كاملة في `dp`) برضه شغال بس بياخد O(n·m·L) memory ووقت.",
+        "غلطات مشهورة: إنك تخلط بين subsequence و substring (نسخة الـ substring بترجع لـ 0 لما الحروف ما تتطابقش)، وoff-by-one في الصف والعمود الزيادة، و recursion من غير memo بيعمل timeout.",
+        "**سؤال متابعة:** قلل الـ memory لـ O(min(n, m)) لو محتاج الطول بس (خلي معاك صفين). **سؤال متابعة:** الـ edit distance بين two strings — نفس شكل الجدول بس recurrence مختلفة."
+      ]
+    },
+    "complexity": {
+      "ar": "الوقت O(n·m) والمساحة O(n·m)",
+      "en": "Time O(n·m), space O(n·m)"
+    },
+    "minutes": 30
+  }
+]

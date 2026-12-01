@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../components/Icon.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 import LearnPanel from '../components/LearnPanel.jsx';
+import CheatSheet from '../components/CheatSheet.jsx';
 import QuizPanel from '../components/QuizPanel.jsx';
 import StudyPanel from '../components/StudyPanel.jsx';
 import { btn } from '../components/buttonStyles.js';
@@ -11,7 +12,7 @@ import { hasChallenges } from '../challenges/data.js';
 import { hasCourse } from '../utils/learn.js';
 import { getTrack } from '../utils/quiz.js';
 
-const TAB_ICON = { learn: 'terminal', study: 'book', quiz: 'target' };
+const TAB_ICON = { learn: 'terminal', study: 'book', quiz: 'target', sheet: 'flag' };
 
 export default function TrackPage() {
   const { trackId } = useParams();
@@ -33,7 +34,7 @@ export default function TrackPage() {
     );
   }
 
-  const TABS = hasCourse(track.id) ? ['learn', 'study', 'quiz'] : ['study', 'quiz'];
+  const TABS = hasCourse(track.id) ? ['learn', 'study', 'quiz', 'sheet'] : ['study', 'quiz', 'sheet'];
   const requested = params.get('tab');
   const tab = TABS.includes(requested) ? requested : 'study';
   const chapterId = params.get('chapter');
@@ -176,6 +177,8 @@ export default function TrackPage() {
             onLessonChange={setLesson}
             onGoQuiz={() => setTab('quiz')}
           />
+        ) : tab === 'sheet' ? (
+          <CheatSheet key={track.id} track={track} onOpenLesson={setLesson} onOpenChapter={setChapter} />
         ) : (
           <QuizPanel key={track.id} track={track} onBackToStudy={() => setTab('study')} />
         )}

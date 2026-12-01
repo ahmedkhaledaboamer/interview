@@ -57,6 +57,9 @@ export default function Navbar() {
           <PillLink to="/challenges" active={pathname.startsWith('/challenges')}>
             {t('nav.challenges')}
           </PillLink>
+          <PillLink to="/speak" active={pathname === '/speak'}>
+            {t('nav.speak')}
+          </PillLink>
           <PillLink to="/interview" active={pathname === '/interview'}>
             {t('nav.mock')}
           </PillLink>
