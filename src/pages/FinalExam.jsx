@@ -3,7 +3,8 @@ import ExamResult from '../components/exam/ExamResult.jsx';
 import ExamRunner from '../components/exam/ExamRunner.jsx';
 import ExamSetup from '../components/exam/ExamSetup.jsx';
 import { useApp } from '../hooks/useApp.jsx';
-import { buildExam, examConfig, examDurationMinutes, percent, tracks } from '../utils/quiz.js';
+import Loading from '../components/Loading.jsx';
+import { buildExam, examConfig, examDurationMinutes, loadTracks, percent, tracks } from '../utils/quiz.js';
 import { quizKey } from '../utils/review.js';
 
 export default function FinalExam() {
@@ -13,7 +14,17 @@ export default function FinalExam() {
   const [exam, setExam] = useState(null);
   const [result, setResult] = useState(null);
 
-  const start = (ids) => {
+  const [loading, setLoading] = useState(null); // null | 'loading' | Error
+
+  const start = async (ids) => {
+    setLoading('loading');
+    try {
+      await loadTracks(ids);
+    } catch (e) {
+      setLoading(e);
+      return;
+    }
+    setLoading(null);
     const questions = buildExam(ids, examConfig.questionCount);
     const minutes = examDurationMinutes(questions.length);
     setExam({ questions, deadline: Date.now() + minutes * 60_000 });
@@ -55,7 +66,12 @@ export default function FinalExam() {
         </header>
       )}
 
-      {phase === 'setup' && <ExamSetup selected={selected} onChange={setSelected} onStart={start} />}
+      {phase === 'setup' &&
+        (loading ? (
+          <Loading error={loading === 'loading' ? null : loading} onRetry={() => start(selected)} />
+        ) : (
+          <ExamSetup selected={selected} onChange={setSelected} onStart={start} />
+        ))}
       {phase === 'running' && exam && (
         <ExamRunner questions={exam.questions} deadline={exam.deadline} onSubmit={submit} />
       )}

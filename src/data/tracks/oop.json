@@ -1,0 +1,753 @@
+{
+  "id": "oop",
+  "name": {
+    "ar": "البرمجة الكائنية OOP",
+    "en": "OOP"
+  },
+  "lessons": [
+    {
+      "id": "oop-l01",
+      "title": {
+        "ar": "إيه هي أركان الـ OOP الأربعة؟",
+        "en": "Four pillars of OOP?"
+      },
+      "short": {
+        "ar": "Encapsulation و Abstraction و Inheritance و Polymorphism.",
+        "en": "Encapsulation, Abstraction, Inheritance, Polymorphism."
+      },
+      "points": {
+        "ar": [
+          "Encapsulation (تغليف).",
+          "Abstraction (تجريد).",
+          "Inheritance (وراثة).",
+          "Polymorphism (تعدد الأشكال)."
+        ],
+        "en": [
+          "Encapsulation.",
+          "Abstraction.",
+          "Inheritance.",
+          "Polymorphism."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Abstraction + Inheritance + Polymorphism + Encapsulation\nabstract class Employee {\n  private _salary: number;                       // Encapsulation\n  constructor(public name: string, salary: number) { this._salary = salary; }\n  get salary() { return this._salary; }\n  abstract role(): string;                        // Abstraction\n  describe() { return this.name + ' (' + this.role() + ') earns ' + this._salary; }\n}\n\nclass Developer extends Employee {                // Inheritance\n  role() { return 'Developer'; }\n}\nclass Manager extends Employee {\n  role() { return 'Manager'; }\n  describe() { return super.describe() + ' + bonus'; }   // Polymorphism: override\n}\n\nconst team: Employee[] = [new Developer('Ali', 5000), new Manager('Sara', 8000)];\nteam.forEach(e => console.log(e.describe()));\n// Ali (Developer) earns 5000\n// Sara (Manager) earns 8000 + bonus",
+        "try": {
+          "ar": "ضيف class Designer بـ role مختلف وضيفه للـ team.",
+          "en": "Add a Designer class with its own role and push it into team."
+        }
+      }
+    },
+    {
+      "id": "oop-l02",
+      "title": {
+        "ar": "يعني إيه Encapsulation؟",
+        "en": "Encapsulation?"
+      },
+      "short": {
+        "ar": "إنك تجمع الداتا والدوال في كلاس واحد وتخبّي التفاصيل الداخلية.",
+        "en": "Bundling data and methods together and hiding the internals."
+      },
+      "points": {
+        "ar": [
+          "إنك تجمع الداتا والدوال اللي بتشتغل عليها في كلاس واحد.",
+          "تخبّي التفاصيل الداخلية باستخدام private.",
+          "وتتيح وصول محكوم عن طريق getters و setters."
+        ],
+        "en": [
+          "Bundling data and the methods that work on it into one class.",
+          "Hiding internals with private.",
+          "Exposing controlled access via getters and setters."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "class BankAccount {\n  private balance = 0;\n  constructor(private owner: string) {}\n\n  deposit(amount: number) {\n    if (amount <= 0) throw new Error('Amount must be positive');\n    this.balance += amount;\n  }\n  withdraw(amount: number) {\n    if (amount > this.balance) throw new Error('Insufficient funds');\n    this.balance -= amount;\n  }\n  getBalance() { return this.balance; }\n}\n\nconst acc = new BankAccount('Hassan');\nacc.deposit(500);\nacc.withdraw(200);\nconsole.log(acc.getBalance());            // 300\n// acc.balance = 1000000;                 // Error: 'balance' is private\ntry { acc.withdraw(1000); } catch (e) { console.log((e as Error).message); } // Insufficient funds",
+        "try": {
+          "ar": "جرب deposit(-5) وشوف الـ validation بترفض.",
+          "en": "Try deposit(-5) and see the validation reject it."
+        }
+      }
+    },
+    {
+      "id": "oop-l03",
+      "title": {
+        "ar": "إيه الفرق بين Abstraction و Encapsulation؟",
+        "en": "Abstraction vs encapsulation?"
+      },
+      "short": {
+        "ar": "الـ Abstraction بيخبّي التعقيد (الـ \"إيه\")، والـ Encapsulation بيحمي الداتا (الـ \"إزاي\").",
+        "en": "Abstraction hides complexity; encapsulation protects state."
+      },
+      "points": {
+        "ar": [
+          "الـ Abstraction بيخبّي التعقيد ويوريك الأساسي بس (الـ \"إيه\").",
+          "الـ Encapsulation بيحمي الداتا ويتحكم في الوصول ليها (الـ \"إزاي\")."
+        ],
+        "en": [
+          "Abstraction hides complexity and shows only what matters (the \"what\").",
+          "Encapsulation protects state and controls access to it (the \"how\")."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Abstraction: WHAT you can do (public contract)\ninterface Notifier { send(to: string, msg: string): void }\n\n// Encapsulation: HOW it is hidden (private state and helpers)\nclass EmailNotifier implements Notifier {\n  private sentCount = 0;\n  private format(msg: string) { return '[Email] ' + msg.trim(); }\n  send(to: string, msg: string) {\n    this.sentCount++;\n    console.log('to ' + to + ': ' + this.format(msg) + ' #' + this.sentCount);\n  }\n}\n\nfunction alertUser(n: Notifier) {         // depends only on the abstraction\n  n.send('ali@x.com', '  Your order shipped  ');\n}\n\nconst n = new EmailNotifier();\nalertUser(n); // to ali@x.com: [Email] Your order shipped #1\nalertUser(n); // to ali@x.com: [Email] Your order shipped #2",
+        "try": {
+          "ar": "اعمل SmsNotifier بنفس الـ interface وابعته لـ alertUser.",
+          "en": "Create an SmsNotifier with the same interface and pass it to alertUser."
+        }
+      }
+    },
+    {
+      "id": "oop-l04",
+      "title": {
+        "ar": "إيه الفرق بين Abstract Class و Interface؟",
+        "en": "Abstract class vs interface?"
+      },
+      "short": {
+        "ar": "الـ Abstract class ممكن يكون فيه implementation و state، والـ Interface عقد بس.",
+        "en": "An abstract class can hold implementation and state; an interface is a pure contract."
+      },
+      "points": {
+        "ar": [
+          "الـ Abstract class ممكن يحتوي على implementation وحالة (state)، وماينفعش تعمل منه instance مباشرة.",
+          "الـ Interface عقد (contract) بس من غير implementation.",
+          "والكلاس ينفع يطبّق أكتر من interface."
+        ],
+        "en": [
+          "An abstract class can hold implementation and state, and cannot be instantiated.",
+          "An interface is a pure contract with no implementation.",
+          "A class can implement many interfaces."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "interface Flyable { fly(): string }                // contract only, many can be implemented\ninterface Swimmable { swim(): string }\n\nabstract class Animal {                            // shared state + partial implementation\n  constructor(public name: string) {}\n  eat() { return this.name + ' is eating'; }       // concrete\n  abstract sound(): string;                        // must override\n}\n\nclass Duck extends Animal implements Flyable, Swimmable {\n  sound() { return 'quack'; }\n  fly() { return this.name + ' flies'; }\n  swim() { return this.name + ' swims'; }\n}\n\nconst d = new Duck('Donald');\nconsole.log(d.eat(), '|', d.sound());              // Donald is eating | quack\nconsole.log(d.fly(), '|', d.swim());               // Donald flies | Donald swims\n// new Animal('x');                                // Error: cannot create an instance of an abstract class",
+        "try": {
+          "ar": "اعمل class Fish بيـ implements Swimmable بس.",
+          "en": "Create a Fish class that implements only Swimmable."
+        }
+      }
+    },
+    {
+      "id": "oop-l05",
+      "title": {
+        "ar": "يعني إيه Polymorphism؟ وإيه الفرق بين Overloading و Overriding؟",
+        "en": "Polymorphism, overloading vs overriding?"
+      },
+      "short": {
+        "ar": "نفس الاستدعاء يتصرف بشكل مختلف حسب النوع.",
+        "en": "One call, different behaviour by type."
+      },
+      "points": {
+        "ar": [
+          "نفس الاستدعاء يتصرف بشكل مختلف حسب النوع.",
+          "الـ Overriding إن الكلاس الابن يعيد تعريف دالة الأب (وقت التشغيل).",
+          "الـ Overloading نفس اسم الدالة بباراميترات مختلفة (وقت الـ compile)."
+        ],
+        "en": [
+          "One call, different behaviour depending on the type.",
+          "Overriding: a subclass redefines a parent method (runtime).",
+          "Overloading: same name, different parameters (compile time)."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Overriding (runtime polymorphism)\nclass Shape { area(): number { return 0; } }\nclass Circle extends Shape {\n  constructor(private r: number) { super(); }\n  area() { return +(Math.PI * this.r ** 2).toFixed(2); }\n}\nclass Rect extends Shape {\n  constructor(private w: number, private h: number) { super(); }\n  area() { return this.w * this.h; }\n}\n[new Circle(2), new Rect(3, 4)].forEach(s => console.log(s.area())); // 12.57  then 12\n\n// Overloading (compile-time signatures, one implementation)\nfunction format(v: number): string;\nfunction format(v: Date): string;\nfunction format(v: number | Date): string {\n  return typeof v === 'number' ? v.toFixed(1) : v.toISOString().slice(0, 10);\n}\nconsole.log(format(3.14159));                  // 3.1\nconsole.log(format(new Date('2025-06-01')));   // 2025-06-01",
+        "try": {
+          "ar": "ضيف overload تالت لـ string وعدّل الـ implementation.",
+          "en": "Add a third overload for string and update the implementation."
+        }
+      }
+    },
+    {
+      "id": "oop-l06",
+      "title": {
+        "ar": "إيه هو مبدأ Composition over Inheritance؟",
+        "en": "Composition over inheritance?"
+      },
+      "short": {
+        "ar": "تبني الكلاس من أجزاء صغيرة (has-a) بدل ما ترث من كلاس كبير (is-a).",
+        "en": "Build from small parts (has-a) rather than deep inheritance (is-a)."
+      },
+      "points": {
+        "ar": [
+          "يفضّل تبني الكلاس من أجزاء صغيرة (has-a) بدل ما ترث من كلاس كبير (is-a).",
+          "لأن الوراثة بتعمل ارتباط قوي (tight coupling) وبتصعّب التعديل."
+        ],
+        "en": [
+          "Prefer building from small parts (has-a) over deep inheritance (is-a).",
+          "Inheritance creates tight coupling and rigid hierarchies."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Composition: build behavior from small pieces instead of deep inheritance\ninterface Mover { move(): string }\ninterface Attacker { attack(): string }\n\nconst walks: Mover = { move: () => 'walks' };\nconst flies: Mover = { move: () => 'flies' };\nconst sword: Attacker = { attack: () => 'slashes' };\nconst laser: Attacker = { attack: () => 'zaps' };\n\nclass Character {\n  constructor(private name: string, private mover: Mover, private attacker: Attacker) {}\n  act() { return this.name + ' ' + this.mover.move() + ' and ' + this.attacker.attack(); }\n}\n\nconst knight = new Character('Knight', walks, sword);\nconst drone = new Character('Drone', flies, laser);\nconsole.log(knight.act());   // Knight walks and slashes\nconsole.log(drone.act());    // Drone flies and zaps\nconsole.log(new Character('Cyborg', flies, sword).act()); // Cyborg flies and slashes",
+        "try": {
+          "ar": "اعمل Mover جديد اسمه swims وركّبه في Character جديد.",
+          "en": "Create a new swims Mover and compose it into a new Character."
+        }
+      }
+    },
+    {
+      "id": "oop-l07",
+      "title": {
+        "ar": "إيه هي مبادئ SOLID باختصار؟",
+        "en": "SOLID in short?"
+      },
+      "short": {
+        "ar": "خمس مبادئ لتصميم كلاسات سهلة الصيانة.",
+        "en": "Five principles for maintainable class design."
+      },
+      "points": {
+        "ar": [
+          "S: مسؤولية واحدة للكلاس.",
+          "O: مفتوح للتوسعة ومقفول للتعديل.",
+          "L: الابن يقدر يحل محل الأب.",
+          "I: interfaces صغيرة ومحددة.",
+          "D: اعتمد على abstractions مش على implementations."
+        ],
+        "en": [
+          "S: single responsibility.",
+          "O: open for extension, closed for modification.",
+          "L: subtypes are substitutable.",
+          "I: small, focused interfaces.",
+          "D: depend on abstractions, not concretions."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// S: one reason to change\nclass InvoicePrinter { print(total: number) { return 'Total: ' + total; } }\n\n// O + L: extend by adding classes, subtypes are substitutable\ninterface Discount { apply(price: number): number }\nclass NoDiscount implements Discount { apply(p: number) { return p; } }\nclass Percent implements Discount {\n  constructor(private pct: number) {}\n  apply(p: number) { return p * (1 - this.pct / 100); }\n}\n\n// D: depend on the Discount abstraction, not on a concrete class\nclass Checkout {\n  constructor(private discount: Discount, private printer: InvoicePrinter) {}\n  pay(price: number) { return this.printer.print(this.discount.apply(price)); }\n}\n\nconst printer = new InvoicePrinter();\nconsole.log(new Checkout(new NoDiscount(), printer).pay(200)); // Total: 200\nconsole.log(new Checkout(new Percent(25), printer).pay(200));  // Total: 150",
+        "try": {
+          "ar": "ضيف class FixedOff من غير ما تعدّل على Checkout (Open/Closed).",
+          "en": "Add a FixedOff class without touching Checkout (Open/Closed)."
+        }
+      }
+    },
+    {
+      "id": "oop-l08",
+      "title": {
+        "ar": "إيه الفرق بين Class و Object؟",
+        "en": "Class vs object?"
+      },
+      "short": {
+        "ar": "الـ Class هو القالب، والـ Object نسخة فعلية منه.",
+        "en": "A class is a blueprint; an object is a concrete instance."
+      },
+      "points": {
+        "ar": [
+          "الـ Class هو القالب (blueprint).",
+          "الـ Object هو نسخة فعلية منه (instance) ليها داتا خاصة بيها."
+        ],
+        "en": [
+          "A class is a blueprint.",
+          "An object is a concrete instance with its own data."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Class = blueprint, objects = instances with their own state\nclass Product {\n  static count = 0;                         // belongs to the class itself\n  constructor(public name: string, public price: number) { Product.count++; }\n  label() { return this.name + ': $' + this.price; }\n}\n\nconst laptop = new Product('Laptop', 900);\nconst mouse = new Product('Mouse', 25);\n\nmouse.price = 30;                           // changes only this instance\nconsole.log(laptop.label());                // Laptop: $900\nconsole.log(mouse.label());                 // Mouse: $30\nconsole.log(Product.count);                 // 2\nconsole.log(laptop instanceof Product, laptop === mouse); // true false",
+        "try": {
+          "ar": "اعمل object تالت وشوف Product.count بيبقى كام.",
+          "en": "Create a third object and check what Product.count becomes."
+        }
+      }
+    },
+    {
+      "id": "oop-l09",
+      "title": {
+        "ar": "إيه هو Coupling و Cohesion؟",
+        "en": "Coupling vs cohesion?"
+      },
+      "short": {
+        "ar": "الـ Coupling نقلله، والـ Cohesion نزوّده.",
+        "en": "Keep coupling low and cohesion high."
+      },
+      "points": {
+        "ar": [
+          "الـ Coupling هو مدى اعتماد الكلاسات على بعض (نقلله).",
+          "الـ Cohesion هو مدى ترابط مسؤوليات الكلاس الواحد (نزوّده)."
+        ],
+        "en": [
+          "Coupling: how much classes depend on each other (keep it low).",
+          "Cohesion: how related a class's responsibilities are (keep it high)."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Tight coupling + low cohesion\nclass BadOrderService {\n  private db = { save: (o: string) => console.log('MySQL saved ' + o) };   // hard-wired\n  process(o: string) {\n    this.db.save(o);\n    console.log('Sending email for ' + o);       // unrelated responsibility mixed in\n    console.log('Charging card for ' + o);\n  }\n}\n\n// Loose coupling + high cohesion: each class does one thing, wired via interfaces\ninterface Repo { save(o: string): void }\ninterface Mailer { send(o: string): void }\nclass OrderService {\n  constructor(private repo: Repo, private mailer: Mailer) {}\n  process(o: string) { this.repo.save(o); this.mailer.send(o); }\n}\n\nnew BadOrderService().process('A1');\nconst svc = new OrderService(\n  { save: o => console.log('InMemory saved ' + o) },\n  { send: o => console.log('Mock email for ' + o) },\n);\nsvc.process('B2');",
+        "try": {
+          "ar": "بدّل الـ Repo بـ واحد بيطبع \"Postgres saved\" من غير ما تلمس OrderService.",
+          "en": "Swap the Repo for one that logs \"Postgres saved\" without touching OrderService."
+        }
+      }
+    },
+    {
+      "id": "oop-l10",
+      "title": {
+        "ar": "إيه هو Dependency Injection؟",
+        "en": "Dependency injection?"
+      },
+      "short": {
+        "ar": "الكلاس ياخد الـ dependencies بتاعته من برّه بدل ما يعملها بنفسه.",
+        "en": "A class receives its dependencies from outside instead of creating them."
+      },
+      "points": {
+        "ar": [
+          "إن الكلاس ياخد الـ dependencies بتاعته من برّه (في الـ constructor مثلًا) بدل ما يعملها بنفسه.",
+          "فالكود يبقى أسهل في الاختبار والتبديل."
+        ],
+        "en": [
+          "A class receives its dependencies from outside (e.g. via the constructor) instead of creating them.",
+          "This makes code easier to test and swap."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "interface Logger { log(msg: string): void }\n\nclass ConsoleLogger implements Logger {\n  log(msg: string) { console.log('[console] ' + msg); }\n}\nclass FakeLogger implements Logger {\n  logs: string[] = [];\n  log(msg: string) { this.logs.push(msg); }\n}\n\nclass UserService {\n  // dependency is injected, not created inside\n  constructor(private logger: Logger) {}\n  register(name: string) {\n    this.logger.log('registered ' + name);\n    return { name };\n  }\n}\n\nnew UserService(new ConsoleLogger()).register('Mona');   // [console] registered Mona\n\n// In tests inject a fake and assert on it\nconst fake = new FakeLogger();\nnew UserService(fake).register('Test');\nconsole.log(fake.logs);                                  // [ 'registered Test' ]",
+        "try": {
+          "ar": "اعمل FileLogger جديد بيطبع \"[file]\" وحقنه في UserService.",
+          "en": "Create a new FileLogger that prints \"[file]\" and inject it into UserService."
+        }
+      }
+    },
+    {
+      "id": "oop-l11",
+      "title": {
+        "ar": "إيه الفرق بين public و private و protected؟",
+        "en": "Access modifiers?"
+      },
+      "short": {
+        "ar": "public للكل، private جوه الكلاس بس، protected للكلاس واللي بيرث منه.",
+        "en": "public: everywhere; private: the class only; protected: the class and subclasses."
+      },
+      "points": {
+        "ar": [
+          "public متاح للكل.",
+          "private جوه الكلاس بس.",
+          "protected جوه الكلاس والكلاسات اللي بترث منه."
+        ],
+        "en": [
+          "public: accessible everywhere.",
+          "private: inside the class only.",
+          "protected: the class and its subclasses."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "class Person {\n  public name: string;\n  protected age: number;\n  private ssn: string;\n  readonly id: number;\n  constructor(name: string, age: number, ssn: string, id: number) {\n    this.name = name; this.age = age; this.ssn = ssn; this.id = id;\n  }\n  masked() { return '***-' + this.ssn.slice(-2); }\n}\n\nclass Student extends Person {\n  info() { return this.name + ', ' + this.age; }     // protected OK in subclass\n  // peek() { return this.ssn; }                      // Error: 'ssn' is private\n}\n\nconst s = new Student('Nour', 20, '123-45-6789', 1);\nconsole.log(s.name);       // Nour\nconsole.log(s.info());     // Nour, 20\nconsole.log(s.masked());   // ***-89\n// s.age;                  // Error: 'age' is protected\n// s.id = 2;               // Error: 'id' is read-only",
+        "try": {
+          "ar": "فك الـ comment عن s.age وشوف الـ Error في الـ editor.",
+          "en": "Uncomment s.age and see the editor error."
+        }
+      }
+    },
+    {
+      "id": "oop-l12",
+      "title": {
+        "ar": "اذكر Design Patterns مشهورة.",
+        "en": "Common design patterns?"
+      },
+      "short": {
+        "ar": "Singleton و Factory و Observer و Strategy.",
+        "en": "Singleton, Factory, Observer and Strategy."
+      },
+      "points": {
+        "ar": [
+          "Singleton (نسخة واحدة).",
+          "Factory (إنشاء الـ objects من غير ما تحدد الكلاس).",
+          "Observer (إشعار المشتركين بالتغيير).",
+          "Strategy (تبديل الخوارزمية وقت التشغيل)."
+        ],
+        "en": [
+          "Singleton (one instance).",
+          "Factory (create objects without naming the class).",
+          "Observer (notify subscribers of changes).",
+          "Strategy (swap algorithms at runtime)."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Singleton\nclass Config {\n  private static instance: Config | null = null;\n  private constructor(public env: string) {}\n  static get() { return (Config.instance ??= new Config('prod')); }\n}\nconsole.log(Config.get() === Config.get());          // true\n\n// Factory\nfunction createShape(type: 'circle' | 'square', n: number) {\n  return type === 'circle' ? { area: Math.PI * n * n } : { area: n * n };\n}\nconsole.log(createShape('square', 4).area);          // 16\n\n// Observer\nclass Emitter {\n  private subs: ((d: string) => void)[] = [];\n  subscribe(fn: (d: string) => void) { this.subs.push(fn); }\n  emit(d: string) { this.subs.forEach(fn => fn(d)); }\n}\nconst e = new Emitter();\ne.subscribe(d => console.log('A got ' + d));\ne.subscribe(d => console.log('B got ' + d));\ne.emit('order-created');   // A got order-created, then B got order-created",
+        "try": {
+          "ar": "ضيف subscriber تالت وشوف كله بيستلم الـ event.",
+          "en": "Add a third subscriber and see all of them receive the event."
+        }
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "id": "oop-q01",
+      "question": {
+        "ar": "أنهي واحدة مش من أركان الـ OOP الأربعة؟",
+        "en": "Which of these is not one of the four pillars of OOP?"
+      },
+      "options": [
+        {
+          "ar": "Compilation",
+          "en": "Compilation"
+        },
+        {
+          "ar": "Encapsulation",
+          "en": "Encapsulation"
+        },
+        {
+          "ar": "Inheritance",
+          "en": "Inheritance"
+        },
+        {
+          "ar": "Polymorphism",
+          "en": "Polymorphism"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الأربعة: Encapsulation و Abstraction و Inheritance و Polymorphism.",
+        "en": "The four are Encapsulation, Abstraction, Inheritance and Polymorphism."
+      }
+    },
+    {
+      "id": "oop-q02",
+      "question": {
+        "ar": "الـ Encapsulation بيتيح الوصول للداتا إزاي؟",
+        "en": "How does encapsulation expose data?"
+      },
+      "options": [
+        {
+          "ar": "وصول محكوم عن طريق getters و setters",
+          "en": "Controlled access through getters and setters"
+        },
+        {
+          "ar": "كل الخصائص public",
+          "en": "Every property is public"
+        },
+        {
+          "ar": "عن طريق global variables",
+          "en": "Through global variables"
+        },
+        {
+          "ar": "مفيش وصول خالص",
+          "en": "No access at all"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "التفاصيل الداخلية بتبقى private.",
+        "en": "The internals stay private."
+      }
+    },
+    {
+      "id": "oop-q03",
+      "question": {
+        "ar": "أنهي واحد بيخبّي التعقيد ويوريك الأساسي بس؟",
+        "en": "Which one hides complexity and shows only what matters?"
+      },
+      "options": [
+        {
+          "ar": "Abstraction",
+          "en": "Abstraction"
+        },
+        {
+          "ar": "Encapsulation",
+          "en": "Encapsulation"
+        },
+        {
+          "ar": "Inheritance",
+          "en": "Inheritance"
+        },
+        {
+          "ar": "Coupling",
+          "en": "Coupling"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Encapsulation بيحمي الداتا ويتحكم في الوصول.",
+        "en": "Encapsulation protects data and controls access."
+      }
+    },
+    {
+      "id": "oop-q04",
+      "question": {
+        "ar": "أنهي جملة صح عن الـ Abstract Class؟",
+        "en": "Which statement about an abstract class is true?"
+      },
+      "options": [
+        {
+          "ar": "ممكن يكون فيه implementation بس مينفعش تعمل منه instance",
+          "en": "It can hold implementation but cannot be instantiated"
+        },
+        {
+          "ar": "الكلاس يقدر يورث من أكتر من abstract class",
+          "en": "A class can extend several abstract classes"
+        },
+        {
+          "ar": "مينفعش يكون فيه أي state",
+          "en": "It cannot hold any state"
+        },
+        {
+          "ar": "هو نفس الـ interface بالظبط",
+          "en": "It is exactly the same as an interface"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ interface عقد بس، والكلاس يطبّق أكتر من واحد.",
+        "en": "An interface is only a contract, and a class can implement many."
+      }
+    },
+    {
+      "id": "oop-q05",
+      "question": {
+        "ar": "الكلاس الابن بيعيد تعريف دالة الأب، ده اسمه إيه؟",
+        "en": "A subclass redefines a parent method. What is this called?"
+      },
+      "options": [
+        {
+          "ar": "Overriding",
+          "en": "Overriding"
+        },
+        {
+          "ar": "Overloading",
+          "en": "Overloading"
+        },
+        {
+          "ar": "Encapsulation",
+          "en": "Encapsulation"
+        },
+        {
+          "ar": "Composition",
+          "en": "Composition"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Overloading نفس الاسم بباراميترات مختلفة.",
+        "en": "Overloading is the same name with different parameters."
+      }
+    },
+    {
+      "id": "oop-q06",
+      "question": {
+        "ar": "ليه بنفضّل الـ Composition على الـ Inheritance؟",
+        "en": "Why prefer composition over inheritance?"
+      },
+      "options": [
+        {
+          "ar": "لأن الوراثة بتعمل tight coupling وبتصعّب التعديل",
+          "en": "Because inheritance creates tight coupling and is hard to change"
+        },
+        {
+          "ar": "لأن الـ Composition أسرع في التنفيذ دايمًا",
+          "en": "Because composition always runs faster"
+        },
+        {
+          "ar": "لأن الوراثة مش مدعومة في TypeScript",
+          "en": "Because TypeScript does not support inheritance"
+        },
+        {
+          "ar": "لأن الـ Composition بيلغي الـ interfaces",
+          "en": "Because composition removes interfaces"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "has-a أمرن من is-a.",
+        "en": "has-a is more flexible than is-a."
+      }
+    },
+    {
+      "id": "oop-q07",
+      "question": {
+        "ar": "حرف D في SOLID معناه إيه؟",
+        "en": "What does the D in SOLID stand for?"
+      },
+      "options": [
+        {
+          "ar": "اعتمد على abstractions مش على implementations",
+          "en": "Depend on abstractions, not concretions"
+        },
+        {
+          "ar": "كل كلاس ليه مسؤولية واحدة",
+          "en": "Each class has one responsibility"
+        },
+        {
+          "ar": "الابن يحل محل الأب",
+          "en": "Subtypes are substitutable"
+        },
+        {
+          "ar": "مفتوح للتوسعة ومقفول للتعديل",
+          "en": "Open for extension, closed for modification"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "ده مبدأ Dependency Inversion.",
+        "en": "This is the Dependency Inversion principle."
+      }
+    },
+    {
+      "id": "oop-q08",
+      "question": {
+        "ar": "الـ Object بالنسبة للـ Class يبقى إيه؟",
+        "en": "What is an object in relation to a class?"
+      },
+      "options": [
+        {
+          "ar": "نسخة فعلية (instance) منه",
+          "en": "A concrete instance of it"
+        },
+        {
+          "ar": "القالب بتاعه",
+          "en": "Its blueprint"
+        },
+        {
+          "ar": "interface بيطبقه",
+          "en": "An interface it implements"
+        },
+        {
+          "ar": "الكلاس الأب",
+          "en": "Its parent class"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Class هو الـ blueprint.",
+        "en": "The class is the blueprint."
+      }
+    },
+    {
+      "id": "oop-q09",
+      "question": {
+        "ar": "التصميم الكويس بيبقى إزاي؟",
+        "en": "What does good design aim for?"
+      },
+      "options": [
+        {
+          "ar": "Coupling قليل و Cohesion عالي",
+          "en": "Low coupling and high cohesion"
+        },
+        {
+          "ar": "Coupling عالي و Cohesion قليل",
+          "en": "High coupling and low cohesion"
+        },
+        {
+          "ar": "الاتنين عاليين",
+          "en": "Both high"
+        },
+        {
+          "ar": "الاتنين قليلين",
+          "en": "Both low"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "كلاسات مستقلة عن بعض وكل واحد مسؤولياته مترابطة.",
+        "en": "Independent classes, each with closely related responsibilities."
+      }
+    },
+    {
+      "id": "oop-q10",
+      "question": {
+        "ar": "فايدة الـ Dependency Injection الأساسية إيه؟",
+        "en": "What is the main benefit of dependency injection?"
+      },
+      "options": [
+        {
+          "ar": "الكود أسهل في الاختبار والتبديل",
+          "en": "Code is easier to test and swap"
+        },
+        {
+          "ar": "الكود بيشتغل أسرع",
+          "en": "Code runs faster"
+        },
+        {
+          "ar": "بيلغي الحاجة للـ constructors",
+          "en": "It removes the need for constructors"
+        },
+        {
+          "ar": "بيخلي كل الخصائص private",
+          "en": "It makes every property private"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "تقدر تبعت mock بدل الـ dependency الحقيقي في الاختبار.",
+        "en": "You can pass a mock instead of the real dependency in tests."
+      }
+    },
+    {
+      "id": "oop-q11",
+      "question": {
+        "ar": "أنهي modifier بيسمح للكلاس الابن يوصل للخاصية بس مش اللي برّه؟",
+        "en": "Which modifier lets subclasses, but not outside code, access a member?"
+      },
+      "options": [
+        {
+          "ar": "protected",
+          "en": "protected"
+        },
+        {
+          "ar": "private",
+          "en": "private"
+        },
+        {
+          "ar": "public",
+          "en": "public"
+        },
+        {
+          "ar": "static",
+          "en": "static"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "private جوه الكلاس بس حتى الابن مايوصلوش.",
+        "en": "private is the class only; even subclasses cannot reach it."
+      }
+    },
+    {
+      "id": "oop-q12",
+      "question": {
+        "ar": "أنهي pattern بيشعر المشتركين لما يحصل تغيير؟",
+        "en": "Which pattern notifies subscribers of changes?"
+      },
+      "options": [
+        {
+          "ar": "Observer",
+          "en": "Observer"
+        },
+        {
+          "ar": "Singleton",
+          "en": "Singleton"
+        },
+        {
+          "ar": "Factory",
+          "en": "Factory"
+        },
+        {
+          "ar": "Strategy",
+          "en": "Strategy"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "Singleton نسخة واحدة، و Strategy تبديل الخوارزمية.",
+        "en": "Singleton is one instance; Strategy swaps algorithms."
+      }
+    }
+  ]
+}

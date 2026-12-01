@@ -11,7 +11,7 @@ npm run dev
 
 ## Content
 
-All lessons and questions live in `src/data/interview-data.json`.
+Each track lives in its own file, `src/data/tracks/<id>.json`, and loads only when it is opened. Track order and the final exam settings are in `src/data/tracks.json`. `npm run dev`/`build` regenerate the small index `src/data/tracks-meta.json` (names, lesson titles, quiz ids) that ships in the main bundle.
 
 - `lessons[]`: `id`, `title`, `points`, `code`, plus optional `short` (short answer) and `section` (group heading).
 - `quiz[]`: `id`, `question`, `options`, `answer` (index of the correct option), `explanation`.

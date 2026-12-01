@@ -8,7 +8,8 @@ import { useApp } from '../hooks/useApp.jsx';
 import { readStorage, useLocalStorage } from '../hooks/useLocalStorage.js';
 import { speak, useSpeech } from '../hooks/useSpeech.js';
 import { speechSupport } from '../utils/interview.js';
-import { tracks } from '../utils/quiz.js';
+import Loading from '../components/Loading.jsx';
+import { fullTrack, tracks, useTracks } from '../utils/quiz.js';
 import { compare, sentences } from '../utils/speaking.js';
 
 const EMPTY = {};
@@ -143,7 +144,7 @@ function StoryTab({ onPractice }) {
 // ---------------------------------------------------------------------------------------------
 // Pronunciation practice.
 
-function useSources(custom) {
+function useSources(custom, loadedId) {
   const { pick, t } = useApp();
   return useMemo(() => {
     const list = [
@@ -154,12 +155,18 @@ function useSources(custom) {
       },
     ];
     if (custom.length) list.push({ id: 'story', label: t('speak.story'), items: custom.map((text) => ({ text })) });
-    for (const tr of tracks) {
-      const items = tr.lessons.flatMap((l) => (l.say ? sentences(l.say).map((text) => ({ text, title: l.title })) : []));
-      if (items.length) list.push({ id: tr.id, label: tr.id === 'all' ? t('plan.general') : pick(tr.name), items });
+    for (const meta of tracks) {
+      if (!meta.lessons.some((l) => l.hasSay)) continue;
+      // null until the track's full content has loaded.
+      const tr = fullTrack(meta.id);
+      const items = tr
+        ? tr.lessons.flatMap((l) => (l.say ? sentences(l.say).map((text) => ({ text, title: l.title })) : []))
+        : null;
+      list.push({ id: meta.id, label: meta.id === 'all' ? t('plan.general') : pick(meta.name), items });
     }
     return list;
-  }, [custom, pick, t]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [custom, pick, t, loadedId]);
 }
 
 function Practice({ item, onNext, onPrev, index, total, best, onScore }) {
@@ -279,13 +286,16 @@ function PracticeTab({ initialSource }) {
     const story = readStorage('ip.story', { intro: {}, project: {} });
     return [...sentences(buildIntro(story.intro ?? {})), ...sentences(buildProject(story.project ?? {}))];
   }, []);
-  const sources = useSources(custom);
   const [sourceId, setSourceId] = useState(initialSource ?? 'phrases');
+  const isTrack = tracks.some((tr) => tr.id === sourceId);
+  const { data, error, retry } = useTracks(isTrack ? [sourceId] : []);
+  const sources = useSources(custom, data ? sourceId : null);
   const source = sources.find((s) => s.id === sourceId) ?? sources[0];
   const [index, setIndex] = useState(0);
   const [scores, setScores] = useLocalStorage('ip.speak', EMPTY);
-  const item = source.items[Math.min(index, source.items.length - 1)];
-  const practised = source.items.filter((it) => scores[it.text] >= 80).length;
+  const items = source.items ?? [];
+  const item = items[Math.min(index, items.length - 1)];
+  const practised = items.filter((it) => scores[it.text] >= 80).length;
 
   useEffect(() => setIndex(0), [sourceId]);
 
@@ -306,6 +316,10 @@ function PracticeTab({ initialSource }) {
           </button>
         ))}
       </div>
+      {!source.items ? (
+        <Loading error={error} onRetry={retry} />
+      ) : (
+      <>
       <div className="flex items-center gap-3 text-sm text-muted">
         <span>{t('speak.progress', { n: practised, total: source.items.length })}</span>
         <ProgressBar value={(practised / source.items.length) * 100} label={t('speak.progress', { n: practised, total: source.items.length })} className="max-w-xs" />
@@ -320,6 +334,8 @@ function PracticeTab({ initialSource }) {
         onNext={() => setIndex((i) => Math.min(i + 1, source.items.length - 1))}
         onPrev={() => setIndex((i) => Math.max(i - 1, 0))}
       />
+      </>
+      )}
     </div>
   );
 }

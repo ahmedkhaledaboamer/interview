@@ -1,0 +1,679 @@
+{
+  "id": "ts",
+  "name": {
+    "ar": "TypeScript",
+    "en": "TypeScript"
+  },
+  "lessons": [
+    {
+      "id": "ts-l01",
+      "title": {
+        "ar": "إيه الفرق بين interface و type؟",
+        "en": "Interface vs type?"
+      },
+      "short": {
+        "ar": "الاتنين بيوصفوا شكل الداتا، الـ interface بيتعمله extend وبيتدمج، والـ type أشمل.",
+        "en": "Both describe shapes; interfaces extend and merge, types are more flexible."
+      },
+      "points": {
+        "ar": [
+          "الاتنين بيوصفوا شكل الداتا.",
+          "الـ interface ينفع يتعمله extend وبيتدمج تلقائيًا لو اتكرر اسمه (declaration merging).",
+          "الـ type أشمل: بيدعم union و intersection والـ primitives، بس مش بيتدمج."
+        ],
+        "en": [
+          "Both describe shapes.",
+          "Interfaces can be extended and support declaration merging.",
+          "Types are more flexible (unions, intersections, primitives) but cannot be merged."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "interface User { id: number; name: string }\ninterface Admin extends User { permissions: string[] }\n\n// Declaration merging: only interfaces can be re-opened\ninterface User { email: string }\n\ntype ID = string | number;            // type can alias a union\ntype Pair = [string, number];         // ...or a tuple\n\nconst admin: Admin = { id: 1, name: 'Sara', email: 's@x.com', permissions: ['read', 'write'] };\nconst key: ID = 'abc-123';\nconst pair: Pair = ['age', 30];\n\n// type User = { x: number }; // Error: Duplicate identifier 'User'\nconsole.log(admin.name, admin.permissions.length); // Sara 2\nconsole.log(key, pair);                            // abc-123 [ 'age', 30 ]",
+        "try": {
+          "ar": "شيل الـ email من admin وشوف إن الـ merging خلّى الحقل مطلوب (هيطلع Error في الـ editor).",
+          "en": "Remove email from admin: merging made it required (an editor error, not a runtime one)."
+        }
+      }
+    },
+    {
+      "id": "ts-l02",
+      "title": {
+        "ar": "إيه الفرق بين any و unknown؟",
+        "en": "any vs unknown?"
+      },
+      "short": {
+        "ar": "الـ any بيلغي الـ type checking، والـ unknown آمن ولازم تعمل narrowing.",
+        "en": "any disables type checking; unknown is type-safe and must be narrowed."
+      },
+      "points": {
+        "ar": [
+          "الـ any بيلغي الـ type checking خالص.",
+          "الـ unknown آمن: لازم تعمل type check أو narrowing قبل ما تستخدم القيمة."
+        ],
+        "en": [
+          "any disables type checking.",
+          "unknown is type-safe: you must narrow the value before using it."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "function parseJson(text: string): unknown {\n  return JSON.parse(text);\n}\n\nfunction getAge(data: unknown): number {\n  // data.age;  // Error: 'data' is of type 'unknown'\n  if (typeof data === 'object' && data !== null && 'age' in data) {\n    const age = (data as { age: unknown }).age;\n    if (typeof age === 'number') return age;\n  }\n  throw new Error('Invalid payload');\n}\n\n// With any, loose.toFixed(2) would compile on a string but crash at runtime\nconst loose: any = '5';\nconsole.log(typeof loose); // string\n\nconsole.log(getAge(parseJson('{\"age\": 28}'))); // 28\ntry {\n  getAge(parseJson('{\"age\": \"28\"}'));\n} catch (e) {\n  console.log((e as Error).message);           // Invalid payload\n}",
+        "try": {
+          "ar": "غيّر الـ JSON لـ {\"age\": 40} وشوف إنه يعدّي من الـ guards.",
+          "en": "Change the JSON to {\"age\": 40} and see it pass the guards."
+        }
+      }
+    },
+    {
+      "id": "ts-l03",
+      "title": {
+        "ar": "يعني إيه Generics؟",
+        "en": "What are generics?"
+      },
+      "short": {
+        "ar": "طريقة تكتب كود قابل لإعادة الاستخدام مع أنواع مختلفة من غير ما تفقد الـ type safety.",
+        "en": "Reusable code that works with multiple types while keeping type safety."
+      },
+      "points": {
+        "ar": [
+          "طريقة تكتب كود قابل لإعادة الاستخدام مع أنواع مختلفة من غير ما تفقد الـ type safety.",
+          "مثال: function id<T>(x: T): T."
+        ],
+        "en": [
+          "Reusable code that works with multiple types while keeping type safety.",
+          "Example: function id<T>(x: T): T."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "function firstItem<T>(items: T[]): T | undefined {\n  return items[0];\n}\n\ninterface ApiResult<T> { data: T; status: number }\n\nfunction wrap<T>(data: T): ApiResult<T> {\n  return { data, status: 200 };\n}\n\n// Constraint: T must have an id\nfunction findById<T extends { id: number }>(list: T[], id: number): T | undefined {\n  return list.find(item => item.id === id);\n}\n\nconst users = [{ id: 1, name: 'Ali' }, { id: 2, name: 'Mona' }];\nconsole.log(firstItem([10, 20, 30]));         // 10\nconsole.log(wrap({ ok: true }));              // { data: { ok: true }, status: 200 }\nconsole.log(findById(users, 2)?.name);        // Mona\n// findById([{ name: 'x' }], 1);              // Error: property 'id' is missing",
+        "try": {
+          "ar": "ضيف عنصر تالت للـ users وجرب findById بـ id=3.",
+          "en": "Add a third user and call findById with id 3."
+        }
+      }
+    },
+    {
+      "id": "ts-l04",
+      "title": {
+        "ar": "إيه هو Type Narrowing؟",
+        "en": "What is type narrowing?"
+      },
+      "short": {
+        "ar": "إن TypeScript يضيّق النوع جوه الكود حسب شرط معيّن.",
+        "en": "TypeScript refines a type inside a branch based on a check."
+      },
+      "points": {
+        "ar": [
+          "إن TypeScript يضيّق النوع جوه الكود حسب شرط معيّن، زي typeof أو instanceof أو in.",
+          "فتقدر تستخدم خصائص النوع الأدق."
+        ],
+        "en": [
+          "TypeScript refines a type inside a branch using checks like typeof, instanceof or in.",
+          "So you can use the properties of the more specific type."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "type Payment = string | number | Date | null;\n\nfunction describe(p: Payment): string {\n  if (p === null) return 'no payment';\n  if (typeof p === 'string') return 'card ' + p.toUpperCase();   // narrowed to string\n  if (typeof p === 'number') return 'cash ' + p.toFixed(2);      // narrowed to number\n  return 'scheduled ' + p.toISOString().slice(0, 10);            // narrowed to Date\n}\n\nclass Dog { bark() { return 'woof'; } }\nclass Cat { meow() { return 'meow'; } }\n\nfunction speak(pet: Dog | Cat) {\n  return pet instanceof Dog ? pet.bark() : pet.meow();\n}\n\nfunction hasEmail(x: { email?: string }): string {\n  return 'email' in x && x.email ? x.email : 'none';\n}\n\nconsole.log(describe('visa'));                    // card VISA\nconsole.log(describe(99.5));                      // cash 99.50\nconsole.log(describe(new Date('2025-01-15')));    // scheduled 2025-01-15\nconsole.log(describe(null));                      // no payment\nconsole.log(speak(new Cat()), hasEmail({}));      // meow none",
+        "try": {
+          "ar": "ضيف نوع boolean للـ Payment وشوف الـ function بتطلّع Error لأن مفيش branch ليه.",
+          "en": "Add boolean to Payment and see the function now errors because a branch is missing."
+        }
+      }
+    },
+    {
+      "id": "ts-l05",
+      "title": {
+        "ar": "إيه فايدة Union و Intersection types؟",
+        "en": "Union vs intersection?"
+      },
+      "short": {
+        "ar": "الـ Union يعني نوع من الاتنين، والـ Intersection يعني يجمع الاتنين.",
+        "en": "Union means either type; intersection means both."
+      },
+      "points": {
+        "ar": [
+          "الـ Union (A | B) يعني القيمة ممكن تبقى نوع من الاتنين.",
+          "الـ Intersection (A & B) يعني لازم تجمع خصائص الاتنين مع بعض."
+        ],
+        "en": [
+          "Union (A | B): the value can be either type.",
+          "Intersection (A & B): it must satisfy both."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "type Id = string | number;                    // union: one OR the other\nfunction show(id: Id) {\n  return typeof id === 'string' ? id.toUpperCase() : id.toFixed(0);\n}\n\ninterface Named { name: string }\ninterface Timestamped { createdAt: Date }\ntype Post = Named & Timestamped;              // intersection: BOTH\n\nconst post: Post = { name: 'Intro to TS', createdAt: new Date('2025-03-01') };\n\n// Intersection of incompatible primitives collapses to never\ntype Impossible = string & number;            // never\n\nconsole.log(show('a1'));                      // A1\nconsole.log(show(42.7));                      // 43\nconsole.log(post.name, post.createdAt.getFullYear()); // Intro to TS 2025\n// const bad: Post = { name: 'x' };           // Error: 'createdAt' is missing",
+        "try": {
+          "ar": "ضيف حقل تالت لـ Post عن طريق & { author: string } وعدّل الـ object.",
+          "en": "Add a third field to Post via & { author: string } and update the object."
+        }
+      }
+    },
+    {
+      "id": "ts-l06",
+      "title": {
+        "ar": "إيه الـ Utility Types اللي بتستخدمها؟",
+        "en": "Utility types?"
+      },
+      "short": {
+        "ar": "Partial و Pick و Omit و Readonly و Record.",
+        "en": "Partial, Pick, Omit, Readonly and Record."
+      },
+      "points": {
+        "ar": [
+          "Partial بيخلي كل الخصائص اختيارية.",
+          "Pick و Omit بيختاروا أو يشيلوا خصائص.",
+          "Readonly بيمنع التعديل.",
+          "Record بيعمل object بمفاتيح وقيم محددة."
+        ],
+        "en": [
+          "Partial makes props optional.",
+          "Pick / Omit select or drop props.",
+          "Readonly prevents mutation.",
+          "Record builds key-value shapes."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "interface Todo {\n  id: number;\n  title: string;\n  done: boolean;\n  tags: string[];\n}\n\ntype TodoDraft = Partial<Todo>;                       // all optional\ntype TodoPreview = Pick<Todo, 'id' | 'title'>;        // only these\ntype TodoNoId = Omit<Todo, 'id'>;                     // everything except id\ntype Frozen = Readonly<Todo>;\ntype StatusMap = Record<'open' | 'closed', Todo[]>;\n\nfunction update(todo: Todo, patch: Partial<Todo>): Todo {\n  return { ...todo, ...patch };\n}\n\nconst t: Todo = { id: 1, title: 'Write tests', done: false, tags: ['qa'] };\nconst preview: TodoPreview = { id: t.id, title: t.title };\nconst board: StatusMap = { open: [t], closed: [] };\n\nconsole.log(update(t, { done: true }).done);          // true\nconsole.log(preview);                                 // { id: 1, title: 'Write tests' }\nconsole.log(board.open.length, board.closed.length);  // 1 0",
+        "try": {
+          "ar": "ضيف \"archived\" لـ StatusMap وشوف الـ Error لأن الـ board ناقص مفتاح.",
+          "en": "Add \"archived\" to StatusMap and see the error because board lacks that key."
+        }
+      }
+    },
+    {
+      "id": "ts-l07",
+      "title": {
+        "ar": "إيه الفرق بين enum و union of literals؟",
+        "en": "enum vs union of literals?"
+      },
+      "short": {
+        "ar": "الـ enum بيتحول لكود فعلي، والـ union of literals بيختفي وقت الـ compile.",
+        "en": "An enum emits real JS; a literal union is erased at compile time."
+      },
+      "points": {
+        "ar": [
+          "الـ enum بيتحول لكود فعلي في الـ JavaScript.",
+          "الـ union of literals (زي 'a' | 'b') بيختفي وقت الـ compile وأخف.",
+          "وغالبًا هو الأفضل."
+        ],
+        "en": [
+          "An enum emits real JS code.",
+          "A literal union (like 'a' | 'b') is erased at compile time and is lighter.",
+          "It is usually preferred."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Union of literals: zero runtime code, great autocomplete\ntype Role = 'admin' | 'editor' | 'viewer';\n\n// Plain enum compiles to a runtime object\nenum Status { Active, Inactive }\n\n// const object + as const gives enum-like values without enum\nconst Level = { Low: 1, High: 2 } as const;\ntype LevelValue = typeof Level[keyof typeof Level];   // 1 | 2\n\nfunction canEdit(role: Role): boolean {\n  return role === 'admin' || role === 'editor';\n}\n\nconst lvl: LevelValue = Level.High;\nconsole.log(canEdit('editor'));   // true\nconsole.log(canEdit('viewer'));   // false\n// canEdit('owner');              // Error: '\"owner\"' is not assignable to type 'Role'\nconsole.log(Status.Active, Status[1]); // 0 Inactive  (numeric enums have reverse mapping)\nconsole.log(lvl);                 // 2",
+        "try": {
+          "ar": "ضيف \"owner\" لـ Role وشوف الـ canEdit بتقبله.",
+          "en": "Add \"owner\" to Role and see canEdit accept it."
+        }
+      }
+    },
+    {
+      "id": "ts-l08",
+      "title": {
+        "ar": "إيه الفرق بين never و void؟",
+        "en": "never vs void?"
+      },
+      "short": {
+        "ar": "void يعني مفيش قيمة مفيدة بترجع، و never يعني الدالة عمرها ما بتخلص بشكل طبيعي.",
+        "en": "void: no useful return value. never: never returns normally."
+      },
+      "points": {
+        "ar": [
+          "الـ void يعني الدالة مابترجعش قيمة مفيدة.",
+          "الـ never يعني الدالة عمرها ما بتخلص بشكل طبيعي (بترمي error أو loop لا نهائي)."
+        ],
+        "en": [
+          "void: the function returns no useful value.",
+          "never: it never returns normally (throws or loops forever)."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// void: function runs but returns nothing useful\nfunction log(msg: string): void {\n  console.log('LOG:', msg);\n}\n\n// never: function never returns normally\nfunction fail(message: string): never {\n  throw new Error(message);\n}\n\ntype Shape = { kind: 'circle'; r: number } | { kind: 'square'; side: number };\n\nfunction area(s: Shape): number {\n  switch (s.kind) {\n    case 'circle': return Math.PI * s.r ** 2;\n    case 'square': return s.side ** 2;\n    default: {\n      const _exhaustive: never = s;   // compile error if a new kind is added\n      return fail('Unknown shape');\n    }\n  }\n}\n\nlog('start');                                      // LOG: start\nconsole.log(area({ kind: 'square', side: 3 }));    // 9\nconsole.log(area({ kind: 'circle', r: 1 }).toFixed(2)); // 3.14\ntry { fail('boom'); } catch (e) { console.log((e as Error).message); } // boom",
+        "try": {
+          "ar": "ضيف kind جديد لـ Shape من غير case وشوف الـ never بيكشف النسيان.",
+          "en": "Add a new kind to Shape without a case and see never expose the omission."
+        }
+      }
+    },
+    {
+      "id": "ts-l09",
+      "title": {
+        "ar": "يعني إيه strict mode في tsconfig؟",
+        "en": "What does strict mode do?"
+      },
+      "short": {
+        "ar": "بيفعّل مجموعة فحوصات صارمة زي strictNullChecks و noImplicitAny.",
+        "en": "Enables strict checks like strictNullChecks and noImplicitAny."
+      },
+      "points": {
+        "ar": [
+          "بيفعّل مجموعة فحوصات صارمة زي strictNullChecks و noImplicitAny.",
+          "وده بيمسك أخطاء كتير قبل التشغيل."
+        ],
+        "en": [
+          "Enables strict checks like strictNullChecks and noImplicitAny.",
+          "This catches many bugs before runtime."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// With \"strict\": true these are all enabled together:\n//  strictNullChecks, noImplicitAny, strictFunctionTypes,\n//  strictBindCallApply, strictPropertyInitialization, noImplicitThis, alwaysStrict\n\ninterface User { name: string; nickname?: string }\n\nfunction greet(user: User): string {\n  // return 'Hi ' + user.nickname.toUpperCase();  // Error (strictNullChecks): possibly 'undefined'\n  return 'Hi ' + (user.nickname ?? user.name).toUpperCase();\n}\n\n// function add(a, b) { return a + b; }           // Error (noImplicitAny): implicit any\nfunction add(a: number, b: number): number { return a + b; }\n\nclass Account {\n  // balance: number;  // Error (strictPropertyInitialization): not initialized\n  balance: number = 0;\n}\n\nconsole.log(greet({ name: 'omar' }));                 // Hi OMAR\nconsole.log(greet({ name: 'omar', nickname: 'om' })); // Hi OM\nconsole.log(add(2, 3), new Account().balance);        // 5 0",
+        "try": {
+          "ar": "شيل الـ ?? من greet وشوف الـ Error اللي strictNullChecks بتطلّعه.",
+          "en": "Remove the ?? in greet and see the error strictNullChecks reports."
+        }
+      }
+    },
+    {
+      "id": "ts-l10",
+      "title": {
+        "ar": "إيه هي Discriminated Unions؟",
+        "en": "Discriminated unions?"
+      },
+      "short": {
+        "ar": "Union لأنواع كل واحد فيها خاصية ثابتة مميزة (زي kind).",
+        "en": "A union where each member has a literal tag such as kind."
+      },
+      "points": {
+        "ar": [
+          "Union لأنواع كل واحد فيها خاصية ثابتة مميزة (زي kind).",
+          "فـ TypeScript يعرف النوع بالظبط من خلال الـ switch."
+        ],
+        "en": [
+          "A union where each member has a literal tag (e.g. kind).",
+          "This lets TypeScript narrow precisely in a switch."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "type Result<T> =\n  | { status: 'loading' }\n  | { status: 'success'; data: T }\n  | { status: 'error'; message: string };\n\nfunction render(r: Result<string[]>): string {\n  switch (r.status) {\n    case 'loading': return 'Loading...';\n    case 'success': return 'Items: ' + r.data.join(', ');   // data available here\n    case 'error':   return 'Failed: ' + r.message;          // message available here\n  }\n}\n\nconst states: Result<string[]>[] = [\n  { status: 'loading' },\n  { status: 'success', data: ['apple', 'pear'] },\n  { status: 'error', message: 'Network down' },\n];\n\nstates.forEach(s => console.log(render(s)));\n// Loading...\n// Items: apple, pear\n// Failed: Network down",
+        "try": {
+          "ar": "ضيف حالة { status: \"empty\" } وشوف render بتحتاج case ليها.",
+          "en": "Add { status: \"empty\" } and see render needs a case for it."
+        }
+      }
+    },
+    {
+      "id": "ts-l11",
+      "title": {
+        "ar": "إيه الفرق بين as (type assertion) و type casting؟",
+        "en": "Type assertion?"
+      },
+      "short": {
+        "ar": "الـ as بيقول للـ compiler \"صدّقني النوع ده\" من غير أي تحويل فعلي.",
+        "en": "as tells the compiler to trust you, with no runtime conversion."
+      },
+      "points": {
+        "ar": [
+          "الـ as بيقول للـ compiler \"صدّقني النوع ده\"، من غير أي تحويل فعلي وقت التشغيل.",
+          "لو غلط، الـ bug هيظهر وقت التشغيل."
+        ],
+        "en": [
+          "as tells the compiler to trust you; it does no runtime conversion.",
+          "A wrong assertion fails at runtime."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Assertion: you tell the compiler, it does NOT check at runtime\nconst raw: unknown = JSON.parse('{\"id\": 7, \"name\": \"Kareem\"}');\nconst user = raw as { id: number; name: string };\nconsole.log(user.name.toUpperCase());      // KAREEM\n\n// Wrong assertion compiles but is a lie at runtime\nconst wrong = JSON.parse('{\"id\": 7}') as { id: number; name: string };\nconsole.log(wrong.name?.toUpperCase());    // undefined (name never existed)\n\n// Non-null assertion: you promise it is not null\nconst el: { text: string } | null = { text: 'hello' };\nconsole.log(el!.text);                     // hello\n\n// Safer: a runtime type guard\nfunction isUser(x: unknown): x is { id: number; name: string } {\n  return typeof x === 'object' && x !== null && 'name' in x;\n}\nconsole.log(isUser(raw), isUser({ id: 1 })); // true false\n// const n = 'abc' as number;                // Error: conversion may be a mistake",
+        "try": {
+          "ar": "غيّر الـ JSON بتاع wrong وضيف name وشوف الـ assertion بقت صح.",
+          "en": "Add name to the wrong JSON and see the assertion happen to be correct."
+        }
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "id": "ts-q01",
+      "question": {
+        "ar": "أنهي واحد بيدعم declaration merging؟",
+        "en": "Which one supports declaration merging?"
+      },
+      "options": [
+        {
+          "ar": "interface",
+          "en": "interface"
+        },
+        {
+          "ar": "type",
+          "en": "type"
+        },
+        {
+          "ar": "الاتنين",
+          "en": "Both"
+        },
+        {
+          "ar": "ولا واحد",
+          "en": "Neither"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ type أشمل بس مبيتدمجش.",
+        "en": "type is more flexible but cannot be merged."
+      }
+    },
+    {
+      "id": "ts-q02",
+      "question": {
+        "ar": "ليه unknown أأمن من any؟",
+        "en": "Why is unknown safer than any?"
+      },
+      "options": [
+        {
+          "ar": "لأنك لازم تعمل narrowing قبل ما تستخدم القيمة",
+          "en": "Because you must narrow the value before using it"
+        },
+        {
+          "ar": "لأنه بيتحول لـ string تلقائيًا",
+          "en": "Because it converts to string automatically"
+        },
+        {
+          "ar": "لأنه بيلغي الـ type checking",
+          "en": "Because it disables type checking"
+        },
+        {
+          "ar": "مفيش فرق بينهم",
+          "en": "There is no difference"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "any بيلغي الفحص خالص.",
+        "en": "any turns checking off entirely."
+      }
+    },
+    {
+      "id": "ts-q03",
+      "question": {
+        "ar": "في function id<T>(x: T): T، لو بعت number هيرجع إيه؟",
+        "en": "In function id<T>(x: T): T, what is returned when you pass a number?"
+      },
+      "options": [
+        {
+          "ar": "number",
+          "en": "number"
+        },
+        {
+          "ar": "any",
+          "en": "any"
+        },
+        {
+          "ar": "unknown",
+          "en": "unknown"
+        },
+        {
+          "ar": "T كـ string",
+          "en": "T as a string"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Generics بتحافظ على النوع.",
+        "en": "Generics preserve the type."
+      }
+    },
+    {
+      "id": "ts-q04",
+      "question": {
+        "ar": "أنهي حاجة من دول بتعمل narrowing؟",
+        "en": "Which of these performs narrowing?"
+      },
+      "options": [
+        {
+          "ar": "typeof x === \"string\"",
+          "en": "typeof x === \"string\""
+        },
+        {
+          "ar": "x as string",
+          "en": "x as string"
+        },
+        {
+          "ar": "let x: any",
+          "en": "let x: any"
+        },
+        {
+          "ar": "interface X {}",
+          "en": "interface X {}"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "typeof و instanceof و in بيضيّقوا النوع.",
+        "en": "typeof, instanceof and in narrow the type."
+      }
+    },
+    {
+      "id": "ts-q05",
+      "question": {
+        "ar": "A & B معناها إيه؟",
+        "en": "What does A & B mean?"
+      },
+      "options": [
+        {
+          "ar": "لازم تجمع خصائص A و B مع بعض",
+          "en": "It must have the properties of both A and B"
+        },
+        {
+          "ar": "ممكن تبقى A أو B",
+          "en": "It can be either A or B"
+        },
+        {
+          "ar": "لا A ولا B",
+          "en": "Neither A nor B"
+        },
+        {
+          "ar": "A بس",
+          "en": "Only A"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "A | B هي اللي معناها واحد من الاتنين.",
+        "en": "A | B is the one that means either."
+      }
+    },
+    {
+      "id": "ts-q06",
+      "question": {
+        "ar": "أنهي Utility Type بيخلي كل الخصائص اختيارية؟",
+        "en": "Which utility type makes all properties optional?"
+      },
+      "options": [
+        {
+          "ar": "Partial",
+          "en": "Partial"
+        },
+        {
+          "ar": "Readonly",
+          "en": "Readonly"
+        },
+        {
+          "ar": "Pick",
+          "en": "Pick"
+        },
+        {
+          "ar": "Record",
+          "en": "Record"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "Partial<T> بيحط ? على كل خاصية.",
+        "en": "Partial<T> adds ? to every property."
+      }
+    },
+    {
+      "id": "ts-q07",
+      "question": {
+        "ar": "أنهي واحد بيطلع كود فعلي في الـ JavaScript؟",
+        "en": "Which one emits real JavaScript code?"
+      },
+      "options": [
+        {
+          "ar": "enum",
+          "en": "enum"
+        },
+        {
+          "ar": "union of literals",
+          "en": "A union of literals"
+        },
+        {
+          "ar": "الاتنين",
+          "en": "Both"
+        },
+        {
+          "ar": "ولا واحد",
+          "en": "Neither"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ literal union بيختفي وقت الـ compile.",
+        "en": "A literal union is erased at compile time."
+      }
+    },
+    {
+      "id": "ts-q08",
+      "question": {
+        "ar": "دالة بترمي error دايمًا، نوع الـ return بتاعها إيه؟",
+        "en": "What is the return type of a function that always throws?"
+      },
+      "options": [
+        {
+          "ar": "never",
+          "en": "never"
+        },
+        {
+          "ar": "void",
+          "en": "void"
+        },
+        {
+          "ar": "undefined",
+          "en": "undefined"
+        },
+        {
+          "ar": "unknown",
+          "en": "unknown"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الدالة عمرها ما بتخلص بشكل طبيعي.",
+        "en": "The function never finishes normally."
+      }
+    },
+    {
+      "id": "ts-q09",
+      "question": {
+        "ar": "أنهي فحص من دول جزء من strict mode؟",
+        "en": "Which check is part of strict mode?"
+      },
+      "options": [
+        {
+          "ar": "strictNullChecks",
+          "en": "strictNullChecks"
+        },
+        {
+          "ar": "esModuleInterop",
+          "en": "esModuleInterop"
+        },
+        {
+          "ar": "sourceMap",
+          "en": "sourceMap"
+        },
+        {
+          "ar": "outDir",
+          "en": "outDir"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وكمان noImplicitAny.",
+        "en": "noImplicitAny is another."
+      }
+    },
+    {
+      "id": "ts-q10",
+      "question": {
+        "ar": "إيه اللي بيخلي الـ union \"discriminated\"؟",
+        "en": "What makes a union \"discriminated\"?"
+      },
+      "options": [
+        {
+          "ar": "خاصية ثابتة مميزة (tag) زي kind في كل نوع",
+          "en": "A literal tag property, like kind, on every member"
+        },
+        {
+          "ar": "إن كل الأنواع classes",
+          "en": "Every member being a class"
+        },
+        {
+          "ar": "استخدام any",
+          "en": "Using any"
+        },
+        {
+          "ar": "إن الأنواع كلها primitives",
+          "en": "Every member being a primitive"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ tag بيخلي الـ switch يضيّق النوع بالظبط.",
+        "en": "The tag lets a switch narrow the type exactly."
+      }
+    },
+    {
+      "id": "ts-q11",
+      "question": {
+        "ar": "\"123\" as unknown as number بيعمل إيه وقت التشغيل؟",
+        "en": "What does \"123\" as unknown as number do at runtime?"
+      },
+      "options": [
+        {
+          "ar": "ولا حاجة، القيمة بتفضل string",
+          "en": "Nothing: the value stays a string"
+        },
+        {
+          "ar": "بيحوّلها لـ number",
+          "en": "Converts it to a number"
+        },
+        {
+          "ar": "بيرمي error",
+          "en": "Throws an error"
+        },
+        {
+          "ar": "بيرجّع NaN",
+          "en": "Returns NaN"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ as للـ compiler بس، مفيش تحويل فعلي.",
+        "en": "as is compile-time only; nothing is converted."
+      }
+    }
+  ]
+}

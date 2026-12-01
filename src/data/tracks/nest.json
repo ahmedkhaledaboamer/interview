@@ -1,0 +1,891 @@
+{
+  "id": "nest",
+  "name": {
+    "ar": "NestJS",
+    "en": "NestJS"
+  },
+  "lessons": [
+    {
+      "id": "nest-l01",
+      "title": {
+        "ar": "ما هو NestJS ولماذا نستخدمه؟",
+        "en": "What is NestJS and why use it?"
+      },
+      "short": {
+        "ar": "NestJS فريمورك لـ Node.js مبني على TypeScript.",
+        "en": "NestJS is a progressive Node.js framework built with TypeScript."
+      },
+      "points": {
+        "ar": [
+          "NestJS فريمورك لـ Node.js مبني على TypeScript.",
+          "بيعتمد على معمارية Modules زي Angular ومعاه Dependency Injection جاهز.",
+          "بيشتغل فوق Express أو Fastify.",
+          "بيدّي المشروع الكبير تنظيم وسهولة في التوسع والاختبار."
+        ],
+        "en": [
+          "NestJS is a progressive Node.js framework built with TypeScript.",
+          "It uses a modular architecture inspired by Angular, with built-in Dependency Injection.",
+          "It runs on top of Express or Fastify.",
+          "It gives large projects structure, scalability and testability."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: the Nest idea - structured Controller -> Service layers, wired by a framework\nclass UsersService {\n  private users = [{ id: 1, name: \"Omar\" }, { id: 2, name: \"Laila\" }];\n  findOne(id: number) { return this.users.find(u => u.id === id); }\n}\n\nclass UsersController {\n  constructor(private readonly usersService: UsersService) {}   // injected, not \"new\"-ed inside\n  getUser(id: number) {\n    const user = this.usersService.findOne(id);\n    if (!user) return { status: 404, body: { message: \"User \" + id + \" not found\" } };\n    return { status: 200, body: user };\n  }\n}\n\n// Nest does this wiring for you; here we do it by hand\nconst controller = new UsersController(new UsersService());\nconsole.log(\"GET /users/1 ->\", JSON.stringify(controller.getUser(1))); // {\"status\":200,\"body\":{\"id\":1,\"name\":\"Omar\"}}\nconsole.log(\"GET /users/9 ->\", JSON.stringify(controller.getUser(9))); // {\"status\":404,\"body\":{\"message\":\"User 9 not found\"}}",
+        "try": {
+          "ar": "ضيف method createUser في الـ Service واستدعيها من الـ Controller.",
+          "en": "Add a createUser method to the service and call it from the controller."
+        }
+      }
+    },
+    {
+      "id": "nest-l02",
+      "title": {
+        "ar": "إيه الأجزاء الأساسية في NestJS؟",
+        "en": "What are the main building blocks?"
+      },
+      "short": {
+        "ar": "Modules و Controllers و Providers (Services).",
+        "en": "Modules, Controllers and Providers (Services)."
+      },
+      "points": {
+        "ar": [
+          "الـ Modules بتنظّم التطبيق.",
+          "الـ Controllers بتستقبل الـ requests وترجّع الـ responses.",
+          "الـ Providers (الـ Services) فيها الـ business logic وبتتحقن (inject) في أي مكان محتاجها."
+        ],
+        "en": [
+          "Modules organize the app.",
+          "Controllers handle incoming requests and return responses.",
+          "Providers (Services) hold the business logic and are injected where needed."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: the building blocks - a Module groups a Controller and Providers, and routes requests\ntype Handler = () => unknown;\n\nclass CatsService { findAll() { return [\"Tom\", \"Kitty\"]; } }\n\nclass CatsController {\n  constructor(private cats: CatsService) {}\n  routes: Record<string, Handler> = {\n    \"GET /cats\": () => this.cats.findAll(),\n  };\n}\n\n// Module = metadata that says what belongs together\nconst CatsModule = { controllers: [CatsController], providers: [CatsService] };\n\n// Tiny \"application factory\"\nfunction bootstrap(mod: typeof CatsModule) {\n  const service = new (mod.providers[0])();\n  const controller = new (mod.controllers[0])(service);\n  return (route: string) => controller.routes[route]?.() ?? \"404\";\n}\n\nconst app = bootstrap(CatsModule);\nconsole.log(app(\"GET /cats\"));    // [ 'Tom', 'Kitty' ]\nconsole.log(app(\"GET /dogs\"));    // 404",
+        "try": {
+          "ar": "ضيف route جديدة \"GET /cats/count\" في الـ Controller.",
+          "en": "Add a new route \"GET /cats/count\" to the controller."
+        }
+      }
+    },
+    {
+      "id": "nest-l03",
+      "title": {
+        "ar": "يعني إيه Dependency Injection؟",
+        "en": "What is Dependency Injection?"
+      },
+      "short": {
+        "ar": "الـ class بتطلب الـ dependencies في الـ constructor والـ IoC container بتنشئها وتحقنها.",
+        "en": "The class declares its needs in the constructor and Nest's IoC container creates and injects them."
+      },
+      "points": {
+        "ar": [
+          "بدل ما أعمل new للـ dependency بنفسي، الـ class بتطلبها في الـ constructor.",
+          "الـ IoC container بتاعة Nest هي اللي بتنشئها وتحقنها.",
+          "ده بيخلي الكود مش مترابط ببعضه (loosely coupled) وسهل أعمل له mock في الاختبار."
+        ],
+        "en": [
+          "Instead of creating dependencies with new, the class declares what it needs in its constructor.",
+          "Nest's IoC container creates and injects them.",
+          "This keeps the code loosely coupled and easy to mock in tests."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: a tiny Dependency Injection container (what Nest's IoC container does)\nclass Container {\n  private registry = new Map<string, { factory: (c: Container) => any; instance?: any }>();\n  register(name: string, factory: (c: Container) => any) { this.registry.set(name, { factory }); }\n  resolve<T = any>(name: string): T {\n    const entry = this.registry.get(name);\n    if (!entry) throw new Error(\"No provider for \" + name);\n    if (!entry.instance) entry.instance = entry.factory(this); // singleton\n    return entry.instance;\n  }\n}\n\nclass Logger { log(m: string) { console.log(\"[LOG]\", m); } }\nclass MailService { constructor(private logger: Logger) {} send(to: string) { this.logger.log(\"mail sent to \" + to); } }\nclass OrderService { constructor(private mail: MailService) {} place(email: string) { this.mail.send(email); return \"order placed\"; } }\n\nconst c = new Container();\nc.register(\"Logger\", () => new Logger());\nc.register(\"MailService\", (c) => new MailService(c.resolve(\"Logger\")));\nc.register(\"OrderService\", (c) => new OrderService(c.resolve(\"MailService\")));\n\nconsole.log(c.resolve<OrderService>(\"OrderService\").place(\"a@x.com\"));\n// [LOG] mail sent to a@x.com\n// order placed\nconsole.log(c.resolve(\"Logger\") === c.resolve(\"Logger\")); // true (same instance)\n\n// Testing is easy: register a fake in a fresh container\nconst testC = new Container();\ntestC.register(\"MailService\", () => ({ send: (to: string) => console.log(\"FAKE mail to \" + to) }));\ntestC.register(\"OrderService\", (c) => new OrderService(c.resolve(\"MailService\")));\ntestC.resolve<OrderService>(\"OrderService\").place(\"test@x.com\"); // FAKE mail to test@x.com",
+        "try": {
+          "ar": "امسح تسجيل Logger وشوف الـ error \"No provider for Logger\".",
+          "en": "Remove the Logger registration and see the \"No provider for Logger\" error."
+        }
+      }
+    },
+    {
+      "id": "nest-l04",
+      "title": {
+        "ar": "إيه معنى imports و exports و providers و controllers في الـ Module؟",
+        "en": "What do imports, exports, providers and controllers mean in a module?"
+      },
+      "short": {
+        "ar": "أربع خصائص بتحدد الـ module بيعمل إيه وبيشارك إيه.",
+        "en": "Four properties that define what a module creates and shares."
+      },
+      "points": {
+        "ar": [
+          "providers: الـ services اللي الـ module بينشئها.",
+          "controllers: الـ route handlers بتاعته.",
+          "exports: الـ providers اللي مسموح للـ modules التانية تستخدمها.",
+          "imports: الـ modules اللي محتاج أستخدم الـ providers اللي بتصدّرها."
+        ],
+        "en": [
+          "providers: the services this module instantiates.",
+          "controllers: its route handlers.",
+          "exports: the providers other modules may use.",
+          "imports: the modules whose exported providers this module needs."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: module boundaries - a provider is only visible if exported and the module is imported\nclass Module {\n  constructor(public name: string, public providers: Record<string, any>, public exports: string[] = [], public imports: Module[] = []) {}\n  get(name: string): any {\n    if (name in this.providers) return this.providers[name];                          // own provider\n    for (const imp of this.imports) if (imp.exports.includes(name)) return imp.get(name); // imported + exported\n    throw new Error(this.name + \" cannot resolve \" + name + \" (not provided, or not exported by an imported module)\");\n  }\n}\n\nconst DatabaseModule = new Module(\"DatabaseModule\",\n  { DbService: { query: () => \"rows\" }, SecretService: { key: \"x\" } },\n  [\"DbService\"]);                         // SecretService is NOT exported\n\nconst UsersModule = new Module(\"UsersModule\", { UsersService: { all: () => \"users\" } }, [], [DatabaseModule]);\nconst OrdersModule = new Module(\"OrdersModule\", { OrdersService: {} });          // forgot imports\n\nconsole.log(UsersModule.get(\"DbService\").query());   // rows\ntry { UsersModule.get(\"SecretService\"); } catch (e) { console.log(e.message); } // UsersModule cannot resolve SecretService ...\ntry { OrdersModule.get(\"DbService\"); } catch (e) { console.log(e.message); }    // OrdersModule cannot resolve DbService ...",
+        "try": {
+          "ar": "ضيف SecretService في exports وشوف الـ error بيختفي.",
+          "en": "Add SecretService to exports and watch the error disappear."
+        }
+      }
+    },
+    {
+      "id": "nest-l05",
+      "title": {
+        "ar": "إيه ترتيب الـ Request Lifecycle؟",
+        "en": "What is the request lifecycle order?"
+      },
+      "short": {
+        "ar": "Middleware ثم Guards ثم Interceptors ثم Pipes ثم الـ handler.",
+        "en": "Middleware, then Guards, Interceptors, Pipes and the handler."
+      },
+      "points": {
+        "ar": [
+          "Middleware",
+          "Guards",
+          "Interceptors (قبل الـ handler)",
+          "Pipes",
+          "Controller handler",
+          "Service",
+          "Interceptors (بعد الـ handler)",
+          "Exception Filters (لو حصل error)"
+        ],
+        "en": [
+          "Middleware",
+          "Guards",
+          "Interceptors (before)",
+          "Pipes",
+          "Controller handler",
+          "Service",
+          "Interceptors (after)",
+          "Exception Filters (if an error is thrown)"
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: request lifecycle order in NestJS\nconst log = [];\nconst step = (name) => (next) => { log.push(name + \" (in)\"); const r = next(); log.push(name + \" (out)\"); return r; };\n\nfunction handleRequest() {\n  const pipeline = [\n    step(\"Middleware\"),\n    step(\"Guard\"),\n    step(\"Interceptor\"),\n    step(\"Pipe\"),\n  ];\n  const controller = () => { log.push(\"Controller handler\"); return \"result\"; };\n  // Compose: each stage wraps the next\n  const run = pipeline.reduceRight((next, stage) => () => stage(next), controller);\n  return run();\n}\n\nhandleRequest();\nconsole.log(log.join(\"\\n\"));\n// Middleware (in), Guard (in), Interceptor (in), Pipe (in), Controller handler,\n// then unwinding: Pipe (out), Interceptor (out), Guard (out), Middleware (out)\nconsole.log(\"Exception filters wrap the whole thing and catch any thrown error.\");",
+        "try": {
+          "ar": "غيّر ترتيب الـ pipeline وافتكر الترتيب الحقيقي في Nest.",
+          "en": "Reorder the pipeline and recall the real order used by Nest."
+        }
+      }
+    },
+    {
+      "id": "nest-l06",
+      "title": {
+        "ar": "إيه الفرق بين Guard و Middleware و Interceptor و Pipe؟",
+        "en": "What is the difference between Guard, Middleware, Interceptor and Pipe?"
+      },
+      "short": {
+        "ar": "كل واحد ليه دور مختلف في معالجة الـ request.",
+        "en": "Each plays a different role in handling a request."
+      },
+      "points": {
+        "ar": [
+          "Middleware: بيشتغل قبل الـ routing ومعندوش وصول لـ execution context.",
+          "Guard: بيقرر الـ request يعدّي ولا لأ (authentication و authorization).",
+          "Interceptor: بيلفّ حوالين الـ handler عشان يعدّل الـ response أو يعمل logging أو caching.",
+          "Pipe: بيحوّل أو بيتحقق من صحة الـ input."
+        ],
+        "en": [
+          "Middleware: runs before routing, with no access to the execution context.",
+          "Guard: decides whether the request may proceed (authentication and authorization).",
+          "Interceptor: wraps the handler to transform the response, add logging or add caching.",
+          "Pipe: transforms or validates input data."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: Middleware vs Guard vs Pipe vs Interceptor - each has a different job\ntype Req = { headers: { authorization?: string }; body: any; user?: string };\n\nconst middleware = (req: Req) => { console.log(\"middleware: log request\"); };                  // generic, before routing\nconst guard = (req: Req) => {                                                                  // allow / deny\n  if (req.headers.authorization !== \"Bearer ok\") throw new Error(\"403 Forbidden (guard)\");\n  req.user = \"ahmed\";\n};\nconst pipe = (value: any) => {                                                                 // validate / transform input\n  const n = Number(value.qty);\n  if (Number.isNaN(n)) throw new Error(\"400 qty must be a number (pipe)\");\n  return { qty: n };\n};\nconst interceptor = (handler: () => any) => {                                                  // wrap before + after\n  const out = handler();\n  console.log(\"interceptor: wrapping response\");\n  return { data: out };\n};\n\nfunction request(req: Req) {\n  try {\n    middleware(req); guard(req);\n    const dto = pipe(req.body);\n    console.log(\"->\", JSON.stringify(interceptor(() => \"ordered \" + dto.qty + \" items\")));\n  } catch (e) { console.log(\"->\", e.message); }\n}\nrequest({ headers: {}, body: { qty: \"2\" } });                               // 403 (guard)\nrequest({ headers: { authorization: \"Bearer ok\" }, body: { qty: \"abc\" } }); // 400 (pipe)\nrequest({ headers: { authorization: \"Bearer ok\" }, body: { qty: \"3\" } });   // {\"data\":\"ordered 3 items\"}",
+        "try": {
+          "ar": "غيّر الـ token في الطلب الأخير وشوف مين فيهم بيرفض الطلب.",
+          "en": "Change the token in the last request and see which part rejects it."
+        }
+      }
+    },
+    {
+      "id": "nest-l07",
+      "title": {
+        "ar": "إزاي بتعمل Validation للـ input؟",
+        "en": "How do you validate input?"
+      },
+      "short": {
+        "ar": "DTO class بـ decorators من class-validator مع ValidationPipe.",
+        "en": "A DTO class with class-validator decorators plus ValidationPipe."
+      },
+      "points": {
+        "ar": [
+          "بعمل DTO class وأحط عليها decorators من class-validator زي @IsEmail() و @IsString().",
+          "بعدين أستخدم ValidationPipe على مستوى التطبيق كله أو على route معين.",
+          "لو فعّلت whitelist: true بيشيل أي خصائص مش معرّفة في الـ DTO."
+        ],
+        "en": [
+          "Create a DTO class with class-validator decorators such as @IsEmail() and @IsString().",
+          "Apply ValidationPipe, globally or per route.",
+          "whitelist: true strips any properties not defined in the DTO."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: ValidationPipe - declarative rules (like class-validator) applied to a DTO\ntype Rule = (v: any) => string | null;\nconst IsEmail: Rule = v => /^\\S+@\\S+\\.\\S+$/.test(v) ? null : \"email must be a valid email\";\nconst MinLength = (n: number): Rule => v => typeof v === \"string\" && v.length >= n ? null : \"must be longer than or equal to \" + n + \" characters\";\nconst IsInt: Rule = v => Number.isInteger(v) ? null : \"age must be an integer\";\n\nconst CreateUserDto = { email: [IsEmail], password: [MinLength(8)], age: [IsInt] };\n\nfunction validationPipe(dto: Record<string, Rule[]>, body: any) {\n  const errors: string[] = [];\n  for (const [field, rules] of Object.entries(dto)) {\n    for (const rule of rules) { const err = rule(body[field]); if (err) errors.push(field + \": \" + err); }\n  }\n  // whitelist: strip unknown properties\n  const clean = Object.fromEntries(Object.keys(dto).map(k => [k, body[k]]));\n  if (errors.length) return { statusCode: 400, message: errors };\n  return { statusCode: 201, body: clean };\n}\n\nconsole.log(validationPipe(CreateUserDto, { email: \"bad\", password: \"123\", age: 3.5 }));\nconsole.log(validationPipe(CreateUserDto, { email: \"a@b.com\", password: \"longenough\", age: 30, isAdmin: true }));\n// isAdmin is stripped by whitelist",
+        "try": {
+          "ar": "ضيف rule جديدة للـ age إنها أكبر من 18.",
+          "en": "Add a new rule that age must be at least 18."
+        }
+      }
+    },
+    {
+      "id": "nest-l08",
+      "title": {
+        "ar": "إيه هي Provider Scopes؟",
+        "en": "What are provider scopes?"
+      },
+      "short": {
+        "ar": "DEFAULT و REQUEST و TRANSIENT.",
+        "en": "DEFAULT, REQUEST and TRANSIENT."
+      },
+      "points": {
+        "ar": [
+          "DEFAULT (singleton): نسخة واحدة مشتركة في التطبيق كله.",
+          "REQUEST: نسخة جديدة مع كل request.",
+          "TRANSIENT: نسخة جديدة لكل class بتعمل لها inject.",
+          "الـ Request scope بيأثر على الأداء، فبستخدمه بس لما أكون محتاجه فعلًا."
+        ],
+        "en": [
+          "DEFAULT (singleton): one instance shared across the whole app.",
+          "REQUEST: a new instance for every request.",
+          "TRANSIENT: a new instance for every class that injects it.",
+          "Request-scoped providers hurt performance, so use them only when needed."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: provider scopes - DEFAULT (singleton), REQUEST, TRANSIENT\nlet created = 0;\nclass Counter { id = ++created; hits = 0; }\n\ntype Scope = \"DEFAULT\" | \"REQUEST\" | \"TRANSIENT\";\n\nclass Injector {\n  private singleton?: Counter;\n  constructor(private scope: Scope) {}\n  resolve(requestCtx: { cache?: Counter }) {\n    if (this.scope === \"DEFAULT\") return (this.singleton ??= new Counter());\n    if (this.scope === \"REQUEST\") return (requestCtx.cache ??= new Counter());\n    return new Counter(); // TRANSIENT: new for each injection\n  }\n}\n\nfor (const scope of [\"DEFAULT\", \"REQUEST\", \"TRANSIENT\"] as Scope[]) {\n  created = 0;\n  const inj = new Injector(scope);\n  const ids: number[] = [];\n  for (let req = 0; req < 2; req++) {\n    const ctx = {};                       // one context per HTTP request\n    ids.push(inj.resolve(ctx).id);        // first consumer\n    ids.push(inj.resolve(ctx).id);        // second consumer in same request\n  }\n  console.log(scope.padEnd(10), \"instances created:\", created, \"ids seen:\", ids.join(\",\"));\n}\n// DEFAULT 1 -> 1,1,1,1 | REQUEST 2 -> 1,1,2,2 | TRANSIENT 4 -> 1,2,3,4",
+        "try": {
+          "ar": "ضيف request تالت وشوف كام instance بيتعمل في كل scope.",
+          "en": "Add a third request and see how many instances each scope creates."
+        }
+      }
+    },
+    {
+      "id": "nest-l09",
+      "title": {
+        "ar": "إزاي بتحل مشكلة Circular Dependency؟",
+        "en": "How do you solve circular dependencies?"
+      },
+      "short": {
+        "ar": "بـ forwardRef()، بس الأفضل إعادة تصميم الكود.",
+        "en": "With forwardRef(), though refactoring is the better fix."
+      },
+      "points": {
+        "ar": [
+          "بستخدم forwardRef() في الـ imports وفي الـ injection جوه الـ constructor.",
+          "لكن الحل الأفضل هو إعادة تصميم الكود، بإني أطلّع الـ logic المشترك في module أو service تالت."
+        ],
+        "en": [
+          "Use forwardRef() in both the module imports and the constructor injection.",
+          "The better fix is to refactor: extract the shared logic into a third module or service."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: circular dependency and the forwardRef fix (lazy reference)\nclass Container {\n  private instances = new Map<string, any>();\n  private resolving = new Set<string>();\n  constructor(private defs: Record<string, (get: (n: string) => any) => any>) {}\n  get = (name: string): any => {\n    if (this.instances.has(name)) return this.instances.get(name);\n    if (this.resolving.has(name)) throw new Error(\"Nest can't resolve dependencies: circular dependency at \" + name);\n    this.resolving.add(name);\n    const inst = this.defs[name](this.get);\n    this.resolving.delete(name); this.instances.set(name, inst);\n    return inst;\n  };\n}\n\n// A needs B in constructor, B needs A in constructor -> impossible\nconst bad = new Container({\n  A: (get) => ({ b: get(\"B\") }),\n  B: (get) => ({ a: get(\"A\") }),\n});\ntry { bad.get(\"A\"); } catch (e) { console.log(\"bad :\", e.message); } // circular dependency at A\n\n// forwardRef idea: inject a lazy getter so the object exists first\nconst good = new Container({\n  A: (get) => ({ name: \"UsersService\", getB: () => get(\"B\") }),\n  B: (get) => ({ name: \"AuthService\", getA: () => get(\"A\") }),\n});\nconst a = good.get(\"A\");\nconsole.log(\"good:\", a.name, \"->\", a.getB().name, \"->\", a.getB().getA().name);\n// good: UsersService -> AuthService -> UsersService\n// Better fix in real projects: extract shared logic into a third service.",
+        "try": {
+          "ar": "غيّر الـ good عشان A و B ميعتمدوش على بعض بس على C مشتركة.",
+          "en": "Redesign \"good\" so A and B depend on a shared C instead of each other."
+        }
+      }
+    },
+    {
+      "id": "nest-l10",
+      "title": {
+        "ar": "إزاي بتعمل Authentication و Authorization؟",
+        "en": "How do you implement authentication and authorization?"
+      },
+      "short": {
+        "ar": "JWT بـ @nestjs/passport أو @nestjs/jwt، و AuthGuard، و RolesGuard للـ authorization.",
+        "en": "JWT via @nestjs/passport or @nestjs/jwt, AuthGuard, and a RolesGuard for authorization."
+      },
+      "points": {
+        "ar": [
+          "بستخدم @nestjs/passport مع JWT strategy، أو @nestjs/jwt مباشرة.",
+          "بطلع token عند الـ login وبحمي الـ routes بـ AuthGuard عن طريق @UseGuards().",
+          "للـ authorization بعمل RolesGuard مخصص بيقرأ الـ metadata من decorator اسمه @Roles() عن طريق Reflector."
+        ],
+        "en": [
+          "Use @nestjs/passport with a JWT strategy, or @nestjs/jwt directly.",
+          "Issue a token on login, then protect routes with AuthGuard through @UseGuards().",
+          "For authorization, add a custom RolesGuard that reads metadata set by a @Roles() decorator through Reflector."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: authentication (who are you?) + authorization (what can you do?) with a role guard\ntype User = { id: number; email: string; password: string; roles: string[] };\nconst users: User[] = [\n  { id: 1, email: \"admin@x.com\", password: \"pass\", roles: [\"admin\"] },\n  { id: 2, email: \"user@x.com\", password: \"pass\", roles: [\"user\"] },\n];\nconst sessions = new Map<string, User>();   // stands in for JWT verification\n\nfunction login(email: string, password: string) {            // AuthService.signIn\n  const u = users.find(x => x.email === email && x.password === password);\n  if (!u) return { status: 401, message: \"Unauthorized\" };\n  const token = \"token-\" + u.id;\n  sessions.set(token, u);\n  return { status: 200, access_token: token };\n}\n\nconst rolesGuard = (required: string[]) => (token?: string) => {   // AuthGuard + RolesGuard\n  const user = token && sessions.get(token);\n  if (!user) return { status: 401, message: \"Unauthorized\" };\n  if (!required.some(r => user.roles.includes(r))) return { status: 403, message: \"Forbidden\" };\n  return { status: 200, message: \"Welcome \" + user.email };\n};\n\nconst adminOnly = rolesGuard([\"admin\"]);\nconsole.log(login(\"x\", \"y\"));                                  // 401\nconst adminToken = (login(\"admin@x.com\", \"pass\") as any).access_token;\nconst userToken = (login(\"user@x.com\", \"pass\") as any).access_token;\nconsole.log(adminOnly(undefined));      // 401 (no token)\nconsole.log(adminOnly(userToken));      // 403 (authenticated, not allowed)\nconsole.log(adminOnly(adminToken));     // 200",
+        "try": {
+          "ar": "خلي الـ guard يقبل role \"user\" كمان وشوف التغيير.",
+          "en": "Let the guard also accept the \"user\" role and see what changes."
+        }
+      }
+    },
+    {
+      "id": "nest-l11",
+      "title": {
+        "ar": "إزاي بتتعامل مع الـ Errors؟",
+        "en": "How do you handle errors?"
+      },
+      "short": {
+        "ar": "برمي exceptions جاهزة، ولو محتاج تخصيص بعمل Exception Filter.",
+        "en": "Throw built-in exceptions, and use an Exception Filter for custom handling."
+      },
+      "points": {
+        "ar": [
+          "برمي exceptions جاهزة زي NotFoundException أو BadRequestException، وكلها بترث من HttpException.",
+          "لو عاوز شكل رد مخصص أو logging، بعمل Exception Filter بـ @Catch() وأطبّقه على مستوى التطبيق."
+        ],
+        "en": [
+          "Throw built-in exceptions such as NotFoundException or BadRequestException, which extend HttpException.",
+          "For custom formatting or logging, create an Exception Filter with @Catch() and apply it globally."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: exception filters - throw an HttpException anywhere, one filter shapes the response\nclass HttpException extends Error {\n  constructor(message: string, public status: number) { super(message); }\n}\nclass NotFoundException extends HttpException { constructor(m = \"Not Found\") { super(m, 404); } }\n\nconst items = new Map([[1, \"Laptop\"]]);\nconst service = {\n  find(id: number) {\n    if (!items.has(id)) throw new NotFoundException(\"Item \" + id + \" not found\");\n    return items.get(id);\n  },\n  crash() { throw new TypeError(\"db connection lost\"); },\n};\n\n// Global exception filter\nfunction exceptionFilter(fn: () => any, path: string) {\n  try { return { status: 200, body: fn() }; }\n  catch (e) {\n    if (e instanceof HttpException)\n      return { status: e.status, body: { statusCode: e.status, message: e.message, path } };\n    console.error(\"unexpected:\", e.message);                                                   // log internally\n    return { status: 500, body: { statusCode: 500, message: \"Internal server error\", path } }; // hide details\n  }\n}\n\nconsole.log(exceptionFilter(() => service.find(1), \"/items/1\"));\nconsole.log(exceptionFilter(() => service.find(5), \"/items/5\"));   // 404 with custom message\nconsole.log(exceptionFilter(() => service.crash(), \"/boom\"));      // 500, no leak",
+        "try": {
+          "ar": "ضيف ForbiddenException بـ status 403 واستخدمها.",
+          "en": "Add a ForbiddenException with status 403 and use it."
+        }
+      }
+    },
+    {
+      "id": "nest-l12",
+      "title": {
+        "ar": "إيه هي Dynamic Modules؟",
+        "en": "What are dynamic modules?"
+      },
+      "short": {
+        "ar": "modules بتاخد إعدادات وقت الـ import من خلال static methods.",
+        "en": "Modules that accept configuration at import time through static methods."
+      },
+      "points": {
+        "ar": [
+          "modules بتاخد إعدادات وقت الـ import من خلال static methods زي forRoot() و forRootAsync() و register().",
+          "مثال: TypeOrmModule.forRoot({...}) أو ConfigModule.forRoot()."
+        ],
+        "en": [
+          "Modules that accept configuration at import time through static methods such as forRoot(), forRootAsync() and register().",
+          "For example TypeOrmModule.forRoot({...}) or ConfigModule.forRoot()."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: dynamic module - a module configured at import time via forRoot(options)\ntype DbOptions = { host: string; poolSize: number };\n\nclass DatabaseService {\n  constructor(public options: DbOptions) {}\n  connect() { return \"connected to \" + this.options.host + \" with pool \" + this.options.poolSize; }\n}\n\nclass DatabaseModule {\n  static forRoot(options: Partial<DbOptions> = {}) {\n    const merged: DbOptions = { host: \"localhost\", poolSize: 5, ...options };\n    return {                                  // a DynamicModule is just a module + extra providers\n      module: DatabaseModule,\n      providers: [{ provide: \"DB_OPTIONS\", useValue: merged }, DatabaseService],\n      exports: [DatabaseService],\n      service: new DatabaseService(merged),\n    };\n  }\n}\n\nconst devDb = DatabaseModule.forRoot();                                  // defaults\nconst prodDb = DatabaseModule.forRoot({ host: \"db.prod.internal\", poolSize: 20 });\nconsole.log(devDb.service.connect());   // connected to localhost with pool 5\nconsole.log(prodDb.service.connect());  // connected to db.prod.internal with pool 20\n// Same module class, two configurations - that's what ConfigModule.forRoot / TypeOrmModule.forRoot do.",
+        "try": {
+          "ar": "ضيف option اسمها ssl وبعتها في forRoot.",
+          "en": "Add an ssl option and pass it to forRoot."
+        }
+      }
+    },
+    {
+      "id": "nest-l13",
+      "title": {
+        "ar": "إزاي بتعمل Testing؟",
+        "en": "How do you test a NestJS app?"
+      },
+      "short": {
+        "ar": "Jest مع Test.createTestingModule() للـ unit tests و supertest للـ e2e.",
+        "en": "Jest with Test.createTestingModule() for unit tests and supertest for e2e."
+      },
+      "points": {
+        "ar": [
+          "بستخدم Jest.",
+          "في الـ unit tests بعمل module معزول بـ Test.createTestingModule() وبستبدل الـ dependencies الحقيقية بـ mocks عن طريق useValue.",
+          "في الـ e2e tests بستخدم supertest على نسخة كاملة من التطبيق."
+        ],
+        "en": [
+          "Use Jest.",
+          "For unit tests, build an isolated module with Test.createTestingModule() and replace real dependencies with mocks through useValue.",
+          "For e2e tests, use supertest against the full app instance."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: unit testing a service by injecting a mock repository (what Test.createTestingModule does)\ntype User = { id: number; name: string };\n\nclass UsersRepository { findById(id: number): User | undefined { throw new Error(\"real DB call!\"); } }\n\nclass UsersService {\n  constructor(private repo: UsersRepository) {}\n  getName(id: number) {\n    const u = this.repo.findById(id);\n    if (!u) throw new Error(\"User not found\");\n    return u.name.toUpperCase();\n  }\n}\n\n// tiny test helpers\nconst expect = (v: any) => ({ toBe: (x: any) => console.log(v === x ? \"PASS\" : \"FAIL: expected \" + x + \" got \" + v) });\nconst it = (name: string, fn: () => void) => { console.log(\"it \" + name); try { fn(); } catch (e) { console.log(\"FAIL threw:\", e.message); } };\n\nconst mockRepo = { findById: (id: number) => id === 1 ? { id: 1, name: \"Mona\" } : undefined } as UsersRepository;\nconst service = new UsersService(mockRepo);   // real module would use { provide: UsersRepository, useValue: mockRepo }\n\nit(\"returns the uppercased name\", () => expect(service.getName(1)).toBe(\"MONA\"));\nit(\"throws when user is missing\", () => {\n  try { service.getName(9); console.log(\"FAIL: no error\"); }\n  catch (e) { expect(e.message).toBe(\"User not found\"); }\n});",
+        "try": {
+          "ar": "غيّر الـ mock يرجّع اسم مختلف وشوف الـ test بيفشل.",
+          "en": "Change the mock to return a different name and see the test fail."
+        }
+      }
+    },
+    {
+      "id": "nest-l14",
+      "title": {
+        "ar": "إيه الفرق بين @Injectable() و @Inject()؟",
+        "en": "What is the difference between @Injectable() and @Inject()?"
+      },
+      "short": {
+        "ar": "@Injectable() بتعلّم الـ class كـ provider، و @Inject() بتحدد الـ token يدويًا.",
+        "en": "@Injectable() marks a class as a provider; @Inject() sets the injection token manually."
+      },
+      "points": {
+        "ar": [
+          "@Injectable() بتعلّم الـ class إنها provider ممكن الـ container تديرها.",
+          "@Inject() بتحدد الـ token يدويًا.",
+          "بنحتاجها مع الـ custom providers أو الـ interfaces (زي لما أعمل inject لـ string أو symbol token)."
+        ],
+        "en": [
+          "@Injectable() marks a class as a provider the container can manage.",
+          "@Inject() specifies the injection token manually.",
+          "It is needed for custom providers or interfaces (e.g. a string or symbol token)."
+        ]
+      },
+      "example": {
+        "lang": "ts",
+        "runnable": true,
+        "code": "// Simulation: @Injectable() marks a class as injectable; @Inject(token) picks a provider by custom token\n// Real decorators aren't available here, so we model the metadata with plain objects.\nconst providers = new Map<any, any>();\n\n// @Injectable() class UsersService  -> class itself is the token (type-based injection)\nclass UsersService { all() { return [\"u1\", \"u2\"]; } }\nproviders.set(UsersService, new UsersService());\n\n// Non-class dependencies (string/symbol/interface) have no runtime type -> need @Inject(\"TOKEN\")\nconst API_KEY = \"API_KEY\";\nproviders.set(API_KEY, \"secret-123\");\nproviders.set(\"CACHE\", { get: (k: string) => \"cached:\" + k });\n\n// constructor(private users: UsersService, @Inject(\"API_KEY\") private key: string, @Inject(\"CACHE\") private cache)\nconst paramMeta = [{ token: UsersService }, { token: API_KEY }, { token: \"CACHE\" }];\n\nclass ReportService {\n  constructor(public users: UsersService, public key: string, public cache: any) {}\n}\nconst args = paramMeta.map(p => providers.get(p.token));\nconst report = new (ReportService as any)(...args) as ReportService;\n\nconsole.log(report.users.all());        // [ 'u1', 'u2' ]\nconsole.log(report.key);                // secret-123\nconsole.log(report.cache.get(\"a\"));     // cached:a\n// Without a token, \"string\" can't be resolved - the type disappears at runtime.",
+        "try": {
+          "ar": "غيّر token الـ CACHE لاسم تاني وشوف مين هيبقى undefined.",
+          "en": "Change the CACHE token to another name and see which dependency becomes undefined."
+        }
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "id": "nest-q01",
+      "question": {
+        "ar": "NestJS بيشتغل فوق إيه؟",
+        "en": "What does NestJS run on top of?"
+      },
+      "options": [
+        {
+          "ar": "Express أو Fastify",
+          "en": "Express or Fastify"
+        },
+        {
+          "ar": "Django",
+          "en": "Django"
+        },
+        {
+          "ar": "Laravel",
+          "en": "Laravel"
+        },
+        {
+          "ar": "Spring",
+          "en": "Spring"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "ومعماريته مستوحاة من Angular.",
+        "en": "Its architecture is inspired by Angular."
+      }
+    },
+    {
+      "id": "nest-q02",
+      "question": {
+        "ar": "الـ business logic مكانه فين في NestJS؟",
+        "en": "Where does business logic live in NestJS?"
+      },
+      "options": [
+        {
+          "ar": "في الـ Providers (Services)",
+          "en": "In Providers (Services)"
+        },
+        {
+          "ar": "في الـ Controllers",
+          "en": "In Controllers"
+        },
+        {
+          "ar": "في الـ Modules",
+          "en": "In Modules"
+        },
+        {
+          "ar": "في الـ Pipes",
+          "en": "In Pipes"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Controllers بتستقبل الـ requests بس.",
+        "en": "Controllers only handle requests."
+      }
+    },
+    {
+      "id": "nest-q03",
+      "question": {
+        "ar": "مين اللي بينشئ الـ dependencies ويحقنها في NestJS؟",
+        "en": "Who creates and injects dependencies in NestJS?"
+      },
+      "options": [
+        {
+          "ar": "الـ IoC container",
+          "en": "The IoC container"
+        },
+        {
+          "ar": "الـ class نفسها بـ new",
+          "en": "The class itself, using new"
+        },
+        {
+          "ar": "الـ Middleware",
+          "en": "Middleware"
+        },
+        {
+          "ar": "الـ Exception Filter",
+          "en": "The Exception Filter"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ class بتطلبها في الـ constructor بس.",
+        "en": "The class just asks for them in its constructor."
+      }
+    },
+    {
+      "id": "nest-q04",
+      "question": {
+        "ar": "عشان module تاني يستخدم service، لازم تتحط فين؟",
+        "en": "For another module to use a service, where must it be listed?"
+      },
+      "options": [
+        {
+          "ar": "في exports",
+          "en": "In exports"
+        },
+        {
+          "ar": "في controllers",
+          "en": "In controllers"
+        },
+        {
+          "ar": "في imports بتاعة نفس الـ module",
+          "en": "In the same module's imports"
+        },
+        {
+          "ar": "مش محتاجة تتحط في أي مكان",
+          "en": "It need not be listed anywhere"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "والـ module التاني يعمل import للـ module ده.",
+        "en": "The other module then imports this module."
+      }
+    },
+    {
+      "id": "nest-q05",
+      "question": {
+        "ar": "أنهي واحد بيشتغل الأول؟",
+        "en": "Which runs first?"
+      },
+      "options": [
+        {
+          "ar": "Middleware",
+          "en": "Middleware"
+        },
+        {
+          "ar": "Guards",
+          "en": "Guards"
+        },
+        {
+          "ar": "Pipes",
+          "en": "Pipes"
+        },
+        {
+          "ar": "Interceptors",
+          "en": "Interceptors"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الترتيب: Middleware ثم Guards ثم Interceptors ثم Pipes.",
+        "en": "The order is Middleware, Guards, Interceptors, then Pipes."
+      }
+    },
+    {
+      "id": "nest-q06",
+      "question": {
+        "ar": "أنهي واحد بيقرر الـ request يعدّي ولا لأ؟",
+        "en": "Which one decides whether a request may proceed?"
+      },
+      "options": [
+        {
+          "ar": "Guard",
+          "en": "Guard"
+        },
+        {
+          "ar": "Pipe",
+          "en": "Pipe"
+        },
+        {
+          "ar": "Interceptor",
+          "en": "Interceptor"
+        },
+        {
+          "ar": "Exception Filter",
+          "en": "Exception Filter"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Guards للـ authentication والـ authorization.",
+        "en": "Guards handle authentication and authorization."
+      }
+    },
+    {
+      "id": "nest-q07",
+      "question": {
+        "ar": "whitelist: true في ValidationPipe بتعمل إيه؟",
+        "en": "What does whitelist: true do in ValidationPipe?"
+      },
+      "options": [
+        {
+          "ar": "بتشيل أي خصائص مش معرّفة في الـ DTO",
+          "en": "Strips properties not defined in the DTO"
+        },
+        {
+          "ar": "بتقبل أي خصائص",
+          "en": "Accepts any properties"
+        },
+        {
+          "ar": "بتوقف الـ validation",
+          "en": "Turns validation off"
+        },
+        {
+          "ar": "بتحوّل كل القيم لـ string",
+          "en": "Converts every value to a string"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "ده بيحمي من بيانات زيادة مش متوقعة.",
+        "en": "This guards against unexpected extra data."
+      }
+    },
+    {
+      "id": "nest-q08",
+      "question": {
+        "ar": "الـ scope الافتراضي في NestJS إيه؟",
+        "en": "What is the default provider scope in NestJS?"
+      },
+      "options": [
+        {
+          "ar": "Singleton: نسخة واحدة للتطبيق كله",
+          "en": "Singleton: one instance for the whole app"
+        },
+        {
+          "ar": "نسخة جديدة مع كل request",
+          "en": "A new instance per request"
+        },
+        {
+          "ar": "نسخة جديدة لكل class",
+          "en": "A new instance per injecting class"
+        },
+        {
+          "ar": "نسخة جديدة مع كل method call",
+          "en": "A new instance per method call"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "REQUEST و TRANSIENT لازم تحددهم بنفسك.",
+        "en": "REQUEST and TRANSIENT must be set explicitly."
+      }
+    },
+    {
+      "id": "nest-q09",
+      "question": {
+        "ar": "إيه الحل الأفضل للـ Circular Dependency؟",
+        "en": "What is the better fix for a circular dependency?"
+      },
+      "options": [
+        {
+          "ar": "تطلّع الـ logic المشترك في module أو service تالت",
+          "en": "Extract the shared logic into a third module or service"
+        },
+        {
+          "ar": "تحوّل كل الـ providers لـ TRANSIENT",
+          "en": "Make every provider TRANSIENT"
+        },
+        {
+          "ar": "تشيل الـ @Injectable()",
+          "en": "Remove @Injectable()"
+        },
+        {
+          "ar": "تستخدم new بدل الـ DI",
+          "en": "Use new instead of DI"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "forwardRef() حل مؤقت.",
+        "en": "forwardRef() is a workaround."
+      }
+    },
+    {
+      "id": "nest-q10",
+      "question": {
+        "ar": "الـ RolesGuard بيقرأ الـ metadata بتاعة @Roles() بإيه؟",
+        "en": "How does a RolesGuard read the metadata set by @Roles()?"
+      },
+      "options": [
+        {
+          "ar": "Reflector",
+          "en": "Reflector"
+        },
+        {
+          "ar": "ValidationPipe",
+          "en": "ValidationPipe"
+        },
+        {
+          "ar": "ConfigModule",
+          "en": "ConfigModule"
+        },
+        {
+          "ar": "forwardRef",
+          "en": "forwardRef"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "Reflector بيقرأ الـ metadata اللي حطها الـ decorator.",
+        "en": "Reflector reads the metadata the decorator set."
+      }
+    },
+    {
+      "id": "nest-q11",
+      "question": {
+        "ar": "الـ built-in exceptions في NestJS بترث من إيه؟",
+        "en": "What do NestJS built-in exceptions extend?"
+      },
+      "options": [
+        {
+          "ar": "HttpException",
+          "en": "HttpException"
+        },
+        {
+          "ar": "TypeError",
+          "en": "TypeError"
+        },
+        {
+          "ar": "ValidationPipe",
+          "en": "ValidationPipe"
+        },
+        {
+          "ar": "Reflector",
+          "en": "Reflector"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "زي NotFoundException و BadRequestException.",
+        "en": "For example NotFoundException and BadRequestException."
+      }
+    },
+    {
+      "id": "nest-q12",
+      "question": {
+        "ar": "أنهي method بتستخدم عادةً في الـ Dynamic Modules؟",
+        "en": "Which method is typically used by dynamic modules?"
+      },
+      "options": [
+        {
+          "ar": "forRoot()",
+          "en": "forRoot()"
+        },
+        {
+          "ar": "forwardRef()",
+          "en": "forwardRef()"
+        },
+        {
+          "ar": "@Catch()",
+          "en": "@Catch()"
+        },
+        {
+          "ar": "@UseGuards()",
+          "en": "@UseGuards()"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وكمان forRootAsync() و register().",
+        "en": "forRootAsync() and register() too."
+      }
+    },
+    {
+      "id": "nest-q13",
+      "question": {
+        "ar": "بتستبدل الـ dependency بـ mock في Test.createTestingModule() إزاي؟",
+        "en": "How do you replace a dependency with a mock in Test.createTestingModule()?"
+      },
+      "options": [
+        {
+          "ar": "عن طريق useValue",
+          "en": "Through useValue"
+        },
+        {
+          "ar": "عن طريق forwardRef",
+          "en": "Through forwardRef"
+        },
+        {
+          "ar": "عن طريق @Catch()",
+          "en": "Through @Catch()"
+        },
+        {
+          "ar": "مينفعش تستبدله",
+          "en": "You cannot replace it"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "useValue بيحط الـ mock بدل الـ provider الحقيقي.",
+        "en": "useValue puts the mock in place of the real provider."
+      }
+    },
+    {
+      "id": "nest-q14",
+      "question": {
+        "ar": "إمتى بتحتاج @Inject()؟",
+        "en": "When do you need @Inject()?"
+      },
+      "options": [
+        {
+          "ar": "لما تعمل inject بـ string أو symbol token",
+          "en": "When injecting by a string or symbol token"
+        },
+        {
+          "ar": "مع كل service عادية",
+          "en": "For every regular service"
+        },
+        {
+          "ar": "عشان تعلّم الـ class كـ provider",
+          "en": "To mark a class as a provider"
+        },
+        {
+          "ar": "في الـ Controllers بس",
+          "en": "Only in controllers"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "@Injectable() هي اللي بتعلّم الـ class كـ provider.",
+        "en": "@Injectable() is what marks a class as a provider."
+      }
+    }
+  ]
+}

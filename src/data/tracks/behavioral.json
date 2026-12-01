@@ -1,0 +1,1515 @@
+{
+  "id": "behavioral",
+  "name": {
+    "ar": "الأسئلة السلوكية",
+    "en": "Behavioral & HR"
+  },
+  "lessons": [
+    {
+      "id": "behavioral-l01",
+      "section": {
+        "ar": "عرّف نفسك",
+        "en": "About you"
+      },
+      "title": {
+        "ar": "احكيلي عن نفسك (نسخة الـ 90 ثانية)",
+        "en": "Tell me about yourself (the 90-second version)"
+      },
+      "short": {
+        "ar": "استخدم معادلة present → past → future: إنت مين دلوقتي، إيه أقوى حاجتين عملتهم، وليه الوظيفة دي هي الخطوة الجاية.",
+        "en": "Use present → past → future: who you are now, the two strongest things you have done, and why this role is the logical next step."
+      },
+      "points": {
+        "ar": [
+          "**Present:** أنا Full Stack Developer بقالي 4 سنين، شغال حاليًا في شركة e-commerce على متجر Next.js بيخدم حوالي 40 ألف مستخدم في الشهر، والباك Node.js و PostgreSQL.",
+          "**Past (أقوى قصتين):** قبلها اشتغلت على ERP بـ Laravel لشركة توزيع، وبنيت موديول المخازن اللي قلّل وقت الجرد من يومين لـ 4 ساعات. وفي شغلي الحالي نزّلت وقت تحميل صفحة المنتج من 4.1 ثانية لـ 1.6 ثانية، والـ conversion زاد حوالي 12%.",
+          "**Future:** عايز أشتغل على منتج أكبر فيه scale حقيقي وفريق بيعمل code review جاد، وده اللي شفته في الوظيفة دي.",
+          "- ليه بيسألوا: عايزين يشوفوا بتعرف ترتب أفكارك وتختار المهم، والإجابة دي بتحدد الأسئلة الجاية.",
+          "- تجنّب: تحكي حياتك من الجامعة، أو تقرا الـ CV سطر سطر، أو تتكلم أكتر من دقيقتين."
+        ],
+        "en": [
+          "**Present:** I am a Full Stack Developer with 4 years of experience. I currently work at an e-commerce company on a Next.js store with about 40,000 monthly users, with a Node.js and PostgreSQL backend.",
+          "**Past (two strongest stories):** Before that I worked on a Laravel ERP for a distribution company and built the inventory module, which cut stock-taking from two days to 4 hours. In my current job I brought the product page load time down from 4.1 s to 1.6 s, and conversion went up about 12%.",
+          "**Future:** I want to work on a bigger product with real scale and a team that takes code review seriously, which is what I see in this role.",
+          "- Why they ask: to see if you can structure your thoughts and pick what matters; your answer also steers the next questions.",
+          "- Avoid: your life story since university, reading your CV line by line, or talking for more than two minutes."
+        ]
+      },
+      "say": "I'm a full stack developer with four years of experience, currently building a Next.js store with a Node and PostgreSQL backend. Before that I built the inventory module of a Laravel ERP, which cut stock-taking from two days to four hours, and recently I cut our product page load time from about four seconds to one and a half. Now I'm looking for a product with real scale and a strong review culture, and that's exactly why this role caught my attention."
+    },
+    {
+      "id": "behavioral-l02",
+      "section": {
+        "ar": "عرّف نفسك",
+        "en": "About you"
+      },
+      "title": {
+        "ar": "ليه عايز تشتغل عندنا بالذات؟",
+        "en": "Why do you want to work here?"
+      },
+      "short": {
+        "ar": "اربط 2–3 حاجات حقيقية عن الشركة (المنتج، الـ stack، التحدي) بخبرتك وباللي عايز تتعلمه.",
+        "en": "Connect 2–3 real facts about the company (product, stack, challenge) to your experience and to what you want to learn."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** قبل الإنترفيو دخلت على موقعكم، وقريت الـ engineering blog، وجربت التطبيق بنفسي.",
+          "**Task:** كنت عايز أتأكد إن الشركة دي مناسبة ليّا مش بس إني مناسب ليها.",
+          "**Action:** لاحظت إنكم بتنقلوا من monolith لـ services وبتستخدموا Next.js و Node، وده نفس الـ stack اللي اشتغلت بيه 3 سنين. ولاحظت كمان إن الـ checkout عندكم بيدعم أكتر من دولة، وأنا بنيت integration مع Paymob و Stripe قبل كده.",
+          "**Result:** فأنا شايف إني أقدر أضيف من أول شهر في الـ checkout والأداء، وفي نفس الوقت هتعلم أشتغل على scale أكبر من اللي اشتغلت عليه.",
+          "- ليه بيسألوا: بيقيسوا هل إنت مهتم فعلًا ولا بتقدّم على 50 شركة بنفس الكلام.",
+          "- تجنّب: \"شركة كبيرة ومشهورة\" أو \"المرتب كويس\" أو كلام عام ينفع لأي شركة."
+        ],
+        "en": [
+          "**Situation:** Before this interview I went through your website, read your engineering blog, and used the app myself.",
+          "**Task:** I wanted to be sure the company fits me, not only that I fit the company.",
+          "**Action:** I noticed you are moving from a monolith to services and using Next.js and Node, the same stack I have used for 3 years. I also saw that your checkout supports several countries, and I have built Paymob and Stripe integrations before.",
+          "**Result:** So I believe I can contribute in the first month on checkout and performance, and at the same time learn to work at a bigger scale than I have so far.",
+          "- Why they ask: to measure real interest versus sending the same message to 50 companies.",
+          "- Avoid: \"it is a big, famous company\", \"the salary is good\", or anything generic that fits any company."
+        ]
+      },
+      "say": "I read your engineering blog and noticed you're moving parts of the monolith into services with Next.js and Node, which is the stack I've worked with for three years. I've also built Stripe and Paymob checkouts, and your product supports several markets, so I think I can help there quickly. And honestly, I want to grow on a product with more traffic than I've handled so far."
+    },
+    {
+      "id": "behavioral-l03",
+      "section": {
+        "ar": "عرّف نفسك",
+        "en": "About you"
+      },
+      "title": {
+        "ar": "ليه سايب شغلك الحالي؟",
+        "en": "Why are you leaving your current job?"
+      },
+      "short": {
+        "ar": "اتكلم عن اللي إنت رايحله مش اللي هربان منه: نمو، scale، نوع شغل جديد. ولا كلمة وحشة عن الشركة الحالية.",
+        "en": "Talk about what you are moving towards, not what you are running from: growth, scale, new kind of work. Never badmouth your employer."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** في شركتي الحالية اتعلمت كتير: بنيت الـ checkout، وحسّنت الأداء، وبقيت مسؤول عن الـ deployments.",
+          "**Task:** بعد 3 سنين لقيت إن المنتج استقر، ومعظم شغلي بقى صيانة وتعديلات صغيرة.",
+          "**Action:** اتكلمت مع مديري عن إني عايز تحديات أكبر، وأخدت فعلًا مشروع الـ caching، بس حجم الـ traffic والفريق هناك محدود.",
+          "**Result:** فقررت أدوّر على مكان فيه scale أكبر وفريق أكبر أتعلم منه، وماشي من الشركة على علاقة كويسة.",
+          "- ليه بيسألوا: عايزين يتأكدوا إنك مش مشكلة هتنتقل معاك، وإن سببك منطقي.",
+          "- تجنّب: \"مديري وحش\" أو \"الشركة بتظلمني\" أو إنك تقول إن الفلوس هي السبب الوحيد، حتى لو جزء من الحقيقة."
+        ],
+        "en": [
+          "**Situation:** I learned a lot at my current company: I built the checkout, improved performance, and became responsible for deployments.",
+          "**Task:** After 3 years the product became stable, and most of my work turned into maintenance and small changes.",
+          "**Action:** I talked to my manager about wanting bigger challenges and I did take on the caching project, but the traffic and the team there are limited.",
+          "**Result:** So I decided to look for a place with more scale and a bigger team to learn from, and I am leaving on good terms.",
+          "- Why they ask: to check that you are not bringing a problem with you and that your reason makes sense.",
+          "- Avoid: \"my manager is bad\", \"the company is unfair\", or saying money is the only reason, even if it is part of it."
+        ]
+      },
+      "say": "I've had three great years there. I built the checkout and led our performance work, but the product is now stable and most of my work is maintenance. I already asked for bigger challenges internally, and I'm grateful for what I got, but I'm ready for a larger scale and a bigger team to learn from."
+    },
+    {
+      "id": "behavioral-l04",
+      "section": {
+        "ar": "عرّف نفسك",
+        "en": "About you"
+      },
+      "title": {
+        "ar": "شايف نفسك فين بعد 5 سنين؟",
+        "en": "Where do you see yourself in five years?"
+      },
+      "short": {
+        "ar": "وضّح اتجاه واقعي مرتبط بالوظيفة (senior / tech lead / تخصص)، من غير ما تبان إنك هتسيبهم بعد سنة.",
+        "en": "Show a realistic direction linked to the role (senior, tech lead, a specialty) without sounding like you will leave after a year."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** في آخر سنة بدأت أعمل code review لاتنين juniors وأكتب technical design docs قبل الـ features الكبيرة.",
+          "**Task:** اكتشفت إني بستمتع بالجزء ده قد ما بستمتع بكتابة الكود.",
+          "**Action:** عشان كده خطتي إني أعمق في الـ system design والأداء، وأخد ownership لأجزاء أكبر من المنتج.",
+          "**Result:** بعد 5 سنين شايف نفسي senior أو tech lead في فريق زي ده، بساعد في قرارات الـ architecture وبطلّع ناس جديدة.",
+          "- ليه بيسألوا: بيشوفوا هل طموحك ماشي مع اللي الشركة تقدر تقدمه، وهل هتقعد.",
+          "- تجنّب: \"مش عارف\"، أو \"عايز أعمل startup بتاعتي\"، أو \"في مكانك إنت\" بهزار."
+        ],
+        "en": [
+          "**Situation:** Over the last year I started reviewing code for two juniors and writing technical design docs before big features.",
+          "**Task:** I realised I enjoy that part as much as writing code.",
+          "**Action:** So my plan is to go deeper into system design and performance, and take ownership of bigger parts of the product.",
+          "**Result:** In five years I see myself as a senior engineer or tech lead in a team like this one, helping with architecture decisions and growing new people.",
+          "- Why they ask: to see whether your ambition matches what the company can offer and whether you will stay.",
+          "- Avoid: \"I don't know\", \"I want to start my own startup\", or joking \"in your seat\"."
+        ]
+      },
+      "say": "In the last year I started reviewing code for two juniors and writing design docs, and I really enjoy that side of the job. So in five years I see myself as a senior engineer or tech lead, owning bigger parts of a product like yours and helping the team make good architecture decisions."
+    },
+    {
+      "id": "behavioral-l05",
+      "section": {
+        "ar": "عرّف نفسك",
+        "en": "About you"
+      },
+      "title": {
+        "ar": "إيه أكبر نقطة قوة عندك؟ (بدليل)",
+        "en": "What is your greatest strength? (with proof)"
+      },
+      "short": {
+        "ar": "اختار نقطة قوة واحدة مرتبطة بالوظيفة، وأثبتها بقصة STAR قصيرة فيها رقم.",
+        "en": "Pick one strength that matters for the role and prove it with a short STAR story that has a number."
+      },
+      "points": {
+        "ar": [
+          "**الفكرة:** نقطة قوتي إني بحوّل المشاكل الغامضة لخطوات واضحة، خصوصًا في الـ debugging والأداء.",
+          "**Situation:** لوحة التحكم في الـ ERP كانت بتاخد 9 ثواني تفتح، والعملاء بيشتكوا كل أسبوع.",
+          "**Task:** كنت مسؤول أعرف السبب من غير ما أوقف شغل الفريق.",
+          "**Action:** قست كل request بـ Laravel Telescope، لقيت 140 query بسبب N+1، فاستخدمت eager loading، وضفت index مركّب، وعملت cache للإحصائيات لمدة 5 دقايق.",
+          "**Result:** الصفحة نزلت لـ 1.2 ثانية، وشكاوى البطء وقفت تمامًا الشهر اللي بعده.",
+          "- تجنّب: قايمة صفات (\"hardworking, team player, fast learner\") من غير ولا دليل."
+        ],
+        "en": [
+          "**The point:** My strength is turning vague problems into clear steps, especially in debugging and performance.",
+          "**Situation:** The ERP dashboard took 9 seconds to open and customers complained every week.",
+          "**Task:** I was responsible for finding the cause without blocking the rest of the team.",
+          "**Action:** I measured each request with Laravel Telescope, found 140 queries caused by N+1, used eager loading, added a composite index, and cached the statistics for 5 minutes.",
+          "**Result:** The page dropped to 1.2 seconds and the slowness complaints stopped completely the next month.",
+          "- Avoid: a list of adjectives (\"hardworking, team player, fast learner\") with no proof."
+        ]
+      },
+      "say": "My biggest strength is breaking down messy problems, especially performance. For example, our ERP dashboard took nine seconds to load. I profiled it, found about 140 queries from an N+1 problem, fixed it with eager loading, an index and a short cache, and it went down to just over one second. The complaints stopped the next month."
+    },
+    {
+      "id": "behavioral-l06",
+      "section": {
+        "ar": "عرّف نفسك",
+        "en": "About you"
+      },
+      "title": {
+        "ar": "إيه أكبر نقطة ضعف عندك؟",
+        "en": "What is your biggest weakness?"
+      },
+      "short": {
+        "ar": "ضعف حقيقي (مش perfectionism متنكّر)، مش أساسي للوظيفة، ومعاه خطوات عملية بتعملها وتحسّن ظاهر.",
+        "en": "A real weakness (not disguised perfectionism), not core to the role, with concrete steps you take and visible progress."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** زمان كنت بقلل من تقدير وقت المهام، خصوصًا لما يكون فيها integration مع API خارجي.",
+          "**Task:** في sprint معين قلت إن integration الشحن هياخد 3 أيام، وأخد 7، والفريق اضطر يأجل release.",
+          "**Action:** من ساعتها بقسّم أي مهمة لأجزاء أصغر من يوم، وبضيف وقت للمجهول في أي حاجة خارجية، وبسجل التقدير مقابل الوقت الفعلي في جدول بسيط.",
+          "**Result:** في آخر 3 شهور الفرق بين تقديري والواقع بقى حوالي 15% بدل 100%، ولسه بشتغل عليه.",
+          "- ليه بيسألوا: بيقيسوا الـ self-awareness، وهل بتتعلم من أخطائك.",
+          "- تجنّب: \"أنا perfectionist\" أو \"بشتغل زيادة\"، أو ضعف يقتل الوظيفة زي \"مش بحب أكتب كود\"."
+        ],
+        "en": [
+          "**Situation:** I used to underestimate tasks, especially ones with an external API integration.",
+          "**Task:** In one sprint I said the shipping integration would take 3 days; it took 7 and the team had to postpone a release.",
+          "**Action:** Since then I split every task into pieces smaller than a day, add a buffer for unknowns in anything external, and log my estimate against the real time in a simple sheet.",
+          "**Result:** Over the last 3 months the gap between my estimates and reality is around 15% instead of 100%, and I am still working on it.",
+          "- Why they ask: to measure self-awareness and whether you learn from mistakes.",
+          "- Avoid: \"I'm a perfectionist\" or \"I work too hard\", or a weakness that kills the role, like \"I don't like coding\"."
+        ]
+      },
+      "say": "Honestly, estimating used to be my weak point, especially with third-party APIs. I once said three days for a shipping integration and it took seven. Since then I break tasks into pieces smaller than a day, add a buffer for external dependencies, and track estimate versus actual. My gap is now around fifteen percent, and I keep tracking it."
+    },
+    {
+      "id": "behavioral-l07",
+      "section": {
+        "ar": "الشغل في فريق والخلافات",
+        "en": "Teamwork & conflict"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة اختلفت فيها مع الـ tech lead أو حد أقدم منك",
+        "en": "Tell me about a time you disagreed with your tech lead or a senior"
+      },
+      "short": {
+        "ar": "اختلف بالبيانات مش بالرأي، بشكل خاص ومحترم، واقبل القرار النهائي حتى لو مش في صفك.",
+        "en": "Disagree with data, not opinion, privately and respectfully, and commit to the final decision even if it is not yours."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** الـ tech lead كان عايز نعمل البحث في المتجر بـ `LIKE` على MySQL عشان نخلص بسرعة.",
+          "**Task:** أنا كنت شايف إن ده هيبقى بطيء مع 200 ألف منتج ومش هيدعم البحث بالعربي كويس.",
+          "**Action:** ماعترضتش في الـ meeting قدام الكل؛ عملت benchmark صغير في يوم: `LIKE` أخد 1.8 ثانية، و full-text index أخد 60ms، وبعتله النتيجة مع اقتراح نبدأ بالـ full-text ونأجل Elasticsearch.",
+          "**Result:** وافق على الـ full-text، وطلعنا في نفس الميعاد. والأهم إنه بقى يطلب رأيي في قرارات الـ database بعدها.",
+          "- ليه بيسألوا: عايزين يشوفوا هل بتعرف تختلف من غير ما تعمل صراع، وهل بتلتزم بقرار الفريق.",
+          "- تجنّب: قصة إنت فيها \"كسبت\" والتاني طلع غلطان، أو إنك عمرك ما اختلفت مع حد."
+        ],
+        "en": [
+          "**Situation:** My tech lead wanted to build store search with MySQL `LIKE` to ship quickly.",
+          "**Task:** I believed it would be slow with 200,000 products and would not handle Arabic search well.",
+          "**Action:** I did not push back in the meeting in front of everyone. I spent one day on a small benchmark: `LIKE` took 1.8 s, a full-text index took 60 ms. I sent him the results with a proposal to start with full-text and postpone Elasticsearch.",
+          "**Result:** He agreed to full-text and we still shipped on time. More importantly, he started asking for my opinion on database decisions afterwards.",
+          "- Why they ask: to see whether you can disagree without creating conflict, and whether you commit to team decisions.",
+          "- Avoid: a story where you \"won\" and the other person looked stupid, or claiming you never disagree with anyone."
+        ]
+      },
+      "say": "My tech lead wanted product search with a simple LIKE query to save time. I thought it wouldn't scale to two hundred thousand products, but instead of arguing in the meeting, I ran a quick benchmark: almost two seconds with LIKE, sixty milliseconds with a full-text index. I shared it with him privately, he agreed, and we still shipped on time."
+    },
+    {
+      "id": "behavioral-l08",
+      "section": {
+        "ar": "الشغل في فريق والخلافات",
+        "en": "Teamwork & conflict"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة اشتغلت مع زميل صعب",
+        "en": "Tell me about a time you worked with a difficult teammate"
+      },
+      "short": {
+        "ar": "ركّز على السلوك مش على الشخص، افهم السبب الأول، وبعدين اقترح حل عملي.",
+        "en": "Focus on behaviour, not personality; understand the cause first, then propose a practical fix."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** زميل في الباك كان بيغيّر شكل الـ API response من غير ما يبلغ، والفرونت يقع على staging مرتين في الأسبوع.",
+          "**Task:** كنت مسؤول عن الفرونت، ومحتاج الموضوع يقف من غير ما الجو يبوظ.",
+          "**Action:** كلمته لوحدنا وسألته الأول؛ طلع إنه تحت ضغط ومحدش طلب منه يوثّق. اقترحت نكتب الـ contract بـ OpenAPI ونضيف check في الـ CI بيقارن الـ schema، وعرضت أكتب أول نسخة بنفسي.",
+          "**Result:** في الشهر اللي بعده مفيش ولا break بسبب الـ API، وهو نفسه بقى يضيف الـ endpoints الجديدة في الـ spec.",
+          "- ليه بيسألوا: بيقيسوا الـ empathy وقدرتك تحل مشكلة من غير ما تشتكي للمدير على طول.",
+          "- تجنّب: تشتم الزميل، أو تقول \"صعّدت للمدير\" كأول خطوة."
+        ],
+        "en": [
+          "**Situation:** A backend teammate kept changing the API response shape without telling anyone, and the frontend broke on staging twice a week.",
+          "**Task:** I owned the frontend and needed this to stop without damaging the relationship.",
+          "**Action:** I talked to him one-on-one and asked first; he was under pressure and nobody had asked him to document anything. I proposed writing the contract in OpenAPI with a CI check that compares the schema, and offered to write the first version myself.",
+          "**Result:** The next month we had zero breaks caused by the API, and he started adding new endpoints to the spec himself.",
+          "- Why they ask: to measure empathy and whether you can solve a problem without running straight to the manager.",
+          "- Avoid: insulting the teammate, or \"I escalated to my manager\" as the first step."
+        ]
+      },
+      "say": "A backend teammate kept changing API responses without warning, and our frontend broke on staging a couple of times a week. I talked to him privately and found out he was overloaded and nobody had asked for docs. So I offered to write an OpenAPI contract with a CI check. After that we had no breaking changes for a month, and he started updating the spec himself."
+    },
+    {
+      "id": "behavioral-l09",
+      "section": {
+        "ar": "الشغل في فريق والخلافات",
+        "en": "Teamwork & conflict"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة اختلفت مع الـ product manager أو الـ designer",
+        "en": "Tell me about a disagreement with a product manager or designer"
+      },
+      "short": {
+        "ar": "افهم الهدف من وراء الطلب، اعرض الـ trade-off (وقت/جودة/مخاطرة) بلغة البيزنس، واقترح بديل.",
+        "en": "Understand the goal behind the request, present the trade-off (time, quality, risk) in business language, and propose an alternative."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** الـ designer صمم صفحة منتج فيها فيديو 360 درجة بيشتغل أوتوماتيك، قبل حملة تخفيضات بأسبوعين.",
+          "**Task:** كنت عارف إن ده هيزوّد حجم الصفحة 6MB ويبوّظ الـ LCP على الموبايل، و 80% من الزوار موبايل.",
+          "**Action:** سألت الأول عن الهدف؛ كان إن العميل يشوف المنتج من كل الزوايا. عملت prototype فيه صور خفيفة بتتحرك بالسحب، والفيديو بيتحمل بس لما المستخدم يدوس، ووريتهم أرقام Lighthouse للاتنين.",
+          "**Result:** اختاروا الحل التاني، الـ LCP فضل تحت 2.5 ثانية، والحملة جابت أعلى مبيعات في السنة.",
+          "- تجنّب: \"ده غلط تقنيًا\" من غير ما تفهم السبب، أو تنفذ وإنت ساكت وبعدين تلوم."
+        ],
+        "en": [
+          "**Situation:** Two weeks before a sales campaign, the designer created a product page with an autoplaying 360° video.",
+          "**Task:** I knew it would add 6 MB to the page and hurt LCP on mobile, and 80% of our visitors are on mobile.",
+          "**Action:** I first asked about the goal: letting customers see the product from every angle. I built a prototype with light images that rotate on drag and a video that loads only when the user taps, and showed Lighthouse scores for both.",
+          "**Result:** They picked the second option, LCP stayed under 2.5 s, and the campaign brought the best sales of the year.",
+          "- Avoid: \"that is technically wrong\" without understanding why they want it, or building it silently and blaming them later."
+        ]
+      },
+      "say": "Our designer wanted an autoplaying 360-degree video on the product page right before a big campaign. That would have added about six megabytes on mobile. I asked what the real goal was, then built a lighter prototype with draggable images and a tap-to-play video, and showed both Lighthouse scores. They chose the lighter version, and the campaign had our best sales of the year."
+    },
+    {
+      "id": "behavioral-l10",
+      "section": {
+        "ar": "الشغل في فريق والخلافات",
+        "en": "Teamwork & conflict"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة ساعدت زميل كان متعثر",
+        "en": "Tell me about a time you helped a struggling teammate"
+      },
+      "short": {
+        "ar": "ساعد بطريقة تخليه يتعلم مش إنك تعمل الشغل بداله، ووضّح الأثر على الفريق.",
+        "en": "Help in a way that teaches rather than doing the work for them, and show the effect on the team."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** junior جديد انضم للفريق، وبعد 3 أسابيع كانت الـ pull requests بتاعته بتترفض كتير وبقى خايف يسأل.",
+          "**Task:** ماكنتش مديره، بس كنت أكتر حد بيراجع كوده.",
+          "**Action:** عملت معاه pairing ساعة يوم بعد يوم لمدة أسبوعين، وكتبت checklist صغيرة للـ PR (tests، أسماء واضحة، مفيش console.log)، وبقيت أكتب تعليقات الـ review على شكل أسئلة بدل أوامر.",
+          "**Result:** عدد مرات الرجوع على الـ PR بتاعه نزل من 4 لـ 1 تقريبًا، والـ checklist بقت جزء من الـ PR template للفريق كله.",
+          "- ليه بيسألوا: عايزين يعرفوا هل إنت بتكبّر الفريق ولا بتشتغل لوحدك."
+        ],
+        "en": [
+          "**Situation:** A new junior joined the team and after 3 weeks his pull requests were rejected often and he was afraid to ask questions.",
+          "**Task:** I was not his manager, but I reviewed most of his code.",
+          "**Action:** I paired with him for an hour every other day for two weeks, wrote a small PR checklist (tests, clear names, no console.log), and started writing review comments as questions instead of orders.",
+          "**Result:** His review rounds per PR dropped from about 4 to 1, and the checklist became part of the whole team's PR template.",
+          "- Why they ask: to know whether you grow the team or only work alone."
+        ]
+      },
+      "say": "A new junior on our team was getting most of his PRs sent back and stopped asking questions. I wasn't his manager, but I reviewed his code, so I paired with him every other day for two weeks and wrote a short PR checklist. His review rounds dropped from about four to one, and the checklist became our team's PR template."
+    },
+    {
+      "id": "behavioral-l11",
+      "section": {
+        "ar": "الشغل في فريق والخلافات",
+        "en": "Teamwork & conflict"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة خدت feedback صعب على شغلك",
+        "en": "Tell me about a time you received tough feedback"
+      },
+      "short": {
+        "ar": "وضّح إنك سمعت من غير دفاع، فهمت، غيّرت حاجة محددة، وطلعت بنتيجة.",
+        "en": "Show that you listened without getting defensive, understood, changed something specific, and got a result."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** في أول سنة، الـ senior كتب على PR بتاعي إن الـ controller فيه 400 سطر وإن الكود \"مستحيل يتختبر\".",
+          "**Task:** في الأول اتضايقت، بس كان لازم أطلّع الـ feature في نفس الأسبوع.",
+          "**Action:** طلبت منه 20 دقيقة يوريني إزاي كان هيقسمه. نقلت الـ logic لـ service classes، وكتبت 12 unit test، وبعدها قريت عن الـ SOLID principles وطبقتها على اتنين controllers قدام.",
+          "**Result:** الـ PR اتقبل بعد يومين، والجزء ده بقى أول جزء في المشروع عليه tests. ومن ساعتها بقيت أطلب review بدري على أي حاجة كبيرة بدل ما أستنى لآخرها.",
+          "- تجنّب: \"عمري ما خدت feedback سلبي\" أو قصة إنت فيها كنت صح والـ reviewer غلطان."
+        ],
+        "en": [
+          "**Situation:** In my first year, a senior wrote on my PR that the controller had 400 lines and was \"impossible to test\".",
+          "**Task:** At first I felt hurt, but I still had to ship the feature that week.",
+          "**Action:** I asked him for 20 minutes to show me how he would split it. I moved the logic into service classes, wrote 12 unit tests, then read about SOLID principles and applied them to the next two controllers.",
+          "**Result:** The PR was approved two days later and that part became the first tested area of the project. Since then I ask for early reviews on anything big instead of waiting until the end.",
+          "- Avoid: \"I have never received negative feedback\" or a story where you were right and the reviewer was wrong."
+        ]
+      },
+      "say": "Early in my career a senior told me my 400-line controller was impossible to test. It stung at first, but I asked him for twenty minutes to show me how he'd split it. I moved the logic into services and added twelve tests, and the PR was approved two days later. Since then I ask for early feedback on anything big."
+    },
+    {
+      "id": "behavioral-l12",
+      "section": {
+        "ar": "التحديات والفشل",
+        "en": "Challenges & failure"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة فشلت فيها",
+        "en": "Tell me about a time you failed"
+      },
+      "short": {
+        "ar": "فشل حقيقي إنت مسؤول عنه، من غير تبرير، وأهم جزء هو اللي اتعلمته وطبقته بعدها (الـ L في STAR+L).",
+        "en": "A real failure you own, without excuses; the most important part is what you learned and applied later (the L in STAR+L)."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** أخدت مسؤولية إني أنقل نظام الحجز في عيادة من jQuery لـ React في 6 أسابيع.",
+          "**Task:** كنت الـ developer الوحيد على المشروع، والعميل عنده تاريخ افتتاح فرع جديد.",
+          "**Action:** بدأت أكتب كل حاجة من الأول بدل ما أنقل صفحة صفحة، وماقولتش إننا متأخرين غير في الأسبوع الخامس.",
+          "**Result:** سلّمنا متأخر أسبوعين، والعميل اشتغل بالنظام القديم في الافتتاح. اعتذرت، وقسّمنا الباقي على مراحل وخلصناه.",
+          "**Learning:** من ساعتها بعمل أي migration بشكل تدريجي (strangler pattern)، وببعت status update كل أسبوع فيه المخاطر حتى لو كله تمام. ومن وقتها ماتأخرتش على deadline من غير ما أنبّه قبلها بأسبوع على الأقل.",
+          "- تجنّب: فشل مزيف (\"اشتغلت زيادة\")، أو إنك تلوم العميل أو الفريق."
+        ],
+        "en": [
+          "**Situation:** I took ownership of migrating a clinic booking system from jQuery to React in 6 weeks.",
+          "**Task:** I was the only developer on the project and the client had a new branch opening date.",
+          "**Action:** I started rewriting everything from scratch instead of migrating page by page, and I only said we were late in week five.",
+          "**Result:** We delivered two weeks late and the client used the old system for the opening. I apologised, we split the rest into phases and finished it.",
+          "**Learning:** Since then I do every migration incrementally (strangler pattern) and send a weekly status update with risks even when everything is fine. I have not missed a deadline since without warning at least a week in advance.",
+          "- Avoid: a fake failure (\"I worked too much\"), or blaming the client or the team."
+        ]
+      },
+      "say": "I once owned a jQuery-to-React migration for a clinic's booking system and decided to rewrite everything at once. I also raised the delay too late, in week five, so we shipped two weeks late and the client opened their new branch on the old system. I learned two things: migrate incrementally, and report risks every week. I haven't surprised a client with a delay since."
+    },
+    {
+      "id": "behavioral-l13",
+      "section": {
+        "ar": "التحديات والفشل",
+        "en": "Challenges & failure"
+      },
+      "title": {
+        "ar": "احكيلي عن production incident (عطل في الـ production)",
+        "en": "Tell me about a production incident you handled"
+      },
+      "short": {
+        "ar": "رتّب القصة: إزاي عرفت، إزاي وقفت النزيف بسرعة، إزاي لقيت السبب الحقيقي، وإيه اللي اتغير عشان ماتتكررش.",
+        "en": "Order the story: how you found out, how you stopped the bleeding fast, how you found the root cause, and what changed so it never repeats."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** يوم جمعة بالليل، الـ checkout وقف ورجّع 500 لكل الطلبات لمدة حوالي 25 دقيقة بعد deploy عملته أنا.",
+          "**Task:** كنت الـ on-call، وكل دقيقة كانت تقريبًا 30 طلب ضايع.",
+          "**Action:** عملت rollback للنسخة اللي قبلها في 4 دقايق بدل ما أحاول أصلح على الـ production، وبلغت الفريق في Slack. بعدها لقيت السبب: migration بتضيف column جديد `NOT NULL` من غير default، والكود القديم كان لسه بيكتب في الجدول.",
+          "**Result:** رجعنا في 4 دقايق. كتبت postmortem من غير لوم، وضفنا قاعدة إن أي migration لازم تبقى backward-compatible (expand ثم contract)، و smoke test أوتوماتيك على الـ checkout بعد كل deploy. ماحصلش عطل مشابه من 18 شهر.",
+          "- ليه بيسألوا: بيقيسوا هدوءك تحت الضغط والـ ownership، مش إنك عمرك ما غلطت."
+        ],
+        "en": [
+          "**Situation:** On a Friday night the checkout returned 500 for every order for about 25 minutes after a deploy I made.",
+          "**Task:** I was on call, and every minute meant roughly 30 lost orders.",
+          "**Action:** I rolled back to the previous version in 4 minutes instead of trying to fix it live, and informed the team on Slack. Then I found the cause: a migration added a `NOT NULL` column without a default while the old code was still writing to the table.",
+          "**Result:** We recovered in 4 minutes. I wrote a blameless postmortem and we added two rules: every migration must be backward-compatible (expand, then contract), and an automatic checkout smoke test runs after every deploy. No similar incident in 18 months.",
+          "- Why they ask: to measure calm under pressure and ownership, not to check that you never make mistakes."
+        ]
+      },
+      "say": "A deploy of mine once broke our checkout on a Friday night. Instead of debugging in production, I rolled back within four minutes and told the team. The root cause was a migration that added a NOT NULL column without a default. I wrote a blameless postmortem, and we made all migrations backward-compatible and added a checkout smoke test after each deploy. We haven't had a similar incident since."
+    },
+    {
+      "id": "behavioral-l14",
+      "section": {
+        "ar": "التحديات والفشل",
+        "en": "Challenges & failure"
+      },
+      "title": {
+        "ar": "إيه أصعب bug قابلته؟",
+        "en": "What is the hardest bug you have dealt with?"
+      },
+      "short": {
+        "ar": "اختار bug قصته واضحة: عرض غريب، خطوات تضييق منطقية، سبب مفاجئ، وحل بيمنع تكراره.",
+        "en": "Choose a bug with a clear story: a strange symptom, logical narrowing steps, a surprising cause, and a fix that prevents it from coming back."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** بعض العملاء كانوا بيتسحب منهم الفلوس مرتين، حوالي 3 طلبات من كل ألف، ومحدش قادر يكررها على جهازه.",
+          "**Task:** كنت مسؤول عن الـ payment integration، والموضوع فيه فلوس حقيقية وسمعة.",
+          "**Action:** جمعت الـ logs بتاعة الطلبات المكررة ولاحظت إن الاتنين بيوصلوا في أقل من ثانية. طلع إن الـ webhook من بوابة الدفع بيتبعت مرتين أحيانًا، والكود بيعمل order لكل واحد. عملت الـ webhook handler يبقى idempotent: unique constraint على `payment_id`، والـ handler بيتجاهل التكرار.",
+          "**Result:** التكرار بقى صفر، ورجّعنا فلوس 41 عميل، والـ pattern ده بقى standard لأي webhook عندنا.",
+          "- تجنّب: bug سهل (\"كان فيه typo\")، أو قصة مليانة تفاصيل تقنية من غير ما توضح طريقة تفكيرك."
+        ],
+        "en": [
+          "**Situation:** Some customers were charged twice, about 3 orders in every thousand, and nobody could reproduce it locally.",
+          "**Task:** I owned the payment integration, and this involved real money and reputation.",
+          "**Action:** I collected logs for the duplicated orders and noticed both requests arrived less than a second apart. The payment gateway sometimes sent the webhook twice and our code created an order for each. I made the webhook handler idempotent: a unique constraint on `payment_id`, and the handler ignores duplicates.",
+          "**Result:** Duplicates went to zero, we refunded 41 customers, and this pattern became our standard for every webhook.",
+          "- Avoid: an easy bug (\"it was a typo\"), or a story full of technical detail that never shows how you think."
+        ]
+      },
+      "say": "The hardest one was a double-charge bug that hit about three orders in a thousand and never happened locally. I lined up the logs and saw the payment webhook sometimes arrived twice within a second. I made the handler idempotent with a unique constraint on the payment ID, duplicates dropped to zero, and that became our standard for every webhook."
+    },
+    {
+      "id": "behavioral-l15",
+      "section": {
+        "ar": "التحديات والفشل",
+        "en": "Challenges & failure"
+      },
+      "title": {
+        "ar": "إيه أكتر مشروع فخور بيه؟",
+        "en": "What project are you most proud of?"
+      },
+      "short": {
+        "ar": "مشروع إنت كان ليك فيه دور واضح، اشرح المشكلة بلغة البيزنس، دورك \"أنا\" مش \"إحنا\"، والأثر بأرقام.",
+        "en": "A project where your role was clear: explain the problem in business terms, your part (\"I\", not just \"we\"), and the impact in numbers."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** شركة توزيع كانت بتدير المخازن بـ Excel، وكل شهر فيه فرق في الجرد بحوالي 4% من البضاعة.",
+          "**Task:** كنت مسؤول عن موديول المخازن في ERP جديد بـ Laravel و React، مع developer تاني على الحسابات.",
+          "**Action:** صممت الـ schema على أساس stock movements بدل رقم كمية بيتعدل، عشان كل حركة يبقى ليها أثر. عملت scan بالـ barcode من الموبايل كـ PWA، و queue لتقارير الـ PDF الكبيرة، ودربت 15 أمين مخزن بنفسي.",
+          "**Result:** الفرق في الجرد نزل لأقل من 0.5%، والجرد الشهري بقى 4 ساعات بدل يومين، والنظام لسه شغال على 3 مخازن.",
+          "- ليه بيسألوا: بيشوفوا إيه اللي بيحمسك، ومستوى الـ ownership والأثر اللي تقدر توصله."
+        ],
+        "en": [
+          "**Situation:** A distribution company managed its warehouses in Excel, and every month stock counts were off by about 4% of goods.",
+          "**Task:** I owned the inventory module in a new Laravel and React ERP, with another developer on accounting.",
+          "**Action:** I designed the schema around stock movements instead of a quantity field that gets edited, so every change leaves a trace. I built mobile barcode scanning as a PWA, a queue for large PDF reports, and trained 15 storekeepers myself.",
+          "**Result:** The stock difference dropped below 0.5%, monthly stock-taking went from two days to 4 hours, and the system still runs in 3 warehouses.",
+          "- Why they ask: to see what excites you and the level of ownership and impact you can reach."
+        ]
+      },
+      "say": "I'm most proud of the inventory module I built for a distribution company's ERP. They were running warehouses on Excel and losing about four percent in stock differences. I designed it around stock movements, added barcode scanning from phones, and trained the storekeepers myself. Differences dropped below half a percent and stock-taking went from two days to four hours."
+    },
+    {
+      "id": "behavioral-l16",
+      "section": {
+        "ar": "التحديات والفشل",
+        "en": "Challenges & failure"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة اشتغلت على legacy code صعب",
+        "en": "Tell me about a time you worked with difficult legacy code"
+      },
+      "short": {
+        "ar": "وضّح إنك احترمت الكود القديم، أمّنته بـ tests قبل ما تغيره، وحسنته على خطوات صغيرة من غير ما توقف البيزنس.",
+        "en": "Show that you respected the old code, protected it with tests before changing it, and improved it in small steps without stopping the business."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** ورثت نظام فواتير PHP عمره 8 سنين، من غير tests، وفيه function واحدة 1,200 سطر بتحسب الضرايب والخصومات.",
+          "**Task:** كان مطلوب أضيف ضريبة القيمة المضافة الجديدة في 3 أسابيع من غير ما أبوظ الفواتير القديمة.",
+          "**Action:** بدل ما أعيد كتابته، كتبت characterization tests: خدت 300 فاتورة حقيقية من الـ production وسجّلت الناتج بتاعها. بعدين طلّعت حساب الضرايب لـ class لوحدها خطوة خطوة، وبعد كل خطوة الـ 300 test لازم يعدّوا.",
+          "**Result:** الضريبة الجديدة نزلت قبل الميعاد بـ 4 أيام، من غير ولا فاتورة غلط، والـ function الكبيرة بقت 5 classes صغيرة عليها tests.",
+          "- تجنّب: إنك تشتم الـ developers اللي قبلك (\"الكود كان زبالة\") أو إنك تقول \"أعدت كتابة كل حاجة\"."
+        ],
+        "en": [
+          "**Situation:** I inherited an 8-year-old PHP invoicing system with no tests and a single 1,200-line function that calculated taxes and discounts.",
+          "**Task:** I had to add the new VAT rules in 3 weeks without breaking old invoices.",
+          "**Action:** Instead of rewriting, I wrote characterization tests: I took 300 real invoices from production and recorded their output. Then I extracted the tax calculation into its own class step by step, and after every step all 300 tests had to pass.",
+          "**Result:** The new VAT shipped 4 days early with zero wrong invoices, and the huge function became 5 small tested classes.",
+          "- Avoid: insulting previous developers (\"the code was garbage\") or saying \"I rewrote everything\"."
+        ]
+      },
+      "say": "I inherited an eight-year-old invoicing system with no tests and one twelve-hundred-line function, and I had to add new VAT rules in three weeks. Instead of rewriting it, I captured three hundred real invoices as tests, then extracted the tax logic step by step. We shipped four days early with no wrong invoices, and the code ended up in small tested classes."
+    },
+    {
+      "id": "behavioral-l17",
+      "section": {
+        "ar": "المسؤولية والقيادة",
+        "en": "Ownership & leadership"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة عملت حاجة أكبر من دورك",
+        "en": "Tell me about a time you went beyond your role"
+      },
+      "short": {
+        "ar": "حاجة ماكانتش مطلوبة منك، شفت فيها مشكلة للبيزنس أو الفريق، وأخدت المبادرة من غير ما تهمل شغلك الأساسي.",
+        "en": "Something nobody asked you to do: you saw a problem for the business or the team and took the initiative without neglecting your main work."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** لاحظت إن فريق الـ support بيقضي حوالي ساعتين كل يوم يدوّر على حالة الطلبات في الـ database ويرد على العملاء يدويًا.",
+          "**Task:** ده ماكانش جزء من الـ sprint بتاعي ولا حد طلبه.",
+          "**Action:** سألت الـ support يوريني شغلهم 30 دقيقة، وبعدين عملت صفحة \"تتبع الطلب\" بسيطة في Next.js بتقرا من API موجود أصلًا، و workflow في n8n بيبعت WhatsApp للعميل لما الحالة تتغير. اشتغلت عليها في يوم الـ tech-debt بتاعنا وعرضتها على مديري قبل ما أنزّلها.",
+          "**Result:** رسايل \"طلبي فين؟\" قلت حوالي 60% في أول شهر، والـ support رجعوا ساعتين في اليوم.",
+          "- ليه بيسألوا: بيدوّروا على ownership، يعني إنك بتهتم بنتيجة المنتج مش بس بالتاسك."
+        ],
+        "en": [
+          "**Situation:** I noticed the support team spent about two hours a day looking up order status in the database and replying to customers manually.",
+          "**Task:** This was not in my sprint and nobody asked for it.",
+          "**Action:** I asked support to show me their work for 30 minutes, then built a simple \"track your order\" page in Next.js on an existing API and an n8n workflow that sends the customer a WhatsApp message when the status changes. I worked on it during our tech-debt day and showed it to my manager before releasing.",
+          "**Result:** \"Where is my order?\" messages dropped about 60% in the first month, and support got two hours a day back.",
+          "- Why they ask: they look for ownership, meaning you care about the product outcome, not only the ticket."
+        ]
+      },
+      "say": "I noticed our support team spent about two hours a day manually checking order status. It wasn't my task, but I sat with them for half an hour, then used our tech-debt day to build a simple order-tracking page and an n8n workflow that sends WhatsApp updates. After checking with my manager we shipped it, and 'where is my order' messages dropped by about sixty percent."
+    },
+    {
+      "id": "behavioral-l18",
+      "section": {
+        "ar": "المسؤولية والقيادة",
+        "en": "Ownership & leadership"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة قدت حاجة من غير ما تكون مدير",
+        "en": "Tell me about a time you led without a formal title"
+      },
+      "short": {
+        "ar": "القيادة من غير لقب = تحدد مشكلة، تقنع الناس بالبيانات، تبدأ بخطوة صغيرة، وتخلي التغيير يكمل من غيرك.",
+        "en": "Leading without a title = spot a problem, convince people with data, start small, and make the change continue without you."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** الفريق (5 developers) ماكانش عنده CI، وكل release كان بيطلع فيه حوالي 3 bugs بسبب حاجات بسيطة زي lint و type errors.",
+          "**Task:** ماكنتش الـ lead، والبعض كان شايف إن الـ CI \"هيبطّأنا\".",
+          "**Action:** جمعت الـ bugs بتاعة آخر شهرين ووريت إن 70% منها كان ممكن يتمسك أوتوماتيك. عملت GitHub Actions pipeline بسيط (lint + type-check + tests) بياخد أقل من 4 دقايق، وجربناه أسبوعين على repo واحد بس، وكتبت صفحة توضح إزاي تصلح أشهر الأخطاء.",
+          "**Result:** الـ bugs في الـ release نزلت من حوالي 3 لـ أقل من 1، والفريق نفسه طلب نطبقه على الـ 3 repos التانيين.",
+          "- تجنّب: إنك تفرض رأيك أو تتكلم كأنك إنت المدير."
+        ],
+        "en": [
+          "**Situation:** Our team of 5 developers had no CI, and every release shipped about 3 bugs from simple things like lint and type errors.",
+          "**Task:** I was not the lead, and some people thought CI would \"slow us down\".",
+          "**Action:** I collected the bugs from the last two months and showed that 70% could have been caught automatically. I set up a simple GitHub Actions pipeline (lint + type-check + tests) that runs in under 4 minutes, piloted it for two weeks on one repo only, and wrote a page on fixing the most common errors.",
+          "**Result:** Bugs per release dropped from about 3 to under 1, and the team itself asked to roll it out to the other 3 repos.",
+          "- Avoid: forcing your opinion or talking as if you were the manager."
+        ]
+      },
+      "say": "We had no CI, and most releases shipped a few silly bugs. I wasn't the lead, and some teammates worried it would slow us down, so I showed that about seventy percent of recent bugs could have been caught automatically. I set up a pipeline that runs in under four minutes and piloted it on one repo for two weeks. Bugs dropped below one per release, and the team asked to roll it out everywhere."
+    },
+    {
+      "id": "behavioral-l19",
+      "section": {
+        "ar": "المسؤولية والقيادة",
+        "en": "Ownership & leadership"
+      },
+      "title": {
+        "ar": "احكيلي عن قرار خدته من غير معلومات كاملة",
+        "en": "Tell me about a decision you made without complete information"
+      },
+      "short": {
+        "ar": "وضّح إزاي قيّمت المخاطرة، اخترت قرار ممكن يترجع فيه، وحطيت طريقة تعرف بيها بسرعة لو غلطت.",
+        "en": "Show how you assessed the risk, chose a reversible decision, and set up a way to find out quickly if you were wrong."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** خدمة إرسال الـ SMS اللي بنستخدمها للـ OTP بدأت تفشل 20% من الرسايل، والـ provider ماردّش لمدة يوم.",
+          "**Task:** كان لازم أقرر: نستنى، ولا نغيّر الـ provider في نص أسبوع فيه حملة؟",
+          "**Action:** ماكانش عندي بيانات كفاية أعرف هل المشكلة هتتحل. فاخترت حل ممكن يترجع فيه: ضفت provider تاني كـ fallback ورا feature flag، بيتستخدم بس لو الأول فشل، وحطيت dashboard بيعرض نسبة النجاح لكل provider.",
+          "**Result:** نسبة نجاح الـ OTP رجعت 99%، والتسجيلات ماوقفتش في الحملة. ولما الـ provider الأول اتصلح، خلينا الـ fallback موجود لأنه طلع أرخص 10%.",
+          "- ليه بيسألوا: في الشغل الحقيقي نادرًا ما يبقى عندك كل المعلومات، وهم عايزين يشوفوا إنك مش بتتشل ولا بتتهور."
+        ],
+        "en": [
+          "**Situation:** The SMS service we used for OTP started failing 20% of messages, and the provider did not respond for a day.",
+          "**Task:** I had to decide: wait, or switch provider in the middle of a campaign week?",
+          "**Action:** I did not have enough data to know whether it would be fixed. So I chose a reversible option: I added a second provider as a fallback behind a feature flag, used only when the first one fails, and added a dashboard showing the success rate per provider.",
+          "**Result:** OTP success went back to 99% and sign-ups did not stop during the campaign. When the first provider recovered, we kept the fallback because it turned out 10% cheaper.",
+          "- Why they ask: in real work you rarely have all the information; they want to see you neither freeze nor gamble."
+        ]
+      },
+      "say": "Our SMS provider for login codes started failing about twenty percent of messages during a campaign week, and they weren't answering. I didn't know if it would be fixed soon, so I picked a reversible option: a second provider as a fallback behind a feature flag, plus a dashboard to watch success rates. Delivery went back to ninety-nine percent, and we kept the fallback because it was cheaper."
+    },
+    {
+      "id": "behavioral-l20",
+      "section": {
+        "ar": "المسؤولية والقيادة",
+        "en": "Ownership & leadership"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة قلت \"لأ\" لطلب من مدير أو عميل",
+        "en": "Tell me about a time you said no to a manager or client"
+      },
+      "short": {
+        "ar": "الـ \"لأ\" الشاطرة = \"لأ، بس…\": وضّح السبب والمخاطرة، واقترح بديل يحقق الهدف.",
+        "en": "A smart \"no\" is \"no, but…\": explain the reason and the risk, then offer an alternative that still reaches the goal."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** العميل طلب قبل الـ launch بـ 3 أيام إننا نضيف تسجيل دخول بـ Google و Apple و Facebook.",
+          "**Task:** كنت عارف إن ده هيزوّد مخاطرة على الـ launch كله: إعدادات Apple لوحدها محتاجة مراجعة حساب ممكن تاخد أيام.",
+          "**Action:** ماقلتش \"مستحيل\". شرحتله في مكالمة الوقت والمخاطرة لكل واحد، واقترحت ننزل بـ Google بس (لأن 85% من المستخدمين المتوقعين Android)، والباقي في أول update بعد أسبوعين. وبعتله الخطة مكتوبة في إيميل.",
+          "**Result:** وافق، الـ launch نزل في ميعاده، و 40% من التسجيلات في أول أسبوع كانت بـ Google. والـ Apple و Facebook نزلوا بعد 12 يوم.",
+          "- تجنّب: \"قلت لأ وخلاص\" أو إنك توافق على كل حاجة وبعدين تتأخر."
+        ],
+        "en": [
+          "**Situation:** Three days before launch, the client asked us to add sign-in with Google, Apple and Facebook.",
+          "**Task:** I knew this added risk to the whole launch: Apple setup alone needs an account review that can take days.",
+          "**Action:** I did not say \"impossible\". On a call I explained the time and risk of each, and proposed launching with Google only (85% of expected users were on Android) and the rest in the first update two weeks later. I sent the plan in writing by email.",
+          "**Result:** He agreed, we launched on time, and 40% of first-week sign-ups used Google. Apple and Facebook shipped 12 days later.",
+          "- Avoid: \"I just said no\", or agreeing to everything and then delivering late."
+        ]
+      },
+      "say": "Three days before a launch, a client asked for Google, Apple and Facebook sign-in. Apple's review alone could take days, so instead of a flat no, I explained the risk of each and proposed launching with Google only, since most of their users were on Android, and adding the rest two weeks later. He agreed, we launched on time, and the other two shipped twelve days later."
+    },
+    {
+      "id": "behavioral-l21",
+      "section": {
+        "ar": "أسلوب الشغل",
+        "en": "Working style"
+      },
+      "title": {
+        "ar": "بتتعامل إزاي مع كذا أولوية في نفس الوقت؟",
+        "en": "How do you handle several priorities at the same time?"
+      },
+      "short": {
+        "ar": "ماتختارش لوحدك في السر: رتّب بالأثر والاستعجال، وخلي الناس المعنية توافق على الترتيب، وبلّغ بدري لو حاجة هتتأخر.",
+        "en": "Do not choose alone in secret: rank by impact and urgency, get the people involved to agree on the order, and communicate early if something slips."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** في نفس الأسبوع كان عندي bug في الدفع بيأثر على 2% من الطلبات، و feature لعميل كبير ميعادها الخميس، وطلب report من المدير المالي.",
+          "**Task:** مستحيل أعمل التلاتة بجودة في نفس الوقت.",
+          "**Action:** رتبتهم: bug الدفع الأول لأنه بيخسرنا فلوس كل ساعة، بعده الـ feature لأن فيها عقد، والـ report أخير. بعت رسالة لمديري بالترتيب ده وبالسبب، وسألت المدير المالي هل نسخة CSV بسيطة النهارده تكفي لحد ما أعمل الـ report الكامل.",
+          "**Result:** الـ bug اتصلح في 5 ساعات، الـ feature اتسلمت الأربع، والمدير المالي اكتفى بالـ CSV. ومن ساعتها بقينا نعمل ترتيب الأولويات ده في الـ standup كل يوم اتنين."
+        ],
+        "en": [
+          "**Situation:** In the same week I had a payment bug affecting 2% of orders, a feature for a big client due Thursday, and a report request from the finance manager.",
+          "**Task:** There was no way to do all three well at the same time.",
+          "**Action:** I ranked them: the payment bug first because it lost money every hour, then the feature because of a contract, and the report last. I messaged my manager with the order and the reason, and asked the finance manager whether a simple CSV today would be enough until I built the full report.",
+          "**Result:** The bug was fixed in 5 hours, the feature shipped on Wednesday, and the finance manager was happy with the CSV. Since then we review priorities like this in the Monday standup."
+        ]
+      },
+      "say": "I rank by impact and urgency, and I make the ranking visible. One week I had a payment bug, a client feature due Thursday, and a finance report. I fixed the payment bug first because it was costing money every hour, told my manager the order and why, and offered finance a quick CSV in the meantime. Everything landed on time, and nobody was surprised."
+    },
+    {
+      "id": "behavioral-l22",
+      "section": {
+        "ar": "أسلوب الشغل",
+        "en": "Working style"
+      },
+      "title": {
+        "ar": "المتطلبات اتغيرت في نص الـ sprint، عملت إيه؟",
+        "en": "Requirements changed in the middle of a sprint. What did you do?"
+      },
+      "short": {
+        "ar": "ماتتعصبش وماتنفذش على طول: افهم سبب التغيير، وضّح أثره على الوقت، واتفق على اللي يتشال من الـ scope.",
+        "en": "Neither get annoyed nor blindly implement: understand why it changed, show the impact on time, and agree on what leaves the scope."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** كنا في نص sprint بنعمل صفحة اشتراكات شهرية، والـ product manager قال إن الإدارة عايزة اشتراك سنوي بخصم كمان، قبل العرض على مستثمر بأسبوع.",
+          "**Task:** نص الكود كان مكتوب على أساس الشهري بس.",
+          "**Action:** سألت: إيه بالظبط اللي لازم يبان في العرض؟ طلع إن المهم يبقى السنوي ظاهر وشغال للدفع، مش الـ invoices والـ proration. فقسمت الشغل، وعدّلت الـ plan model يبقى فيه `interval` بدل ما أضيف جدول جديد، واتفقنا نأجل الـ proration لـ sprint الجاي.",
+          "**Result:** العرض اشتغل بالاتنين، وبعد الإطلاق 35% من المشتركين اختاروا السنوي. والتصميم المرن خلّى إضافة اشتراك ربع سنوي بعدها تاخد يوم واحد."
+        ],
+        "en": [
+          "**Situation:** Mid-sprint, while we were building a monthly subscription page, the product manager said management also wanted a discounted yearly plan, one week before an investor demo.",
+          "**Task:** Half of the code assumed monthly only.",
+          "**Action:** I asked: what exactly must appear in the demo? The key was that yearly is visible and payable, not invoices and proration. So I split the work, changed the plan model to have an `interval` field instead of adding a new table, and we agreed to move proration to the next sprint.",
+          "**Result:** The demo worked with both plans, and after launch 35% of subscribers picked yearly. The flexible design made adding a quarterly plan later take only one day."
+        ]
+      },
+      "say": "Mid-sprint, our PM asked for a yearly plan on top of the monthly one, a week before an investor demo. I asked what really had to work for the demo, which was signing up and paying, not proration. So I made the plan model interval-based, moved proration to the next sprint, and the demo worked. Later, adding a quarterly plan took just a day."
+    },
+    {
+      "id": "behavioral-l23",
+      "section": {
+        "ar": "أسلوب الشغل",
+        "en": "Working style"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة اتعلمت تكنولوجيا جديدة بسرعة",
+        "en": "Tell me about a time you had to learn a new technology quickly"
+      },
+      "short": {
+        "ar": "وضّح طريقة تعلم منظمة (docs → مشروع صغير → شغل حقيقي مع review)، والمدة، والنتيجة.",
+        "en": "Show a structured way of learning (docs → small project → real work with review), the time it took, and the result."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** الشركة خدت مشروع تطبيق موبايل لعميل، وأنا عمري ما اشتغلت React Native، والفريق كان محتاجني بعد أسبوعين.",
+          "**Task:** أطلع بمستوى أقدر أسلّم بيه features لوحدي.",
+          "**Action:** أول 3 أيام قريت الـ docs الرسمية لـ Expo وعملت app صغير (to-do مع login و API). بعدين خدت أول feature حقيقية صغيرة (شاشة الإعدادات) وطلبت من developer عنده خبرة يراجعها بالتفصيل. وكتبت لنفسي notes بالفروق عن React web زي الـ navigation والـ styles.",
+          "**Result:** بعد 3 أسابيع كنت مسلّم شاشة الدفع كلها، والتطبيق نزل على المتجرين في ميعاده، والـ notes بقت onboarding doc للي جه بعدي."
+        ],
+        "en": [
+          "**Situation:** The company took on a mobile app for a client; I had never used React Native and the team needed me in two weeks.",
+          "**Task:** Reach a level where I could deliver features on my own.",
+          "**Action:** In the first 3 days I read the official Expo docs and built a small app (a to-do list with login and an API). Then I took a small real feature (the settings screen) and asked an experienced developer for a detailed review. I also kept notes on differences from React web, like navigation and styling.",
+          "**Result:** After 3 weeks I delivered the entire payment screen, the app shipped to both stores on time, and my notes became the onboarding doc for the next person."
+        ]
+      },
+      "say": "When we took on a React Native project, I had never used it and had two weeks to get ready. I read the Expo docs, built a small app in three days, then took a small real screen and asked an experienced colleague to review it closely. Three weeks in, I shipped the whole payment flow, and my notes became our onboarding doc."
+    },
+    {
+      "id": "behavioral-l24",
+      "section": {
+        "ar": "أسلوب الشغل",
+        "en": "Working style"
+      },
+      "title": {
+        "ar": "بتشتغل remote إزاي؟ وبتتواصل إزاي مع الفريق؟",
+        "en": "How do you work remotely and communicate with the team?"
+      },
+      "short": {
+        "ar": "الـ remote محتاج تواصل مكتوب واضح، تحديثات من غير ما حد يسأل، وساعات تداخل محددة؛ ادعم كلامك بقصة.",
+        "en": "Remote work needs clear written communication, updates before anyone asks, and defined overlap hours; back it with a story."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** اشتغلت سنة ونص remote مع فريق في دبي وفريق في برلين، يعني فرق توقيت 3 ساعات بين أبعد اتنين.",
+          "**Task:** الـ PRs كانت بتستنى يوم كامل عشان review، والحاجات بتتأخر بسبب أسئلة بسيطة.",
+          "**Action:** بقيت أكتب في كل PR وصف فيه \"إيه، ليه، إزاي أختبره\" مع screenshot أو فيديو Loom قصير. اقترحت ساعتين overlap ثابتين للـ reviews والمكالمات، وبقيت أكتب update آخر اليوم في Slack: خلصت إيه، هعمل إيه، ومستني إيه.",
+          "**Result:** متوسط وقت الـ review نزل من 24 ساعة لـ حوالي 5 ساعات، ومديري قال في الـ review السنوي إنه دايمًا عارف أنا فين من غير ما يسأل.",
+          "- تجنّب: \"بشتغل كويس لوحدي ومش محتاج حد\" — ده بيقلقهم في الـ remote بالذات."
+        ],
+        "en": [
+          "**Situation:** I worked remotely for a year and a half with a team in Dubai and one in Berlin, 3 hours apart at most.",
+          "**Task:** PRs waited a full day for review and things got stuck on small questions.",
+          "**Action:** I started writing every PR description as \"what, why, how to test\" with a screenshot or a short Loom video. I proposed two fixed overlap hours for reviews and calls, and posted an end-of-day update on Slack: what I finished, what is next, and what I am blocked on.",
+          "**Result:** Average review time dropped from 24 hours to about 5, and my manager said in my annual review that he always knew where I was without asking.",
+          "- Avoid: \"I work well alone and don't need anyone\" — that worries them, especially for remote roles."
+        ]
+      },
+      "say": "I've worked remotely for a year and a half across Dubai and Berlin. What works for me is over-communicating in writing: PRs that explain what, why, and how to test, with a short video when it helps, and an end-of-day update with what's done and what's blocked. We also agreed on two overlap hours, and our review time dropped from a day to about five hours."
+    },
+    {
+      "id": "behavioral-l25",
+      "section": {
+        "ar": "أسلوب الشغل",
+        "en": "Working style"
+      },
+      "title": {
+        "ar": "احكيلي عن مرة شرحت حاجة تقنية لحد مش تقني",
+        "en": "Tell me about a time you explained something technical to a non-technical person"
+      },
+      "short": {
+        "ar": "ابدأ بالأثر على البيزنس، استخدم تشبيه بسيط، ارسم أو وري، واتأكد إنه فهم بإنه يقرر قرار.",
+        "en": "Start with the business impact, use a simple analogy, draw or show, and confirm understanding by letting them make a decision."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** صاحب الشركة رفض يدفع اشتراك CDN وكان شايفه \"مصاريف ملهاش لازمة\".",
+          "**Task:** كنت محتاج يوافق، لأن الصور كانت بتحمّل بطيء جدًا لعملاء الخليج والسيرفر في أوروبا.",
+          "**Action:** ماتكلمتش عن edge nodes ولا TTL. قلتله: \"زي إنك تحط مخازن صغيرة في كل بلد بدل ما كل طلب يتشحن من مخزن واحد في أوروبا\". ووريته فيديو لتحميل الصفحة من دبي قبل وبعد تجربة مجانية لمدة أسبوع، والتكلفة الشهرية مقارنة بإيراد يوم واحد.",
+          "**Result:** وافق في نفس الاجتماع. وقت التحميل في الخليج نزل حوالي 55%، ونسبة الخروج من الصفحة قلت 18%."
+        ],
+        "en": [
+          "**Situation:** The company owner refused to pay for a CDN and saw it as an \"unnecessary expense\".",
+          "**Task:** I needed his approval, because images loaded very slowly for Gulf customers while the server was in Europe.",
+          "**Action:** I did not talk about edge nodes or TTL. I said: \"It is like keeping small warehouses in every country instead of shipping every order from one warehouse in Europe.\" I showed him a video of the page loading from Dubai before and after a one-week free trial, and the monthly cost compared with one day of revenue.",
+          "**Result:** He approved it in the same meeting. Load time in the Gulf dropped about 55%, and the bounce rate fell 18%."
+        ]
+      },
+      "say": "Our CEO saw a CDN as an unnecessary cost. Instead of explaining edge caching, I told him it's like having small warehouses in each country instead of shipping everything from Europe, and I showed him a before-and-after video from Dubai during a free trial, next to the monthly cost versus one day of revenue. He approved it in that meeting, and load time in the Gulf dropped by about half."
+    },
+    {
+      "id": "behavioral-l26",
+      "section": {
+        "ar": "الراتب والعرض",
+        "en": "Salary & offer"
+      },
+      "title": {
+        "ar": "إيه الراتب المتوقع؟",
+        "en": "What are your salary expectations?"
+      },
+      "short": {
+        "ar": "اعمل research قبلها، اسأل عن الـ range بتاعهم لو تقدر، وبعدين قول range أوله أعلى شوية من أقل رقم تقبله، وكلّم على الـ package كله.",
+        "en": "Research first, ask for their range if you can, then give a range whose bottom is slightly above your real minimum, and talk about the whole package."
+      },
+      "points": {
+        "ar": [
+          "**التحضير:** قبل الإنترفيو دوّر على الرينج في LinkedIn Salary و Glassdoor و Wuzzuf، واسأل حد في نفس المستوى. حدد 3 أرقام: الحد الأدنى اللي تقبله، الرقم المريح، والرقم الطموح.",
+          "**لو اتسأل بدري (HR screen):** \"قبل ما أقول رقم، ممكن أعرف الـ budget المحدد للوظيفة دي؟\" — كتير منهم هيقولوا.",
+          "**لو أصرّوا:** \"بناءً على خبرتي في Next.js و Node والسوق للمستوى ده، أنا متوقع ما بين [X] و [Y] شهريًا، ومرن حسب الـ package كله: الـ bonus، التأمين، والـ remote.\"",
+          "- ليه بيسألوا: يتأكدوا إنكم في نفس الرينج قبل ما الطرفين يضيعوا وقت.",
+          "- تجنّب: \"أي حاجة تمام\"، أو رقم واحد قليل تتحبس فيه، أو إنك تذكر مرتبك الحالي لو مش مضطر (وفي بعض الأماكن مش من حقهم يسألوا عنه)."
+        ],
+        "en": [
+          "**Preparation:** Before the interview, check ranges on LinkedIn Salary, Glassdoor and Wuzzuf, and ask someone at the same level. Set 3 numbers: your walk-away minimum, a comfortable number, and an ambitious one.",
+          "**If asked early (HR screen):** \"Before I give a number, could you share the budgeted range for this role?\" — many recruiters will.",
+          "**If they insist:** \"Based on my experience with Next.js and Node and the market for this level, I am looking at [X] to [Y] per month, and I am flexible depending on the full package: bonus, insurance, and remote options.\"",
+          "- Why they ask: to check you are in the same range before both sides waste time.",
+          "- Avoid: \"anything is fine\", one low number you get locked into, or revealing your current salary unless you must (in some places they are not allowed to ask)."
+        ]
+      },
+      "say": "I'd love to hear the range you have budgeted for this role first. If it helps, based on my experience with Next.js and Node and what I see in the market for this level, I'm looking at something between X and Y per month, and I'm flexible depending on the full package."
+    },
+    {
+      "id": "behavioral-l27",
+      "section": {
+        "ar": "الراتب والعرض",
+        "en": "Salary & offer"
+      },
+      "title": {
+        "ar": "جالك عرض: تتفاوض إزاي؟ والـ notice period؟",
+        "en": "You got an offer: how do you negotiate, and what about your notice period?"
+      },
+      "short": {
+        "ar": "اشكرهم، اطلب العرض مكتوب ووقت تفكير، اتفاوض مرة واحدة بطلب واضح ومبرر، وماتحرقش الشركة الحالية بخصوص الـ notice.",
+        "en": "Thank them, ask for the offer in writing and time to think, negotiate once with a clear justified request, and respect your notice with your current employer."
+      },
+      "points": {
+        "ar": [
+          "**Situation:** جالي عرض كـ Senior Frontend أقل من الرينج اللي قلته بحوالي 12%.",
+          "**Task:** كنت عايز الوظيفة فعلًا، بس من غير ما أقبل رقم هزعل منه بعد 3 شهور.",
+          "**Action:** شكرتهم وطلبت العرض مكتوب ويومين أفكر. بعدين رديت: \"متحمس جدًا للدور. بناءً على خبرتي في الـ performance والـ payments اللي اتكلمنا عنها، هل ممكن نوصل لـ [Y]؟ ولو الـ base مش مرن، هل ممكن signing bonus أو مراجعة مرتب بعد 6 شهور؟\" وبالنسبة للـ notice قلت: \"عندي شهر notice وعايز أسلّم شغلي كويس، بس أقدر أبدأ onboarding جزئي في آخر أسبوع لو ده يساعد.\"",
+          "**Result:** رفعوا الـ base 7% وضافوا مراجعة بعد 6 شهور مكتوبة في العقد. ولما شركتي عملت counter-offer، رفضته بأدب لأن أسبابي للتغيير ماكانتش الفلوس بس.",
+          "- تجنّب: إنك تقبل في نفس المكالمة، أو تكذب بعرض تاني مش موجود، أو تتفاوض 4 مرات."
+        ],
+        "en": [
+          "**Situation:** I got a Senior Frontend offer about 12% below the range I had given.",
+          "**Task:** I really wanted the job, but without accepting a number I would resent in 3 months.",
+          "**Action:** I thanked them and asked for the offer in writing and two days to think. Then I replied: \"I am very excited about the role. Based on the performance and payments experience we discussed, could we get to [Y]? If the base is not flexible, could we look at a signing bonus or a salary review after 6 months?\" About notice I said: \"I have one month of notice and want to hand over properly, but I can start partial onboarding in my last week if that helps.\"",
+          "**Result:** They raised the base by 7% and added a 6-month review to the contract. When my employer made a counter-offer, I declined politely because my reasons for moving were not only money.",
+          "- Avoid: accepting on the same call, bluffing about a competing offer that does not exist, or negotiating 4 times."
+        ]
+      },
+      "say": "Thank you, I'm really excited about this role. Could you send the offer in writing so I can review it properly? Based on the experience we discussed, would it be possible to get closer to Y? If the base is fixed, I'd be happy to talk about a signing bonus or a six-month review. My notice period is one month, and I want to hand over my work properly."
+    },
+    {
+      "id": "behavioral-l28",
+      "section": {
+        "ar": "أسئلة تسألها إنت",
+        "en": "Questions to ask"
+      },
+      "title": {
+        "ar": "\"عندك أي أسئلة لينا؟\" تسأل إيه؟",
+        "en": "\"Do you have any questions for us?\" What should you ask?"
+      },
+      "short": {
+        "ar": "دايمًا اسأل 2–3 أسئلة مناسبة للشخص اللي قدامك، بتبيّن إنك بتفكر في الشغل نفسه وبتقيّمهم إنت كمان.",
+        "en": "Always ask 2–3 questions suited to the person in front of you; they show you think about the actual work and that you are evaluating them too."
+      },
+      "points": {
+        "ar": [
+          "**للـ HR:** \"شكل الـ interview process الجاي إيه؟\" — \"إيه اللي بيخلي الناس تقعد في الشركة؟\"",
+          "**للـ hiring manager:** \"إيه اللي لازم أكون حققته في أول 90 يوم عشان تقول إن التعيين ده نجح؟\" — \"إيه أكبر تحدي تقني قدام الفريق السنة دي؟\"",
+          "**للمهندسين:** \"شكل الـ code review والـ deployment عندكم إيه؟ بتعملوا release كام مرة في الأسبوع؟\" — \"آخر production incident اتعامل معاه إزاي؟\"",
+          "**سؤال الختام:** \"هل فيه أي حاجة في خبرتي مخلياك متردد، أقدر أوضحها؟\" — بيديك فرصة أخيرة تصلّح انطباع.",
+          "- تجنّب: \"لأ، كله واضح\"، أو أسئلة عن الإجازات والمرتب مع المهندسين، أو حاجة مكتوبة على الموقع بتاعهم."
+        ],
+        "en": [
+          "**To HR:** \"What do the next steps of the process look like?\" — \"What makes people stay at this company?\"",
+          "**To the hiring manager:** \"What would I need to achieve in the first 90 days for you to consider this hire a success?\" — \"What is the biggest technical challenge for the team this year?\"",
+          "**To engineers:** \"What do code review and deployment look like? How often do you release per week?\" — \"How was the last production incident handled?\"",
+          "**Closing question:** \"Is there anything in my background that makes you hesitate, which I could clarify?\" — it gives you one last chance to fix an impression.",
+          "- Avoid: \"No, everything is clear\", asking engineers about vacation and salary, or asking something written on their website."
+        ]
+      },
+      "say": "Yes, a few. What would success look like for this role in the first ninety days? What's the biggest technical challenge the team is facing this year? And finally, is there anything in my background that makes you hesitate, so I can clarify it?"
+    }
+  ],
+  "quiz": [
+    {
+      "id": "behavioral-q01",
+      "question": {
+        "ar": "الحروف STAR معناها إيه بالترتيب؟",
+        "en": "What does STAR stand for, in order?"
+      },
+      "options": [
+        {
+          "ar": "Situation, Task, Action, Result",
+          "en": "Situation, Task, Action, Result"
+        },
+        {
+          "ar": "Skills, Talent, Attitude, Results",
+          "en": "Skills, Talent, Attitude, Results"
+        },
+        {
+          "ar": "Story, Team, Approach, Review",
+          "en": "Story, Team, Approach, Review"
+        },
+        {
+          "ar": "Situation, Target, Analysis, Reflection",
+          "en": "Situation, Target, Analysis, Reflection"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الموقف، المهمة اللي كانت عليك، اللي عملته إنت، والنتيجة. وكتير بيضيفوا L للدرس اللي اتعلمته.",
+        "en": "The situation, the task you owned, the action you took, and the result. Many people add an L for the lesson learned."
+      }
+    },
+    {
+      "id": "behavioral-q02",
+      "question": {
+        "ar": "في إجابة STAR مدتها دقيقتين، أي جزء المفروض ياخد أكبر وقت؟",
+        "en": "In a two-minute STAR answer, which part should take the most time?"
+      },
+      "options": [
+        {
+          "ar": "الـ Situation",
+          "en": "Situation"
+        },
+        {
+          "ar": "الـ Action",
+          "en": "Action"
+        },
+        {
+          "ar": "الـ Task",
+          "en": "Task"
+        },
+        {
+          "ar": "كلهم بالتساوي",
+          "en": "All parts equally"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الـ Action هو اللي بيوري مهاراتك وطريقة تفكيرك (حوالي 50–60% من الوقت). الموقف والمهمة سياق بس، والنتيجة جملة أو اتنين بأرقام.",
+        "en": "Action shows your skills and thinking (about 50–60% of the time). Situation and task are only context, and the result is one or two sentences with numbers."
+      }
+    },
+    {
+      "id": "behavioral-q03",
+      "question": {
+        "ar": "سألوك \"إيه أكبر نقطة ضعف عندك؟\" — أنهي إجابة أقوى؟",
+        "en": "\"What is your biggest weakness?\" Which answer is strongest?"
+      },
+      "options": [
+        {
+          "ar": "\"أنا perfectionist وبشتغل زيادة عن اللزوم.\"",
+          "en": "\"I'm a perfectionist and I work too hard.\""
+        },
+        {
+          "ar": "\"مفيش عندي نقط ضعف تأثر على الشغل.\"",
+          "en": "\"I don't have weaknesses that affect my work.\""
+        },
+        {
+          "ar": "\"كنت بقلل من تقدير وقت المهام؛ دلوقتي بقسمها لأجزاء أصغر من يوم وبتابع تقديري مقابل الواقع، والفرق نزل لحوالي 15%.\"",
+          "en": "\"I used to underestimate tasks; now I split them into pieces under a day and track estimate vs actual, and the gap is down to about 15%.\""
+        },
+        {
+          "ar": "\"مش بحب أكتب tests، بس بكتبها لما حد يطلب.\"",
+          "en": "\"I don't like writing tests, but I write them when someone asks.\""
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "ضعف حقيقي، مش أساسي للوظيفة، ومعاه خطوات وتحسن بالأرقام. الـ perfectionism إجابة محفوظة، و\"مفيش\" بيبان كعدم وعي، والـ tests ضعف بيقلق في وظيفة developer.",
+        "en": "A real weakness, not core to the role, with concrete steps and measurable progress. Perfectionism is a cliché, \"none\" shows no self-awareness, and avoiding tests is a red flag for a developer."
+      }
+    },
+    {
+      "id": "behavioral-q04",
+      "question": {
+        "ar": "أنهي إجابة على \"ليه سايب شغلك؟\" فيها red flag؟",
+        "en": "Which answer to \"Why are you leaving?\" contains a red flag?"
+      },
+      "options": [
+        {
+          "ar": "\"المنتج استقر وعايز أشتغل على scale أكبر.\"",
+          "en": "\"The product is stable and I want to work at a bigger scale.\""
+        },
+        {
+          "ar": "\"اتعلمت كتير، وعايز فريق أكبر أتعلم منه.\"",
+          "en": "\"I learned a lot and want a bigger team to learn from.\""
+        },
+        {
+          "ar": "\"عايز أركز أكتر على الباك إند والـ system design.\"",
+          "en": "\"I want to focus more on backend and system design.\""
+        },
+        {
+          "ar": "\"مديري مش فاهم حاجة والشركة كلها فوضى.\"",
+          "en": "\"My manager has no clue and the whole company is chaos.\""
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "الكلام الوحش عن الشركة أو المدير الحالي أكبر red flag: المحاور بيفكر إنك هتقول نفس الكلام عنهم بعدين. اتكلم عن اللي رايحله.",
+        "en": "Badmouthing your company or manager is the biggest red flag: the interviewer assumes you will say the same about them later. Talk about what you are moving towards."
+      }
+    },
+    {
+      "id": "behavioral-q05",
+      "question": {
+        "ar": "في سؤال عن شغل الفريق، إمتى تقول \"أنا\" وإمتى \"إحنا\"؟",
+        "en": "In a teamwork question, when should you say \"I\" and when \"we\"?"
+      },
+      "options": [
+        {
+          "ar": "\"إحنا\" للسياق ونتيجة الفريق، و\"أنا\" للحاجات اللي إنت عملتها بنفسك",
+          "en": "\"We\" for context and team results, \"I\" for what you personally did"
+        },
+        {
+          "ar": "دايمًا \"إحنا\" عشان تبان team player",
+          "en": "Always \"we\" to look like a team player"
+        },
+        {
+          "ar": "دايمًا \"أنا\" عشان تاخد الـ credit",
+          "en": "Always \"I\" to take the credit"
+        },
+        {
+          "ar": "مش فارقة خالص",
+          "en": "It does not matter at all"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "المحاور بيقيّمك إنت مش الفريق. لو قلت \"إحنا\" طول الوقت مش هيعرف دورك، ولو \"أنا\" بس هتبان إنك بتنسب شغل الناس لنفسك.",
+        "en": "The interviewer evaluates you, not the team. \"We\" all the time hides your role; \"I\" only makes you sound like you take others' credit."
+      }
+    },
+    {
+      "id": "behavioral-q06",
+      "question": {
+        "ar": "الـ tech lead اختار حل إنت شايفه غلط. أنهي تصرف هو الأحسن؟",
+        "en": "Your tech lead chose a solution you think is wrong. What is the best move?"
+      },
+      "options": [
+        {
+          "ar": "تعترض بقوة في الـ meeting قدام الكل عشان القرار يتغير بسرعة",
+          "en": "Object strongly in the meeting in front of everyone so it changes fast"
+        },
+        {
+          "ar": "تعمل benchmark صغير، تكلمه لوحدكم بالأرقام وتقترح بديل، وتلتزم بالقرار النهائي",
+          "en": "Run a small benchmark, talk to them privately with numbers, propose an alternative, and commit to the final decision"
+        },
+        {
+          "ar": "تنفذ الحل اللي إنت شايفه صح من غير ما تقول",
+          "en": "Quietly implement the solution you think is right"
+        },
+        {
+          "ar": "تنفذ اللي قاله وإنت ساكت، وتقول \"قلتلكم\" لما يفشل",
+          "en": "Implement it silently and say \"I told you\" when it fails"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "المحاورين بيدوروا على \"disagree and commit\": اختلاف بالبيانات وبشكل محترم، وبعدين التزام بقرار الفريق.",
+        "en": "Interviewers look for \"disagree and commit\": disagreement backed by data and delivered respectfully, then commitment to the team decision."
+      }
+    },
+    {
+      "id": "behavioral-q07",
+      "question": {
+        "ar": "أنهي \"Result\" هو الأقوى؟",
+        "en": "Which \"Result\" is the strongest?"
+      },
+      "options": [
+        {
+          "ar": "\"الموقع بقى أسرع بكتير.\"",
+          "en": "\"The site became much faster.\""
+        },
+        {
+          "ar": "\"العميل كان مبسوط.\"",
+          "en": "\"The client was happy.\""
+        },
+        {
+          "ar": "\"وقت تحميل الصفحة نزل من 4.1 لـ 1.6 ثانية، والـ conversion زاد حوالي 12%.\"",
+          "en": "\"Page load dropped from 4.1 s to 1.6 s and conversion rose about 12%.\""
+        },
+        {
+          "ar": "\"استخدمت أحدث التقنيات.\"",
+          "en": "\"I used the latest technologies.\""
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "النتيجة الأقوى فيها رقم قبل وبعد وأثر على البيزنس. \"أسرع\" و\"مبسوط\" كلام عام، والتقنيات دي Action مش Result.",
+        "en": "The strongest result has before/after numbers and a business impact. \"Faster\" and \"happy\" are vague, and technologies are an action, not a result."
+      }
+    },
+    {
+      "id": "behavioral-q08",
+      "question": {
+        "ar": "\"احكيلي عن مرة فشلت\" — إيه أهم حاجة في الإجابة؟",
+        "en": "\"Tell me about a time you failed\" — what matters most in the answer?"
+      },
+      "options": [
+        {
+          "ar": "إنك تختار فشل صغير جدًا محدش يلاحظه",
+          "en": "Picking a failure so small nobody would notice"
+        },
+        {
+          "ar": "إنك توضح إن الغلطة كانت من حد تاني",
+          "en": "Showing that the mistake was someone else's"
+        },
+        {
+          "ar": "إنك تقول إنك عمرك ما فشلت",
+          "en": "Saying you have never failed"
+        },
+        {
+          "ar": "إنك تاخد المسؤولية وتوضح اللي اتعلمته وطبقته بعد كده",
+          "en": "Owning it and showing what you learned and applied afterwards"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "السؤال بيقيس الـ ownership والتعلم. الـ L في STAR+L هي اللب: إيه اللي اتغير في طريقة شغلك وإزاي ده باين في نتايج بعدها.",
+        "en": "The question measures ownership and learning. The L in STAR+L is the core: what changed in how you work and how it shows in later results."
+      }
+    },
+    {
+      "id": "behavioral-q09",
+      "question": {
+        "ar": "سألوك عن الراتب المتوقع في أول مكالمة HR. أنهي رد أذكى؟",
+        "en": "HR asks your salary expectation in the first call. Which reply is smartest?"
+      },
+      "options": [
+        {
+          "ar": "\"ممكن أعرف الـ range المحدد للوظيفة؟ وبناءً على السوق أنا متوقع ما بين X و Y، ومرن حسب الـ package.\"",
+          "en": "\"Could you share the budgeted range? Based on the market I'm looking at X to Y, flexible depending on the package.\""
+        },
+        {
+          "ar": "\"أي حاجة تناسبكم.\"",
+          "en": "\"Whatever works for you.\""
+        },
+        {
+          "ar": "\"عايز ضعف مرتبي الحالي.\"",
+          "en": "\"I want double my current salary.\""
+        },
+        {
+          "ar": "\"مش هتكلم في الفلوس غير بعد العرض.\"",
+          "en": "\"I won't discuss money until there is an offer.\""
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "تسأل عن رينجهم الأول، وبعدين range مبني على research ومرونة في الـ package. \"أي حاجة\" بتخسرك فلوس، والرفض التام ممكن يوقف الـ process.",
+        "en": "Ask for their range first, then give a researched range with flexibility on the package. \"Anything\" costs you money, and a flat refusal can stall the process."
+      }
+    },
+    {
+      "id": "behavioral-q10",
+      "question": {
+        "ar": "في آخر الإنترفيو قالولك \"عندك أسئلة؟\". أنهي رد أحسن؟",
+        "en": "At the end they ask \"Any questions?\" Which reply is best?"
+      },
+      "options": [
+        {
+          "ar": "\"لأ، كله واضح، شكرًا.\"",
+          "en": "\"No, everything is clear, thanks.\""
+        },
+        {
+          "ar": "\"إيه اللي لازم أكون حققته في أول 90 يوم عشان تعتبروا التعيين ناجح؟\"",
+          "en": "\"What would I need to achieve in the first 90 days for you to see this hire as a success?\""
+        },
+        {
+          "ar": "\"الشركة بتعمل إيه بالظبط؟\"",
+          "en": "\"What exactly does the company do?\""
+        },
+        {
+          "ar": "\"كام يوم إجازة في السنة؟\" (للـ engineer اللي عمل الـ technical round)",
+          "en": "\"How many vacation days do I get?\" (to the engineer from the technical round)"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "السؤال ده بيبين إنك بتفكر في الأداء والنتيجة، وبيديك معلومة حقيقية. \"لأ\" بيبان كعدم اهتمام، وسؤال عن نشاط الشركة معناه إنك ماعملتش research.",
+        "en": "This question shows you think about performance and outcomes, and gives you real information. \"No\" looks like low interest, and asking what the company does shows no research."
+      }
+    },
+    {
+      "id": "behavioral-q11",
+      "question": {
+        "ar": "مش فاهم السؤال كويس بسبب اللغة أو الصوت. تعمل إيه؟",
+        "en": "You did not fully understand the question because of the language or audio. What do you do?"
+      },
+      "options": [
+        {
+          "ar": "تجاوب على أقرب حاجة فاهمها وخلاص",
+          "en": "Answer whatever you think it was"
+        },
+        {
+          "ar": "تسكت لحد ما هو يكمل",
+          "en": "Stay silent until they continue"
+        },
+        {
+          "ar": "تطلب إعادة أو توضّح فهمك: \"Just to make sure I understand, you mean…?\"",
+          "en": "Ask them to repeat or confirm: \"Just to make sure I understand, you mean…?\""
+        },
+        {
+          "ar": "تقول \"Next question please\"",
+          "en": "Say \"Next question please\""
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "إعادة صياغة السؤال حاجة احترافية جدًا ومش ضعف. الإجابة على سؤال غلط أسوأ بكتير من 5 ثواني توضيح.",
+        "en": "Paraphrasing the question is professional, not a weakness. Answering the wrong question is far worse than five seconds of clarification."
+      }
+    },
+    {
+      "id": "behavioral-q12",
+      "question": {
+        "ar": "أنهي إجابة على \"شايف نفسك فين بعد 5 سنين؟\" ممكن تقلق المحاور؟",
+        "en": "Which answer to \"Where do you see yourself in five years?\" may worry the interviewer?"
+      },
+      "options": [
+        {
+          "ar": "\"Senior بيعمق في الـ system design ويطلّع ناس جديدة.\"",
+          "en": "\"A senior engineer going deeper into system design and mentoring people.\""
+        },
+        {
+          "ar": "\"Tech lead في فريق زي ده بياخد ownership لأجزاء أكبر.\"",
+          "en": "\"A tech lead in a team like this, owning bigger parts of the product.\""
+        },
+        {
+          "ar": "\"متخصص في الأداء والـ frontend architecture.\"",
+          "en": "\"A specialist in performance and frontend architecture.\""
+        },
+        {
+          "ar": "\"عايز أجمع خبرة سنة ونص وبعدين أفتح startup بتاعتي.\"",
+          "en": "\"I want to gain a year and a half of experience, then start my own startup.\""
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "الشركة بتستثمر فيك شهور قبل ما تطلع منك قيمة؛ لو قلت إنك ماشي بعد سنة ونص، ده بيقلقهم حتى لو صريح.",
+        "en": "A company invests months in you before getting value back; saying you plan to leave in a year and a half worries them, however honest."
+      }
+    },
+    {
+      "id": "behavioral-q13",
+      "question": {
+        "ar": "أنهي \"Tell me about yourself\" أحسن؟",
+        "en": "Which \"Tell me about yourself\" is best?"
+      },
+      "options": [
+        {
+          "ar": "دقيقة ونص: دورك الحالي، أقوى إنجازين بأرقام، وليه الوظيفة دي الخطوة الجاية",
+          "en": "90 seconds: current role, two strongest achievements with numbers, and why this role is the next step"
+        },
+        {
+          "ar": "تبدأ من الثانوية والجامعة وتمشي بالترتيب لحد النهارده",
+          "en": "Start from school and university and go in order until today"
+        },
+        {
+          "ar": "تقرا كل سطر في الـ CV",
+          "en": "Read every line of your CV"
+        },
+        {
+          "ar": "جملة واحدة: \"أنا developer وبحب البرمجة.\"",
+          "en": "One sentence: \"I'm a developer and I love coding.\""
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "معادلة present → past → future في حوالي 90 ثانية بتدي صورة واضحة وبتوجه الأسئلة الجاية للحاجات اللي إنت قوي فيها.",
+        "en": "Present → past → future in about 90 seconds gives a clear picture and steers the next questions towards your strengths."
+      }
+    },
+    {
+      "id": "behavioral-q14",
+      "question": {
+        "ar": "عندك bug في الدفع، و feature لعميل ميعادها بكرة، وطلب report. أحسن تصرف؟",
+        "en": "You have a payment bug, a client feature due tomorrow, and a report request. Best move?"
+      },
+      "options": [
+        {
+          "ar": "تشتغل على التلاتة مع بعض بالتوازي",
+          "en": "Work on all three in parallel"
+        },
+        {
+          "ar": "ترتّب بالأثر (الدفع الأول)، تبلّغ مديرك بالترتيب والسبب، وتعرض حل مؤقت للـ report",
+          "en": "Rank by impact (payment first), tell your manager the order and why, and offer a quick interim for the report"
+        },
+        {
+          "ar": "تبدأ بالأسهل عشان تخلص حاجة بسرعة",
+          "en": "Start with the easiest to finish something fast"
+        },
+        {
+          "ar": "تبدأ بطلب أعلى حد في المنصب",
+          "en": "Start with whoever is the most senior"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الترتيب بالأثر على البيزنس، مع شفافية إن الناس تعرف الترتيب. الـ multitasking بيبوّظ الجودة في التلاتة.",
+        "en": "Rank by business impact and make the order transparent. Multitasking degrades the quality of all three."
+      }
+    },
+    {
+      "id": "behavioral-q15",
+      "question": {
+        "ar": "جالك عرض أقل من توقعك بـ 10%. أحسن خطوة أولى؟",
+        "en": "You get an offer 10% below your expectation. Best first step?"
+      },
+      "options": [
+        {
+          "ar": "ترفض فورًا عشان يرفعوا",
+          "en": "Reject immediately so they raise it"
+        },
+        {
+          "ar": "تقبل فورًا قبل ما يغيروا رأيهم",
+          "en": "Accept immediately before they change their mind"
+        },
+        {
+          "ar": "تشكرهم، تطلب العرض مكتوب ووقت تفكير، وبعدين ترد بطلب واحد واضح ومبرر",
+          "en": "Thank them, ask for it in writing and time to think, then reply with one clear, justified request"
+        },
+        {
+          "ar": "تقولهم إن عندك عرض تاني أعلى حتى لو مش حقيقي",
+          "en": "Say you have a higher competing offer even if it is not true"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "التفاوض المحترم المبني على قيمتك (وممكن على bonus أو مراجعة بعد 6 شهور) نادرًا ما بيلغي العرض. الكذب بعرض وهمي ممكن يتكشف ويبوّظ الثقة.",
+        "en": "Respectful negotiation based on your value (or on a bonus or 6-month review) rarely cancels an offer. Bluffing about a fake offer can be exposed and destroys trust."
+      }
+    },
+    {
+      "id": "behavioral-q16",
+      "question": {
+        "ar": "أنهي واحدة فيهم مش من مكونات قصة STAR كويسة؟",
+        "en": "Which of these is NOT part of a good STAR story?"
+      },
+      "options": [
+        {
+          "ar": "مهمة واضحة إنت كنت مسؤول عنها",
+          "en": "A clear task you were responsible for"
+        },
+        {
+          "ar": "خطوات محددة عملتها بنفسك",
+          "en": "Specific steps you took yourself"
+        },
+        {
+          "ar": "نتيجة بأرقام أو أثر واضح",
+          "en": "A result with numbers or clear impact"
+        },
+        {
+          "ar": "تفاصيل كتير عن الشركة والمشروع قبل ما توصل للمشكلة",
+          "en": "Lots of detail about the company and project before reaching the problem"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "الـ Situation المفروض يبقى جملة أو اتنين بس. أكتر غلطة شائعة إن نص الوقت يروح في السياق والمحاور يزهق قبل الـ Action.",
+        "en": "The situation should be one or two sentences. The most common mistake is spending half the time on context so the interviewer loses interest before the action."
+      }
+    },
+    {
+      "id": "behavioral-q17",
+      "question": {
+        "ar": "سألوك عن تكنولوجيا عمرك ما استخدمتها. أحسن رد؟",
+        "en": "They ask about a technology you have never used. Best reply?"
+      },
+      "options": [
+        {
+          "ar": "\"ما استخدمتهاش في production، بس فاهم إنها بتحل مشكلة X، واستخدمت حاجة قريبة زي Y.\"",
+          "en": "\"I haven't used it in production, but I understand it solves X, and I've used something similar, Y.\""
+        },
+        {
+          "ar": "تتظاهر إنك عارفها وتجاوب بشكل عام",
+          "en": "Pretend you know it and answer vaguely"
+        },
+        {
+          "ar": "\"معرفش.\" وتسكت",
+          "en": "\"I don't know.\" and stop"
+        },
+        {
+          "ar": "\"دي تكنولوجيا مش مهمة أصلًا.\"",
+          "en": "\"That technology isn't important anyway.\""
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الصراحة + اللي تعرفه + ربط بخبرة قريبة. المحاورين بيكشفوا الـ bluff بسؤال واحد زيادة، و\"معرفش\" لوحدها بتقفل الباب.",
+        "en": "Honesty + what you do know + a link to related experience. Interviewers expose a bluff with one follow-up, and a bare \"I don't know\" closes the door."
+      }
+    },
+    {
+      "id": "behavioral-q18",
+      "question": {
+        "ar": "ليه المحاورين بيسألوا \"احكيلي عن مرة…\" بدل \"هتعمل إيه لو…\"؟",
+        "en": "Why do interviewers ask \"Tell me about a time…\" instead of \"What would you do if…\"?"
+      },
+      "options": [
+        {
+          "ar": "عشان يختبروا الإنجليزي بتاعك بس",
+          "en": "Only to test your English"
+        },
+        {
+          "ar": "لأن التصرف اللي حصل فعلًا في الماضي أحسن مؤشر على تصرفك في المستقبل",
+          "en": "Because what you actually did in the past is the best predictor of future behaviour"
+        },
+        {
+          "ar": "عشان يملوا الوقت قبل الأسئلة التقنية",
+          "en": "To fill time before the technical questions"
+        },
+        {
+          "ar": "عشان يعرفوا حياتك الشخصية",
+          "en": "To learn about your personal life"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الأسئلة السلوكية مبنية على فكرة إن الماضي بيتنبأ بالمستقبل. الإجابات الافتراضية سهل تتجمل، إنما القصة الحقيقية فيها تفاصيل ممكن يتسأل عنها.",
+        "en": "Behavioral questions rest on the idea that past behaviour predicts future behaviour. Hypothetical answers are easy to polish; a real story has details they can probe."
+      }
+    },
+    {
+      "id": "behavioral-q19",
+      "question": {
+        "ar": "أحسن وقت تبعت فيه إيميل شكر بعد الإنترفيو؟",
+        "en": "When is the best time to send a thank-you email after the interview?"
+      },
+      "options": [
+        {
+          "ar": "بعد أسبوع عشان ماتبانش مستعجل",
+          "en": "After a week so you don't look desperate"
+        },
+        {
+          "ar": "كل يومين لحد ما يردوا",
+          "en": "Every two days until they reply"
+        },
+        {
+          "ar": "في خلال 24 ساعة، قصير وفيه حاجة محددة من الكلام",
+          "en": "Within 24 hours, short, mentioning something specific from the conversation"
+        },
+        {
+          "ar": "مش لازم خالص، بيضايقهم",
+          "en": "Never; it annoys them"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "إيميل قصير في نفس اليوم أو تاني يوم بيفكرهم بيك وبيبين احترافية. لو ماحدش رد، follow-up واحد بعد الميعاد اللي قالوه بكام يوم كفاية.",
+        "en": "A short email the same or next day reminds them of you and shows professionalism. If nobody replies, one follow-up a few days after their stated timeline is enough."
+      }
+    },
+    {
+      "id": "behavioral-q20",
+      "question": {
+        "ar": "في إنترفيو أونلاين النت قطع وإنت بتتكلم. أحسن تصرف؟",
+        "en": "In an online interview your internet drops while you are talking. Best move?"
+      },
+      "options": [
+        {
+          "ar": "تقفل وتستنى هما يكلموك",
+          "en": "Leave and wait for them to call you"
+        },
+        {
+          "ar": "تعتذر كتير وتشرح مشاكل النت عندك بالتفصيل",
+          "en": "Apologise a lot and explain your internet problems in detail"
+        },
+        {
+          "ar": "تبدأ الإجابة من الأول خالص",
+          "en": "Restart your whole answer from the beginning"
+        },
+        {
+          "ar": "ترجع بسرعة (أو تبعت رسالة في الشات/الإيميل)، تعتذر بهدوء، وتكمّل من آخر نقطة",
+          "en": "Reconnect quickly (or message via chat/email), apologise calmly, and continue from your last point"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "المحاورين متعودين على المشاكل التقنية؛ اللي بيفرق هو هدوءك. جهّز من قبلها plan B: hotspot من الموبايل ورقم تليفون أو إيميل الـ recruiter.",
+        "en": "Interviewers are used to technical issues; your calm is what matters. Prepare a plan B beforehand: a phone hotspot and the recruiter's phone or email."
+      }
+    }
+  ]
+}

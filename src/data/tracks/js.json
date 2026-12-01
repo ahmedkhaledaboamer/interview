@@ -1,0 +1,1316 @@
+{
+  "id": "js",
+  "name": {
+    "ar": "JavaScript",
+    "en": "JavaScript"
+  },
+  "lessons": [
+    {
+      "id": "js-l01",
+      "title": {
+        "ar": "إيه الفرق بين var و let و const؟",
+        "en": "What is the difference between var, let and const?"
+      },
+      "short": {
+        "ar": "var نطاقها الدالة وبيتعمل لها hoisting وينفع تتعرف تاني. let و const نطاقهم الـ block.",
+        "en": "var is function-scoped, hoisted and re-declarable. let and const are block-scoped."
+      },
+      "points": {
+        "ar": [
+          "var نطاقها الدالة وبيتعمل لها hoisting وتقدر تعيد تعريفها.",
+          "let و const نطاقهم الـ block.",
+          "الـ const مينفعش تعيد إسناد قيمتها، لكن لو object تقدر تعدّل جواه."
+        ],
+        "en": [
+          "var is function-scoped, hoisted and can be re-declared.",
+          "let and const are block-scoped.",
+          "const cannot be reassigned, but if it holds an object you can still mutate its contents."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Scope and re-declaration: var vs let vs const\nvar orders = [];\nfor (var i = 0; i < 3; i++) {\n  setTimeout(() => orders.push(\"var:\" + i), 0);\n}\nfor (let j = 0; j < 3; j++) {\n  setTimeout(() => orders.push(\"let:\" + j), 0);\n}\nsetTimeout(() => console.log(orders.join(\" \")), 10);\n// var:3 var:3 var:3 let:0 let:1 let:2\n\nconst cart = { items: [\"book\"] };\ncart.items.push(\"pen\"); // OK: the object is mutable\nconsole.log(cart.items); // [\"book\", \"pen\"]\n// cart = {}; // TypeError: Assignment to constant variable.\n\ntry {\n  console.log(total); // let is in the temporal dead zone\n  let total = 100;\n} catch (e) {\n  console.log(e.name); // ReferenceError\n}",
+        "try": {
+          "ar": "غيّر var لـ let في أول loop وشوف الأرقام، أو جرب تعمل cart = {} وشوف الـ error.",
+          "en": "Change the first loop's var to let and see the order, or try reassigning cart to a new object."
+        }
+      }
+    },
+    {
+      "id": "js-l02",
+      "title": {
+        "ar": "يعني إيه Hoisting؟",
+        "en": "What is hoisting?"
+      },
+      "short": {
+        "ar": "الـ JS بترفع التعريفات لأول النطاق قبل التنفيذ.",
+        "en": "JS moves declarations to the top of their scope before execution."
+      },
+      "points": {
+        "ar": [
+          "الـ JS بترفع التعريفات لأول النطاق قبل التنفيذ.",
+          "var بتتعرف بقيمة undefined.",
+          "let و const بتفضل في الـ Temporal Dead Zone لحد سطر التعريف."
+        ],
+        "en": [
+          "JS moves declarations to the top of their scope before execution.",
+          "var is initialized as undefined.",
+          "let and const stay in the Temporal Dead Zone until their declaration line."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Function declarations are hoisted fully, var is hoisted as undefined\nconsole.log(applyDiscount(100)); // NaN (rate is undefined at this point)\n\nfunction applyDiscount(price) {\n  return price * (1 - rate);\n}\n\nconsole.log(typeof rate); // undefined (declared, not assigned yet)\nvar rate = 0.1;\nconsole.log(applyDiscount(100)); // 90\n\ntry {\n  console.log(greet(\"Sara\"));\n  var greet = function (n) { return \"Hi \" + n; };\n} catch (e) {\n  console.log(e.message); // greet is not a function\n}\n\ntry {\n  console.log(tax);\n  let tax = 14;\n} catch (e) {\n  console.log(e.name); // ReferenceError\n}",
+        "try": {
+          "ar": "غيّر var rate لـ let rate وشوف أول استدعاء للدالة هيحصل فيه إيه.",
+          "en": "Change var rate to let rate and see how the first call behaves."
+        }
+      }
+    },
+    {
+      "id": "js-l03",
+      "title": {
+        "ar": "يعني إيه Closure؟",
+        "en": "What is a closure?"
+      },
+      "short": {
+        "ar": "دالة بتفتكر متغيرات النطاق الخارجي حتى بعد ما الدالة الأم تخلص.",
+        "en": "A function that remembers the variables of its outer scope even after the outer function has finished."
+      },
+      "points": {
+        "ar": [
+          "الدالة الداخلية بتفتكر متغيرات الدالة اللي اتعرفت جواها حتى بعد ما الدالة الأم تخلص.",
+          "بنستخدمها في الـ private data وفي الـ factories."
+        ],
+        "en": [
+          "An inner function keeps access to the variables of the function it was defined in, even after that outer function returns.",
+          "Used for private state and factories."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "function createCounter(start = 0) {\n  let count = start; // private, kept alive by the closure\n  return {\n    increment: () => ++count,\n    decrement: () => --count,\n    value: () => count,\n  };\n}\n\nconst cartItems = createCounter();\nconst likes = createCounter(10);\n\ncartItems.increment();\ncartItems.increment();\nlikes.decrement();\n\nconsole.log(cartItems.value()); // 2\nconsole.log(likes.value());     // 9\nconsole.log(cartItems.count);   // undefined (cannot access directly)",
+        "try": {
+          "ar": "اعمل counter تالت وتأكد إن كل واحد محتفظ بالعدّاد بتاعه لوحده.",
+          "en": "Create a third counter and check that each one keeps its own count."
+        }
+      }
+    },
+    {
+      "id": "js-l04",
+      "title": {
+        "ar": "الفرق بين == و ===؟",
+        "en": "What is the difference between == and ===?"
+      },
+      "short": {
+        "ar": "== بتقارن بعد تحويل النوع، و === بتقارن القيمة والنوع من غير تحويل.",
+        "en": "== compares after type coercion; === compares value and type with no coercion."
+      },
+      "points": {
+        "ar": [
+          "== بتقارن القيمة بعد تحويل النوع (type coercion).",
+          "=== بتقارن القيمة والنوع من غير تحويل.",
+          "=== هي الأفضل دايمًا."
+        ],
+        "en": [
+          "== compares values after type coercion.",
+          "=== compares value and type with no coercion.",
+          "Prefer === in practice."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Form input arrives as a string, the stock is a number\nconst inputQty = \"5\";\nconst stock = 5;\n\nconsole.log(inputQty == stock);  // true  (string coerced to number)\nconsole.log(inputQty === stock); // false (different types)\n\nconsole.log(0 == \"\");          // true\nconsole.log(null == undefined); // true\nconsole.log(null === undefined); // false\nconsole.log([] == false);      // true\nconsole.log(NaN === NaN);      // false\nconsole.log(Number.isNaN(NaN)); // true\nconsole.log(Object.is(-0, 0));  // false",
+        "try": {
+          "ar": "غيّر inputQty لـ \"05\" أو \"\" وخمّن نتيجة == و === قبل ما تشغّل.",
+          "en": "Change inputQty to \"05\" or \"\" and predict what == and === return."
+        }
+      }
+    },
+    {
+      "id": "js-l05",
+      "title": {
+        "ar": "قيمة this بتتحدد إزاي؟",
+        "en": "How is this determined?"
+      },
+      "short": {
+        "ar": "بطريقة الاستدعاء مش مكان التعريف.",
+        "en": "By how a function is called, not where it is defined."
+      },
+      "points": {
+        "ar": [
+          "في الـ method بتبقى الـ object.",
+          "في دالة عادية بتبقى undefined (strict) أو window.",
+          "الـ arrow function بتورث this من النطاق اللي حواليها.",
+          "وتقدر تتحكم فيها بـ call و apply و bind."
+        ],
+        "en": [
+          "In a method call, this is the object.",
+          "In a plain call, it is undefined (strict mode) or window.",
+          "Arrow functions inherit this lexically from the surrounding scope.",
+          "You can set it explicitly with call, apply or bind."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const user = {\n  name: \"Ahmed\",\n  greet() { return \"Hi \" + this.name; },\n  later() { return () => this.name; },\n};\n\nconsole.log(user.greet()); // Hi Ahmed\n\nconst lost = user.greet;\nconsole.log(lost.call({ name: \"Mona\" })); // Hi Mona\nconsole.log(lost.bind(user)());           // Hi Ahmed\nconsole.log(user.later()());              // Ahmed\n\nfunction Person(n) { this.name = n; }\nconsole.log(new Person(\"Omar\").name); // Omar\n\nconst arrowGreet = { name: \"Ali\", greet: () => typeof this };\nconsole.log(arrowGreet.greet()); // not \"Ali\": arrow uses the outer this",
+        "try": {
+          "ar": "شيل bind أو خلّي greet arrow function وشوف الـ this بقت إيه.",
+          "en": "Remove the bind call or replace greet with an arrow function and see what this becomes."
+        }
+      }
+    },
+    {
+      "id": "js-l06",
+      "title": {
+        "ar": "الفرق بين Arrow function والدالة العادية؟",
+        "en": "What is the difference between arrow and regular functions?"
+      },
+      "short": {
+        "ar": "الـ arrow ملهاش this ولا arguments خاصين بيها، ومينفعش تتستخدم مع new.",
+        "en": "Arrow functions have no own this or arguments and cannot be used with new."
+      },
+      "points": {
+        "ar": [
+          "الـ arrow ملهاش this ولا arguments خاصين بيها.",
+          "مينفعش تتستخدم مع new.",
+          "وصياغتها أقصر."
+        ],
+        "en": [
+          "Arrow functions have no own this or arguments.",
+          "They cannot be used with new.",
+          "They have shorter syntax."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const timer = {\n  seconds: 0,\n  startRegular() {\n    return function () { return this === timer; };\n  },\n  startArrow() {\n    return () => this === timer; // inherits this from startArrow\n  },\n};\n\nconsole.log(timer.startRegular()()); // false (this is not timer)\nconsole.log(timer.startArrow()());   // true\n\nfunction regular() { return arguments.length; }\nconst arrow = (...args) => args.length;\nconsole.log(regular(1, 2, 3)); // 3\nconsole.log(arrow(1, 2, 3));   // 3\n\nconst Point = (x) => { this.x = x; };\ntry {\n  new Point(1);\n} catch (e) {\n  console.log(e.message); // Point is not a constructor\n}",
+        "try": {
+          "ar": "حوّل startArrow لدالة عادية وشوف النتيجة بتتغير إزاي.",
+          "en": "Turn startArrow into a regular function and see the result change."
+        }
+      }
+    },
+    {
+      "id": "js-l07",
+      "title": {
+        "ar": "إيه هو الـ Event Loop؟",
+        "en": "What is the Event Loop?"
+      },
+      "short": {
+        "ar": "الآلية اللي بتنقل الـ callbacks من الطوابير للـ Call Stack لما يفضى.",
+        "en": "The mechanism that moves callbacks from the queues to the Call Stack when it is empty."
+      },
+      "points": {
+        "ar": [
+          "الـ JS single-threaded، والـ Call Stack بينفذ الكود.",
+          "العمليات الـ async بتروح للـ Web APIs وبعدين لطوابير الانتظار.",
+          "الـ Event Loop بيشوف لو الـ Stack فاضي وينقل له الـ callbacks.",
+          "الـ Microtasks (Promises) ليها أولوية على الـ Macrotasks (setTimeout)."
+        ],
+        "en": [
+          "JS is single-threaded, and the Call Stack runs code.",
+          "Async work goes to the Web APIs and then to queues.",
+          "The Event Loop moves callbacks to the stack when it is empty.",
+          "Microtasks (Promises) run before macrotasks (setTimeout)."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "console.log(\"1. sync start\");\n\nsetTimeout(() => console.log(\"5. setTimeout (macrotask)\"), 0);\n\nPromise.resolve().then(() => console.log(\"3. promise (microtask)\"));\n\nqueueMicrotask(() => console.log(\"4. queueMicrotask\"));\n\nconsole.log(\"2. sync end\");\n\n// Order:\n// 1. sync start\n// 2. sync end\n// 3. promise (microtask)\n// 4. queueMicrotask\n// 5. setTimeout (macrotask)",
+        "try": {
+          "ar": "زوّد setTimeout بـ 100ms وPromise.then متداخلة وخمّن الترتيب قبل التشغيل.",
+          "en": "Add another setTimeout with 100ms and a nested Promise.then and predict the order."
+        }
+      }
+    },
+    {
+      "id": "js-l08",
+      "title": {
+        "ar": "الفرق بين Promise و async/await؟",
+        "en": "What is the difference between Promise and async/await?"
+      },
+      "short": {
+        "ar": "الـ async/await هي syntax أسهل فوق الـ Promises.",
+        "en": "async/await is syntactic sugar over Promises."
+      },
+      "points": {
+        "ar": [
+          "الـ async/await هي syntax أسهل فوق الـ Promises.",
+          "بتخلي الكود الـ async شكله متسلسل.",
+          "الأخطاء بتتمسك بـ try/catch."
+        ],
+        "en": [
+          "async/await is syntactic sugar over Promises.",
+          "It makes async code read sequentially.",
+          "Errors are handled with try/catch."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const fetchUser = (id) =>\n  new Promise((resolve, reject) =>\n    setTimeout(() => (id > 0 ? resolve({ id, name: \"Sara\" }) : reject(new Error(\"Invalid id\"))), 100)\n  );\nconst fetchOrders = (user) =>\n  new Promise((resolve) => setTimeout(() => resolve([user.name + \"-order-1\"]), 100));\n\n// Promise chain\nawait fetchUser(1)\n  .then(fetchOrders)\n  .then((o) => console.log(\"then:\", o)) // then: [\"Sara-order-1\"]\n  .catch((e) => console.log(e.message));\n\n// async/await: same logic, reads top to bottom\nasync function load(id) {\n  try {\n    const user = await fetchUser(id);\n    const orders = await fetchOrders(user);\n    console.log(\"await:\", orders); // await: [\"Sara-order-1\"]\n  } catch (e) {\n    console.log(\"caught:\", e.message);\n  }\n}\nawait load(1);\nawait load(-1); // caught: Invalid id",
+        "try": {
+          "ar": "نادي load(0) أو شيل الـ try/catch وشوف الـ error بيتنقل إزاي.",
+          "en": "Call load(0) or remove the try/catch and see how errors propagate."
+        }
+      }
+    },
+    {
+      "id": "js-l09",
+      "title": {
+        "ar": "الفرق بين map و forEach و filter و reduce؟",
+        "en": "What is the difference between map, forEach, filter and reduce?"
+      },
+      "short": {
+        "ar": "forEach بتلف بس، map بترجع array جديد بنفس الطول، filter بترجع اللي حقق الشرط، reduce بتجمع في قيمة واحدة.",
+        "en": "forEach just iterates, map returns a same-length array, filter keeps matches, reduce folds into one value."
+      },
+      "points": {
+        "ar": [
+          "forEach بتلف بس ومبترجعش حاجة.",
+          "map بترجع array جديد بنفس الطول.",
+          "filter بترجع العناصر اللي حققت الشرط.",
+          "reduce بتجمع الـ array كله في قيمة واحدة."
+        ],
+        "en": [
+          "forEach just iterates and returns nothing.",
+          "map returns a new array of the same length.",
+          "filter returns the elements that pass a test.",
+          "reduce folds the array into a single value."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const orders = [\n  { id: 1, item: \"Laptop\", price: 1000, paid: true },\n  { id: 2, item: \"Mouse\", price: 20, paid: false },\n  { id: 3, item: \"Monitor\", price: 300, paid: true },\n];\n\nconst names = orders.map((o) => o.item);\nconsole.log(names); // [\"Laptop\", \"Mouse\", \"Monitor\"]\n\nconst paid = orders.filter((o) => o.paid);\nconsole.log(paid.length); // 2\n\nconst total = paid.reduce((sum, o) => sum + o.price, 0);\nconsole.log(total); // 1300\n\nconst r = orders.forEach((o) => o.price * 2);\nconsole.log(r); // undefined (forEach returns nothing)\n\nconst byId = orders.reduce((acc, o) => ({ ...acc, [o.id]: o.item }), {});\nconsole.log(byId); // {1: \"Laptop\", 2: \"Mouse\", 3: \"Monitor\"}",
+        "try": {
+          "ar": "غيّر القيمة الابتدائية في reduce أو خلّي map ما ترجعش حاجة وشوف الناتج.",
+          "en": "Change the reduce initial value or return nothing from map and see the result."
+        }
+      }
+    },
+    {
+      "id": "js-l10",
+      "title": {
+        "ar": "يعني إيه Prototype و Prototypal Inheritance؟",
+        "en": "What is the prototype and prototypal inheritance?"
+      },
+      "short": {
+        "ar": "كل object ليه رابط لـ object تاني اسمه prototype، والـ JS بتدور في السلسلة لو الـ property مش موجودة.",
+        "en": "Every object links to another object, its prototype, and JS walks up that chain when a property is missing."
+      },
+      "points": {
+        "ar": [
+          "كل object ليه رابط لـ object تاني اسمه prototype.",
+          "لو الـ property مش موجودة، الـ JS بتدور عليها في السلسلة (prototype chain).",
+          "الـ class هي syntax فوق النظام ده."
+        ],
+        "en": [
+          "Every object links to another object, its prototype.",
+          "If a property is not found, JS walks up the prototype chain.",
+          "class is syntax on top of this system."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "function Animal(name) { this.name = name; }\nAnimal.prototype.speak = function () { return this.name + \" makes a sound\"; };\n\nfunction Dog(name) { Animal.call(this, name); }\nDog.prototype = Object.create(Animal.prototype);\nDog.prototype.constructor = Dog;\nDog.prototype.speak = function () { return this.name + \" barks\"; };\n\nconst rex = new Dog(\"Rex\");\nconsole.log(rex.speak()); // Rex barks\nconsole.log(rex instanceof Animal); // true\nconsole.log(Object.getPrototypeOf(rex) === Dog.prototype); // true\nconsole.log(rex.hasOwnProperty(\"speak\")); // false (found on the prototype)\nconsole.log(rex.hasOwnProperty(\"name\"));  // true\n\n// Modern syntax is the same mechanism\nclass Cat extends Animal {\n  speak() { return super.speak() + \" (meow)\"; }\n}\nconsole.log(new Cat(\"Tom\").speak()); // Tom makes a sound (meow)",
+        "try": {
+          "ar": "ضيف method على Animal.prototype بعد ما تعمل rex وشوف إن rex بياخدها.",
+          "en": "Add a method to Animal.prototype after creating rex and see that rex gets it."
+        }
+      }
+    },
+    {
+      "id": "js-l11",
+      "title": {
+        "ar": "الفرق بين Shallow Copy و Deep Copy؟",
+        "en": "What is the difference between a shallow and a deep copy?"
+      },
+      "short": {
+        "ar": "الـ Shallow بينسخ المستوى الأول بس، والـ Deep بينسخ كل حاجة.",
+        "en": "A shallow copy duplicates only the top level; a deep copy duplicates everything."
+      },
+      "points": {
+        "ar": [
+          "الـ Shallow (زي spread {...obj}) بينسخ المستوى الأول بس، والـ objects المتداخلة بتفضل مشتركة.",
+          "الـ Deep بينسخ كل حاجة، مثلًا بـ structuredClone()."
+        ],
+        "en": [
+          "A shallow copy (e.g. spread {...obj}) copies only the top level; nested objects remain shared.",
+          "A deep copy duplicates everything, e.g. with structuredClone()."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const original = {\n  user: \"Ali\",\n  settings: { theme: \"dark\" },\n  tags: [\"a\", \"b\"],\n  created: new Date(0),\n};\n\nconst shallow = { ...original };\nconst deep = structuredClone(original);\n\nshallow.settings.theme = \"light\"; // mutates the shared nested object\nconsole.log(original.settings.theme); // light\nconsole.log(deep.settings.theme);     // dark\n\nconsole.log(shallow.tags === original.tags); // true\nconsole.log(deep.tags === original.tags);    // false\n\nconst viaJson = JSON.parse(JSON.stringify(original));\nconsole.log(typeof viaJson.created); // string (Date lost its type)\nconsole.log(deep.created instanceof Date); // true",
+        "try": {
+          "ar": "ضيف function أو undefined جوه original وقارن structuredClone بـ JSON.",
+          "en": "Add a function or undefined value to original and compare structuredClone with JSON."
+        }
+      }
+    },
+    {
+      "id": "js-l12",
+      "title": {
+        "ar": "يعني إيه Debounce و Throttle؟",
+        "en": "What is the difference between debounce and throttle?"
+      },
+      "short": {
+        "ar": "الـ Debounce بينفذ بعد ما الاستدعاء يقف فترة، والـ Throttle بينفذ مرة كل فترة ثابتة.",
+        "en": "Debounce runs after calls stop for a while; throttle runs at most once per interval."
+      },
+      "points": {
+        "ar": [
+          "الـ Debounce بينفذ الدالة بعد ما المستخدم يبطل يستدعيها فترة معينة (زي البحث).",
+          "الـ Throttle بينفذها مرة كل فترة ثابتة مهما اتكرر الاستدعاء (زي الـ scroll)."
+        ],
+        "en": [
+          "Debounce runs the function after the user stops triggering it for a set time (e.g. a search input).",
+          "Throttle runs it at most once per interval, however often it is triggered (e.g. scroll)."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "function debounce(fn, delay) {\n  let t;\n  return (...args) => { clearTimeout(t); t = setTimeout(() => fn(...args), delay); };\n}\nfunction throttle(fn, limit) {\n  let last = 0;\n  return (...args) => {\n    const now = Date.now();\n    if (now - last >= limit) { last = now; fn(...args); }\n  };\n}\n\nconst search = debounce((q) => console.log(\"search:\", q), 200);\nconst onScroll = throttle((y) => console.log(\"scroll:\", y), 100);\n\n// Simulate typing \"hello\" quickly: only the last call fires\n[\"h\", \"he\", \"hel\", \"hell\", \"hello\"].forEach((q, i) => setTimeout(() => search(q), i * 50));\n// search: hello (once, ~200ms after the last key)\n\n// Simulate 10 scroll events 30ms apart: fires roughly every 100ms\nfor (let i = 0; i < 10; i++) setTimeout(() => onScroll(i * 100), i * 30);\n// scroll: 0, then about 3 more calls (exact values depend on timing)",
+        "try": {
+          "ar": "غيّر delay الـ debounce لـ 20ms وشوف search بتتنفذ كام مرة.",
+          "en": "Change the debounce delay to 20ms and see how many search calls fire."
+        }
+      }
+    },
+    {
+      "id": "js-l13",
+      "title": {
+        "ar": "إيه الفرق بين Sync و Async؟",
+        "en": "What is the difference between sync and async?"
+      },
+      "short": {
+        "ar": "الـ Sync بينفذ سطر ورا سطر ويوقف كل حاجة، والـ Async بيسلم العمليات الطويلة ويكمل من غير ما يستنى.",
+        "en": "Sync runs line by line and blocks; async hands long tasks off and keeps running without waiting."
+      },
+      "points": {
+        "ar": [
+          "الـ Sync معناه إن الكود بيتنفذ سطر ورا سطر، وكل سطر لازم يخلص قبل اللي بعده، فلو في عملية تقيلة بتوقف كل حاجة (blocking).",
+          "الـ Async: العمليات الطويلة (زي طلب API أو قراءة ملف أو setTimeout) بتتسلم للـ Web APIs وبيكمل الكود عادي من غير ما يستنى.",
+          "لما العملية تخلص الـ callback بيرجع عن طريق الـ Event Loop.",
+          "الناتج في المثال 1 ثم 3 ثم 2."
+        ],
+        "en": [
+          "Sync code runs line by line, each line finishing before the next starts, so a heavy task blocks everything.",
+          "Async code hands long-running tasks (API calls, file reads, setTimeout) off to the Web APIs and keeps running without waiting.",
+          "When the task finishes, its callback returns via the Event Loop.",
+          "The example prints 1, 3, 2."
+        ]
+      },
+      "code": "console.log(\"1\");\nsetTimeout(() => console.log(\"2\"), 0);\nconsole.log(\"3\");\n// Output: 1, 3, 2",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "function getUserSync() {\n  const start = Date.now();\n  while (Date.now() - start < 200) {} // blocks everything for 200ms\n  return \"user (sync)\";\n}\n\nfunction getUserAsync() {\n  return new Promise((resolve) => setTimeout(() => resolve(\"user (async)\"), 200));\n}\n\nconsole.log(\"start\");\nconsole.log(getUserSync()); // user (sync), after 200ms of blocking\n\ngetUserAsync().then((u) => console.log(u)); // user (async), later\nconsole.log(\"not blocked\"); // prints before \"user (async)\"\n\n// Output order:\n// start\n// user (sync)\n// not blocked\n// user (async)",
+        "try": {
+          "ar": "زوّد وقت الـ blocking في getUserSync ولاحظ إن مفيش حاجة تانية بتشتغل في الوقت ده.",
+          "en": "Increase the blocking time in getUserSync and notice that nothing else runs meanwhile."
+        }
+      }
+    },
+    {
+      "id": "js-l14",
+      "title": {
+        "ar": "الفرق بين call و apply و bind؟",
+        "en": "What is the difference between call, apply and bind?"
+      },
+      "short": {
+        "ar": "التلاتة بيحددوا this يدويًا: call و apply بينفذوا فورًا، و bind بترجع دالة جديدة.",
+        "en": "All three set this explicitly: call and apply invoke immediately, bind returns a new function."
+      },
+      "points": {
+        "ar": [
+          "call بتنفذ الدالة فورًا والـ arguments مفصولة.",
+          "apply بتنفذ فورًا والـ arguments في array.",
+          "bind بترجع دالة جديدة this ثابتة فيها وبتتنفذ بعدين."
+        ],
+        "en": [
+          "call invokes immediately with arguments listed one by one.",
+          "apply invokes immediately with an array of arguments.",
+          "bind returns a new function with this fixed, to be called later."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "function describe(city, country) {\n  return this.name + \" from \" + city + \", \" + country;\n}\nconst user = { name: \"Nour\" };\n\nconsole.log(describe.call(user, \"Cairo\", \"Egypt\"));    // Nour from Cairo, Egypt\nconsole.log(describe.apply(user, [\"Cairo\", \"Egypt\"])); // Nour from Cairo, Egypt\n\nconst fromCairo = describe.bind(user, \"Cairo\"); // returns a new function, not called yet\nconsole.log(fromCairo(\"Egypt\")); // Nour from Cairo, Egypt\n\nconst prices = [30, 5, 99, 12];\nconsole.log(Math.max.apply(null, prices)); // 99\nconsole.log(Math.max(...prices));          // 99",
+        "try": {
+          "ar": "نادي fromCairo بدولة تانية أو استخدم call مع object مستخدم تاني.",
+          "en": "Call fromCairo again with a different country, or use call with another user object."
+        }
+      }
+    },
+    {
+      "id": "js-l15",
+      "title": {
+        "ar": "الفرق بين Promise.all و allSettled و race و any؟",
+        "en": "What is the difference between Promise.all, allSettled, race and any?"
+      },
+      "short": {
+        "ar": "all بتفشل عند أول فشل، allSettled بتستنى الكل، race أول واحد يخلص، any أول نجاح.",
+        "en": "all fails on the first rejection, allSettled waits for all, race takes the first to settle, any takes the first success."
+      },
+      "points": {
+        "ar": [
+          "all بتنجح لما كلهم ينجحوا وبتفشل عند أول فشل.",
+          "allSettled بتستنى كلهم وبترجع نتيجة كل واحد.",
+          "race بترجع أول واحد يخلص، نجح أو فشل.",
+          "any بترجع أول نجاح وبتفشل بس لو كلهم فشلوا."
+        ],
+        "en": [
+          "all resolves when all succeed and rejects on the first failure.",
+          "allSettled waits for all and reports each result.",
+          "race settles with the first promise to finish, success or failure.",
+          "any resolves with the first success and rejects only if all fail."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const ok = (v, ms) => new Promise((r) => setTimeout(() => r(v), ms));\nconst fail = (m, ms) => new Promise((_, rej) => setTimeout(() => rej(new Error(m)), ms));\n\nconst tasks = () => [ok(\"profile\", 100), fail(\"orders down\", 50), ok(\"cart\", 150)];\n\ntry { await Promise.all(tasks()); }\ncatch (e) { console.log(\"all:\", e.message); } // all: orders down\n\nconst settled = await Promise.allSettled(tasks());\nconsole.log(settled.map((s) => s.status)); // [\"fulfilled\", \"rejected\", \"fulfilled\"]\n\nconsole.log(\"race:\", await Promise.race([ok(\"slow\", 100), ok(\"fast\", 20)])); // race: fast\n\ntry { await Promise.race(tasks()); }\ncatch (e) { console.log(\"race rejected:\", e.message); } // race rejected: orders down\n\nconsole.log(\"any:\", await Promise.any(tasks())); // any: profile",
+        "try": {
+          "ar": "خلّي كل الـ tasks تفشل وشوف any بترجع إيه، أو غيّر الـ delays وشوف مين بيكسب في race.",
+          "en": "Make every task fail and see what any rejects with, or change the delays and see who wins race."
+        }
+      }
+    },
+    {
+      "id": "js-l16",
+      "title": {
+        "ar": "يعني إيه Event Bubbling و Event Delegation؟",
+        "en": "What are event bubbling and event delegation?"
+      },
+      "short": {
+        "ar": "الـ Bubbling إن الـ event بيطلع من العنصر لأجداده، والـ Delegation إنك تحط listener واحد على الأب.",
+        "en": "Bubbling is an event travelling up from the target to its ancestors; delegation puts one listener on the parent."
+      },
+      "points": {
+        "ar": [
+          "الـ Bubbling معناه إن الـ event بيحصل على العنصر نفسه وبعدين بيطلع لأبوه وأجداده.",
+          "الـ Delegation بيستفيد من ده: بتحط listener واحد على الأب وتفحص event.target.",
+          "وده بيشتغل كمان مع العناصر اللي بتتضاف بعدين وبيوفر ذاكرة."
+        ],
+        "en": [
+          "Bubbling means an event fires on the target and then travels up through its ancestors.",
+          "Delegation uses that: attach one listener to a parent and check event.target.",
+          "It also works for elements added later and saves memory."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: DOM bubbling and delegation with a tiny tree\nfunction makeNode(name, parent = null) {\n  return { name, parent, handlers: [], on(fn) { this.handlers.push(fn); } };\n}\nfunction dispatch(target) {\n  let node = target;\n  while (node) { // bubble from target up to root\n    node.handlers.forEach((fn) => fn({ target, currentTarget: node }));\n    node = node.parent;\n  }\n}\n\nconst list = makeNode(\"ul#todos\");\nconst items = [\"Buy milk\", \"Pay bills\"].map((t) => makeNode(\"li:\" + t, list));\n\n// One delegated handler on the parent instead of one per item\nlist.on((e) => console.log(\"clicked\", e.target.name, \"handled by\", e.currentTarget.name));\n\ndispatch(items[0]); // clicked li:Buy milk handled by ul#todos\ndispatch(items[1]); // clicked li:Pay bills handled by ul#todos",
+        "try": {
+          "ar": "ضيف handler تاني على الـ root وراقب ترتيب الـ bubbling.",
+          "en": "Add a second handler on the root node and watch the bubbling order."
+        }
+      }
+    },
+    {
+      "id": "js-l17",
+      "title": {
+        "ar": "الفرق بين null و undefined؟",
+        "en": "What is the difference between null and undefined?"
+      },
+      "short": {
+        "ar": "undefined يعني المتغير اتعرف وماخدش قيمة، و null يعني \"مفيش قيمة\" إنت اللي حاطها قصدًا.",
+        "en": "undefined means declared but never assigned; null is an intentional \"no value\" you assign yourself."
+      },
+      "points": {
+        "ar": [
+          "undefined معناها إن المتغير اتعرف بس ماخدش قيمة.",
+          "null معناها \"مفيش قيمة\" وإنت اللي بتحطها قصدًا.",
+          "خد بالك إن typeof null بترجع \"object\" وده bug قديم في اللغة."
+        ],
+        "en": [
+          "undefined means a variable was declared but never assigned a value.",
+          "null is an intentional \"no value\" that you assign yourself.",
+          "Note that typeof null returns \"object\", a historical bug."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const user = { name: \"Sara\", phone: null }; // phone: explicitly empty\n\nconsole.log(user.phone);   // null\nconsole.log(user.address); // undefined (property does not exist)\n\nlet notSet;\nconsole.log(notSet); // undefined\nconsole.log(typeof null);      // object (historic bug)\nconsole.log(typeof undefined); // undefined\n\nconsole.log(null == undefined);  // true\nconsole.log(null === undefined); // false\n\nconsole.log(user.phone ?? \"no phone\");     // no phone\nconsole.log(0 ?? \"default\");               // 0\nconsole.log(0 || \"default\");               // default\nconsole.log(user.address?.city);           // undefined (no error)",
+        "try": {
+          "ar": "بدّل ?? بـ || مع phone وقيمة 0 وشوف الفرق.",
+          "en": "Replace ?? with || for phone and a 0 value and see the difference."
+        }
+      }
+    },
+    {
+      "id": "js-l18",
+      "title": {
+        "ar": "الفرق بين Primitive و Reference types؟",
+        "en": "What is the difference between primitive and reference types?"
+      },
+      "short": {
+        "ar": "الـ Primitives بتتنسخ بالقيمة، والـ objects والـ arrays والـ functions بتتنسخ بالـ reference.",
+        "en": "Primitives are copied by value; objects, arrays and functions are copied by reference."
+      },
+      "points": {
+        "ar": [
+          "الـ Primitives (string و number و boolean و null و undefined و symbol و bigint) بتتنسخ بالقيمة.",
+          "الـ objects والـ arrays والـ functions بتتنسخ بالـ reference.",
+          "يعني متغيرين ممكن يشاوروا على نفس الـ object وأي تعديل من واحد بيبان في التاني."
+        ],
+        "en": [
+          "Primitives (string, number, boolean, null, undefined, symbol, bigint) are copied by value.",
+          "Objects, arrays and functions are copied by reference.",
+          "So two variables can point to the same object, and a change through one shows in the other."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Primitives are copied by value\nlet a = 10;\nlet b = a;\nb = 20;\nconsole.log(a, b); // 10 20\n\n// Objects are copied by reference\nconst cart1 = { items: [\"book\"] };\nconst cart2 = cart1;\ncart2.items.push(\"pen\");\nconsole.log(cart1.items); // [\"book\", \"pen\"]\nconsole.log(cart1 === cart2); // true\n\n// Equality compares references, not content\nconsole.log({ id: 1 } === { id: 1 }); // false\n\nfunction addItem(cart) { cart.items.push(\"cap\"); }\nfunction rename(s) { s = \"changed\"; }\nlet label = \"orig\";\nrename(label);\naddItem(cart1);\nconsole.log(label, cart1.items.length); // orig 3",
+        "try": {
+          "ar": "بدّل cart2 = cart1 بـ { ...cart1 } وشوف هل cart1 لسه بيتغير.",
+          "en": "Replace cart2 = cart1 with { ...cart1 } and see whether cart1 still changes."
+        }
+      }
+    },
+    {
+      "id": "js-l19",
+      "title": {
+        "ar": "الفرق بين Spread و Rest؟",
+        "en": "What is the difference between spread and rest?"
+      },
+      "short": {
+        "ar": "الاتنين بيستخدموا ... : الـ Spread بيفرد، والـ Rest بيجمع.",
+        "en": "Both use ... : spread expands, rest collects."
+      },
+      "points": {
+        "ar": [
+          "الـ Spread بيفرد array أو object لعناصره ([...a, ...b]).",
+          "الـ Rest بيجمع الباقي في array (function f(...args))."
+        ],
+        "en": [
+          "Spread expands an iterable or object into individual elements ([...a, ...b]).",
+          "Rest collects the remaining items into an array (function f(...args))."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Rest: collects values into an array\nfunction sum(first, ...others) {\n  return others.reduce((t, n) => t + n, first);\n}\nconsole.log(sum(1, 2, 3, 4)); // 10\n\nconst { id, ...profile } = { id: 7, name: \"Ali\", role: \"admin\" };\nconsole.log(id, profile); // 7 {name: \"Ali\", role: \"admin\"}\n\n// Spread: expands values\nconst base = [1, 2];\nconst more = [...base, 3, 4];\nconsole.log(more); // [1, 2, 3, 4]\n\nconst defaults = { theme: \"light\", lang: \"en\" };\nconst settings = { ...defaults, lang: \"ar\" };\nconsole.log(settings); // {theme: \"light\", lang: \"ar\"}\n\nconsole.log(Math.max(...more)); // 4",
+        "try": {
+          "ar": "مرّر arguments أكتر لـ sum أو ضيف field تاني للـ object وفكّه.",
+          "en": "Pass more arguments to sum or add another field to the object you destructure."
+        }
+      }
+    },
+    {
+      "id": "js-l20",
+      "title": {
+        "ar": "الفرق بين ES Modules و CommonJS؟",
+        "en": "What is the difference between ES Modules and CommonJS?"
+      },
+      "short": {
+        "ar": "الـ ES Modules بتستخدم import/export وهي static، والـ CommonJS بتستخدم require وهي dynamic و sync.",
+        "en": "ES Modules use import/export and are static; CommonJS uses require and is dynamic and synchronous."
+      },
+      "points": {
+        "ar": [
+          "الـ ES Modules بتستخدم import/export، وبتتحلل static (فبتسمح بـ tree-shaking) وبتتحمل async.",
+          "الـ CommonJS بتستخدم require/module.exports، وبتتحمل sync وهي dynamic.",
+          "الـ CommonJS هي الأسلوب القديم في Node.js."
+        ],
+        "en": [
+          "ES Modules use import/export, are static (enabling tree-shaking) and load asynchronously.",
+          "CommonJS uses require/module.exports, is dynamic and loads synchronously.",
+          "CommonJS is the older Node.js style."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: CommonJS copies values, ES modules keep live bindings\nconst cjsModule = (() => {\n  let count = 0;\n  return { count, inc: () => { count++; } }; // count is copied at export time\n})();\nconst { count: cjsCount, inc } = cjsModule;\ninc();\nconsole.log(\"CJS count:\", cjsCount); // CJS count: 0 (stale copy)\n\n// ES modules: imports are live bindings (simulated with a getter)\nconst esm = (() => {\n  let count = 0;\n  return { get count() { return count; }, inc() { count++; } };\n})();\nesm.inc();\nconsole.log(\"ESM count:\", esm.count); // ESM count: 1\n\n// Real syntax (needs a module system, not run here):\n// export const x = 1; import { x } from \"./a.js\";       // ESM\n// module.exports = { x }; const { x } = require(\"./a\"); // CJS",
+        "try": {
+          "ar": "غيّر ترتيب inc() والـ destructuring وشوف كل أسلوب بيشوف القيمة إزاي.",
+          "en": "Change the order of inc() and the destructuring and see which value each style sees."
+        }
+      }
+    },
+    {
+      "id": "js-l21",
+      "title": {
+        "ar": "إيه هو الـ Memory Leak وإزاي بيحصل في JS؟",
+        "en": "What is a memory leak and how does it happen in JS?"
+      },
+      "short": {
+        "ar": "ذاكرة مبقتش محتاجها بس الـ Garbage Collector مش قادر يمسحها لأن حاجة لسه شاورة عليها.",
+        "en": "Memory that is no longer needed but cannot be garbage-collected because something still references it."
+      },
+      "points": {
+        "ar": [
+          "ذاكرة مبقتش محتاجها بس الـ Garbage Collector مش قادر يمسحها لأن حاجة لسه شاورة عليها.",
+          "أسبابها الشائعة: timers أو event listeners منسية، متغيرات global بالغلط، و closures ماسكة objects كبيرة.",
+          "الحل إنك تشيل الـ listeners والـ timers لما متبقاش محتاجها."
+        ],
+        "en": [
+          "Memory that is no longer needed but cannot be garbage-collected because something still references it.",
+          "Common causes: forgotten timers or event listeners, accidental globals, and closures holding large objects.",
+          "Fix it by removing listeners and clearing timers when you no longer need them."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: a cache that never forgets vs a WeakMap\nconst leakyCache = new Map();\nconst weakCache = new WeakMap();\n\nfunction track(user) {\n  leakyCache.set(user, \"data for \" + user.name); // strong reference keeps the user alive\n  weakCache.set(user, \"data for \" + user.name);  // does not prevent garbage collection\n}\n\nlet users = Array.from({ length: 1000 }, (_, i) => ({ name: \"u\" + i }));\nusers.forEach(track);\nusers = null; // we no longer need the users\n\nconsole.log(\"Map still holds:\", leakyCache.size); // Map still holds: 1000 (leak)\nconsole.log(\"WeakMap has size?\", weakCache.size); // WeakMap has size? undefined\n\n// Another classic leak: a timer never cleared\nconst id = setInterval(() => {}, 1000);\nclearInterval(id); // always clean up timers and listeners\nconsole.log(\"timer cleared\");",
+        "try": {
+          "ar": "بدّل الـ Map بـ WeakMap وشوف هل الـ entries ممكن تتحرر.",
+          "en": "Replace the Map with a WeakMap and check whether entries can be released."
+        }
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "id": "js-q01",
+      "question": {
+        "ar": "أنهي جملة صح عن const؟",
+        "en": "Which statement about const is true?"
+      },
+      "options": [
+        {
+          "ar": "مينفعش تعيد إسنادها لكن محتوى الـ object يتعدل",
+          "en": "It cannot be reassigned, but object contents can be mutated"
+        },
+        {
+          "ar": "بتمنع أي تعديل في الـ object",
+          "en": "It makes the object fully immutable"
+        },
+        {
+          "ar": "نطاقها الدالة زي var",
+          "en": "It is function-scoped like var"
+        },
+        {
+          "ar": "ينفع تتعرف مرتين في نفس الـ block",
+          "en": "It can be re-declared in the same block"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "const بتثبت الإسناد بس، مش محتوى الـ object.",
+        "en": "const fixes the binding, not the object contents."
+      }
+    },
+    {
+      "id": "js-q02",
+      "question": {
+        "ar": "إيه اللي بيحصل لو استخدمت متغير let قبل سطر تعريفه؟",
+        "en": "What happens if you use a let variable before its declaration line?"
+      },
+      "options": [
+        {
+          "ar": "ReferenceError لأنه في الـ Temporal Dead Zone",
+          "en": "A ReferenceError, because it is in the Temporal Dead Zone"
+        },
+        {
+          "ar": "بيرجع undefined زي var",
+          "en": "It returns undefined like var"
+        },
+        {
+          "ar": "بيرجع null",
+          "en": "It returns null"
+        },
+        {
+          "ar": "الكود بيشتغل عادي لأن let مش بيتعمل لها hoisting خالص",
+          "en": "It works fine because let is not hoisted at all"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "let و const بيفضلوا في الـ TDZ لحد سطر التعريف.",
+        "en": "let and const stay in the TDZ until their declaration line."
+      }
+    },
+    {
+      "id": "js-q03",
+      "question": {
+        "ar": "إيه أشهر استخدام للـ Closure؟",
+        "en": "What is a common use of closures?"
+      },
+      "options": [
+        {
+          "ar": "عمل private state و factories",
+          "en": "Creating private state and factories"
+        },
+        {
+          "ar": "تسريع الـ loops",
+          "en": "Speeding up loops"
+        },
+        {
+          "ar": "منع الـ hoisting",
+          "en": "Preventing hoisting"
+        },
+        {
+          "ar": "تحويل الكود لـ async",
+          "en": "Making code asynchronous"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الدالة الداخلية بتحتفظ بمتغيرات الدالة الأم فتقدر تخبيها.",
+        "en": "The inner function keeps the outer variables, so they can be hidden."
+      }
+    },
+    {
+      "id": "js-q04",
+      "question": {
+        "ar": "ناتج 5 === \"5\" إيه؟",
+        "en": "What does 5 === \"5\" return?"
+      },
+      "options": [
+        {
+          "ar": "false",
+          "en": "false"
+        },
+        {
+          "ar": "true",
+          "en": "true"
+        },
+        {
+          "ar": "undefined",
+          "en": "undefined"
+        },
+        {
+          "ar": "TypeError",
+          "en": "TypeError"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "=== مبتعملش تحويل نوع، والنوعين مختلفين.",
+        "en": "=== does no coercion, and the types differ."
+      }
+    },
+    {
+      "id": "js-q05",
+      "question": {
+        "ar": "قيمة this بتتحدد بإيه؟",
+        "en": "What determines the value of this?"
+      },
+      "options": [
+        {
+          "ar": "طريقة استدعاء الدالة",
+          "en": "How the function is called"
+        },
+        {
+          "ar": "مكان تعريف الدالة دايمًا",
+          "en": "Always where the function is defined"
+        },
+        {
+          "ar": "اسم الدالة",
+          "en": "The function name"
+        },
+        {
+          "ar": "عدد الـ arguments",
+          "en": "The number of arguments"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "this بتتحدد وقت الاستدعاء، ماعدا الـ arrow function.",
+        "en": "this is set at call time, except for arrow functions."
+      }
+    },
+    {
+      "id": "js-q06",
+      "question": {
+        "ar": "أنهي حاجة مينفعش تعملها بالـ arrow function؟",
+        "en": "Which of these can you not do with an arrow function?"
+      },
+      "options": [
+        {
+          "ar": "تستخدمها كـ constructor مع new",
+          "en": "Use it as a constructor with new"
+        },
+        {
+          "ar": "ترجع قيمة",
+          "en": "Return a value"
+        },
+        {
+          "ar": "تاخد parameters",
+          "en": "Take parameters"
+        },
+        {
+          "ar": "تتخزن في متغير",
+          "en": "Store it in a variable"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ arrow ملهاش this خاص بيها فمينفعش تتستخدم مع new.",
+        "en": "An arrow has no own this, so it cannot be used with new."
+      }
+    },
+    {
+      "id": "js-q07",
+      "question": {
+        "ar": "مين بيتنفذ الأول: Promise.then ولا setTimeout(..., 0)؟",
+        "en": "Which runs first: Promise.then or setTimeout(..., 0)?"
+      },
+      "options": [
+        {
+          "ar": "Promise.then لأنها microtask",
+          "en": "Promise.then, because it is a microtask"
+        },
+        {
+          "ar": "setTimeout لأنه اتكتب الأول",
+          "en": "setTimeout, because it was written first"
+        },
+        {
+          "ar": "الاتنين في نفس الوقت",
+          "en": "Both at the same time"
+        },
+        {
+          "ar": "مفيش ترتيب ثابت",
+          "en": "There is no fixed order"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Microtasks ليها أولوية على الـ Macrotasks.",
+        "en": "Microtasks take priority over macrotasks."
+      }
+    },
+    {
+      "id": "js-q08",
+      "question": {
+        "ar": "إزاي بتمسك الأخطاء مع async/await؟",
+        "en": "How do you handle errors with async/await?"
+      },
+      "options": [
+        {
+          "ar": "بـ try/catch",
+          "en": "With try/catch"
+        },
+        {
+          "ar": "بـ .finally بس",
+          "en": "Only with .finally"
+        },
+        {
+          "ar": "بـ window.onerror",
+          "en": "With window.onerror"
+        },
+        {
+          "ar": "مينفعش تتمسك",
+          "en": "They cannot be caught"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "await بترمي الـ rejection كـ error عادي يتمسك بـ try/catch.",
+        "en": "await throws the rejection as a normal error caught by try/catch."
+      }
+    },
+    {
+      "id": "js-q09",
+      "question": {
+        "ar": "أنهي method مبترجعش أي قيمة؟",
+        "en": "Which method returns nothing?"
+      },
+      "options": [
+        {
+          "ar": "forEach",
+          "en": "forEach"
+        },
+        {
+          "ar": "map",
+          "en": "map"
+        },
+        {
+          "ar": "filter",
+          "en": "filter"
+        },
+        {
+          "ar": "reduce",
+          "en": "reduce"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "forEach بترجع undefined.",
+        "en": "forEach returns undefined."
+      }
+    },
+    {
+      "id": "js-q10",
+      "question": {
+        "ar": "لو property مش موجودة في الـ object، الـ JS بتعمل إيه؟",
+        "en": "If a property is not found on an object, what does JS do?"
+      },
+      "options": [
+        {
+          "ar": "بتدور عليها في الـ prototype chain",
+          "en": "It looks it up the prototype chain"
+        },
+        {
+          "ar": "بترمي error على طول",
+          "en": "It throws an error immediately"
+        },
+        {
+          "ar": "بتعملها بقيمة null",
+          "en": "It creates it with the value null"
+        },
+        {
+          "ar": "بتدور عليها في الـ global scope",
+          "en": "It looks it up in the global scope"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "لو وصلت لآخر السلسلة من غير ما تلاقيها بترجع undefined.",
+        "en": "If it reaches the end of the chain without finding it, it returns undefined."
+      }
+    },
+    {
+      "id": "js-q11",
+      "question": {
+        "ar": "أنهي طريقة بتعمل Deep Copy؟",
+        "en": "Which of these makes a deep copy?"
+      },
+      "options": [
+        {
+          "ar": "structuredClone(obj)",
+          "en": "structuredClone(obj)"
+        },
+        {
+          "ar": "{...obj}",
+          "en": "{...obj}"
+        },
+        {
+          "ar": "Object.assign({}, obj)",
+          "en": "Object.assign({}, obj)"
+        },
+        {
+          "ar": "const copy = obj",
+          "en": "const copy = obj"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ spread و Object.assign بيعملوا shallow copy بس.",
+        "en": "Spread and Object.assign only make shallow copies."
+      }
+    },
+    {
+      "id": "js-q12",
+      "question": {
+        "ar": "أنسب حاجة لخانة بحث بتبعت request مع كل حرف؟",
+        "en": "What fits best for a search input that sends a request on every keystroke?"
+      },
+      "options": [
+        {
+          "ar": "Debounce",
+          "en": "Debounce"
+        },
+        {
+          "ar": "Throttle",
+          "en": "Throttle"
+        },
+        {
+          "ar": "setInterval",
+          "en": "setInterval"
+        },
+        {
+          "ar": "Promise.race",
+          "en": "Promise.race"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "Debounce بيستنى المستخدم يبطل كتابة وبعدين يبعت.",
+        "en": "Debounce waits until the user stops typing, then sends."
+      }
+    },
+    {
+      "id": "js-q13",
+      "question": {
+        "ar": "إيه ناتج: console.log(\"1\"); setTimeout(() => console.log(\"2\"), 0); console.log(\"3\");",
+        "en": "What is the output of: console.log(\"1\"); setTimeout(() => console.log(\"2\"), 0); console.log(\"3\");"
+      },
+      "options": [
+        {
+          "ar": "1, 3, 2",
+          "en": "1, 3, 2"
+        },
+        {
+          "ar": "1, 2, 3",
+          "en": "1, 2, 3"
+        },
+        {
+          "ar": "2, 1, 3",
+          "en": "2, 1, 3"
+        },
+        {
+          "ar": "3, 2, 1",
+          "en": "3, 2, 1"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ setTimeout بيتنفذ بعد ما الكود الـ sync يخلص حتى لو الوقت 0.",
+        "en": "setTimeout runs after the sync code finishes, even with a delay of 0."
+      }
+    },
+    {
+      "id": "js-q14",
+      "question": {
+        "ar": "أنهي واحدة بترجع دالة جديدة بدل ما تنفذ فورًا؟",
+        "en": "Which one returns a new function instead of invoking immediately?"
+      },
+      "options": [
+        {
+          "ar": "bind",
+          "en": "bind"
+        },
+        {
+          "ar": "call",
+          "en": "call"
+        },
+        {
+          "ar": "apply",
+          "en": "apply"
+        },
+        {
+          "ar": "التلاتة بينفذوا فورًا",
+          "en": "All three invoke immediately"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "bind بترجع دالة this ثابتة فيها.",
+        "en": "bind returns a function with this fixed."
+      }
+    },
+    {
+      "id": "js-q15",
+      "question": {
+        "ar": "أنهي واحدة بتستنى كل الـ promises وترجع نتيجة كل واحد حتى لو فيه فشل؟",
+        "en": "Which one waits for all promises and reports each result, even if some fail?"
+      },
+      "options": [
+        {
+          "ar": "Promise.allSettled",
+          "en": "Promise.allSettled"
+        },
+        {
+          "ar": "Promise.all",
+          "en": "Promise.all"
+        },
+        {
+          "ar": "Promise.race",
+          "en": "Promise.race"
+        },
+        {
+          "ar": "Promise.any",
+          "en": "Promise.any"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "all بتفشل عند أول فشل، لكن allSettled بتكمل.",
+        "en": "all rejects on the first failure, but allSettled keeps going."
+      }
+    },
+    {
+      "id": "js-q16",
+      "question": {
+        "ar": "ميزة الـ Event Delegation إيه؟",
+        "en": "What is an advantage of event delegation?"
+      },
+      "options": [
+        {
+          "ar": "listener واحد بيشتغل حتى مع العناصر اللي بتتضاف بعدين",
+          "en": "One listener also works for elements added later"
+        },
+        {
+          "ar": "بيمنع الـ bubbling",
+          "en": "It stops bubbling"
+        },
+        {
+          "ar": "بيخلي الـ events تتنفذ sync",
+          "en": "It makes events run synchronously"
+        },
+        {
+          "ar": "بيحط listener على كل عنصر لوحده",
+          "en": "It attaches a listener to every element"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "بيعتمد على الـ bubbling ويفحص event.target.",
+        "en": "It relies on bubbling and checks event.target."
+      }
+    },
+    {
+      "id": "js-q17",
+      "question": {
+        "ar": "typeof null بترجع إيه؟",
+        "en": "What does typeof null return?"
+      },
+      "options": [
+        {
+          "ar": "\"object\"",
+          "en": "\"object\""
+        },
+        {
+          "ar": "\"null\"",
+          "en": "\"null\""
+        },
+        {
+          "ar": "\"undefined\"",
+          "en": "\"undefined\""
+        },
+        {
+          "ar": "\"number\"",
+          "en": "\"number\""
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "ده bug تاريخي في اللغة.",
+        "en": "It is a historical bug in the language."
+      }
+    },
+    {
+      "id": "js-q18",
+      "question": {
+        "ar": "لو const b = a و a عبارة عن object، وعدلت b.n، إيه اللي يحصل لـ a.n؟",
+        "en": "If const b = a where a is an object, and you change b.n, what happens to a.n?"
+      },
+      "options": [
+        {
+          "ar": "بيتغير هو كمان لأنهم بيشاوروا على نفس الـ object",
+          "en": "It changes too, because both point to the same object"
+        },
+        {
+          "ar": "مبيتغيرش لأن b نسخة منفصلة",
+          "en": "It stays the same, because b is a separate copy"
+        },
+        {
+          "ar": "بيحصل TypeError لأن b متعرفة بـ const",
+          "en": "A TypeError is thrown because b is a const"
+        },
+        {
+          "ar": "a.n بيبقى undefined",
+          "en": "a.n becomes undefined"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ objects بتتنسخ بالـ reference.",
+        "en": "Objects are copied by reference."
+      }
+    },
+    {
+      "id": "js-q19",
+      "question": {
+        "ar": "في function f(...args)، الـ ... اسمها إيه؟",
+        "en": "In function f(...args), what is the ... called?"
+      },
+      "options": [
+        {
+          "ar": "Rest، بتجمع الـ arguments في array",
+          "en": "Rest: it collects the arguments into an array"
+        },
+        {
+          "ar": "Spread، بتفرد الـ array",
+          "en": "Spread: it expands the array"
+        },
+        {
+          "ar": "Destructuring",
+          "en": "Destructuring"
+        },
+        {
+          "ar": "Optional chaining",
+          "en": "Optional chaining"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "في الـ parameters بتبقى Rest لأنها بتجمع الباقي.",
+        "en": "In parameters it is rest, because it gathers the remaining items."
+      }
+    },
+    {
+      "id": "js-q20",
+      "question": {
+        "ar": "ليه الـ ES Modules بتسمح بـ tree-shaking؟",
+        "en": "Why do ES Modules allow tree-shaking?"
+      },
+      "options": [
+        {
+          "ar": "لأنها static وبتتحلل قبل التنفيذ",
+          "en": "Because they are static and analysed before execution"
+        },
+        {
+          "ar": "لأنها بتتحمل sync",
+          "en": "Because they load synchronously"
+        },
+        {
+          "ar": "لأنها بتستخدم require",
+          "en": "Because they use require"
+        },
+        {
+          "ar": "لأنها شغالة في Node.js بس",
+          "en": "Because they only run in Node.js"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ bundler يقدر يعرف إيه اللي مش مستخدم ويشيله.",
+        "en": "The bundler can tell what is unused and drop it."
+      }
+    },
+    {
+      "id": "js-q21",
+      "question": {
+        "ar": "أنهي حاجة من دول سبب شائع للـ Memory Leak؟",
+        "en": "Which of these is a common cause of a memory leak?"
+      },
+      "options": [
+        {
+          "ar": "event listener أو timer منسي من غير cleanup",
+          "en": "A forgotten event listener or timer with no cleanup"
+        },
+        {
+          "ar": "استخدام const بدل let",
+          "en": "Using const instead of let"
+        },
+        {
+          "ar": "استخدام ===",
+          "en": "Using ==="
+        },
+        {
+          "ar": "كتابة دوال arrow",
+          "en": "Writing arrow functions"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "طول ما فيه reference، الـ Garbage Collector مش هيمسح الذاكرة.",
+        "en": "As long as a reference exists, the garbage collector cannot free the memory."
+      }
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 // Spaced repetition (Leitner boxes).
 // A wrong answer puts an item in box 0, due today. Each correct review moves it up one box
 // and pushes the next review further out; after the last box the item is "mastered" and leaves the queue.
-import { tracks } from './quiz.js';
+import { fullTrack, tracks } from './quiz.js';
 
 export const INTERVALS = [1, 3, 7, 14, 30]; // days until the next review, by box
 export const SESSION_SIZE = 10;
@@ -92,21 +92,33 @@ export const quizKey = (id) => `q:${id}`;
 export const predictKey = (lessonId) => `p:${lessonId}`;
 export const lessonKey = (lessonId) => `l:${lessonId}`;
 
-/** Turns a queue key into something the review page can show, or null if the content is gone. */
+/** The id of the track a queue key belongs to, or null if its content is gone. */
+export function keyTrack(key) {
+  index ??= buildIndex();
+  const id = key.slice(2);
+  const hit = key.startsWith('q:') ? index.quiz.get(id) : index.lessons.get(id);
+  return hit?.track.id ?? null;
+}
+
+/**
+ * Turns a queue key into something the review page can show, or null if the content is gone.
+ * Until the key's track has been loaded (`loadTrack`), the entry only has the light index data
+ * (titles and ids) and `full` is false.
+ */
 export function resolveKey(key) {
   index ??= buildIndex();
   const [kind, id] = [key.slice(0, 1), key.slice(2)];
+  const hit = kind === 'q' ? index.quiz.get(id) : index.lessons.get(id);
+  if (!hit || !['q', 'l', 'p'].includes(kind)) return null;
+  if (kind === 'p' && !hit.lesson.hasExample) return null;
+  const loaded = fullTrack(hit.track.id);
+  const track = loaded ?? hit.track;
+  const full = !!loaded;
   if (kind === 'q') {
-    const hit = index.quiz.get(id);
-    return hit ? { key, kind: 'quiz', track: hit.track, item: hit.item } : null;
+    const item = loaded ? loaded.quiz.find((q) => q.id === id) : hit.item;
+    return item ? { key, kind: 'quiz', track, item, full } : null;
   }
-  if (kind === 'l') {
-    const hit = index.lessons.get(id);
-    return hit ? { key, kind: 'lesson', track: hit.track, lesson: hit.lesson } : null;
-  }
-  if (kind === 'p') {
-    const hit = index.lessons.get(id);
-    return hit?.lesson.example ? { key, kind: 'predict', track: hit.track, lesson: hit.lesson } : null;
-  }
-  return null;
+  const lesson = loaded ? loaded.lessons.find((l) => l.id === id) : hit.lesson;
+  if (!lesson) return null;
+  return { key, kind: kind === 'l' ? 'lesson' : 'predict', track, lesson, full };
 }

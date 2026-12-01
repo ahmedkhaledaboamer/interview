@@ -1,0 +1,1870 @@
+{
+  "id": "dsa",
+  "name": {
+    "ar": "Data Structures و Algorithms",
+    "en": "Data Structures & Algorithms"
+  },
+  "lessons": [
+    {
+      "id": "dsa-l01",
+      "section": {
+        "ar": "الـ Complexity",
+        "en": "Complexity"
+      },
+      "title": {
+        "ar": "يعني إيه Big-O؟ وليه بنهتم بيه؟",
+        "en": "What is Big-O notation and why does it matter?"
+      },
+      "short": {
+        "ar": "الـ Big-O بيوصف الشغل أو الميموري بيزيدوا إزاي لما حجم الـ input (`n`) يكبر، في أسوأ حالة غالبًا، ومن غير constants.",
+        "en": "Big-O describes how work or memory grows as the input size `n` grows, usually for the worst case, ignoring constants and smaller terms."
+      },
+      "points": {
+        "ar": [
+          "الـ Big-O مش بيقيس ثواني، بيقيس **معدّل النمو**: لو الـ input اتضاعف، الشغل بيزيد قد إيه؟",
+          "- `O(1)` ثابت: قراءة `arr[i]` أو `map.get(key)`.",
+          "- `O(log n)` بيقسم المشكلة نصين كل خطوة: binary search.",
+          "- `O(n)` بيعدي على كل عنصر مرة، و `O(n log n)` هو الـ sorting الكويس.",
+          "- `O(n²)` loop جوه loop، و `O(2ⁿ)` لما كل خطوة بتتفرع لاتنين (recursion ساذجة).",
+          "بنشيل الـ constants والـ terms الصغيرة: `3n + 50` تبقى `O(n)`، لأن مع `n` كبيرة اللي بيفرق هو شكل المنحنى."
+        ],
+        "en": [
+          "Big-O does not measure seconds; it measures the **growth rate**: if the input doubles, how much more work happens?",
+          "- `O(1)` constant: reading `arr[i]` or `map.get(key)`.",
+          "- `O(log n)` halves the problem each step: binary search.",
+          "- `O(n)` touches each element once; `O(n log n)` is good sorting.",
+          "- `O(n²)` is a loop inside a loop; `O(2ⁿ)` is when each step branches in two (naive recursion).",
+          "We drop constants and smaller terms: `3n + 50` is `O(n)`, because for large `n` only the shape of the curve matters."
+        ]
+      },
+      "say": "Big-O tells me how the running time or memory grows as the input gets bigger, not how many milliseconds it takes. I drop constants and lower-order terms, so 3n plus 50 is just O(n). It lets me compare approaches before writing code, for example O(n squared) versus O(n log n) on a million items is the difference between hours and a second.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Count basic steps for different growth rates\nfunction steps(n) {\n  let logSteps = 0;\n  for (let i = n; i > 1; i = Math.floor(i / 2)) logSteps++; // halve each time\n  return { n, constant: 1, log: logSteps, linear: n, quadratic: n * n };\n}\n\nfor (const n of [10, 100, 1000]) {\n  console.log(JSON.stringify(steps(n)));\n}\n// {\"n\":10,\"constant\":1,\"log\":3,\"linear\":10,\"quadratic\":100}\n// {\"n\":100,\"constant\":1,\"log\":6,\"linear\":100,\"quadratic\":10000}\n// {\"n\":1000,\"constant\":1,\"log\":9,\"linear\":1000,\"quadratic\":1000000}",
+        "try": {
+          "ar": "جرّب `n = 1000000` وقارن عمود الـ log بعمود الـ quadratic.",
+          "en": "Try `n = 1000000` and compare the log column with the quadratic column."
+        }
+      }
+    },
+    {
+      "id": "dsa-l02",
+      "section": {
+        "ar": "الـ Complexity",
+        "en": "Complexity"
+      },
+      "title": {
+        "ar": "إيه الفرق بين Time complexity و Space complexity؟",
+        "en": "What is the difference between time and space complexity?"
+      },
+      "short": {
+        "ar": "الـ time بيقيس عدد الخطوات، والـ space بيقيس الميموري الزيادة اللي الخوارزمية بتحتاجها. وكتير بتبدّل واحد بالتاني: ميموري أكتر عشان سرعة أكتر.",
+        "en": "Time counts the steps; space counts the extra memory the algorithm needs. You often trade one for the other: more memory for more speed."
+      },
+      "points": {
+        "ar": [
+          "- الـ time complexity: عدد العمليات كدالة في `n`.",
+          "- الـ space complexity: الميموري **الإضافية** (auxiliary) زي `Set` أو array جديدة أو الـ call stack، مش الـ input نفسه.",
+          "- الـ recursion بتاكل space: عمق `n` يعني `O(n)` frames على الـ stack.",
+          "- الـ trade-off المشهور: تستخدم hash map (`O(n)` space) عشان تنزل من `O(n²)` لـ `O(n)` time.",
+          "في الإنترفيو قول الاتنين دايمًا: \"ده `O(n)` time و `O(n)` space\"."
+        ],
+        "en": [
+          "- Time complexity: number of operations as a function of `n`.",
+          "- Space complexity: the **extra** (auxiliary) memory, such as a `Set`, a new array or the call stack, not the input itself.",
+          "- Recursion costs space: depth `n` means `O(n)` frames on the stack.",
+          "- The classic trade-off: spend a hash map (`O(n)` space) to go from `O(n²)` to `O(n)` time.",
+          "In the interview always state both: \"this is `O(n)` time and `O(n)` space\"."
+        ]
+      },
+      "say": "Time complexity is how the number of steps grows, and space complexity is how much extra memory I need, including the call stack. They are often a trade-off: with a hash set I can find duplicates in O(n) time, but I pay O(n) space. I always state both when I present a solution.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Same question, two trade-offs: does the array contain a duplicate?\nfunction hasDupSlow(arr) { // O(n^2) time, O(1) extra space\n  let comparisons = 0;\n  for (let i = 0; i < arr.length; i++)\n    for (let j = i + 1; j < arr.length; j++) {\n      comparisons++;\n      if (arr[i] === arr[j]) return { found: true, comparisons };\n    }\n  return { found: false, comparisons };\n}\n\nfunction hasDupFast(arr) { // O(n) time, O(n) extra space\n  const seen = new Set();\n  for (const x of arr) {\n    if (seen.has(x)) return { found: true, setSize: seen.size };\n    seen.add(x);\n  }\n  return { found: false, setSize: seen.size };\n}\n\nconst data = [4, 8, 15, 16, 23, 42, 7, 9];\nconsole.log(JSON.stringify(hasDupSlow(data))); // {\"found\":false,\"comparisons\":28}\nconsole.log(JSON.stringify(hasDupFast(data))); // {\"found\":false,\"setSize\":8}",
+        "try": {
+          "ar": "ضيف `42` في الآخر وشوف عدد المقارنات.",
+          "en": "Append `42` and watch the comparison count."
+        }
+      }
+    },
+    {
+      "id": "dsa-l03",
+      "section": {
+        "ar": "الـ Complexity",
+        "en": "Complexity"
+      },
+      "title": {
+        "ar": "يعني إيه Amortized complexity؟",
+        "en": "What is amortized complexity?"
+      },
+      "short": {
+        "ar": "الـ amortized هو متوسط تكلفة العملية على **سلسلة** عمليات: عملية واحدة ممكن تبقى غالية، بس الإجمالي متوزع فبيطلع `O(1)` لكل عملية.",
+        "en": "Amortized cost is the average cost per operation over a **sequence** of operations: one operation can be expensive, but spread over all of them it averages out, often to `O(1)`."
+      },
+      "points": {
+        "ar": [
+          "المثال الكلاسيكي: الـ dynamic array (زي JS array أو `ArrayList`). لما تتملي، بتعمل array ضعف الحجم وتنسخ كل حاجة `O(n)`.",
+          "- النسخ بيحصل عند 1، 2، 4، 8… فإجمالي النسخ لـ `n` push أقل من `2n`.",
+          "- يبقى `push` الواحدة **amortized** `O(1)` حتى لو push معينة كانت `O(n)`.",
+          "- ده مش average على inputs عشوائية؛ ده ضمان على أي سلسلة عمليات.",
+          "أمثلة تانية: الـ hash map resize، والـ queue المعمولة من two stacks."
+        ],
+        "en": [
+          "The classic example is a dynamic array (a JS array or `ArrayList`). When it is full it allocates double the capacity and copies everything, which is `O(n)`.",
+          "- Copies happen at sizes 1, 2, 4, 8… so total copying for `n` pushes is less than `2n`.",
+          "- So one `push` is **amortized** `O(1)`, even though a single push can be `O(n)`.",
+          "- This is not an average over random inputs; it is a guarantee for any sequence of operations.",
+          "Other examples: hash map resizing, and a queue built from two stacks."
+        ]
+      },
+      "say": "Amortized means the average cost per operation over a whole sequence. A dynamic array occasionally doubles its capacity and copies everything, which is O(n), but that happens so rarely that n pushes cost less than 3n work in total, so each push is O(1) amortized. It is a worst-case guarantee over the sequence, not a probabilistic average.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulate a dynamic array that doubles its capacity when full\nlet capacity = 1, size = 0, copies = 0;\n\nfunction push() {\n  if (size === capacity) {\n    copies += size;     // copy every element into the bigger buffer\n    capacity *= 2;\n    console.log('resize at size ' + size + ' -> capacity ' + capacity);\n  }\n  size++;\n}\n\nfor (let i = 0; i < 20; i++) push();\nconsole.log('pushes: ' + size + ', total copies: ' + copies); // pushes: 20, total copies: 31\nconsole.log('copies per push: ' + (copies / size).toFixed(2)); // copies per push: 1.55",
+        "try": {
+          "ar": "غيّر عدد الـ pushes لـ 1000 وشوف الـ copies per push بتفضل أقل من 2.",
+          "en": "Change the push count to 1000 and see copies per push stay under 2."
+        }
+      }
+    },
+    {
+      "id": "dsa-l04",
+      "section": {
+        "ar": "الـ Complexity",
+        "en": "Complexity"
+      },
+      "title": {
+        "ar": "إزاي تحسب الـ complexity لـ loop أو recursion؟",
+        "en": "How do you analyse the complexity of a loop or a recursive function?"
+      },
+      "short": {
+        "ar": "في الـ loops: خطوات ورا بعض تتجمع، والمتداخلة تتضرب، واللي بتقسم على 2 تبقى `log n`. في الـ recursion: (عدد الـ calls) × (الشغل في كل call)، أو عدد المستويات × الشغل في كل مستوى.",
+        "en": "For loops: sequential steps add, nested ones multiply, halving gives `log n`. For recursion: (number of calls) × (work per call), or levels × work per level."
+      },
+      "points": {
+        "ar": [
+          "- loop من `0` لـ `n` = `O(n)`. loop جوه loop على نفس الـ `n` = `O(n²)`، حتى لو الداخلية بتبدأ من `i` (لأن `n(n-1)/2`).",
+          "- loop بيعمل `i *= 2` أو `n /= 2` = `O(log n)`.",
+          "- اتنين loops ورا بعض على `n` و `m` = `O(n + m)`، مش `O(n·m)`.",
+          "- recursion بتتفرع `b` مرات لعمق `d` = تقريبًا `O(bᵈ)` calls: الـ fib الساذجة `O(2ⁿ)`.",
+          "- divide & conquer زي merge sort: `log n` مستوى وكل مستوى `O(n)` = `O(n log n)`.",
+          "خلي بالك من الـ built-ins المخفية: `includes` و `indexOf` و `slice` جوه loop كل واحدة فيهم `O(n)`."
+        ],
+        "en": [
+          "- A loop from `0` to `n` is `O(n)`. A loop inside a loop over the same `n` is `O(n²)`, even if the inner one starts at `i` (it is `n(n-1)/2`).",
+          "- A loop doing `i *= 2` or `n /= 2` is `O(log n)`.",
+          "- Two loops one after the other over `n` and `m` are `O(n + m)`, not `O(n·m)`.",
+          "- Recursion that branches `b` times to depth `d` makes about `O(bᵈ)` calls: naive fib is `O(2ⁿ)`.",
+          "- Divide and conquer like merge sort: `log n` levels with `O(n)` work per level = `O(n log n)`.",
+          "Watch out for hidden built-ins: `includes`, `indexOf` and `slice` inside a loop are each `O(n)`."
+        ]
+      },
+      "say": "For loops, I multiply nested loops and add sequential ones, and anything that halves the range is log n. For recursion I think of the recursion tree: how many calls there are times the work per call, or the number of levels times the work per level. I also watch for hidden linear calls like includes or slice inside a loop.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Count how many calls naive recursive fib makes vs n\nlet calls = 0;\nfunction fib(n) {\n  calls++;\n  return n < 2 ? n : fib(n - 1) + fib(n - 2);\n}\n\nfor (const n of [5, 10, 20, 25]) {\n  calls = 0;\n  const value = fib(n);\n  console.log('fib(' + n + ') = ' + value + ' -> ' + calls + ' calls');\n}\n// fib(5) = 5 -> 15 calls\n// fib(10) = 55 -> 177 calls\n// fib(20) = 6765 -> 21891 calls\n// fib(25) = 75025 -> 242785 calls  (grows ~1.6x per +1: exponential)",
+        "try": {
+          "ar": "زوّد `n` بواحد واحد وشوف عدد الـ calls بيتضرب في ~1.6.",
+          "en": "Increase `n` one at a time and watch the calls multiply by ~1.6."
+        }
+      }
+    },
+    {
+      "id": "dsa-l05",
+      "section": {
+        "ar": "Arrays و Strings",
+        "en": "Arrays & Strings"
+      },
+      "title": {
+        "ar": "إيه هو الـ Two pointers pattern؟ وإمتى تستخدمه؟",
+        "en": "What is the two pointers pattern and when do you use it?"
+      },
+      "short": {
+        "ar": "مؤشرين بيتحركوا على الـ array (من الطرفين لجوه، أو واحد سريع وواحد بطيء) بحيث كل خطوة بتستبعد احتمالات، فتحل مسائل `O(n²)` في `O(n)`.",
+        "en": "Two indices move through the array (from both ends inward, or one fast and one slow) so each step rules out options, turning `O(n²)` problems into `O(n)`."
+      },
+      "points": {
+        "ar": [
+          "- **من الطرفين**: على array مترتبة، لو المجموع صغير حرّك الشمال، لو كبير حرّك اليمين. أمثلة: pair sum، 3Sum، container with most water، palindrome.",
+          "- **نفس الاتجاه (read/write)**: مؤشر بيقرأ ومؤشر بيكتب، لإزالة duplicates أو أصفار in-place بـ `O(1)` space.",
+          "- **fast/slow**: في الـ linked lists لإيجاد النص أو الـ cycle.",
+          "السر إن كل حركة مبررة: لما المجموع أصغر من الـ target، مفيش أي pair فيها العنصر الشمال ممكن تنفع، فنستبعده.",
+          "الإشارات في السؤال: \"sorted array\"، \"in-place\"، \"pair/triplet\"، \"palindrome\"."
+        ],
+        "en": [
+          "- **Opposite ends**: on a sorted array, if the sum is too small move left forward, if too big move right back. Examples: pair sum, 3Sum, container with most water, palindrome.",
+          "- **Same direction (read/write)**: one pointer reads, one writes, to remove duplicates or zeros in place with `O(1)` space.",
+          "- **Fast/slow**: on linked lists to find the middle or a cycle.",
+          "The key is that each move is justified: if the sum is below the target, no pair using the left element can work, so we discard it.",
+          "Signals in the question: \"sorted array\", \"in-place\", \"pair/triplet\", \"palindrome\"."
+        ]
+      },
+      "say": "Two pointers means walking two indices through the data so that every step safely discards some options. On a sorted array, if the pair sum is too small I move the left pointer, if it is too big I move the right one, so I find the pair in O(n) with O(1) space instead of checking all pairs.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Find two numbers in a SORTED array that add up to target\nfunction pairSum(nums, target) {\n  let left = 0, right = nums.length - 1;\n  while (left < right) {\n    const sum = nums[left] + nums[right];\n    console.log('L=' + left + ' R=' + right + ' -> ' + nums[left] + ' + ' + nums[right] + ' = ' + sum);\n    if (sum === target) return [left, right];\n    if (sum < target) left++;   // need a bigger sum\n    else right--;               // need a smaller sum\n  }\n  return null;\n}\n\nconsole.log(JSON.stringify(pairSum([1, 3, 4, 6, 8, 11], 10)));\n// L=0 R=5 -> 1 + 11 = 12\n// L=0 R=4 -> 1 + 8 = 9\n// L=1 R=4 -> 3 + 8 = 11\n// L=1 R=3 -> 3 + 6 = 9\n// L=2 R=3 -> 4 + 6 = 10\n// [2,3]",
+        "try": {
+          "ar": "جرّب target مش موجود زي `100` وشوف بيرجع إيه.",
+          "en": "Try a target that does not exist, like `100`."
+        }
+      }
+    },
+    {
+      "id": "dsa-l06",
+      "section": {
+        "ar": "Arrays و Strings",
+        "en": "Arrays & Strings"
+      },
+      "title": {
+        "ar": "إيه هو الـ Sliding window؟",
+        "en": "What is the sliding window technique?"
+      },
+      "short": {
+        "ar": "window متصلة (subarray/substring) بتوسعها من اليمين وتضيقها من الشمال بدل ما تحسب كل window من الأول، فتبقى `O(n)` بدل `O(n²)` أو `O(n·k)`.",
+        "en": "A contiguous window (subarray/substring) that you grow on the right and shrink on the left instead of recomputing every window, giving `O(n)` instead of `O(n²)` or `O(n·k)`."
+      },
+      "points": {
+        "ar": [
+          "- **fixed size `k`**: ضيف العنصر الجديد وشيل اللي خرج: أكبر مجموع لـ `k` عناصر متتالية.",
+          "- **variable size**: وسّع لحد ما الشرط يتكسر، وبعدين ضيّق من الشمال لحد ما يرجع صح: أطول substring من غير تكرار، أقصر subarray مجموعها ≥ target.",
+          "- بتحتفظ بـ state للـ window (مجموع، أو `Map` للتكرارات) وتحدّثها في `O(1)`.",
+          "ليه `O(n)` رغم وجود `while` جوه `for`؟ لأن كل عنصر بيدخل الـ window مرة وبيخرج مرة.",
+          "الإشارات: \"contiguous\"، \"substring/subarray\"، \"longest/shortest\"، \"at most k\"."
+        ],
+        "en": [
+          "- **Fixed size `k`**: add the new element and remove the one that left: max sum of `k` consecutive items.",
+          "- **Variable size**: expand until the condition breaks, then shrink from the left until it holds again: longest substring without repeats, shortest subarray with sum ≥ target.",
+          "- Keep window state (a sum, or a `Map` of counts) and update it in `O(1)`.",
+          "Why `O(n)` despite a `while` inside a `for`? Each element enters the window once and leaves once.",
+          "Signals: \"contiguous\", \"substring/subarray\", \"longest/shortest\", \"at most k\"."
+        ]
+      },
+      "say": "Sliding window is for problems about contiguous subarrays or substrings. I keep a window with a running state, extend it on the right, and shrink it from the left whenever it becomes invalid. Every element enters and leaves at most once, so it is O(n) even though there is a while loop inside the for loop.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Longest substring without repeating characters\nfunction longestUnique(s) {\n  const lastSeen = new Map();\n  let left = 0, best = '';\n  for (let right = 0; right < s.length; right++) {\n    const ch = s[right];\n    if (lastSeen.has(ch) && lastSeen.get(ch) >= left) {\n      left = lastSeen.get(ch) + 1; // jump past the previous copy\n    }\n    lastSeen.set(ch, right);\n    const window = s.slice(left, right + 1);\n    if (window.length > best.length) best = window;\n    console.log('right=' + right + \" window='\" + window + \"'\");\n  }\n  return best;\n}\n\nconsole.log('best: ' + longestUnique('abcabd'));\n// right=0 window='a'\n// right=1 window='ab'\n// right=2 window='abc'\n// right=3 window='bca'\n// right=4 window='cab'\n// right=5 window='cabd'\n// best: cabd",
+        "try": {
+          "ar": "جرّب `'pwwkew'` (الإجابة `wke`).",
+          "en": "Try `'pwwkew'` (the answer is `wke`)."
+        }
+      }
+    },
+    {
+      "id": "dsa-l07",
+      "section": {
+        "ar": "Arrays و Strings",
+        "en": "Arrays & Strings"
+      },
+      "title": {
+        "ar": "إيه هي الـ Prefix sums؟",
+        "en": "What are prefix sums?"
+      },
+      "short": {
+        "ar": "array فيها `prefix[i]` = مجموع أول `i` عناصر. بعد preprocessing `O(n)` أي مجموع range `[l, r]` بيبقى `prefix[r+1] - prefix[l]` في `O(1)`.",
+        "en": "An array where `prefix[i]` is the sum of the first `i` elements. After `O(n)` preprocessing, any range sum `[l, r]` is `prefix[r+1] - prefix[l]` in `O(1)`."
+      },
+      "points": {
+        "ar": [
+          "- مفيدة لما عندك queries كتير على ranges في array مبتتغيرش.",
+          "- مع hash map بتحل \"عدد الـ subarrays اللي مجموعها `k`\" في `O(n)`: لو `prefix - k` اتشاف قبل كده، يبقى في subarray بتخلص هنا.",
+          "- نفس الفكرة لـ prefix XOR، prefix counts، و 2D prefix sums للمصفوفات.",
+          "خلي بالك من الـ off-by-one: خلّي `prefix[0] = 0` وطول الـ array `n + 1`، الحسبة بتبقى أنضف."
+        ],
+        "en": [
+          "- Useful when you have many range queries on an array that does not change.",
+          "- With a hash map it solves \"count subarrays with sum `k`\" in `O(n)`: if `prefix - k` was seen before, a subarray ends here.",
+          "- The same idea gives prefix XOR, prefix counts, and 2D prefix sums for matrices.",
+          "Watch the off-by-one: keep `prefix[0] = 0` and length `n + 1`; the formula gets cleaner."
+        ]
+      },
+      "say": "Prefix sums precompute running totals so that any range sum becomes a subtraction in O(1). I build it once in O(n). Combined with a hash map of prefix counts, it also solves subarray-sum-equals-k in linear time, even with negative numbers.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const sales = [3, -1, 4, 2, -2, 5];\n\n// prefix[i] = sum of the first i items, prefix[0] = 0\nconst prefix = [0];\nfor (const x of sales) prefix.push(prefix[prefix.length - 1] + x);\nconsole.log('prefix: ' + JSON.stringify(prefix)); // prefix: [0,3,2,6,8,6,11]\n\nconst rangeSum = (l, r) => prefix[r + 1] - prefix[l];\nconsole.log('sum[1..3] = ' + rangeSum(1, 3)); // sum[1..3] = 5\n\n// Count subarrays whose sum is exactly k (works with negatives)\nfunction countSubarrays(nums, k) {\n  const seen = new Map([[0, 1]]);\n  let running = 0, count = 0;\n  for (const x of nums) {\n    running += x;\n    count += seen.get(running - k) || 0;\n    seen.set(running, (seen.get(running) || 0) + 1);\n  }\n  return count;\n}\nconsole.log('subarrays with sum 6: ' + countSubarrays(sales, 6)); // subarrays with sum 6: 3",
+        "try": {
+          "ar": "جرّب `rangeSum(0, 5)` وقارنه بمجموع الـ array كلها.",
+          "en": "Try `rangeSum(0, 5)` and compare with the whole array sum."
+        }
+      }
+    },
+    {
+      "id": "dsa-l08",
+      "section": {
+        "ar": "Arrays و Strings",
+        "en": "Arrays & Strings"
+      },
+      "title": {
+        "ar": "إيه اللي لازم تعرفه عن الـ Strings في مسائل الإنترفيو؟",
+        "en": "What should you know about strings in coding interviews?"
+      },
+      "short": {
+        "ar": "الـ strings في JS immutable، فأي تعديل بيعمل string جديدة. استخدم counting بالـ `Map` أو array بدل الـ sorting لما ينفع، وخلي بالك من الـ Unicode.",
+        "en": "Strings in JS are immutable, so every change creates a new string. Prefer counting with a `Map` or array over sorting when possible, and watch out for Unicode."
+      },
+      "points": {
+        "ar": [
+          "- `s[i] = 'x'` مش بيعمل حاجة (وفي strict mode بيرمي `TypeError`). عشان تعدّل: `split('')` → عدّل الـ array → `join('')`.",
+          "- anagram check: sorting `O(n log n)`، counting `O(n)` بـ array 26 أو `Map`.",
+          "- `slice` و `substring` و `includes` كلها `O(n)`؛ جوه loop تبقى `O(n²)`.",
+          "- الـ length بيعد UTF-16 code units: `'😀'.length === 2`. استخدم `[...s]` أو `Array.from(s)` لو الـ input فيه emoji.",
+          "أنماط شائعة: palindrome بـ two pointers، substring بـ sliding window، grouping بـ hash map."
+        ],
+        "en": [
+          "- `s[i] = 'x'` does nothing (and throws a `TypeError` in strict mode). To modify: `split('')` → change the array → `join('')`.",
+          "- Anagram check: sorting is `O(n log n)`, counting is `O(n)` with a 26-slot array or a `Map`.",
+          "- `slice`, `substring` and `includes` are all `O(n)`; inside a loop they become `O(n²)`.",
+          "- `length` counts UTF-16 code units: `'😀'.length === 2`. Use `[...s]` or `Array.from(s)` if the input may contain emoji.",
+          "Common patterns: palindrome with two pointers, substrings with sliding window, grouping with a hash map."
+        ]
+      },
+      "say": "Strings in JavaScript are immutable, so for heavy edits I work on an array of characters and join at the end. For anagram-style questions I count characters in O(n) instead of sorting. I also keep in mind that length counts UTF-16 units, so emoji take two.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Anagram check by counting: O(n) time, O(1) space for a fixed alphabet\nfunction isAnagram(a, b) {\n  if (a.length !== b.length) return false;\n  const counts = new Map();\n  for (const ch of a) counts.set(ch, (counts.get(ch) || 0) + 1);\n  for (const ch of b) {\n    if (!counts.get(ch)) return false;\n    counts.set(ch, counts.get(ch) - 1);\n  }\n  return true;\n}\nconsole.log(isAnagram('listen', 'silent')); // true\nconsole.log(isAnagram('rat', 'car'));       // false\n\n// Strings are immutable: methods return NEW strings\nconst word = 'cat';\nconst changed = 'b' + word.slice(1);\nconsole.log(word, changed); // cat bat\n\n// Unicode gotcha\nconst msg = 'hi😀';\nconsole.log(msg.length, [...msg].length); // 4 3",
+        "try": {
+          "ar": "جرّب تعكس `'hi😀'` بـ `split('')` وبـ `[...msg]` وقارن.",
+          "en": "Try reversing `'hi😀'` with `split('')` and with `[...msg]` and compare."
+        }
+      }
+    },
+    {
+      "id": "dsa-l09",
+      "section": {
+        "ar": "الـ Hashing",
+        "en": "Hashing"
+      },
+      "title": {
+        "ar": "الـ Hash map بيشتغل إزاي من جوه؟",
+        "en": "How does a hash map work internally?"
+      },
+      "short": {
+        "ar": "الـ hash function بتحوّل الـ key لرقم، والرقم ده mod عدد الـ buckets بيدّي مكان التخزين. فالـ get و set `O(1)` في المتوسط، و `O(n)` في أسوأ حالة لو كل الـ keys وقعت في نفس الـ bucket.",
+        "en": "A hash function turns the key into a number, and that number modulo the bucket count gives the storage slot. So get and set are `O(1)` on average and `O(n)` worst case if every key lands in the same bucket."
+      },
+      "points": {
+        "ar": [
+          "- array من الـ buckets، و `index = hash(key) % capacity`.",
+          "- الـ hash function لازم تكون deterministic (نفس الـ key = نفس الرقم) وتوزّع كويس.",
+          "- لو اتنين keys جم في نفس الـ bucket ده collision، وبيتحل بـ chaining أو open addressing.",
+          "- لما الـ load factor (`size / capacity`) يعدّي حد معين (مثلًا 0.75) الجدول بيكبر ويعمل rehash: amortized `O(1)`.",
+          "في JS: `Map` و `Set` hash tables حقيقية وبيحافظوا على ترتيب الإضافة، و `{}` كمان بس الـ keys بتتحول strings."
+        ],
+        "en": [
+          "- An array of buckets, with `index = hash(key) % capacity`.",
+          "- The hash function must be deterministic (same key, same number) and spread keys evenly.",
+          "- Two keys in the same bucket is a collision, resolved by chaining or open addressing.",
+          "- When the load factor (`size / capacity`) passes a threshold (e.g. 0.75) the table grows and rehashes: amortized `O(1)`.",
+          "In JS, `Map` and `Set` are real hash tables that keep insertion order; `{}` also works but keys become strings."
+        ]
+      },
+      "say": "A hash map stores entries in an array of buckets. It hashes the key to a number and takes it modulo the capacity to find the bucket, so lookups are O(1) on average. Collisions are handled with chaining or probing, and when the table gets too full it resizes and rehashes, which keeps operations amortized constant.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// A tiny hash map with separate chaining\nclass TinyMap {\n  constructor(capacity = 4) { this.buckets = Array.from({ length: capacity }, () => []); }\n  hash(key) {\n    let h = 0;\n    for (const ch of String(key)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;\n    return h % this.buckets.length;\n  }\n  set(key, value) {\n    const bucket = this.buckets[this.hash(key)];\n    const entry = bucket.find(e => e[0] === key);\n    if (entry) entry[1] = value; else bucket.push([key, value]);\n  }\n  get(key) {\n    const entry = this.buckets[this.hash(key)].find(e => e[0] === key);\n    return entry ? entry[1] : undefined;\n  }\n}\n\nconst m = new TinyMap();\nfor (const [k, v] of [['cairo', 10], ['giza', 20], ['alex', 30], ['aswan', 40]]) m.set(k, v);\nm.buckets.forEach((b, i) => console.log('bucket ' + i + ': ' + JSON.stringify(b)));\nconsole.log('giza -> ' + m.get('giza')); // giza -> 20",
+        "try": {
+          "ar": "خلّي الـ capacity `1` وشوف كل حاجة في bucket واحد (أسوأ حالة `O(n)`).",
+          "en": "Set the capacity to `1` and see everything land in one bucket (the `O(n)` worst case)."
+        }
+      }
+    },
+    {
+      "id": "dsa-l10",
+      "section": {
+        "ar": "الـ Hashing",
+        "en": "Hashing"
+      },
+      "title": {
+        "ar": "إيه هي الـ Collisions وبتتحل إزاي؟",
+        "en": "What are hash collisions and how are they resolved?"
+      },
+      "short": {
+        "ar": "الـ collision إن اتنين keys مختلفين يطلعوا نفس الـ bucket. الحل إما **chaining** (list في كل bucket) أو **open addressing** (تدور على مكان فاضي تاني زي linear probing)، ومعاهم resize لما الجدول يتملي.",
+        "en": "A collision is when two different keys map to the same bucket. It is resolved by **chaining** (a list per bucket) or **open addressing** (probing for another free slot, e.g. linear probing), plus resizing when the table fills up."
+      },
+      "points": {
+        "ar": [
+          "- الـ collisions حتمية (pigeonhole): keys كتير جدًا وbuckets محدودة.",
+          "- **Chaining**: كل bucket فيه list؛ بسيط ومستحمل load factor عالي.",
+          "- **Open addressing**: كل حاجة جوه الـ array نفسها؛ linear probing بيجرب `i+1, i+2…`. أحسن في الـ cache بس بيتأثر بالـ clustering، والحذف محتاج tombstones.",
+          "- الـ **load factor** هو اللي بيحافظ على الأداء: لما يعدي الحد، ضاعف الحجم وأعد الـ hashing.",
+          "hash function كويسة + resize = سلاسل قصيرة = `O(1)` average."
+        ],
+        "en": [
+          "- Collisions are unavoidable (pigeonhole): many possible keys, limited buckets.",
+          "- **Chaining**: each bucket holds a list; simple and tolerates high load factors.",
+          "- **Open addressing**: everything lives in the array itself; linear probing tries `i+1, i+2…`. Cache-friendly but suffers from clustering, and deletes need tombstones.",
+          "- The **load factor** keeps performance: when it passes the threshold, double the size and rehash.",
+          "A good hash function plus resizing means short chains, which means `O(1)` average."
+        ]
+      },
+      "say": "A collision is two keys hashing to the same slot, and it is unavoidable. Chaining keeps a small list in each bucket, while open addressing probes for the next free slot in the same array. Either way, the table resizes when the load factor gets high so chains or probe sequences stay short.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Open addressing with linear probing (capacity 7)\nconst capacity = 7;\nconst table = new Array(capacity).fill(null);\nconst hash = n => n % capacity;\n\nfunction insert(key) {\n  let i = hash(key), probes = 0;\n  while (table[i] !== null) {      // slot taken: try the next one\n    i = (i + 1) % capacity;\n    probes++;\n  }\n  table[i] = key;\n  console.log('insert ' + key + ': home=' + hash(key) + ' slot=' + i + ' probes=' + probes);\n}\n\n[10, 17, 24, 5, 3].forEach(insert);\nconsole.log(JSON.stringify(table)); // [3,null,null,10,17,24,5]",
+        "try": {
+          "ar": "ضيف `31` وشوف هيلف لحد فين.",
+          "en": "Insert `31` and see how far it probes."
+        }
+      }
+    },
+    {
+      "id": "dsa-l11",
+      "section": {
+        "ar": "الـ Hashing",
+        "en": "Hashing"
+      },
+      "title": {
+        "ar": "إمتى تستخدم Hash map أو Set في حل المسائل؟",
+        "en": "When should you reach for a hash map or set?"
+      },
+      "short": {
+        "ar": "لما محتاج lookup سريع \"شفت ده قبل كده؟\" أو \"كام مرة؟\" أو \"فين؟\". بيحوّل البحث الداخلي من `O(n)` لـ `O(1)`، والتمن `O(n)` ميموري ومفيش ترتيب.",
+        "en": "Whenever you need fast lookups: \"have I seen this?\", \"how many times?\", or \"where?\". It turns an inner `O(n)` search into `O(1)`, at the cost of `O(n)` memory and no ordering."
+      },
+      "points": {
+        "ar": [
+          "- **Set**: وجود/عدم وجود، dedup، cycle detection، visited في BFS/DFS.",
+          "- **Map**: counting (frequency)، index lookup (two sum)، grouping، caching/memoization.",
+          "- مش مناسب لو محتاج ترتيب، أو range queries (\"كل الأرقام بين 10 و 20\")، أو أصغر/أكبر عنصر بسرعة: استخدم sorting أو heap أو balanced tree.",
+          "- لو الـ keys أرقام صغيرة في range معروف (زي حروف a–z)، array عادية أسرع وأخف.",
+          "الإشارة في السؤال: لو لقيت نفسك بتعمل loop جوه loop عشان \"تدوّر\"، فكّر في hash map."
+        ],
+        "en": [
+          "- **Set**: membership, dedup, cycle detection, visited in BFS/DFS.",
+          "- **Map**: counting (frequency), index lookup (two sum), grouping, caching/memoization.",
+          "- Not a fit when you need order, range queries (\"all numbers between 10 and 20\"), or fast min/max: use sorting, a heap or a balanced tree.",
+          "- If keys are small integers in a known range (like letters a–z), a plain array is faster and lighter.",
+          "The signal: if you catch yourself writing a nested loop just to \"search\", think hash map."
+        ]
+      },
+      "say": "I reach for a hash map whenever a nested loop is only there to look something up. Two sum is the classic: store each value with its index, and for each number check if the complement is already in the map, so it is O(n) instead of O(n squared). The cost is O(n) memory and no ordering, so for range or min-max queries I would use sorting or a heap instead.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Two Sum: return indices of the two numbers that add up to target\nfunction twoSum(nums, target) {\n  const indexOf = new Map(); // value -> index\n  for (let i = 0; i < nums.length; i++) {\n    const need = target - nums[i];\n    if (indexOf.has(need)) return [indexOf.get(need), i];\n    indexOf.set(nums[i], i);\n  }\n  return null;\n}\nconsole.log(JSON.stringify(twoSum([2, 7, 11, 15], 9))); // [0,1]\nconsole.log(JSON.stringify(twoSum([3, 2, 4], 6)));      // [1,2]\n\n// Frequency count: top word\nconst words = 'the cat and the hat and the bat'.split(' ');\nconst freq = new Map();\nfor (const w of words) freq.set(w, (freq.get(w) || 0) + 1);\nconst topWord = [...freq].sort((a, b) => b[1] - a[1])[0];\nconsole.log(topWord[0] + ' x' + topWord[1]); // the x3",
+        "try": {
+          "ar": "جرّب `twoSum([3, 3], 6)`: ليه بنعمل check قبل الـ set؟",
+          "en": "Try `twoSum([3, 3], 6)`: why do we check before we set?"
+        }
+      }
+    },
+    {
+      "id": "dsa-l12",
+      "section": {
+        "ar": "Linked Lists و Stacks و Queues",
+        "en": "Linked Lists, Stacks & Queues"
+      },
+      "title": {
+        "ar": "إيه الفرق بين Array و Linked list؟",
+        "en": "What is the difference between an array and a linked list?"
+      },
+      "short": {
+        "ar": "الـ array متخزنة ورا بعض في الميموري فالـ access بالـ index `O(1)` بس الإضافة في النص `O(n)`. الـ linked list nodes متفرقة بـ pointers فالإضافة/الحذف عند node معروفة `O(1)` بس الوصول لعنصر `O(n)`.",
+        "en": "An array is contiguous in memory, so index access is `O(1)` but inserting in the middle is `O(n)`. A linked list is nodes joined by pointers, so insert/delete at a known node is `O(1)` but reaching an element is `O(n)`."
+      },
+      "points": {
+        "ar": [
+          "- access `arr[i]`: array `O(1)`، list `O(n)`.",
+          "- insert/delete في الأول: array `O(n)` (shift)، list `O(1)`.",
+          "- insert/delete في النص لو معاك الـ node: list `O(1)`، array `O(n)`.",
+          "- الـ arrays أسرع في الواقع بسبب الـ **cache locality**؛ الـ list كل node في حتة وكمان فيها pointer زيادة.",
+          "استخدامات الـ linked list الحقيقية: LRU cache (doubly linked list + hash map)، الـ queues، والـ free lists في الـ allocators."
+        ],
+        "en": [
+          "- Access `arr[i]`: array `O(1)`, list `O(n)`.",
+          "- Insert/delete at the front: array `O(n)` (shifting), list `O(1)`.",
+          "- Insert/delete in the middle given the node: list `O(1)`, array `O(n)`.",
+          "- Arrays are faster in practice thanks to **cache locality**; list nodes are scattered and carry an extra pointer.",
+          "Real uses of linked lists: an LRU cache (doubly linked list + hash map), queues, and free lists in allocators."
+        ]
+      },
+      "say": "Arrays are contiguous, so random access is O(1) and they are very cache friendly, but inserting at the front or middle shifts elements, which is O(n). Linked lists give O(1) insert and delete when you already hold the node, but O(n) to find anything. In practice arrays win most of the time; linked lists shine in things like an LRU cache.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "class Node {\n  constructor(value, next = null) { this.value = value; this.next = next; }\n}\n\nclass LinkedList {\n  constructor() { this.head = null; this.size = 0; }\n  prepend(value) { this.head = new Node(value, this.head); this.size++; } // O(1)\n  find(value) {                                                            // O(n)\n    let cur = this.head, steps = 0;\n    while (cur) { steps++; if (cur.value === value) return steps; cur = cur.next; }\n    return -1;\n  }\n  toString() {\n    const out = [];\n    for (let cur = this.head; cur; cur = cur.next) out.push(cur.value);\n    return out.join(' -> ') + ' -> null';\n  }\n}\n\nconst list = new LinkedList();\n['C', 'B', 'A'].forEach(v => list.prepend(v));\nconsole.log(list.toString());                   // A -> B -> C -> null\nconsole.log('steps to find C: ' + list.find('C')); // steps to find C: 3",
+        "try": {
+          "ar": "ضيف method `append` وفكّر: هي `O(1)` ولا `O(n)` من غير `tail`؟",
+          "en": "Add an `append` method and think: is it `O(1)` or `O(n)` without a `tail` pointer?"
+        }
+      }
+    },
+    {
+      "id": "dsa-l13",
+      "section": {
+        "ar": "Linked Lists و Stacks و Queues",
+        "en": "Linked Lists, Stacks & Queues"
+      },
+      "title": {
+        "ar": "إيه أهم تكنيكات الـ Linked list في الإنترفيو؟",
+        "en": "What are the key linked list techniques for interviews?"
+      },
+      "short": {
+        "ar": "تلاتة: **reverse** بـ تلات pointers (`prev`, `cur`, `next`)، **fast/slow pointers** لإيجاد النص أو الـ cycle، و **dummy node** عشان متتعاملش مع الـ head كحالة خاصة.",
+        "en": "Three: **reversal** with three pointers (`prev`, `cur`, `next`), **fast/slow pointers** to find the middle or a cycle, and a **dummy node** so the head is not a special case."
+      },
+      "points": {
+        "ar": [
+          "- **Reverse**: في كل خطوة احفظ `next`، اقلب `cur.next = prev`، واتحرك. `O(n)` time و `O(1)` space.",
+          "- **Middle**: الـ slow بيمشي خطوة والـ fast خطوتين؛ لما الـ fast يخلص الـ slow بيبقى في النص.",
+          "- **Cycle (Floyd)**: لو فيه cycle الـ fast هيلحق الـ slow جوه الدايرة.",
+          "- **Dummy node**: `const dummy = new Node(0, head)` بيسهّل merge two sorted lists و remove nth from end.",
+          "ارسم الـ pointers على ورقة وانت بتشرح؛ أغلب الأخطاء هنا إنك تفقد reference للباقي."
+        ],
+        "en": [
+          "- **Reverse**: at each step save `next`, flip `cur.next = prev`, move on. `O(n)` time and `O(1)` space.",
+          "- **Middle**: slow moves one step, fast moves two; when fast reaches the end, slow is in the middle.",
+          "- **Cycle (Floyd)**: if there is a cycle, fast will catch slow inside the loop.",
+          "- **Dummy node**: `const dummy = new Node(0, head)` simplifies merging two sorted lists and removing the nth node from the end.",
+          "Draw the pointers while you explain; most bugs here come from losing the reference to the rest of the list."
+        ]
+      },
+      "say": "Most linked list questions reduce to three tricks. To reverse, I walk with prev, current and next and flip one pointer at a time, in O(1) space. Fast and slow pointers find the middle or detect a cycle. And a dummy head node removes the edge cases around the first element.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const make = arr => arr.reduceRight((next, value) => ({ value, next }), null);\nconst show = head => { const o = []; for (let n = head; n; n = n.next) o.push(n.value); return o.join('->'); };\n\nfunction reverse(head) {\n  let prev = null, cur = head;\n  while (cur) {\n    const next = cur.next; // keep the rest\n    cur.next = prev;       // flip the pointer\n    prev = cur; cur = next;\n  }\n  return prev;\n}\n\nfunction middle(head) {\n  let slow = head, fast = head;\n  while (fast && fast.next) { slow = slow.next; fast = fast.next.next; }\n  return slow.value;\n}\n\nfunction hasCycle(head) {\n  let slow = head, fast = head;\n  while (fast && fast.next) {\n    slow = slow.next; fast = fast.next.next;\n    if (slow === fast) return true;\n  }\n  return false;\n}\n\nconsole.log(show(reverse(make([1, 2, 3, 4, 5])))); // 5->4->3->2->1\nconsole.log(middle(make([1, 2, 3, 4, 5])));        // 3\nconst loop = make([1, 2, 3]);\nloop.next.next.next = loop.next; // 3 points back to 2\nconsole.log(hasCycle(loop), hasCycle(make([1, 2]))); // true false",
+        "try": {
+          "ar": "جرّب `middle` على list طولها زوجي: بيرجع أنهي نص؟",
+          "en": "Try `middle` on an even-length list: which middle does it return?"
+        }
+      }
+    },
+    {
+      "id": "dsa-l14",
+      "section": {
+        "ar": "Linked Lists و Stacks و Queues",
+        "en": "Linked Lists, Stacks & Queues"
+      },
+      "title": {
+        "ar": "إمتى تستخدم Stack؟",
+        "en": "When do you use a stack?"
+      },
+      "short": {
+        "ar": "الـ stack هو LIFO: آخر حاجة دخلت أول حاجة تطلع. استخدمه لما المشكلة فيها \"nesting\" أو \"رجوع للخلف\": parentheses، undo، DFS، evaluation، و next greater element بالـ monotonic stack.",
+        "en": "A stack is LIFO: the last item in is the first out. Use it when the problem has nesting or \"going back\": parentheses, undo, DFS, expression evaluation, and next greater element with a monotonic stack."
+      },
+      "points": {
+        "ar": [
+          "- في JS الـ array كـ stack: `push` و `pop` الاتنين `O(1)` amortized.",
+          "- **Valid parentheses**: كل opening اعمله push، وكل closing لازم يطابق الـ top.",
+          "- **Monotonic stack**: بتحتفظ بعناصر مترتبة؛ لما ييجي عنصر أكبر، بتعمل pop للأصغر منه وده \"الـ next greater\" بتاعهم. `O(n)` لأن كل عنصر بيدخل ويخرج مرة.",
+          "- الـ recursion نفسها stack (الـ call stack)، فأي recursion ممكن تتحول iterative بـ stack صريح.",
+          "أمثلة: daily temperatures، largest rectangle in histogram، decode string، browser back button."
+        ],
+        "en": [
+          "- In JS an array works as a stack: `push` and `pop` are both amortized `O(1)`.",
+          "- **Valid parentheses**: push every opener; every closer must match the top.",
+          "- **Monotonic stack**: keep items in sorted order; when a bigger item arrives, pop the smaller ones, and it is their \"next greater\". `O(n)` because each item is pushed and popped once.",
+          "- Recursion itself is a stack (the call stack), so any recursion can become iterative with an explicit stack.",
+          "Examples: daily temperatures, largest rectangle in histogram, decode string, the browser back button."
+        ]
+      },
+      "say": "A stack is last in, first out, so I use it whenever the most recent unfinished thing must be handled first: matching brackets, undo, iterative DFS. A monotonic stack is a powerful variant: it answers next-greater-element style questions in O(n), because each element is pushed and popped at most once.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "function isValid(s) {\n  const pairs = { ')': '(', ']': '[', '}': '{' };\n  const stack = [];\n  for (const ch of s) {\n    if ('([{'.includes(ch)) stack.push(ch);\n    else if (stack.pop() !== pairs[ch]) return false;\n    console.log(ch + '  stack=' + JSON.stringify(stack));\n  }\n  return stack.length === 0;\n}\nconsole.log(isValid('{[()]}'));\n// {  stack=[\"{\"]\n// [  stack=[\"{\",\"[\"]\n// (  stack=[\"{\",\"[\",\"(\"]\n// )  stack=[\"{\",\"[\"]\n// ]  stack=[\"{\"]\n// }  stack=[]\n// true\n\n// Monotonic stack: days until a warmer temperature\nfunction dailyTemps(t) {\n  const res = new Array(t.length).fill(0), stack = []; // indices, temps decreasing\n  for (let i = 0; i < t.length; i++) {\n    while (stack.length && t[i] > t[stack[stack.length - 1]]) {\n      const j = stack.pop();\n      res[j] = i - j;\n    }\n    stack.push(i);\n  }\n  return res;\n}\nconsole.log(JSON.stringify(dailyTemps([30, 31, 28, 29, 35, 27]))); // [1,3,1,1,0,0]",
+        "try": {
+          "ar": "جرّب `isValid('(]')` و `isValid('((')`.",
+          "en": "Try `isValid('(]')` and `isValid('((')`."
+        }
+      }
+    },
+    {
+      "id": "dsa-l15",
+      "section": {
+        "ar": "Linked Lists و Stacks و Queues",
+        "en": "Linked Lists, Stacks & Queues"
+      },
+      "title": {
+        "ar": "الـ Queue والـ Deque: إمتى وإزاي تعملهم صح في JS؟",
+        "en": "Queues and deques: when to use them and how to build one properly in JS?"
+      },
+      "short": {
+        "ar": "الـ queue هي FIFO: أول حاجة دخلت أول حاجة تطلع، وأساس الـ BFS والـ scheduling. في JS متستخدمش `shift()` لأنه `O(n)`؛ استخدم head index أو linked list عشان الـ dequeue يبقى `O(1)`.",
+        "en": "A queue is FIFO: first in, first out, the basis of BFS and scheduling. In JS avoid `shift()` because it is `O(n)`; use a head index or a linked list so dequeue is `O(1)`."
+      },
+      "points": {
+        "ar": [
+          "- الـ **queue**: `enqueue` في الآخر و `dequeue` من الأول. استخداماتها: BFS، job queues، rate limiting، buffering.",
+          "- الـ **deque**: إضافة وحذف من الطرفين؛ أشهر استخدام sliding window maximum بـ monotonic deque.",
+          "- تنفيذ سريع: array + مؤشر `head` بيتحرك بدل الـ shift، أو circular buffer بحجم ثابت.",
+          "- الـ **priority queue** مختلفة: بتطلع الأهم مش الأقدم، وبتتعمل بـ heap."
+        ],
+        "en": [
+          "- **Queue**: `enqueue` at the back, `dequeue` from the front. Uses: BFS, job queues, rate limiting, buffering.",
+          "- **Deque**: add and remove at both ends; the best-known use is sliding window maximum with a monotonic deque.",
+          "- Fast implementation: an array plus a moving `head` index instead of shifting, or a fixed-size circular buffer.",
+          "- A **priority queue** is different: it releases the most important item, not the oldest, and is built with a heap."
+        ]
+      },
+      "say": "A queue is first in, first out, and it is what drives BFS. In JavaScript I avoid array shift for a queue because it is O(n); I keep a head index or use a linked list so both enqueue and dequeue are O(1). A deque allows both ends, which is what sliding window maximum needs.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// O(1) queue: array + head index (no shift)\nclass Queue {\n  constructor() { this.items = []; this.head = 0; }\n  enqueue(x) { this.items.push(x); }\n  dequeue() {\n    if (this.isEmpty()) return undefined;\n    const x = this.items[this.head++];\n    if (this.head > 1000 && this.head * 2 > this.items.length) { // compact occasionally\n      this.items = this.items.slice(this.head); this.head = 0;\n    }\n    return x;\n  }\n  isEmpty() { return this.head >= this.items.length; }\n  get size() { return this.items.length - this.head; }\n}\n\nconst q = new Queue();\n['order-1', 'order-2', 'order-3'].forEach(o => q.enqueue(o));\nconsole.log(q.dequeue(), q.dequeue()); // order-1 order-2\nq.enqueue('order-4');\nconsole.log('size: ' + q.size);        // size: 2\nconsole.log(q.dequeue(), q.dequeue(), q.dequeue()); // order-3 order-4 undefined",
+        "try": {
+          "ar": "اعمل benchmark بسيط: 100,000 dequeue بـ `shift()` مقابل الـ class دي.",
+          "en": "Do a quick benchmark: 100,000 dequeues with `shift()` versus this class."
+        }
+      }
+    },
+    {
+      "id": "dsa-l16",
+      "section": {
+        "ar": "Trees و Graphs",
+        "en": "Trees & Graphs"
+      },
+      "title": {
+        "ar": "إيه هو الـ Binary Search Tree؟ وإمتى بيبقى بطيء؟",
+        "en": "What is a binary search tree, and when does it get slow?"
+      },
+      "short": {
+        "ar": "الـ BST شجرة كل node فيها: كل اللي على الشمال أصغر، وكل اللي على اليمين أكبر. البحث والإضافة `O(h)`؛ لو متوازنة `O(log n)`، ولو اتدخلت مترتبة بتبقى زي linked list و `O(n)`.",
+        "en": "A BST is a tree where every node's left subtree holds smaller keys and its right subtree larger ones. Search and insert are `O(h)`: `O(log n)` when balanced, `O(n)` when keys are inserted in sorted order and it degenerates into a list."
+      },
+      "points": {
+        "ar": [
+          "- البحث: قارن بالـ root، روح شمال أو يمين؛ كل خطوة بتستبعد subtree كاملة.",
+          "- الـ **in-order traversal** (شمال، node، يمين) بيطلع العناصر مترتبة.",
+          "- الإدخال المترتب `1,2,3,4` بيعمل شجرة مايلة طولها `n`.",
+          "- الـ self-balancing trees (AVL، Red-Black) بتضمن `O(log n)`؛ Red-Black هي اللي ورا `TreeMap` في Java و `std::map` في C++. JS معندهاش واحدة built-in.",
+          "- ميزتها على الـ hash map: الترتيب، الـ min/max، و range queries."
+        ],
+        "en": [
+          "- Search: compare with the root, go left or right; each step discards a whole subtree.",
+          "- An **in-order traversal** (left, node, right) yields the keys in sorted order.",
+          "- Inserting sorted input `1,2,3,4` builds a skewed tree of height `n`.",
+          "- Self-balancing trees (AVL, Red-Black) guarantee `O(log n)`; Red-Black trees back Java's `TreeMap` and C++'s `std::map`. JS has none built in.",
+          "- Its edge over a hash map: ordering, min/max, and range queries."
+        ]
+      },
+      "say": "In a binary search tree every left subtree is smaller and every right subtree is larger than the node, so search and insert follow one path, O(height). If the tree stays balanced that is O(log n), but sorted inserts make it a linked list with O(n) operations, which is why real libraries use self-balancing trees like red-black trees.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "class BST {\n  constructor() { this.root = null; }\n  insert(key) {\n    const node = { key, left: null, right: null };\n    if (!this.root) { this.root = node; return; }\n    let cur = this.root;\n    while (true) {\n      const side = key < cur.key ? 'left' : 'right';\n      if (!cur[side]) { cur[side] = node; return; }\n      cur = cur[side];\n    }\n  }\n  search(key) {\n    let cur = this.root, path = [];\n    while (cur) {\n      path.push(cur.key);\n      if (key === cur.key) return path.join(' -> ');\n      cur = key < cur.key ? cur.left : cur.right;\n    }\n    return 'not found after ' + path.join(' -> ');\n  }\n  height(n = this.root) { return n ? 1 + Math.max(this.height(n.left), this.height(n.right)) : 0; }\n}\n\nconst balanced = new BST();\n[50, 30, 70, 20, 40, 60, 80].forEach(k => balanced.insert(k));\nconsole.log(balanced.search(60));          // 50 -> 70 -> 60\nconsole.log('height: ' + balanced.height()); // height: 3\n\nconst skewed = new BST();\n[20, 30, 40, 50, 60, 70, 80].forEach(k => skewed.insert(k));\nconsole.log('skewed height: ' + skewed.height()); // skewed height: 7",
+        "try": {
+          "ar": "دوّر على `45` في الشجرة المتوازنة وشوف الـ path.",
+          "en": "Search for `45` in the balanced tree and look at the path."
+        }
+      }
+    },
+    {
+      "id": "dsa-l17",
+      "section": {
+        "ar": "Trees و Graphs",
+        "en": "Trees & Graphs"
+      },
+      "title": {
+        "ar": "إيه أنواع الـ Tree traversal؟",
+        "en": "What are the tree traversal orders?"
+      },
+      "short": {
+        "ar": "أربعة: **pre-order** (node ثم أولاده)، **in-order** (شمال، node، يمين)، **post-order** (الأولاد ثم الـ node) — دول DFS — و **level-order** مستوى مستوى بالـ BFS. كلهم `O(n)`.",
+        "en": "Four: **pre-order** (node before children), **in-order** (left, node, right), **post-order** (children before node) — these are DFS — and **level-order**, level by level with BFS. All are `O(n)`."
+      },
+      "points": {
+        "ar": [
+          "- **Pre-order**: مفيد لنسخ الشجرة أو serialize.",
+          "- **In-order**: في الـ BST بيطلع القيم مترتبة.",
+          "- **Post-order**: لما محتاج نتيجة الأولاد الأول: حساب الارتفاع، حذف الشجرة، حجم الفولدر.",
+          "- **Level-order**: queue؛ مفيد لـ \"أقرب\"، أو طباعة كل مستوى، أو right side view.",
+          "الـ space: DFS بالـ recursion `O(h)`، و BFS `O(w)` حيث `w` أعرض مستوى."
+        ],
+        "en": [
+          "- **Pre-order**: useful to copy or serialize a tree.",
+          "- **In-order**: on a BST it returns values in sorted order.",
+          "- **Post-order**: when you need the children's results first: computing height, deleting a tree, folder sizes.",
+          "- **Level-order**: uses a queue; useful for \"nearest\", printing each level, or the right side view.",
+          "Space: recursive DFS is `O(h)`, BFS is `O(w)` where `w` is the widest level."
+        ]
+      },
+      "say": "The three depth-first orders differ only in when you visit the node: before the children for pre-order, between them for in-order, after them for post-order. Level-order uses a queue to go level by level. They are all O(n) time; DFS uses O(height) space and BFS uses O(width).",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "//        8\n//      /   \\\n//     3     10\n//    / \\      \\\n//   1   6      14\nconst tree = { v: 8,\n  l: { v: 3, l: { v: 1 }, r: { v: 6 } },\n  r: { v: 10, r: { v: 14 } } };\n\nconst pre = n => n ? [n.v, ...pre(n.l), ...pre(n.r)] : [];\nconst ino = n => n ? [...ino(n.l), n.v, ...ino(n.r)] : [];\nconst post = n => n ? [...post(n.l), ...post(n.r), n.v] : [];\n\nfunction levels(root) {\n  const out = [], queue = [root];\n  while (queue.length) {\n    const size = queue.length, level = [];\n    for (let i = 0; i < size; i++) {\n      const n = queue.shift(); // fine for a tiny demo; use a head index for big inputs\n      level.push(n.v);\n      if (n.l) queue.push(n.l);\n      if (n.r) queue.push(n.r);\n    }\n    out.push(level);\n  }\n  return out;\n}\n\nconsole.log('pre:   ' + pre(tree));   // pre:   8,3,1,6,10,14\nconsole.log('in:    ' + ino(tree));   // in:    1,3,6,8,10,14\nconsole.log('post:  ' + post(tree));  // post:  1,6,3,14,10,8\nconsole.log('level: ' + JSON.stringify(levels(tree))); // level: [[8],[3,10],[1,6,14]]",
+        "try": {
+          "ar": "اكتب `maxDepth` بالـ post-order.",
+          "en": "Write `maxDepth` using post-order."
+        }
+      }
+    },
+    {
+      "id": "dsa-l18",
+      "section": {
+        "ar": "Trees و Graphs",
+        "en": "Trees & Graphs"
+      },
+      "title": {
+        "ar": "إيه الفرق بين BFS و DFS؟ وإمتى تستخدم كل واحد؟",
+        "en": "What is the difference between BFS and DFS, and when do you use each?"
+      },
+      "short": {
+        "ar": "الـ BFS بيستكشف مستوى مستوى بـ queue، فبيلاقي **أقصر مسار** في graph من غير أوزان. الـ DFS بيروح لآخر طريق بـ stack/recursion، ومناسب لـ connectivity، cycles، topological sort، و backtracking. الاتنين `O(V + E)`.",
+        "en": "BFS explores level by level with a queue, so it finds the **shortest path** in an unweighted graph. DFS goes deep first with a stack or recursion, and suits connectivity, cycle detection, topological sort and backtracking. Both are `O(V + E)`."
+      },
+      "points": {
+        "ar": [
+          "- الـ graph بيتمثل غالبًا بـ **adjacency list**: `Map` من الـ node لـ list الجيران. الـ matrix بتاخد `O(V²)` ميموري.",
+          "- لازم `visited` set عشان متلفش في cycle.",
+          "- **BFS**: shortest path بعدد الخطوات، nearest X، word ladder، rotting oranges (multi-source BFS).",
+          "- **DFS**: number of islands، detect cycle، topological sort، كل المسارات، flood fill.",
+          "- الـ grid هو graph: كل خانة node وجيرانها الأربعة edges.",
+          "لو فيه أوزان مختلفة استخدم Dijkstra (BFS + priority queue)."
+        ],
+        "en": [
+          "- Graphs are usually stored as an **adjacency list**: a `Map` from node to its neighbours. A matrix costs `O(V²)` memory.",
+          "- Always keep a `visited` set so cycles do not loop forever.",
+          "- **BFS**: shortest path by number of steps, nearest X, word ladder, rotting oranges (multi-source BFS).",
+          "- **DFS**: number of islands, cycle detection, topological sort, all paths, flood fill.",
+          "- A grid is a graph: each cell is a node and its four neighbours are edges.",
+          "With different edge weights use Dijkstra (BFS + a priority queue)."
+        ]
+      },
+      "say": "BFS uses a queue and expands in rings, so the first time it reaches a node is via the shortest path in an unweighted graph. DFS uses recursion or a stack to go deep, which is natural for connectivity, cycles, topological sort and backtracking. Both are O(V plus E) with a visited set; for weighted shortest paths I switch to Dijkstra.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const graph = new Map([\n  ['A', ['B', 'C']], ['B', ['D']], ['C', ['D', 'E']],\n  ['D', ['F']], ['E', ['F']], ['F', []],\n]);\n\nfunction bfsPath(start, goal) {\n  const queue = [[start]], visited = new Set([start]);\n  while (queue.length) {\n    const path = queue.shift();\n    const node = path[path.length - 1];\n    if (node === goal) return path;\n    for (const next of graph.get(node)) {\n      if (!visited.has(next)) { visited.add(next); queue.push([...path, next]); }\n    }\n  }\n  return null;\n}\n\nfunction dfsOrder(node, visited = new Set(), order = []) {\n  visited.add(node); order.push(node);\n  for (const next of graph.get(node)) if (!visited.has(next)) dfsOrder(next, visited, order);\n  return order;\n}\n\nconsole.log('BFS shortest A->F: ' + bfsPath('A', 'F').join('->')); // BFS shortest A->F: A->B->D->F\nconsole.log('DFS order: ' + dfsOrder('A').join(','));               // DFS order: A,B,D,F,C,E",
+        "try": {
+          "ar": "ضيف edge مباشر `['A', ['B', 'C', 'F']]` وشوف الـ BFS هيرجع إيه.",
+          "en": "Add a direct edge `['A', ['B', 'C', 'F']]` and see what BFS returns."
+        }
+      }
+    },
+    {
+      "id": "dsa-l19",
+      "section": {
+        "ar": "Trees و Graphs",
+        "en": "Trees & Graphs"
+      },
+      "title": {
+        "ar": "إيه هو الـ Heap / Priority queue؟",
+        "en": "What is a heap / priority queue?"
+      },
+      "short": {
+        "ar": "الـ heap شجرة binary كاملة متخزنة في array، كل parent أصغر من أولاده (min-heap). الـ peek للـ min `O(1)`، والـ push و pop `O(log n)`. هي اللي ورا الـ priority queue و top-k و Dijkstra.",
+        "en": "A heap is a complete binary tree stored in an array where every parent is smaller than its children (min-heap). Peeking the min is `O(1)`; push and pop are `O(log n)`. It powers priority queues, top-k and Dijkstra."
+      },
+      "points": {
+        "ar": [
+          "- في الـ array: أولاد `i` هما `2i+1` و `2i+2`، والـ parent `(i-1) >> 1`.",
+          "- **push**: حط في الآخر واعمل bubble up. **pop**: خد الـ root، حط آخر عنصر مكانه، واعمل bubble down.",
+          "- **Top-k largest**: min-heap حجمها `k`؛ لو العنصر الجديد أكبر من الـ root استبدله. `O(n log k)`.",
+          "- الـ heap مش مترتبة بالكامل؛ هي بس بتضمن إن الـ root هو الأصغر.",
+          "JS معندهاش heap built-in، فلازم تكون جاهز تكتب واحدة في 15 سطر، أو تقول للـ interviewer \"هفترض إن عندي priority queue\"."
+        ],
+        "en": [
+          "- In the array: the children of `i` are `2i+1` and `2i+2`, the parent is `(i-1) >> 1`.",
+          "- **push**: append and bubble up. **pop**: take the root, move the last item to the root, bubble down.",
+          "- **Top-k largest**: a min-heap of size `k`; if a new item beats the root, replace it. `O(n log k)`.",
+          "- A heap is not fully sorted; it only guarantees the root is the smallest.",
+          "JS has no built-in heap, so be ready to write one in about 15 lines, or tell the interviewer \"I will assume a priority queue\"."
+        ]
+      },
+      "say": "A heap is a complete binary tree packed into an array where each parent is smaller than its children, so the minimum is always at index zero. Push and pop are O(log n) because they only walk one path. I use it for top-k problems with a heap of size k, merging sorted lists, scheduling and Dijkstra. JavaScript has no built-in one, so I either write a small class or say I am assuming one.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "class MinHeap {\n  constructor() { this.a = []; }\n  get size() { return this.a.length; }\n  peek() { return this.a[0]; }\n  push(x) {\n    const a = this.a; a.push(x);\n    let i = a.length - 1;\n    while (i > 0) {\n      const p = (i - 1) >> 1;\n      if (a[p] <= a[i]) break;\n      [a[p], a[i]] = [a[i], a[p]]; i = p;\n    }\n  }\n  pop() {\n    const a = this.a, top = a[0], last = a.pop();\n    if (a.length) {\n      a[0] = last;\n      let i = 0;\n      while (true) {\n        const l = 2 * i + 1, r = l + 1;\n        let m = i;\n        if (l < a.length && a[l] < a[m]) m = l;\n        if (r < a.length && a[r] < a[m]) m = r;\n        if (m === i) break;\n        [a[m], a[i]] = [a[i], a[m]]; i = m;\n      }\n    }\n    return top;\n  }\n}\n\n// Top 3 largest scores with a min-heap of size 3: O(n log k)\nconst scores = [42, 7, 99, 63, 15, 88, 71];\nconst heap = new MinHeap();\nfor (const s of scores) {\n  heap.push(s);\n  if (heap.size > 3) heap.pop(); // drop the smallest of the current top\n}\nconsole.log('heap array: ' + JSON.stringify(heap.a)); // heap array: [71,88,99]\nconst top3 = [];\nwhile (heap.size) top3.push(heap.pop());\nconsole.log('top 3 (asc): ' + top3.join(', ')); // top 3 (asc): 71, 88, 99",
+        "try": {
+          "ar": "استخدم نفس الـ class عشان ترتب array كاملة (heap sort).",
+          "en": "Use the same class to sort a whole array (heap sort)."
+        }
+      }
+    },
+    {
+      "id": "dsa-l20",
+      "section": {
+        "ar": "Trees و Graphs",
+        "en": "Trees & Graphs"
+      },
+      "title": {
+        "ar": "إيه هو الـ Trie؟ وإمتى تستخدمه؟",
+        "en": "What is a trie and when do you use it?"
+      },
+      "short": {
+        "ar": "الـ trie (prefix tree) شجرة كل edge فيها حرف، والمسار من الـ root بيكوّن prefix. الـ insert والبحث عن كلمة أو prefix `O(L)` حيث `L` طول الكلمة، مهما كان عدد الكلمات.",
+        "en": "A trie (prefix tree) is a tree where each edge is a character and each root-to-node path spells a prefix. Inserting and looking up a word or prefix is `O(L)`, the word length, regardless of how many words are stored."
+      },
+      "points": {
+        "ar": [
+          "- كل node فيها `children` (Map أو array 26) وعلامة `isEnd` إن كلمة بتخلص هنا.",
+          "- استخداماتها: autocomplete، spell check، prefix search، word search على board (مع backtracking)، IP routing (longest prefix match).",
+          "- ميزتها على الـ hash set: أسئلة الـ **prefix** (\"كام كلمة بتبدأ بـ `ca`؟\") من غير ما تلف على كل الكلمات.",
+          "- عيبها: الميموري؛ nodes كتير. الـ radix/compressed trie بيدمج السلاسل اللي مفيهاش تفرعات."
+        ],
+        "en": [
+          "- Each node has `children` (a Map or a 26-slot array) and an `isEnd` flag marking that a word ends here.",
+          "- Uses: autocomplete, spell check, prefix search, word search on a board (with backtracking), IP routing (longest prefix match).",
+          "- Its edge over a hash set: **prefix** questions (\"how many words start with `ca`?\") without scanning every word.",
+          "- Its cost is memory: many nodes. A radix/compressed trie merges chains that have no branching."
+        ]
+      },
+      "say": "A trie stores strings character by character along tree paths, so inserting or checking a word or a prefix costs O(length of the word), independent of how many words are stored. That makes it ideal for autocomplete and prefix queries. The trade-off is memory, which compressed tries reduce.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "class Trie {\n  constructor() { this.root = { children: new Map(), isEnd: false }; }\n  insert(word) {\n    let node = this.root;\n    for (const ch of word) {\n      if (!node.children.has(ch)) node.children.set(ch, { children: new Map(), isEnd: false });\n      node = node.children.get(ch);\n    }\n    node.isEnd = true;\n  }\n  find(prefix) {\n    let node = this.root;\n    for (const ch of prefix) { node = node.children.get(ch); if (!node) return null; }\n    return node;\n  }\n  has(word) { const n = this.find(word); return !!n && n.isEnd; }\n  complete(prefix) {\n    const out = [], start = this.find(prefix);\n    const walk = (node, path) => {\n      if (node.isEnd) out.push(path);\n      for (const [ch, child] of node.children) walk(child, path + ch);\n    };\n    if (start) walk(start, prefix);\n    return out;\n  }\n}\n\nconst trie = new Trie();\n['car', 'card', 'care', 'cat', 'dog'].forEach(w => trie.insert(w));\nconsole.log(trie.has('car'), trie.has('ca')); // true false\nconsole.log(JSON.stringify(trie.complete('car'))); // [\"car\",\"card\",\"care\"]\nconsole.log(JSON.stringify(trie.complete('do')));  // [\"dog\"]",
+        "try": {
+          "ar": "ضيف `'cart'` وشوف `complete('ca')`.",
+          "en": "Insert `'cart'` and check `complete('ca')`."
+        }
+      }
+    },
+    {
+      "id": "dsa-l21",
+      "section": {
+        "ar": "Sorting و Searching",
+        "en": "Sorting & Searching"
+      },
+      "title": {
+        "ar": "إيه الفرق بين Merge sort و Quick sort؟",
+        "en": "What is the difference between merge sort and quick sort?"
+      },
+      "short": {
+        "ar": "الاتنين divide and conquer. الـ merge sort دايمًا `O(n log n)` و stable بس محتاج `O(n)` ميموري. الـ quick sort `O(n log n)` في المتوسط و in-place، بس أسوأ حالة `O(n²)` لو الـ pivot وحش.",
+        "en": "Both are divide and conquer. Merge sort is always `O(n log n)` and stable but needs `O(n)` extra memory. Quick sort is `O(n log n)` on average and in place, but `O(n²)` in the worst case with bad pivots."
+      },
+      "points": {
+        "ar": [
+          "- **Merge sort**: قسّم نصين، رتب كل نص، اعمل merge لـ اتنين sorted في `O(n)`. ممتاز للـ linked lists والـ external sorting (داتا أكبر من الـ RAM).",
+          "- **Quick sort**: اختار pivot، اعمل partition (الأصغر شمال والأكبر يمين)، وكرر على كل ناحية. سريع جدًا عمليًا بسبب الـ cache.",
+          "- الـ worst case بتاع quick sort بيحصل مع array مترتبة و pivot أول عنصر؛ الحل pivot عشوائي أو median-of-three.",
+          "- **Stable** يعني العناصر المتساوية بتحافظ على ترتيبها الأصلي، ومهم لما ترتب بأكتر من key.",
+          "المكتبات بتستخدم hybrids: TimSort (merge + insertion) في Python و V8، و Introsort في C++."
+        ],
+        "en": [
+          "- **Merge sort**: split in half, sort each half, merge two sorted halves in `O(n)`. Great for linked lists and external sorting (data larger than RAM).",
+          "- **Quick sort**: pick a pivot, partition (smaller left, larger right), recurse on each side. Very fast in practice thanks to the cache.",
+          "- Quick sort's worst case happens on sorted input with the first element as pivot; fix it with a random pivot or median-of-three.",
+          "- **Stable** means equal elements keep their original order, which matters when sorting by several keys.",
+          "Libraries use hybrids: TimSort (merge + insertion) in Python and V8, Introsort in C++."
+        ]
+      },
+      "say": "Both split the problem recursively. Merge sort splits blindly and does the work while merging, so it is always O(n log n) and stable, but needs O(n) extra space. Quick sort does the work while partitioning around a pivot, is in place and very cache friendly, but degrades to O(n squared) with bad pivots, which random pivots make very unlikely.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "function mergeSort(arr, depth = 0) {\n  if (arr.length <= 1) return arr;\n  const mid = arr.length >> 1;\n  const left = mergeSort(arr.slice(0, mid), depth + 1);\n  const right = mergeSort(arr.slice(mid), depth + 1);\n  const merged = [];\n  let i = 0, j = 0;\n  while (i < left.length && j < right.length) {\n    merged.push(left[i] <= right[j] ? left[i++] : right[j++]); // <= keeps it stable\n  }\n  const result = merged.concat(left.slice(i), right.slice(j));\n  console.log('  '.repeat(depth) + 'merge ' + JSON.stringify(left) + ' + ' + JSON.stringify(right) + ' -> ' + JSON.stringify(result));\n  return result;\n}\n\nfunction quickSort(a, lo = 0, hi = a.length - 1) {\n  if (lo >= hi) return a;\n  const pivot = a[hi];           // Lomuto partition (use a random pivot in real code)\n  let p = lo;\n  for (let i = lo; i < hi; i++) if (a[i] < pivot) { [a[i], a[p]] = [a[p], a[i]]; p++; }\n  [a[p], a[hi]] = [a[hi], a[p]]; // pivot lands in its final place\n  quickSort(a, lo, p - 1);\n  quickSort(a, p + 1, hi);\n  return a;\n}\n\nmergeSort([5, 2, 9, 1, 6]);\nconsole.log(JSON.stringify(quickSort([5, 2, 9, 1, 6, 3]))); // [1,2,3,5,6,9]",
+        "try": {
+          "ar": "جرّب quickSort على `[1,2,3,4,5,6]` وعد الـ calls: ليه ده الـ worst case؟",
+          "en": "Run quickSort on `[1,2,3,4,5,6]` and count the calls: why is this the worst case?"
+        }
+      }
+    },
+    {
+      "id": "dsa-l22",
+      "section": {
+        "ar": "Sorting و Searching",
+        "en": "Sorting & Searching"
+      },
+      "title": {
+        "ar": "إيه أنماط الـ Binary search اللي لازم تعرفها؟",
+        "en": "Which binary search patterns should you know?"
+      },
+      "short": {
+        "ar": "الـ binary search مش بس \"دوّر على رقم في array مترتبة\": هو أي مشكلة فيها شرط **monotonic** (false…false true…true) وعايز أول true. `O(log n)`.",
+        "en": "Binary search is not just \"find a number in a sorted array\": it works on any **monotonic** condition (false…false true…true) where you want the first true. `O(log n)`."
+      },
+      "points": {
+        "ar": [
+          "- **Classic**: لاقي الـ target أو رجّع -1.",
+          "- **Lower bound**: أول index قيمته `>= target`: أول ظهور، مكان الإدخال، count في range.",
+          "- **Binary search on the answer**: الإجابة رقم في range، وعندك دالة `canDo(x)` monotonic: أقل سرعة أكل (Koko)، أقل capacity لشحن في `d` أيام، `sqrt(x)`.",
+          "- **Rotated sorted array**: نص واحد على الأقل دايمًا مترتب؛ حدد أنهي نص وشوف الـ target فيه ولا لأ.",
+          "خلي بالك من: `mid = lo + ((hi - lo) >> 1)`، وكون الـ loop `lo < hi` مع `hi = mid` أو `lo <= hi` مع `hi = mid - 1` — اختار template واحد والتزم بيه."
+        ],
+        "en": [
+          "- **Classic**: find the target or return -1.",
+          "- **Lower bound**: the first index whose value is `>= target`: first occurrence, insert position, counting in a range.",
+          "- **Binary search on the answer**: the answer is a number in a range, and `canDo(x)` is monotonic: minimum eating speed (Koko), minimum ship capacity in `d` days, `sqrt(x)`.",
+          "- **Rotated sorted array**: at least one half is always sorted; figure out which half and check whether the target is in it.",
+          "Watch out: `mid = lo + ((hi - lo) >> 1)`, and pair `lo < hi` with `hi = mid`, or `lo <= hi` with `hi = mid - 1` — pick one template and stick to it."
+        ]
+      },
+      "say": "I think of binary search as finding the first position where a monotonic condition flips from false to true. That covers the classic lookup, lower bound for first occurrence, and searching on the answer, like the minimum capacity that ships everything in d days. I stick to one template, lo less than hi with hi equals mid, to avoid off-by-one bugs.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Lower bound: first index with nums[i] >= target\nfunction lowerBound(nums, target) {\n  let lo = 0, hi = nums.length; // answer is in [lo, hi]\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    console.log('lo=' + lo + ' hi=' + hi + ' mid=' + mid + ' (' + nums[mid] + ')');\n    if (nums[mid] >= target) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}\nconsole.log('first 5 at index ' + lowerBound([1, 3, 5, 5, 5, 8, 9], 5));\n// lo=0 hi=7 mid=3 (5)\n// lo=0 hi=3 mid=1 (3)\n// lo=2 hi=3 mid=2 (5)\n// first 5 at index 2\n\n// Binary search on the answer: min ship capacity to ship all in d days\nfunction shipWithinDays(weights, days) {\n  const canShip = cap => {\n    let need = 1, load = 0;\n    for (const w of weights) {\n      if (load + w > cap) { need++; load = 0; }\n      load += w;\n    }\n    return need <= days;\n  };\n  let lo = Math.max(...weights), hi = weights.reduce((a, b) => a + b, 0);\n  while (lo < hi) {\n    const mid = lo + ((hi - lo) >> 1);\n    if (canShip(mid)) hi = mid; else lo = mid + 1;\n  }\n  return lo;\n}\nconsole.log('capacity: ' + shipWithinDays([3, 2, 2, 4, 1, 4], 3)); // capacity: 6",
+        "try": {
+          "ar": "دوّر على `4` بالـ lowerBound: هيرجع مكان الإدخال.",
+          "en": "Search for `4` with lowerBound: it returns the insert position."
+        }
+      }
+    },
+    {
+      "id": "dsa-l23",
+      "section": {
+        "ar": "Sorting و Searching",
+        "en": "Sorting & Searching"
+      },
+      "title": {
+        "ar": "إيه الـ gotchas بتاعة الـ sorting في JavaScript؟",
+        "en": "What are the JavaScript sorting gotchas?"
+      },
+      "short": {
+        "ar": "`sort()` من غير comparator بيرتب كـ **strings** فـ `[10, 9, 1]` تبقى `[1, 10, 9]`، وكمان بيعدّل الـ array نفسها. استخدم `(a, b) => a - b` و `toSorted()` لو مش عايز mutation.",
+        "en": "`sort()` without a comparator sorts as **strings**, so `[10, 9, 1]` becomes `[1, 10, 9]`, and it mutates the array. Use `(a, b) => a - b`, and `toSorted()` when you do not want mutation."
+      },
+      "points": {
+        "ar": [
+          "- الـ comparator بيرجع سالب لو `a` قبل `b`، موجب لو بعده، و 0 لو متساويين.",
+          "- **mutation**: `sort` و `reverse` بيغيروا الأصل؛ `toSorted()` و `toReversed()` (ES2023) بيرجعوا نسخة.",
+          "- ترتيب بأكتر من key: `(a, b) => a.dept.localeCompare(b.dept) || b.salary - a.salary`.",
+          "- الـ strings بحروف مختلفة أو لغات: `localeCompare` أو `Intl.Collator`.",
+          "- الـ sort stable، `O(n log n)`؛ متعملهوش جوه loop."
+        ],
+        "en": [
+          "- The comparator returns negative if `a` comes first, positive if after, and 0 if equal.",
+          "- **Mutation**: `sort` and `reverse` change the original; `toSorted()` and `toReversed()` (ES2023) return a copy.",
+          "- Multi-key sorting: `(a, b) => a.dept.localeCompare(b.dept) || b.salary - a.salary`.",
+          "- Strings with accents or other languages: `localeCompare` or `Intl.Collator`.",
+          "- The sort is stable and `O(n log n)`; do not call it inside a loop."
+        ]
+      },
+      "say": "The classic JavaScript trap is that sort without a comparator converts values to strings, so numbers come out in lexicographic order. I always pass a comparator like a minus b. Sort also mutates in place, so when I need the original I use toSorted, and for multiple keys I chain comparisons with the or operator.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "const nums = [10, 9, 1, 100, 25];\nconsole.log(JSON.stringify([...nums].sort()));                // [1,10,100,25,9]\nconsole.log(JSON.stringify(nums.toSorted((a, b) => a - b)));   // [1,9,10,25,100]\nconsole.log(JSON.stringify(nums));                             // [10,9,1,100,25] (unchanged)\n\nconst staff = [\n  { name: 'Mona', dept: 'eng', salary: 90 },\n  { name: 'Ali', dept: 'ops', salary: 70 },\n  { name: 'Omar', dept: 'eng', salary: 120 },\n  { name: 'Sara', dept: 'ops', salary: 70 },\n];\n// dept A-Z, then salary high-low; ties keep original order (stable)\nconst sorted = staff.toSorted((a, b) => a.dept.localeCompare(b.dept) || b.salary - a.salary);\nconsole.log(sorted.map(s => s.name).join(', ')); // Omar, Mona, Ali, Sara",
+        "try": {
+          "ar": "شيل الـ `toSorted` وحط `sort` وشوف الـ `nums` الأصلية اتغيرت.",
+          "en": "Swap `toSorted` for `sort` and notice the original `nums` changes."
+        }
+      }
+    },
+    {
+      "id": "dsa-l24",
+      "section": {
+        "ar": "Recursion و DP",
+        "en": "Recursion & DP"
+      },
+      "title": {
+        "ar": "إزاي تفكر بالـ Recursion؟ وإيه هو الـ Backtracking؟",
+        "en": "How do you think recursively, and what is backtracking?"
+      },
+      "short": {
+        "ar": "الـ recursion: حل المشكلة بحل نسخة أصغر منها، مع **base case** يوقف. الـ backtracking: recursion بتبني الحل خطوة خطوة، وتجرب اختيار، وترجع فيه (undo) لو مطلعش، عشان تستكشف كل الاحتمالات.",
+        "en": "Recursion solves a problem by solving a smaller version of it, with a **base case** that stops. Backtracking is recursion that builds a solution step by step, tries a choice, and undoes it to explore every option."
+      },
+      "points": {
+        "ar": [
+          "- اسأل نفسك: إيه أصغر input إجابته واضحة؟ وإزاي أبني إجابة `n` من إجابة `n-1` أو من الأجزاء؟",
+          "- ثق في الـ recursive call (\"leap of faith\") ومتحاولش تتبع كل المستويات في دماغك.",
+          "- **Backtracking template**: `choose → explore → unchoose`. أمثلة: subsets، permutations، combination sum، N-Queens، Sudoku، word search.",
+          "- الـ complexity غالبًا exponential: subsets `O(2ⁿ · n)`، permutations `O(n! · n)`. الـ **pruning** بيقطع الفروع اللي مش هتنفع بدري.",
+          "خلي بالك من الـ stack depth في JS، ومن إنك تنسخ الـ path (`[...path]`) لما تحفظه."
+        ],
+        "en": [
+          "- Ask yourself: what is the smallest input with an obvious answer? How do I build the answer for `n` from `n-1` or from the parts?",
+          "- Trust the recursive call (\"leap of faith\") instead of tracing every level in your head.",
+          "- **Backtracking template**: `choose → explore → unchoose`. Examples: subsets, permutations, combination sum, N-Queens, Sudoku, word search.",
+          "- Complexity is usually exponential: subsets `O(2ⁿ · n)`, permutations `O(n! · n)`. **Pruning** cuts hopeless branches early.",
+          "Mind the stack depth in JS, and copy the path (`[...path]`) when you save it."
+        ]
+      },
+      "say": "Recursion means defining the answer in terms of a smaller version of the same problem, plus a base case. Backtracking applies that to search: I make a choice, recurse, then undo the choice and try the next one. It is exponential by nature, like 2 to the n for subsets, so I prune branches as early as I can.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Backtracking: all subsets of [1, 2, 3]\nfunction subsets(nums) {\n  const result = [], path = [];\n  function backtrack(start) {\n    result.push([...path]);              // copy the current path\n    for (let i = start; i < nums.length; i++) {\n      path.push(nums[i]);                // choose\n      backtrack(i + 1);                  // explore\n      path.pop();                        // unchoose\n    }\n  }\n  backtrack(0);\n  return result;\n}\nconsole.log(JSON.stringify(subsets([1, 2, 3])));\n// [[],[1],[1,2],[1,2,3],[1,3],[2],[2,3],[3]]\n\n// Pruning: combinations of distinct coins that sum to target\nfunction combos(coins, target) {\n  const out = [];\n  (function go(start, remaining, path) {\n    if (remaining === 0) { out.push(path.join('+')); return; }\n    for (let i = start; i < coins.length; i++) {\n      if (coins[i] > remaining) break;   // coins are sorted: prune\n      go(i + 1, remaining - coins[i], [...path, coins[i]]);\n    }\n  })(0, target, []);\n  return out;\n}\nconsole.log(combos([1, 2, 3, 4, 5], 6).join(' | ')); // 1+2+3 | 1+5 | 2+4",
+        "try": {
+          "ar": "اكتب `permutations([1,2,3])` بنفس الـ template (هتحتاج `used` set).",
+          "en": "Write `permutations([1,2,3])` with the same template (you will need a `used` set)."
+        }
+      }
+    },
+    {
+      "id": "dsa-l25",
+      "section": {
+        "ar": "Recursion و DP",
+        "en": "Recursion & DP"
+      },
+      "title": {
+        "ar": "إيه الفرق بين Memoization و Tabulation في الـ DP؟",
+        "en": "What is the difference between memoization and tabulation in DP?"
+      },
+      "short": {
+        "ar": "الاتنين بيحلوا كل subproblem مرة واحدة. الـ **memoization** top-down: recursion + cache. الـ **tabulation** bottom-up: loop بيملى table من الحالات الصغيرة للكبيرة. الـ DP بينفع لما فيه **overlapping subproblems** و **optimal substructure**.",
+        "en": "Both solve each subproblem once. **Memoization** is top-down: recursion plus a cache. **Tabulation** is bottom-up: a loop fills a table from small cases to large. DP applies when there are **overlapping subproblems** and **optimal substructure**."
+      },
+      "points": {
+        "ar": [
+          "- **Memoization**: سهلة تكتبها من الـ recursion الساذجة؛ بتحسب بس الحالات المطلوبة؛ بس فيها overhead وخطر stack overflow.",
+          "- **Tabulation**: مفيش recursion؛ ترتيب الحساب لازم تحدده انت؛ وبتسمح بـ **space optimization** (تحتفظ بآخر صف أو آخر قيمتين).",
+          "- خطوات أي DP: (1) عرّف الـ state `dp[i]` بيمثل إيه، (2) الـ transition، (3) الـ base cases، (4) ترتيب الحساب، (5) الإجابة فين.",
+          "- الـ complexity = عدد الـ states × الشغل لكل state."
+        ],
+        "en": [
+          "- **Memoization**: easy to write from the naive recursion; computes only needed states; has call overhead and stack overflow risk.",
+          "- **Tabulation**: no recursion; you choose the evaluation order; allows **space optimisation** (keep only the last row or last two values).",
+          "- Steps for any DP: (1) define what the state `dp[i]` means, (2) the transition, (3) base cases, (4) evaluation order, (5) where the answer is.",
+          "- Complexity = number of states × work per state."
+        ]
+      },
+      "say": "Dynamic programming applies when a problem breaks into overlapping subproblems. With memoization I keep the natural recursion and cache results, which is quick to write. With tabulation I fill a table bottom-up in a loop, which avoids recursion limits and often lets me shrink memory to just the last row. Either way the cost is the number of states times the work per state.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Climbing stairs: ways to reach step n taking 1 or 2 steps\nlet calls = 0;\nconst memo = new Map();\nfunction waysMemo(n) {                  // top-down\n  calls++;\n  if (n <= 1) return 1;\n  if (memo.has(n)) return memo.get(n);\n  const r = waysMemo(n - 1) + waysMemo(n - 2);\n  memo.set(n, r);\n  return r;\n}\n\nfunction waysTable(n) {                 // bottom-up\n  const dp = [1, 1];\n  for (let i = 2; i <= n; i++) dp[i] = dp[i - 1] + dp[i - 2];\n  console.log('table: ' + JSON.stringify(dp));\n  return dp[n];\n}\n\nfunction waysO1(n) {                    // bottom-up, O(1) space\n  let prev = 1, cur = 1;\n  for (let i = 2; i <= n; i++) [prev, cur] = [cur, prev + cur];\n  return cur;\n}\n\nconsole.log('memo: ' + waysMemo(8) + ' with ' + calls + ' calls'); // memo: 34 with 15 calls\nconsole.log('tab: ' + waysTable(8));\n// table: [1,1,2,3,5,8,13,21,34]\n// tab: 34\nconsole.log('O(1) space: ' + waysO1(50)); // O(1) space: 20365011074",
+        "try": {
+          "ar": "شيل سطر الـ `memo.has` وشوف عدد الـ calls.",
+          "en": "Remove the `memo.has` line and watch the call count."
+        }
+      }
+    },
+    {
+      "id": "dsa-l26",
+      "section": {
+        "ar": "Recursion و DP",
+        "en": "Recursion & DP"
+      },
+      "title": {
+        "ar": "إيه أشهر مسائل الـ DP الكلاسيكية وإزاي تفكر فيها؟",
+        "en": "What are the classic DP problems and how do you think about them?"
+      },
+      "short": {
+        "ar": "أغلبها أشكال قليلة: **1D** (climbing stairs، house robber، coin change، LIS)، **2D على two strings** (LCS، edit distance)، **knapsack** (اختيار عناصر بسعة)، و **grid paths**. المهم تعرّف الـ state والـ transition.",
+        "en": "Most fall into a few shapes: **1D** (climbing stairs, house robber, coin change, LIS), **2D over two strings** (LCS, edit distance), **knapsack** (choosing items under a capacity), and **grid paths**. The key is defining the state and the transition."
+      },
+      "points": {
+        "ar": [
+          "- **Coin change (min coins)**: `dp[a] = min(dp[a - c] + 1)` لكل coin. `O(amount · coins)`.",
+          "- **House robber**: `dp[i] = max(dp[i-1], dp[i-2] + nums[i])`.",
+          "- **LIS**: `O(n²)` بـ `dp[i] = 1 + max(dp[j])` لكل `j < i` أصغر، أو `O(n log n)` بـ binary search.",
+          "- **LCS / edit distance**: `dp[i][j]` للـ prefixes `a[0..i)` و `b[0..j)`؛ لو الحرفين زي بعض خد القطر.",
+          "- **0/1 knapsack**: `dp[w] = max(dp[w], dp[w - wt] + val)` مع loop للـ `w` من فوق لتحت.",
+          "لما تحس إنك تايه: اكتب الـ recursion الأول، وبعدين ضيف memo، وبعدين حوّلها table."
+        ],
+        "en": [
+          "- **Coin change (min coins)**: `dp[a] = min(dp[a - c] + 1)` over coins. `O(amount · coins)`.",
+          "- **House robber**: `dp[i] = max(dp[i-1], dp[i-2] + nums[i])`.",
+          "- **LIS**: `O(n²)` with `dp[i] = 1 + max(dp[j])` over smaller `j < i`, or `O(n log n)` with binary search.",
+          "- **LCS / edit distance**: `dp[i][j]` for prefixes `a[0..i)` and `b[0..j)`; if the characters match, take the diagonal.",
+          "- **0/1 knapsack**: `dp[w] = max(dp[w], dp[w - wt] + val)` with the `w` loop going downwards.",
+          "When stuck: write the recursion first, then add memo, then turn it into a table."
+        ]
+      },
+      "say": "Most DP questions are variations of a few classics. For coin change the state is the amount and the transition tries every coin, for LCS the state is a pair of prefixes, and knapsack decides whether to take each item under a capacity. I always define the state in one sentence first, then the transition and base cases, and the complexity is the number of states times the transition cost.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Coin change: fewest coins to make the amount\nfunction minCoins(coins, amount) {\n  const dp = new Array(amount + 1).fill(Infinity);\n  dp[0] = 0;\n  for (let a = 1; a <= amount; a++)\n    for (const c of coins)\n      if (c <= a) dp[a] = Math.min(dp[a], dp[a - c] + 1);\n  console.log('dp: ' + dp.map(x => (x === Infinity ? '∞' : x)).join(' '));\n  return dp[amount] === Infinity ? -1 : dp[amount];\n}\nconsole.log('coins for 11: ' + minCoins([1, 5, 6], 11));\n// dp: 0 1 2 3 4 1 1 2 3 4 2 2\n// coins for 11: 2\n// (greedy also works for 11, but for 10 greedy takes 6+1+1+1+1 while DP finds 5+5)\n\n// Longest common subsequence\nfunction lcs(a, b) {\n  const dp = Array.from({ length: a.length + 1 }, () => new Array(b.length + 1).fill(0));\n  for (let i = 1; i <= a.length; i++)\n    for (let j = 1; j <= b.length; j++)\n      dp[i][j] = a[i - 1] === b[j - 1] ? dp[i - 1][j - 1] + 1 : Math.max(dp[i - 1][j], dp[i][j - 1]);\n  return dp[a.length][b.length];\n}\nconsole.log('LCS(abcde, ace) = ' + lcs('abcde', 'ace')); // LCS(abcde, ace) = 3",
+        "try": {
+          "ar": "شوف `dp[10]` في الجدول: الـ DP بيلاقي `5+5` (2 coins) والـ greedy كان هياخد 5.",
+          "en": "Look at `dp[10]`: DP finds `5+5` (2 coins) while greedy would take 5."
+        }
+      }
+    },
+    {
+      "id": "dsa-l27",
+      "section": {
+        "ar": "إزاي تحل مسألة في الإنترفيو",
+        "en": "Solving a Problem in the Interview"
+      },
+      "title": {
+        "ar": "إزاي تحل مسألة coding في الإنترفيو خطوة بخطوة؟",
+        "en": "How do you approach a coding problem in the interview, step by step?"
+      },
+      "short": {
+        "ar": "اتبع framework ثابت: **Clarify** (اسأل)، **Examples** (حالات عادية و edge)، **Brute force** وقول الـ complexity، **Optimize** بنمط مناسب، **Code** نضيف، و **Test** بإيدك على مثال.",
+        "en": "Follow a fixed framework: **clarify** (ask), **examples** (normal and edge cases), **brute force** with its complexity, **optimise** with a fitting pattern, **code** cleanly, and **test** by hand on an example."
+      },
+      "points": {
+        "ar": [
+          "- **Clarify**: حجم الـ input؟ أرقام سالبة؟ duplicates؟ مترتبة؟ إيه المطلوب لو مفيش إجابة؟",
+          "- **Examples**: اعمل مثال صغير بإيدك + edge cases (فاضي، عنصر واحد، كلهم زي بعض).",
+          "- **Brute force**: قوله بصوت عالي مع الـ complexity، حتى لو مش هتكتبه. ده بيثبت إنك فاهم المسألة.",
+          "- **Optimize**: دوّر على الشغل المتكرر: hash map؟ sorting + two pointers؟ sliding window؟ heap؟ DP؟",
+          "- **Code**: أسماء واضحة، helper functions، ومتسكتش وانت بتكتب.",
+          "- **Test**: امشي بالكود على مثالك سطر سطر، وبعدين الـ edge cases، وقول الـ time والـ space في الآخر."
+        ],
+        "en": [
+          "- **Clarify**: input size? Negative numbers? Duplicates? Sorted? What to return if there is no answer?",
+          "- **Examples**: work a small example by hand + edge cases (empty, one item, all equal).",
+          "- **Brute force**: say it out loud with its complexity, even if you will not code it. It shows you understand the problem.",
+          "- **Optimise**: look for repeated work: hash map? sorting + two pointers? sliding window? heap? DP?",
+          "- **Code**: clear names, helper functions, and keep talking while you type.",
+          "- **Test**: trace your code on the example line by line, then the edge cases, and finish with time and space."
+        ]
+      },
+      "say": "I start by asking clarifying questions about input size, duplicates, negatives and edge cases, then I walk through a small example. I state a brute-force solution and its complexity, then look for the bottleneck and the pattern that removes it. Once we agree on the approach I code it while explaining, and finally I trace it on an example and on edge cases and state the time and space.",
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// The \"test\" step: a tiny harness you can type quickly in a live coding pad\nfunction maxProfit(prices) {            // best single buy/sell profit\n  let minPrice = Infinity, best = 0;\n  for (const p of prices) {\n    minPrice = Math.min(minPrice, p);\n    best = Math.max(best, p - minPrice);\n  }\n  return best;\n}\n\nconst cases = [\n  { input: [7, 1, 5, 3, 6, 4], expected: 5 }, // normal\n  { input: [7, 6, 4, 3, 1], expected: 0 },    // always falling\n  { input: [], expected: 0 },                 // empty\n  { input: [5], expected: 0 },                // single day\n  { input: [2, 2, 2], expected: 0 },          // all equal\n];\nfor (const { input, expected } of cases) {\n  const got = maxProfit(input);\n  console.log((got === expected ? 'PASS' : 'FAIL') + ' ' + JSON.stringify(input) + ' -> ' + got);\n}\n// PASS [7,1,5,3,6,4] -> 5\n// PASS [7,6,4,3,1] -> 0\n// PASS [] -> 0\n// PASS [5] -> 0\n// PASS [2,2,2] -> 0",
+        "try": {
+          "ar": "غيّر `best = 0` لـ `best = -Infinity` وشوف أنهي test هيقع.",
+          "en": "Change `best = 0` to `best = -Infinity` and see which tests fail."
+        }
+      }
+    },
+    {
+      "id": "dsa-l28",
+      "section": {
+        "ar": "إزاي تحل مسألة في الإنترفيو",
+        "en": "Solving a Problem in the Interview"
+      },
+      "title": {
+        "ar": "إزاي \"تفكر بصوت عالي\" وتعرف النمط المناسب للمسألة؟",
+        "en": "How do you think out loud and spot the right pattern?"
+      },
+      "short": {
+        "ar": "اتكلم وانت بتفكر: قول فهمك، الفكرة، ليه بتختارها، والـ trade-off. وعشان تلاقي النمط، دوّر على إشارات في السؤال: sorted → binary search/two pointers، contiguous → sliding window/prefix، top k → heap، shortest path → BFS، all combinations → backtracking، count ways/min → DP.",
+        "en": "Narrate as you think: your understanding, the idea, why you chose it, and the trade-off. To find the pattern, look for cues: sorted → binary search/two pointers, contiguous → sliding window/prefix sums, top k → heap, shortest path → BFS, all combinations → backtracking, count ways/min → DP."
+      },
+      "points": {
+        "ar": [
+          "- الـ interviewer مش بيقيّم الإجابة بس، بيقيّم **إزاي بتفكر**. السكوت 5 دقايق بيضيع عليك نقط.",
+          "- جمل مفيدة: \"Let me restate the problem…\"، \"A brute force would be… which is O(n²)\"، \"The repeated work here is…\"، \"I'll use a hash map to…\".",
+          "- لما تتلخبط: ارجع للمثال الصغير، ومشّيه بإيدك.",
+          "- **إشارات الأنماط**: \"sorted\" → binary search / two pointers؛ \"subarray/substring\" → sliding window / prefix sums؛ \"k largest/closest\" → heap؛ \"grid/graph، أقل خطوات\" → BFS؛ \"كل الاحتمالات\" → backtracking؛ \"عدد الطرق/أقل تكلفة\" → DP؛ \"parentheses/next greater\" → stack؛ \"lookup سريع\" → hash map."
+        ],
+        "en": [
+          "- The interviewer grades not just the answer but **how you think**. Five minutes of silence costs you points.",
+          "- Useful phrases: \"Let me restate the problem…\", \"A brute force would be… which is O(n²)\", \"The repeated work here is…\", \"I'll use a hash map to…\".",
+          "- When you get lost: go back to the small example and trace it by hand.",
+          "- **Pattern cues**: \"sorted\" → binary search / two pointers; \"subarray/substring\" → sliding window / prefix sums; \"k largest/closest\" → heap; \"grid/graph, fewest steps\" → BFS; \"all possibilities\" → backtracking; \"number of ways/min cost\" → DP; \"parentheses/next greater\" → stack; \"fast lookup\" → hash map."
+        ]
+      },
+      "say": "I keep a running commentary: what I understood, the brute force, where the repeated work is, and why the pattern I pick removes it. I also scan the prompt for cues: sorted input suggests binary search or two pointers, contiguous ranges suggest a sliding window, top k suggests a heap, and counting ways suggests DP. If I get stuck I go back to a small example and trace it out loud."
+    }
+  ],
+  "quiz": [
+    {
+      "id": "dsa-q01",
+      "question": {
+        "ar": "إيه الـ time complexity لـ loop بيقسم `n` على 2 كل لفة لحد ما توصل 1؟",
+        "en": "What is the time complexity of a loop that halves `n` each iteration until it reaches 1?"
+      },
+      "options": [
+        {
+          "ar": "`O(n)`",
+          "en": "`O(n)`"
+        },
+        {
+          "ar": "`O(log n)`",
+          "en": "`O(log n)`"
+        },
+        {
+          "ar": "`O(n/2)`",
+          "en": "`O(n/2)`"
+        },
+        {
+          "ar": "`O(1)`",
+          "en": "`O(1)`"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "عدد المرات اللي تقدر تقسم فيها `n` على 2 هو `log₂ n`.",
+        "en": "The number of times you can halve `n` is `log₂ n`."
+      }
+    },
+    {
+      "id": "dsa-q02",
+      "question": {
+        "ar": "loop على `n` وبعدها (مش جواها) loop على `m`. الـ complexity؟",
+        "en": "A loop over `n` followed (not nested) by a loop over `m`. The complexity?"
+      },
+      "options": [
+        {
+          "ar": "`O(n · m)`",
+          "en": "`O(n · m)`"
+        },
+        {
+          "ar": "`O(max(n, m)²)`",
+          "en": "`O(max(n, m)²)`"
+        },
+        {
+          "ar": "`O(n + m)`",
+          "en": "`O(n + m)`"
+        },
+        {
+          "ar": "`O(n)`",
+          "en": "`O(n)`"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الخطوات اللي ورا بعض بتتجمع؛ الضرب للـ loops المتداخلة بس. و `m` ممكن تبقى أكبر من `n` فمينفعش تشيلها.",
+        "en": "Sequential steps add; only nested loops multiply. And `m` may exceed `n`, so you cannot drop it."
+      }
+    },
+    {
+      "id": "dsa-q03",
+      "question": {
+        "ar": "ليه `push` في JS array بيعتبر `O(1)` مع إنه أحيانًا بينسخ كل العناصر؟",
+        "en": "Why is `push` on a JS array considered `O(1)` even though it sometimes copies every element?"
+      },
+      "options": [
+        {
+          "ar": "لأن النسخ بيحصل في thread تاني",
+          "en": "Because copying happens on another thread"
+        },
+        {
+          "ar": "لأن الـ array linked list من جوه",
+          "en": "Because the array is a linked list internally"
+        },
+        {
+          "ar": "لأنه O(1) في الـ worst case دايمًا",
+          "en": "Because it is always O(1) in the worst case"
+        },
+        {
+          "ar": "لأنه amortized: الحجم بيتضاعف فإجمالي النسخ لـ n push هو O(n)",
+          "en": "It is amortized: capacity doubles, so total copying over n pushes is O(n)"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "الـ resize نادر ومتضاعف، فالتكلفة المتوزعة لكل push ثابتة.",
+        "en": "Resizes are rare and geometric, so the cost spread across pushes is constant."
+      }
+    },
+    {
+      "id": "dsa-q04",
+      "question": {
+        "ar": "إيه الـ space complexity لـ recursive DFS على شجرة ارتفاعها `h` وفيها `n` nodes؟",
+        "en": "What is the space complexity of a recursive DFS on a tree with height `h` and `n` nodes?"
+      },
+      "options": [
+        {
+          "ar": "`O(h)` بسبب الـ call stack",
+          "en": "`O(h)` for the call stack"
+        },
+        {
+          "ar": "`O(1)`",
+          "en": "`O(1)`"
+        },
+        {
+          "ar": "`O(n²)`",
+          "en": "`O(n²)`"
+        },
+        {
+          "ar": "`O(log n)` دايمًا",
+          "en": "Always `O(log n)`"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "أقصى عدد frames على الـ stack في نفس الوقت = عمق الشجرة. ده `O(log n)` بس لو متوازنة.",
+        "en": "The maximum number of simultaneous frames equals the depth. It is `O(log n)` only if the tree is balanced."
+      }
+    },
+    {
+      "id": "dsa-q05",
+      "question": {
+        "ar": "مسألة: \"أطول substring من غير حروف متكررة\". أنسب نمط؟",
+        "en": "Problem: \"longest substring without repeating characters\". Best pattern?"
+      },
+      "options": [
+        {
+          "ar": "Binary search",
+          "en": "Binary search"
+        },
+        {
+          "ar": "Sliding window مع Map",
+          "en": "Sliding window with a Map"
+        },
+        {
+          "ar": "Heap",
+          "en": "Heap"
+        },
+        {
+          "ar": "Backtracking",
+          "en": "Backtracking"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "substring متصلة + longest = sliding window، والـ Map بتعرف آخر مكان لكل حرف. `O(n)`.",
+        "en": "Contiguous + longest = sliding window; the Map tracks each character's last index. `O(n)`."
+      }
+    },
+    {
+      "id": "dsa-q06",
+      "question": {
+        "ar": "array مترتبة وعايز pair مجموعها `target` بـ `O(1)` space. الحل؟",
+        "en": "Sorted array, find a pair summing to `target` with `O(1)` space. Approach?"
+      },
+      "options": [
+        {
+          "ar": "Nested loops",
+          "en": "Nested loops"
+        },
+        {
+          "ar": "Hash set",
+          "en": "Hash set"
+        },
+        {
+          "ar": "Two pointers من الطرفين",
+          "en": "Two pointers from both ends"
+        },
+        {
+          "ar": "Prefix sums",
+          "en": "Prefix sums"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الترتيب بيخلي كل حركة pointer تستبعد احتمالات: `O(n)` time و `O(1)` space. الـ hash set `O(n)` space.",
+        "en": "Sorting lets each pointer move discard options: `O(n)` time, `O(1)` space. A hash set needs `O(n)` space."
+      }
+    },
+    {
+      "id": "dsa-q07",
+      "question": {
+        "ar": "بعد بناء prefix sums `prefix` (مع `prefix[0] = 0`)، مجموع العناصر من `l` لـ `r` (inclusive) يساوي؟",
+        "en": "With prefix sums `prefix` (and `prefix[0] = 0`), the sum from `l` to `r` inclusive is?"
+      },
+      "options": [
+        {
+          "ar": "`prefix[r] - prefix[l]`",
+          "en": "`prefix[r] - prefix[l]`"
+        },
+        {
+          "ar": "`prefix[r] + prefix[l]`",
+          "en": "`prefix[r] + prefix[l]`"
+        },
+        {
+          "ar": "`prefix[r - l]`",
+          "en": "`prefix[r - l]`"
+        },
+        {
+          "ar": "`prefix[r + 1] - prefix[l]`",
+          "en": "`prefix[r + 1] - prefix[l]`"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "`prefix[i]` = مجموع أول `i` عناصر، فـ `prefix[r+1]` بيشمل `r`، ونطرح أول `l` عنصر.",
+        "en": "`prefix[i]` sums the first `i` items, so `prefix[r+1]` includes `r`, minus the first `l` items."
+      }
+    },
+    {
+      "id": "dsa-q08",
+      "question": {
+        "ar": "`[10, 9, 1, 100].sort()` في JS بيرجع إيه؟",
+        "en": "What does `[10, 9, 1, 100].sort()` return in JS?"
+      },
+      "options": [
+        {
+          "ar": "`[1, 10, 100, 9]`",
+          "en": "`[1, 10, 100, 9]`"
+        },
+        {
+          "ar": "`[1, 9, 10, 100]`",
+          "en": "`[1, 9, 10, 100]`"
+        },
+        {
+          "ar": "`[100, 10, 9, 1]`",
+          "en": "`[100, 10, 9, 1]`"
+        },
+        {
+          "ar": "Error",
+          "en": "An error"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "من غير comparator بيقارن كـ strings: `\"1\" < \"10\" < \"100\" < \"9\"`.",
+        "en": "Without a comparator it compares as strings: `\"1\" < \"10\" < \"100\" < \"9\"`."
+      }
+    },
+    {
+      "id": "dsa-q09",
+      "question": {
+        "ar": "إمتى الـ hash map lookup يبقى `O(n)`؟",
+        "en": "When does a hash map lookup become `O(n)`?"
+      },
+      "options": [
+        {
+          "ar": "لما الـ keys strings",
+          "en": "When keys are strings"
+        },
+        {
+          "ar": "لما كل الـ keys تعمل collision في نفس الـ bucket",
+          "en": "When all keys collide into the same bucket"
+        },
+        {
+          "ar": "بعد أي resize",
+          "en": "After any resize"
+        },
+        {
+          "ar": "لما الـ map فيه أكتر من 1000 عنصر",
+          "en": "When the map has more than 1000 entries"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "أسوأ حالة: سلسلة واحدة طولها `n`. الـ hash function الكويسة والـ resize بيمنعوا ده عمليًا.",
+        "en": "Worst case: one chain of length `n`. A good hash function and resizing prevent this in practice."
+      }
+    },
+    {
+      "id": "dsa-q10",
+      "question": {
+        "ar": "إيه الـ load factor في الـ hash table؟",
+        "en": "What is the load factor of a hash table?"
+      },
+      "options": [
+        {
+          "ar": "عدد الـ collisions",
+          "en": "The number of collisions"
+        },
+        {
+          "ar": "حجم الـ key بالـ bytes",
+          "en": "The key size in bytes"
+        },
+        {
+          "ar": "`size / capacity`؛ لما يعدي حد معين الجدول بيكبر",
+          "en": "`size / capacity`; when it passes a threshold, the table grows"
+        },
+        {
+          "ar": "عدد مرات الـ rehash",
+          "en": "The number of rehashes"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "نسبة الامتلاء. عالي = collisions أكتر، فبيتعمل resize و rehash.",
+        "en": "It is how full the table is. High means more collisions, so it resizes and rehashes."
+      }
+    },
+    {
+      "id": "dsa-q11",
+      "question": {
+        "ar": "في JS: `const m = new Map(); m.set({id: 1}, 'a');` إيه نتيجة `m.get({id: 1})`؟",
+        "en": "In JS: `const m = new Map(); m.set({id: 1}, 'a');` what does `m.get({id: 1})` return?"
+      },
+      "options": [
+        {
+          "ar": "`'a'`",
+          "en": "`'a'`"
+        },
+        {
+          "ar": "`null`",
+          "en": "`null`"
+        },
+        {
+          "ar": "Error",
+          "en": "An error"
+        },
+        {
+          "ar": "`undefined` لأن الـ objects بتتقارن بالـ reference",
+          "en": "`undefined` because objects are compared by reference"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "كل object literal reference جديد، فده key مختلف.",
+        "en": "Each object literal is a new reference, so it is a different key."
+      }
+    },
+    {
+      "id": "dsa-q12",
+      "question": {
+        "ar": "إيه أحسن تنفيذ لـ queue في JS عشان الـ BFS يفضل `O(V + E)`؟",
+        "en": "Best queue implementation in JS to keep BFS at `O(V + E)`?"
+      },
+      "options": [
+        {
+          "ar": "array + head index (أو linked list)",
+          "en": "Array + head index (or a linked list)"
+        },
+        {
+          "ar": "array مع `shift()`",
+          "en": "Array with `shift()`"
+        },
+        {
+          "ar": "array مع `unshift()` و `pop()`",
+          "en": "Array with `unshift()` and `pop()`"
+        },
+        {
+          "ar": "`Set`",
+          "en": "A `Set`"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "`shift` و `unshift` `O(n)` في العموم؛ الـ head index بيخلي الـ dequeue `O(1)`.",
+        "en": "`shift` and `unshift` are `O(n)` in general; a head index makes dequeue `O(1)`."
+      }
+    },
+    {
+      "id": "dsa-q13",
+      "question": {
+        "ar": "أي structure أنسب لـ \"valid parentheses\"؟",
+        "en": "Which structure fits \"valid parentheses\" best?"
+      },
+      "options": [
+        {
+          "ar": "Queue",
+          "en": "Queue"
+        },
+        {
+          "ar": "Stack",
+          "en": "Stack"
+        },
+        {
+          "ar": "Heap",
+          "en": "Heap"
+        },
+        {
+          "ar": "Trie",
+          "en": "Trie"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "آخر قوس اتفتح لازم يتقفل الأول: LIFO.",
+        "en": "The most recently opened bracket must close first: LIFO."
+      }
+    },
+    {
+      "id": "dsa-q14",
+      "question": {
+        "ar": "fast/slow pointers في linked list بيستخدموا لإيه؟",
+        "en": "What are fast/slow pointers used for on a linked list?"
+      },
+      "options": [
+        {
+          "ar": "ترتيب الـ list",
+          "en": "Sorting the list"
+        },
+        {
+          "ar": "عكس الـ list",
+          "en": "Reversing the list"
+        },
+        {
+          "ar": "إيجاد النص واكتشاف الـ cycle",
+          "en": "Finding the middle and detecting a cycle"
+        },
+        {
+          "ar": "البحث عن قيمة في `O(log n)`",
+          "en": "Searching for a value in `O(log n)`"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الـ fast بيمشي ضعف الـ slow: لما يخلص الـ slow في النص، ولو فيه cycle بيتقابلوا.",
+        "en": "Fast moves twice as fast: when it finishes, slow is at the middle; with a cycle they meet."
+      }
+    },
+    {
+      "id": "dsa-q15",
+      "question": {
+        "ar": "إدخال `1, 2, 3, 4, 5` بالترتيب في BST عادية (مش balanced) بيدّي ارتفاع كام؟",
+        "en": "Inserting `1, 2, 3, 4, 5` in order into a plain (unbalanced) BST gives what height?"
+      },
+      "options": [
+        {
+          "ar": "3",
+          "en": "3"
+        },
+        {
+          "ar": "2",
+          "en": "2"
+        },
+        {
+          "ar": "`log 5`",
+          "en": "`log 5`"
+        },
+        {
+          "ar": "5",
+          "en": "5"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "كل عنصر أكبر من اللي قبله فبيروح يمين: الشجرة بتبقى linked list، والعمليات `O(n)`.",
+        "en": "Each key is larger, so it goes right: the tree becomes a linked list and operations are `O(n)`."
+      }
+    },
+    {
+      "id": "dsa-q16",
+      "question": {
+        "ar": "أنهي traversal بيطلع قيم BST مترتبة؟",
+        "en": "Which traversal returns a BST's values in sorted order?"
+      },
+      "options": [
+        {
+          "ar": "In-order",
+          "en": "In-order"
+        },
+        {
+          "ar": "Pre-order",
+          "en": "Pre-order"
+        },
+        {
+          "ar": "Post-order",
+          "en": "Post-order"
+        },
+        {
+          "ar": "Level-order",
+          "en": "Level-order"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "شمال (الأصغر) ← node ← يمين (الأكبر).",
+        "en": "Left (smaller) → node → right (larger)."
+      }
+    },
+    {
+      "id": "dsa-q17",
+      "question": {
+        "ar": "أقل عدد خطوات من خانة لخانة في grid كل الحركات فيه بنفس التكلفة. الأنسب؟",
+        "en": "Fewest steps between two cells in a grid where every move costs the same. Best choice?"
+      },
+      "options": [
+        {
+          "ar": "DFS",
+          "en": "DFS"
+        },
+        {
+          "ar": "BFS",
+          "en": "BFS"
+        },
+        {
+          "ar": "Dijkstra لازم",
+          "en": "Dijkstra is required"
+        },
+        {
+          "ar": "Binary search",
+          "en": "Binary search"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الـ BFS بيوصل لكل خانة أول مرة بأقصر مسار لما الأوزان متساوية، وأبسط من Dijkstra.",
+        "en": "BFS reaches each cell first via a shortest path when weights are equal, and it is simpler than Dijkstra."
+      }
+    },
+    {
+      "id": "dsa-q18",
+      "question": {
+        "ar": "أكبر `k` عناصر من `n` عنصر بـ heap. الـ complexity الأفضل؟",
+        "en": "Top `k` largest of `n` items using a heap. The best complexity?"
+      },
+      "options": [
+        {
+          "ar": "`O(n²)`",
+          "en": "`O(n²)`"
+        },
+        {
+          "ar": "`O(k log n)` دايمًا",
+          "en": "Always `O(k log n)`"
+        },
+        {
+          "ar": "`O(n log k)` بـ min-heap حجمها `k`",
+          "en": "`O(n log k)` with a min-heap of size `k`"
+        },
+        {
+          "ar": "`O(1)`",
+          "en": "`O(1)`"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "كل عنصر بيعمل push/pop على heap حجمها `k`، فـ `log k` لكل عنصر.",
+        "en": "Each item does a push/pop on a heap of size `k`, costing `log k` per item."
+      }
+    },
+    {
+      "id": "dsa-q19",
+      "question": {
+        "ar": "إيه ميزة الـ trie على الـ hash set لتخزين كلمات؟",
+        "en": "What advantage does a trie have over a hash set for storing words?"
+      },
+      "options": [
+        {
+          "ar": "أقل ميموري دايمًا",
+          "en": "Always less memory"
+        },
+        {
+          "ar": "أسهل في الكتابة",
+          "en": "Easier to write"
+        },
+        {
+          "ar": "lookup `O(1)` بغض النظر عن الطول",
+          "en": "`O(1)` lookup regardless of length"
+        },
+        {
+          "ar": "بيجاوب prefix queries زي autocomplete بكفاءة",
+          "en": "It answers prefix queries such as autocomplete efficiently"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "الـ trie بيوصل لكل الكلمات اللي بتبدأ بـ prefix في `O(L)` + حجم النتيجة؛ الـ hash set لازم يلف على الكل.",
+        "en": "A trie reaches all words with a prefix in `O(L)` plus output size; a hash set must scan everything."
+      }
+    },
+    {
+      "id": "dsa-q20",
+      "question": {
+        "ar": "أنهي عبارة صح عن merge sort و quick sort؟",
+        "en": "Which statement about merge sort and quick sort is true?"
+      },
+      "options": [
+        {
+          "ar": "merge sort دايمًا `O(n log n)` و stable، و quick sort ممكن يوصل `O(n²)`",
+          "en": "Merge sort is always `O(n log n)` and stable; quick sort can degrade to `O(n²)`"
+        },
+        {
+          "ar": "quick sort stable و merge sort لأ",
+          "en": "Quick sort is stable and merge sort is not"
+        },
+        {
+          "ar": "الاتنين محتاجين `O(n)` ميموري زيادة",
+          "en": "Both need `O(n)` extra memory"
+        },
+        {
+          "ar": "quick sort دايمًا أبطأ",
+          "en": "Quick sort is always slower"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "merge sort مضمون و stable بس بياخد `O(n)` ميموري؛ quick sort in-place وسريع عمليًا بس الـ worst case `O(n²)`.",
+        "en": "Merge sort is guaranteed and stable but uses `O(n)` memory; quick sort is in place and fast in practice but `O(n²)` worst case."
+      }
+    },
+    {
+      "id": "dsa-q21",
+      "question": {
+        "ar": "\"أقل capacity لسفينة تشحن كل الشحنات في `d` أيام\". أنسب تكنيك؟",
+        "en": "\"Minimum ship capacity to ship all packages in `d` days\". Best technique?"
+      },
+      "options": [
+        {
+          "ar": "Sliding window",
+          "en": "Sliding window"
+        },
+        {
+          "ar": "Heap",
+          "en": "Heap"
+        },
+        {
+          "ar": "Binary search على الإجابة",
+          "en": "Binary search on the answer"
+        },
+        {
+          "ar": "Trie",
+          "en": "Trie"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "`canShip(cap)` monotonic: لو capacity نفعت، أي capacity أكبر هتنفع؛ فبندوّر على أول true.",
+        "en": "`canShip(cap)` is monotonic: if a capacity works, any larger one works, so we search for the first true."
+      }
+    },
+    {
+      "id": "dsa-q22",
+      "question": {
+        "ar": "إيه الفرق بين memoization و tabulation؟",
+        "en": "What is the difference between memoization and tabulation?"
+      },
+      "options": [
+        {
+          "ar": "memoization أسرع دايمًا",
+          "en": "Memoization is always faster"
+        },
+        {
+          "ar": "memoization top-down بـ recursion + cache، و tabulation bottom-up بـ loop وجدول",
+          "en": "Memoization is top-down recursion + cache; tabulation is bottom-up with a loop and a table"
+        },
+        {
+          "ar": "tabulation بيحسب كل subproblem أكتر من مرة",
+          "en": "Tabulation computes each subproblem many times"
+        },
+        {
+          "ar": "مفيش فرق",
+          "en": "There is no difference"
+        }
+      ],
+      "answer": 1,
+      "explanation": {
+        "ar": "الاتنين بيحسبوا كل state مرة؛ الفرق في الاتجاه وطريقة التنفيذ.",
+        "en": "Both compute each state once; they differ in direction and mechanics."
+      }
+    },
+    {
+      "id": "dsa-q23",
+      "question": {
+        "ar": "coins `[1, 5, 6]` و amount `10`. الـ greedy (أكبر coin الأول) بيدّي 5 coins. الـ DP بيدّي كام؟",
+        "en": "Coins `[1, 5, 6]`, amount `10`. Greedy (largest first) gives 5 coins. What does DP give?"
+      },
+      "options": [
+        {
+          "ar": "5",
+          "en": "5"
+        },
+        {
+          "ar": "3",
+          "en": "3"
+        },
+        {
+          "ar": "4",
+          "en": "4"
+        },
+        {
+          "ar": "2",
+          "en": "2"
+        }
+      ],
+      "answer": 3,
+      "explanation": {
+        "ar": "`5 + 5` = 2 coins. الـ greedy مش مضمون مع أي coin system، عشان كده DP.",
+        "en": "`5 + 5` = 2 coins. Greedy is not correct for every coin system, hence DP."
+      }
+    },
+    {
+      "id": "dsa-q24",
+      "question": {
+        "ar": "إيه أول خطوة صح لما تاخد مسألة coding في الإنترفيو؟",
+        "en": "What is the right first step when you get a coding problem in an interview?"
+      },
+      "options": [
+        {
+          "ar": "تبدأ تكتب الحل الأمثل على طول",
+          "en": "Start coding the optimal solution immediately"
+        },
+        {
+          "ar": "تسكت وتفكر لوحدك 10 دقايق",
+          "en": "Think silently for 10 minutes"
+        },
+        {
+          "ar": "توضّح المطلوب: حجم الـ input، edge cases، والـ output",
+          "en": "Clarify the problem: input size, edge cases and expected output"
+        },
+        {
+          "ar": "تسأل عن الـ salary",
+          "en": "Ask about the salary"
+        }
+      ],
+      "answer": 2,
+      "explanation": {
+        "ar": "الأسئلة التوضيحية بتمنعك تحل مسألة غلط، وحجم `n` بيلمّح للـ complexity المطلوبة.",
+        "en": "Clarifying prevents solving the wrong problem, and the size of `n` hints at the expected complexity."
+      }
+    }
+  ]
+}

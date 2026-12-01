@@ -8,7 +8,8 @@ import { useApp } from '../hooks/useApp.jsx';
 import { useLocalStorage } from '../hooks/useLocalStorage.js';
 import { speak, useSpeech } from '../hooks/useSpeech.js';
 import { modelAnswer, pickQuestions, scoreAnswer, speechSupport } from '../utils/interview.js';
-import { tracks } from '../utils/quiz.js';
+import Loading from '../components/Loading.jsx';
+import { loadTracks, tracks } from '../utils/quiz.js';
 import { lessonKey } from '../utils/review.js';
 
 const COUNTS = [3, 5, 10];
@@ -466,7 +467,17 @@ export default function MockInterview() {
   const [settings, setSettings] = useLocalStorage('ip.mock', DEFAULTS);
   const [session, setSession] = useState(null); // { items, index, results }
 
-  const start = () => {
+  const [loading, setLoading] = useState(null); // null | 'loading' | Error
+
+  const start = async () => {
+    setLoading('loading');
+    try {
+      await loadTracks(settings.tracks);
+    } catch (e) {
+      setLoading(e);
+      return;
+    }
+    setLoading(null);
     const items = pickQuestions(settings.tracks, settings.count);
     if (items.length) setSession({ items, index: 0, results: [] });
     window.scrollTo(0, 0);
@@ -491,7 +502,12 @@ export default function MockInterview() {
         <p className="mt-2 max-w-2xl text-muted">{t('mock.sub')}</p>
       </div>
 
-      {!session && <Setup settings={settings} setSettings={setSettings} onStart={start} support={support} />}
+      {!session &&
+        (loading ? (
+          <Loading error={loading === 'loading' ? null : loading} onRetry={start} />
+        ) : (
+          <Setup settings={settings} setSettings={setSettings} onStart={start} support={support} />
+        ))}
 
       {session && !done && (
         <QuestionStep

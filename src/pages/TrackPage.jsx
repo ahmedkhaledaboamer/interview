@@ -10,7 +10,8 @@ import { btn } from '../components/buttonStyles.js';
 import { useApp } from '../hooks/useApp.jsx';
 import { hasChallenges } from '../challenges/data.js';
 import { hasCourse } from '../utils/learn.js';
-import { getTrack } from '../utils/quiz.js';
+import Loading from '../components/Loading.jsx';
+import { getTrack, useTracks } from '../utils/quiz.js';
 
 const TAB_ICON = { learn: 'terminal', study: 'book', quiz: 'target', sheet: 'flag' };
 
@@ -20,6 +21,8 @@ export default function TrackPage() {
   const { t, pick, isRtl, completedSet, bestScores } = useApp();
   const tabRefs = useRef({});
   const track = getTrack(trackId);
+  const { data, error, retry } = useTracks(track ? [track.id] : []);
+  const full = data?.[0];
 
   if (!track) {
     return (
@@ -161,10 +164,12 @@ export default function TrackPage() {
       </div>
 
       <div id={`panel-${tab}`} role="tabpanel" aria-labelledby={`tab-${tab}`}>
-        {tab === 'learn' ? (
+        {!full ? (
+          <Loading error={error} onRetry={retry} />
+        ) : tab === 'learn' ? (
           <LearnPanel
             key={track.id}
-            track={track}
+            track={full}
             chapterId={chapterId}
             onChapterChange={setChapter}
             onOpenLesson={setLesson}
@@ -172,15 +177,15 @@ export default function TrackPage() {
         ) : tab === 'study' ? (
           <StudyPanel
             key={track.id}
-            track={track}
+            track={full}
             lessonId={lessonId}
             onLessonChange={setLesson}
             onGoQuiz={() => setTab('quiz')}
           />
         ) : tab === 'sheet' ? (
-          <CheatSheet key={track.id} track={track} onOpenLesson={setLesson} onOpenChapter={setChapter} />
+          <CheatSheet key={track.id} track={full} onOpenLesson={setLesson} onOpenChapter={setChapter} />
         ) : (
-          <QuizPanel key={track.id} track={track} onBackToStudy={() => setTab('study')} />
+          <QuizPanel key={track.id} track={full} onBackToStudy={() => setTab('study')} />
         )}
       </div>
     </div>

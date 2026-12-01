@@ -1,6 +1,6 @@
 // Mock interview helpers: question picking and a simple, transparent answer check
 // (which key terms from the model answer did you mention, how fast you spoke, filler words).
-import { shuffle, tracks } from './quiz.js';
+import { fullTrack, shuffle } from './quiz.js';
 
 const STOP = new Set(
   `a an the and or but if then else when while of to in on at by for with without from into onto over under about as is are was
@@ -83,8 +83,8 @@ export function scoreAnswer(lesson, transcript, seconds) {
 export function pickQuestions(trackIds, count) {
   const seen = new Set();
   const pool = [];
-  for (const tr of tracks) {
-    if (!trackIds.includes(tr.id)) continue;
+  for (const tr of trackIds.map(fullTrack)) {
+    if (!tr) continue;
     for (const lesson of tr.lessons) {
       const key = lesson.title.en.toLowerCase();
       if (seen.has(key) || !modelAnswer(lesson)) continue;

@@ -1,0 +1,935 @@
+{
+  "id": "next",
+  "name": {
+    "ar": "Next.js",
+    "en": "Next.js"
+  },
+  "lessons": [
+    {
+      "id": "next-l01",
+      "title": {
+        "ar": "إيه هو Next.js وليه نستخدمه بدل React لوحدها؟",
+        "en": "What is Next.js and why use it over plain React?"
+      },
+      "short": {
+        "ar": "Next.js هو framework مبني فوق React.",
+        "en": "Next.js is a React framework."
+      },
+      "points": {
+        "ar": [
+          "Next.js هو framework مبني فوق React.",
+          "بيدّيني Routing جاهز، و SSR و SSG، وتحسين الصور، و API Routes.",
+          "بيحسّن الـ SEO وسرعة التحميل من غير إعدادات كتير."
+        ],
+        "en": [
+          "Next.js is a React framework.",
+          "It provides built-in routing, server-side rendering, static generation, image optimization and API routes.",
+          "This improves SEO and performance out of the box."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: what a framework like Next.js gives you over plain React (server HTML vs empty shell)\nconst product = { id: 7, name: \"Mechanical Keyboard\", price: 89 };\n\n// Plain React (CSR): server sends an empty shell, content appears after JS runs\nfunction csrResponse() {\n  return '<div id=\"root\"></div><script src=\"/bundle.js\"></script>';\n}\n\n// Next.js (SSR/SSG): server renders the component to HTML first\nfunction ssrResponse(p) {\n  return '<div id=\"root\"><h1>' + p.name + '</h1><p>$' + p.price + '</p></div><script src=\"/bundle.js\"></script>';\n}\n\nconsole.log(\"CSR  ->\", csrResponse());\n// CSR  -> <div id=\"root\"></div><script src=\"/bundle.js\"></script>\nconsole.log(\"Next ->\", ssrResponse(product));\n// Next -> <div id=\"root\"><h1>Mechanical Keyboard</h1><p>$89</p></div><script src=\"/bundle.js\"></script>\n\n// What a crawler / first paint can see without running JS:\nconst seesContent = (html) => html.includes(\"<h1>\");\nconsole.log(\"Crawler sees content (CSR):\", seesContent(csrResponse()));   // false\nconsole.log(\"Crawler sees content (Next):\", seesContent(ssrResponse(product))); // true",
+        "try": {
+          "ar": "غيّر اسم المنتج وقارن الـ HTML اللي السيرفر بيبعته بالـ CSR الفاضي.",
+          "en": "Change the product name and compare the server HTML with the empty CSR shell."
+        }
+      }
+    },
+    {
+      "id": "next-l02",
+      "title": {
+        "ar": "إيه الفرق بين SSR و SSG و ISR و CSR؟",
+        "en": "What is the difference between SSR, SSG, ISR and CSR?"
+      },
+      "short": {
+        "ar": "أربع طرق لبناء الصفحة حسب إمتى وفين بتتبني.",
+        "en": "Four ways to render a page, depending on when and where it is built."
+      },
+      "points": {
+        "ar": [
+          "SSR: الصفحة بتتبني على السيرفر مع كل request.",
+          "SSG: الصفحة بتتبني مرة واحدة وقت الـ build.",
+          "ISR: زي SSG بس بتتحدّث في الخلفية كل فترة محددة.",
+          "CSR: الصفحة بتتبني في المتصفح بعد تحميل الـ JavaScript."
+        ],
+        "en": [
+          "SSR renders on every request.",
+          "SSG renders once at build time.",
+          "ISR is static but revalidates in the background at set intervals.",
+          "CSR renders in the browser after JavaScript loads."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: the four rendering strategies and WHEN the HTML is produced\nlet dbTitle = \"Launch Sale\";\nlet renderCount = 0;\nconst render = () => { renderCount++; return \"<h1>\" + dbTitle + \"</h1> (render #\" + renderCount + \")\"; };\n\n// SSG: render once at build time\nconst ssgPage = render();\n// SSR: render on every request\nconst ssr = () => render();\n// ISR: reuse cached page, regenerate if older than revalidate seconds\nlet isrCache = { html: render(), at: 0 };\nconst isr = (now, revalidate) => {\n  if (now - isrCache.at >= revalidate) isrCache = { html: render(), at: now };\n  return isrCache.html;\n};\n// CSR: server sends shell, browser fetches data later\nconst csr = () => \"<div id=root></div> + client fetch\";\n\ndbTitle = \"Black Friday Sale\"; // data changes after build\nconsole.log(\"SSG :\", ssgPage);           // <h1>Launch Sale</h1> (render #1)  stale!\nconsole.log(\"SSR :\", ssr());             // <h1>Black Friday Sale</h1> (render #3)\nconsole.log(\"ISR t=5  :\", isr(5, 60));   // cached: <h1>Launch Sale</h1> (render #2)\nconsole.log(\"ISR t=65 :\", isr(65, 60));  // regenerated: <h1>Black Friday Sale</h1> (render #4)\nconsole.log(\"CSR :\", csr());",
+        "try": {
+          "ar": "غيّر قيمة revalidate لـ 3 وشوف ISR بيجدّد الصفحة إمتى.",
+          "en": "Change revalidate to 3 and see when ISR regenerates the page."
+        }
+      }
+    },
+    {
+      "id": "next-l03",
+      "title": {
+        "ar": "إيه الفرق بين App Router و Pages Router؟",
+        "en": "App Router vs Pages Router?"
+      },
+      "short": {
+        "ar": "Pages Router القديم (فولدر pages)، و App Router الجديد (فولدر app).",
+        "en": "Pages Router is the older system (pages); App Router is the newer one (app)."
+      },
+      "points": {
+        "ar": [
+          "Pages Router هو النظام القديم (فولدر pages).",
+          "App Router هو الجديد (فولدر app).",
+          "App Router بيدعم Server Components و Layouts متداخلة و Streaming و loading.js و error.js."
+        ],
+        "en": [
+          "Pages Router is the older system (pages directory).",
+          "App Router is the newer one (app directory).",
+          "App Router supports Server Components, nested layouts, streaming, and built-in loading and error states."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: how a file path maps to a route in each router\nconst appRouterFiles = [\n  \"app/page.tsx\",\n  \"app/blog/page.tsx\",\n  \"app/blog/[slug]/page.tsx\",\n  \"app/blog/layout.tsx\",       // layout, not a route\n  \"app/api/users/route.ts\",\n];\nconst pagesRouterFiles = [\n  \"pages/index.tsx\",\n  \"pages/blog/index.tsx\",\n  \"pages/blog/[slug].tsx\",\n  \"pages/api/users.ts\",\n];\n\nfunction appRoute(f) {\n  const m = f.match(/^app\\/(.*?)\\/?(page|route)\\.(tsx|ts)$/); // only page/route files create URLs\n  if (!m) return null;\n  return \"/\" + m[1] + (m[2] === \"route\" ? \"  (API handler)\" : \"\");\n}\nfunction pagesRoute(f) {\n  const route = f.replace(/^pages/, \"\").replace(/\\.(tsx|ts)$/, \"\").replace(/\\/index$/, \"\");\n  return route || \"/\";\n}\n\nconsole.log(\"--- App Router ---\");\nappRouterFiles.forEach(f => console.log(f.padEnd(28), \"->\", appRoute(f) ?? \"(not a route)\"));\nconsole.log(\"--- Pages Router ---\");\npagesRouterFiles.forEach(f => console.log(f.padEnd(28), \"->\", pagesRoute(f)));\n// app/blog/layout.tsx -> (not a route): in App Router only page.tsx/route.ts become URLs",
+        "try": {
+          "ar": "ضيف ملف app/blog/loading.tsx وشوف إنه مش بيعمل route.",
+          "en": "Add app/blog/loading.tsx and notice it does not create a route."
+        }
+      }
+    },
+    {
+      "id": "next-l04",
+      "title": {
+        "ar": "إيه الفرق بين Server Components و Client Components؟",
+        "en": "Server Components vs Client Components?"
+      },
+      "short": {
+        "ar": "في App Router كل component هو Server Component افتراضيًا.",
+        "en": "In the App Router, components are Server Components by default."
+      },
+      "points": {
+        "ar": [
+          "في App Router كل component هو Server Component افتراضيًا.",
+          "بيشتغل على السيرفر ومبيبعتش JavaScript للمتصفح.",
+          "لو محتاج useState أو useEffect أو أحداث زي onClick بضيف \"use client\" في أول الملف."
+        ],
+        "en": [
+          "By default, components in the App Router are Server Components.",
+          "They run on the server and send no JavaScript to the client.",
+          "For state, effects or event handlers, add \"use client\" at the top of the file."
+        ]
+      },
+      "example": {
+        "lang": "react",
+        "runnable": true,
+        "code": "// Simulation: Server Component output is plain HTML; Client Component ships JS + state\nimport { useState } from 'react';\n\n// \"Server Component\": no hooks, no JS shipped, can read data directly\nfunction ProductInfo({ product }) {\n  console.log(\"[server] rendering ProductInfo (runs once, not in browser bundle)\");\n  return <div><b>{product.name}</b> - {\"$\"}{product.price}</div>;\n}\n\n// \"Client Component\" ('use client'): interactive, uses state\nfunction AddToCartButton() {\n  const [qty, setQty] = useState(0);\n  return <button onClick={() => setQty(qty + 1)}>Add to cart ({qty})</button>;\n}\n\nfunction App() {\n  const product = { name: \"Headphones\", price: 59 }; // pretend: fetched on the server\n  return (\n    <div style={{ fontFamily: \"sans-serif\" }}>\n      <ProductInfo product={product} />\n      <AddToCartButton />\n    </div>\n  );\n}",
+        "try": {
+          "ar": "ضيف useState جوه ProductInfo وافتكر إن ده هيدّي error في Server Component حقيقي.",
+          "en": "Add useState inside ProductInfo and remember a real Server Component would throw an error."
+        }
+      }
+    },
+    {
+      "id": "next-l05",
+      "title": {
+        "ar": "إزاي بنعمل Data Fetching في App Router؟",
+        "en": "How do you fetch data in the App Router?"
+      },
+      "short": {
+        "ar": "async/await مع fetch مباشرة جوه الـ Server Component.",
+        "en": "async/await with fetch directly inside a Server Component."
+      },
+      "points": {
+        "ar": [
+          "بنستخدم async/await مباشرة جوه الـ Server Component مع fetch.",
+          "بنتحكم في الـ caching عن طريق خيارات زي cache و next: { revalidate }."
+        ],
+        "en": [
+          "Use async/await with fetch directly inside a Server Component.",
+          "Control caching with options like cache and next: { revalidate }."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: async Server Component fetching in parallel vs sequentially, plus a fetch cache\nconst delay = (ms, v) => new Promise(r => setTimeout(() => r(v), ms));\nconst api = {\n  user: () => delay(300, { id: 1, name: \"Sara\" }),\n  orders: () => delay(400, [{ id: 101 }, { id: 102 }]),\n};\nconst since = (t) => Math.round((Date.now() - t) / 100) * 100;\n\n// Simple cache like fetch(url, { cache: \"force-cache\" })\nconst cache = new Map();\nasync function cachedFetch(key, fn) {\n  if (cache.has(key)) return cache.get(key);\n  const data = await fn();\n  cache.set(key, data);\n  return data;\n}\n\n// Equivalent of: export default async function Page() { ... }\nasync function Page() {\n  let t = Date.now();\n  const user = await api.user();\n  const orders = await api.orders();\n  console.log(\"Sequential:\", user.name, orders.length, \"orders in ~\" + since(t) + \"ms\"); // ~700ms\n\n  t = Date.now();\n  const [u, o] = await Promise.all([api.user(), api.orders()]);\n  console.log(\"Parallel:  \", u.name, o.length, \"orders in ~\" + since(t) + \"ms\"); // ~400ms\n\n  t = Date.now();\n  await cachedFetch(\"user\", api.user);\n  await cachedFetch(\"user\", api.user); // served from cache\n  console.log(\"Cached x2: ~\" + since(t) + \"ms\"); // ~300ms\n}\nawait Page();",
+        "try": {
+          "ar": "غيّر Promise.all لـ await تتابعي وشوف الوقت بيزيد قد إيه.",
+          "en": "Replace Promise.all with sequential awaits and see how much the time grows."
+        }
+      }
+    },
+    {
+      "id": "next-l06",
+      "title": {
+        "ar": "إيه هي Dynamic Routes؟",
+        "en": "What are Dynamic Routes?"
+      },
+      "short": {
+        "ar": "مسارات بتتغير حسب القيمة، بفولدر بين أقواس مربعة زي [id].",
+        "en": "Routes whose path changes with a value, using bracket folders like [id]."
+      },
+      "points": {
+        "ar": [
+          "هي مسارات بتتغير حسب القيمة، وبنعملها بفولدر اسمه بين أقواس مربعة زي [id].",
+          "بناخد القيمة من params.",
+          "[...slug] بيلقط أكتر من جزء في الـ URL."
+        ],
+        "en": [
+          "Routes whose path changes with a value, created with bracket folders like [id].",
+          "The value is read from params.",
+          "[...slug] is a catch-all segment."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: matching URLs against dynamic route patterns like [slug] and [...rest]\nconst routes = [\n  { file: \"app/blog/[slug]/page.tsx\", pattern: \"/blog/[slug]\" },\n  { file: \"app/shop/[...parts]/page.tsx\", pattern: \"/shop/[...parts]\" },\n  { file: \"app/docs/[[...parts]]/page.tsx\", pattern: \"/docs/[[...parts]]\" },\n];\n\nfunction match(url, pattern) {\n  const u = url.split(\"/\").filter(Boolean);\n  const p = pattern.split(\"/\").filter(Boolean);\n  const params = {};\n  for (let i = 0; i < p.length; i++) {\n    const seg = p[i];\n    if (seg.startsWith(\"[[...\")) { params[seg.slice(5, -2)] = u.slice(i); return params; }\n    if (seg.startsWith(\"[...\")) {\n      if (u.length <= i) return null; // needs at least one segment\n      params[seg.slice(4, -1)] = u.slice(i); return params;\n    }\n    if (seg.startsWith(\"[\")) { if (!u[i]) return null; params[seg.slice(1, -1)] = u[i]; continue; }\n    if (u[i] !== seg) return null;\n  }\n  return u.length === p.length ? params : null;\n}\n\nfor (const url of [\"/blog/hello-world\", \"/shop/men/shoes/42\", \"/docs\", \"/docs/a/b\", \"/blog\"]) {\n  const hit = routes.map(r => ({ r, params: match(url, r.pattern) })).find(x => x.params);\n  console.log(url, \"->\", hit ? hit.r.file + \" \" + JSON.stringify(hit.params) : \"404\");\n}\n// /blog/hello-world -> app/blog/[slug]/page.tsx {\"slug\":\"hello-world\"}\n// /docs -> app/docs/[[...parts]]/page.tsx {\"parts\":[]}\n// /blog -> 404",
+        "try": {
+          "ar": "جرب /shop من غير segments وشوف ليه بيدّي 404 بينما /docs بيشتغل.",
+          "en": "Try /shop with no segments and see why it 404s while /docs works."
+        }
+      }
+    },
+    {
+      "id": "next-l07",
+      "title": {
+        "ar": "إيه وظيفة layout.js؟",
+        "en": "What is layout.js for?"
+      },
+      "short": {
+        "ar": "بيحدد هيكل مشترك بين الصفحات زي الـ Navbar والـ Footer.",
+        "en": "It defines UI shared across pages, such as a navbar and footer."
+      },
+      "points": {
+        "ar": [
+          "بيحدد هيكل مشترك بين الصفحات (زي الـ Navbar والـ Footer).",
+          "مبيعملش re-render لما أنتقل بين الصفحات اللي تحته، فالـ state بتاعه بيفضل محفوظ."
+        ],
+        "en": [
+          "It defines UI shared across pages (e.g. navbar, footer).",
+          "It does not re-render on navigation between child pages, so its state is preserved."
+        ]
+      },
+      "example": {
+        "lang": "react",
+        "runnable": true,
+        "code": "// Simulation: layouts wrap pages and stay mounted across navigation (state is preserved)\nimport { useState } from 'react';\n\nfunction RootLayout({ children }) {\n  const [visits, setVisits] = useState(0); // layout state survives page changes\n  return (\n    <div style={{ fontFamily: \"sans-serif\", border: \"1px solid #888\", padding: 8 }}>\n      <nav>\n        <b>MyShop</b> (layout, never remounts) &nbsp;\n        <button onClick={() => setVisits(visits + 1)}>layout counter: {visits}</button>\n      </nav>\n      <hr />\n      {children}\n    </div>\n  );\n}\n\nconst pages = {\n  home: () => <p>Home page</p>,\n  about: () => <p>About page</p>,\n};\n\nfunction App() {\n  const [route, setRoute] = useState(\"home\");\n  const Page = pages[route];\n  return (\n    <>\n      <button onClick={() => setRoute(\"home\")}>/home</button>{\" \"}\n      <button onClick={() => setRoute(\"about\")}>/about</button>\n      <RootLayout><Page /></RootLayout>\n    </>\n  );\n}",
+        "try": {
+          "ar": "زوّد الـ counter وبعدين غيّر بين الصفحات وشوف إن الرقم مش بيتصفّر.",
+          "en": "Increase the layout counter, switch pages, and see the number is not reset."
+        }
+      }
+    },
+    {
+      "id": "next-l08",
+      "title": {
+        "ar": "إيه هي Server Actions؟",
+        "en": "What are Server Actions?"
+      },
+      "short": {
+        "ar": "دوال بتشتغل على السيرفر وبتتنادى من غير API Route منفصل.",
+        "en": "Functions that run on the server and are called without a separate API route."
+      },
+      "points": {
+        "ar": [
+          "دوال بتشتغل على السيرفر وبتتنادى من الـ form أو من الـ Client بدون ما أعمل API Route منفصل.",
+          "بتتعلّم بـ \"use server\".",
+          "بتفيد في الـ mutations زي الإضافة والتعديل."
+        ],
+        "en": [
+          "Functions that run on the server and can be called from forms or client code without a separate API route.",
+          "They are marked with \"use server\".",
+          "They are used for mutations like create and update."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: a Server Action = a function the client calls, but it runs on the server\nconst db = { todos: [] };\n\n// 'use server' function (runs on the server only)\nasync function addTodo(formData) {\n  const title = (formData.get(\"title\") || \"\").trim();\n  if (!title) return { ok: false, error: \"Title is required\" };\n  db.todos.push({ id: db.todos.length + 1, title });\n  // in Next.js you would call revalidatePath(\"/todos\") here\n  return { ok: true };\n}\n\n// Client side: the framework turns <form action={addTodo}> into a POST to the server\nasync function submitForm(fields) {\n  const fd = new Map(Object.entries(fields));\n  const res = await addTodo({ get: (k) => fd.get(k) });\n  console.log(\"submit\", JSON.stringify(fields), \"->\", JSON.stringify(res));\n}\n\nawait submitForm({ title: \"Buy milk\" });  // {\"ok\":true}\nawait submitForm({ title: \"   \" });       // {\"ok\":false,\"error\":\"Title is required\"}\nawait submitForm({ title: \"Ship order\" });\nconsole.log(\"DB:\", JSON.stringify(db.todos));\n// DB: [{\"id\":1,\"title\":\"Buy milk\"},{\"id\":2,\"title\":\"Ship order\"}]",
+        "try": {
+          "ar": "ضيف شرط إن العنوان لازم يكون أطول من 3 حروف وجرب مدخلات مختلفة.",
+          "en": "Add a rule that the title must be longer than 3 characters and try different inputs."
+        }
+      }
+    },
+    {
+      "id": "next-l09",
+      "title": {
+        "ar": "إيه فايدة next/image؟",
+        "en": "What is next/image used for?"
+      },
+      "short": {
+        "ar": "بيعمل تحسين تلقائي للصور.",
+        "en": "It optimizes images automatically."
+      },
+      "points": {
+        "ar": [
+          "بيعمل تحسين تلقائي للصور: بيضغطها، وبيغيّر حجمها حسب الجهاز، وبيحمّلها بـ lazy loading.",
+          "بيمنع الـ layout shift.",
+          "وده بيحسّن الأداء ومقاييس Core Web Vitals."
+        ],
+        "en": [
+          "It automatically optimizes images: compression, responsive sizing and lazy loading.",
+          "It prevents layout shift.",
+          "This improves performance and Core Web Vitals."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: what next/image does - pick the right size and format for the device\nconst original = { src: \"/hero.jpg\", width: 4000, height: 2000, bytes: 3500000 };\n\nfunction optimize(img, deviceWidth, acceptHeader) {\n  const width = [320, 640, 1080, 1920].find(w => w >= deviceWidth) ?? 1920;\n  const format = acceptHeader.includes(\"image/avif\") ? \"avif\"\n               : acceptHeader.includes(\"image/webp\") ? \"webp\" : \"jpg\";\n  const ratio = width / img.width;\n  const factor = { avif: 0.3, webp: 0.4, jpg: 0.7 }[format];\n  return {\n    url: \"/_next/image?url=\" + encodeURIComponent(img.src) + \"&w=\" + width + \"&q=75\",\n    format, width, height: Math.round(img.height * ratio),\n    kb: Math.round(img.bytes * ratio * ratio * factor / 1024),\n  };\n}\n\nconsole.log(\"original:\", Math.round(original.bytes / 1024), \"KB\");\nconsole.log(\"phone  :\", optimize(original, 390, \"image/avif,image/webp\"));\nconsole.log(\"laptop :\", optimize(original, 1440, \"image/webp\"));\nconsole.log(\"old    :\", optimize(original, 1440, \"image/png\"));\n// width/height are known up front, so the browser reserves space (no layout shift - CLS)",
+        "try": {
+          "ar": "غيّر عرض الجهاز لـ 320 وشوف الحجم بيصغر قد إيه.",
+          "en": "Change the device width to 320 and see how much smaller the image gets."
+        }
+      }
+    },
+    {
+      "id": "next-l10",
+      "title": {
+        "ar": "إيه هو Middleware في Next.js؟",
+        "en": "What is Middleware in Next.js?"
+      },
+      "short": {
+        "ar": "كود بيشتغل قبل ما الـ request يوصل للصفحة.",
+        "en": "Code that runs before a request is completed."
+      },
+      "points": {
+        "ar": [
+          "كود بيشتغل قبل ما الـ request يوصل للصفحة.",
+          "بنستخدمه في الـ authentication والـ redirects وتعديل الـ headers.",
+          "بيتكتب في ملف middleware.js في جذر المشروع."
+        ],
+        "en": [
+          "Code that runs before a request is completed.",
+          "Used for authentication, redirects and header modification.",
+          "Defined in middleware.js at the project root."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: Middleware runs BEFORE the request reaches a route; it can redirect, rewrite or pass\nfunction middleware(req) {\n  const { pathname, cookies } = req;\n  if (pathname.startsWith(\"/dashboard\") && !cookies.token) {\n    return { type: \"redirect\", to: \"/login?from=\" + pathname };\n  }\n  if (pathname === \"/old-pricing\") return { type: \"rewrite\", to: \"/pricing\" };\n  return { type: \"next\", headers: { \"x-request-checked\": \"1\" } };\n}\n\n// matcher config: only run on these paths\nconst matcher = [/^\\/dashboard/, /^\\/old-pricing/, /^\\/api/];\n\nfunction handle(req) {\n  const runs = matcher.some(re => re.test(req.pathname));\n  const result = runs ? middleware(req) : { type: \"skipped\" };\n  console.log(req.pathname.padEnd(18), JSON.stringify(result));\n}\n\nhandle({ pathname: \"/dashboard/stats\", cookies: {} });              // redirect to /login\nhandle({ pathname: \"/dashboard/stats\", cookies: { token: \"abc\" } }); // next\nhandle({ pathname: \"/old-pricing\", cookies: {} });                   // rewrite\nhandle({ pathname: \"/about\", cookies: {} });                         // skipped",
+        "try": {
+          "ar": "ضيف شرط يمنع /admin لو الـ role مش admin.",
+          "en": "Add a rule that blocks /admin unless the role is admin."
+        }
+      }
+    },
+    {
+      "id": "next-l11",
+      "title": {
+        "ar": "إزاي بنحسّن الـ SEO في Next.js؟",
+        "en": "How do you improve SEO in Next.js?"
+      },
+      "short": {
+        "ar": "Metadata API مع SSR أو SSG و sitemap و robots.",
+        "en": "The Metadata API, SSR or SSG, and a sitemap and robots file."
+      },
+      "points": {
+        "ar": [
+          "بنستخدم Metadata API (metadata أو generateMetadata) لتحديد العنوان والوصف.",
+          "نعتمد على SSR أو SSG عشان محركات البحث تشوف المحتوى كامل.",
+          "بنضيف sitemap و robots."
+        ],
+        "en": [
+          "Use the Metadata API (metadata or generateMetadata) for titles and descriptions.",
+          "Rely on SSR or SSG so crawlers see the full content.",
+          "Add a sitemap and robots file."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: generateMetadata builds the <head> tags search engines and social cards read\nconst posts = { \"nextjs-seo\": { title: \"Next.js SEO Guide\", summary: \"Metadata, sitemap and structured data.\", cover: \"/seo.png\" } };\n\nasync function generateMetadata({ params }) {\n  const post = posts[params.slug];\n  if (!post) return { title: \"Not found\", robots: \"noindex\" };\n  return {\n    title: post.title + \" | MyBlog\",\n    description: post.summary,\n    alternates: { canonical: \"https://myblog.dev/blog/\" + params.slug },\n    openGraph: { title: post.title, images: [post.cover] },\n  };\n}\n\nfunction toHead(m) {\n  const tags = [\"<title>\" + m.title + \"</title>\"];\n  if (m.description) tags.push('<meta name=\"description\" content=\"' + m.description + '\">');\n  if (m.alternates) tags.push('<link rel=\"canonical\" href=\"' + m.alternates.canonical + '\">');\n  if (m.openGraph) tags.push('<meta property=\"og:image\" content=\"' + m.openGraph.images[0] + '\">');\n  if (m.robots) tags.push('<meta name=\"robots\" content=\"' + m.robots + '\">');\n  return tags.join(\"\\n\");\n}\n\nconsole.log(toHead(await generateMetadata({ params: { slug: \"nextjs-seo\" } })));\nconsole.log(\"---\");\nconsole.log(toHead(await generateMetadata({ params: { slug: \"missing\" } })));",
+        "try": {
+          "ar": "غيّر الـ slug لواحد مش موجود وشوف robots noindex.",
+          "en": "Change the slug to a missing one and see the noindex robots tag."
+        }
+      }
+    },
+    {
+      "id": "next-l12",
+      "title": {
+        "ar": "إيه الفرق بين loading.js و error.js؟",
+        "en": "loading.js vs error.js?"
+      },
+      "short": {
+        "ar": "loading.js بيعرض واجهة مؤقتة أثناء التحميل، و error.js بيمسك الأخطاء.",
+        "en": "loading.js shows a fallback while loading; error.js catches errors."
+      },
+      "points": {
+        "ar": [
+          "loading.js بيعرض واجهة مؤقتة (زي skeleton) أثناء تحميل الصفحة باستخدام Suspense.",
+          "error.js بيمسك الأخطاء ويعرض واجهة بديلة بدل ما التطبيق كله يقع."
+        ],
+        "en": [
+          "loading.js shows a fallback UI (like a skeleton) while the page loads, using Suspense.",
+          "error.js catches errors and shows a fallback instead of crashing the whole app."
+        ]
+      },
+      "example": {
+        "lang": "react",
+        "runnable": true,
+        "code": "// Simulation: loading.js = Suspense fallback, error.js = Error Boundary\nimport { Suspense, Component, useState } from 'react';\n\nclass ErrorBoundary extends Component {\n  state = { error: null };\n  static getDerivedStateFromError(error) { return { error }; }\n  render() {\n    if (this.state.error) {\n      return <div style={{ color: \"crimson\" }}>error.js: {this.state.error.message}</div>;\n    }\n    return this.props.children;\n  }\n}\n\nlet cache = null, failNext = false;\nfunction readOrders() {\n  if (cache) return cache;\n  const promise = new Promise((res, rej) =>\n    setTimeout(() => failNext ? rej(new Error(\"Orders API is down\")) : res([\"#101\", \"#102\"]), 1200))\n    .then(d => { cache = d; }, e => { cache = { error: e }; });\n  throw promise; // Suspense suspends while this is pending\n}\nfunction Orders() {\n  const data = readOrders();\n  if (data.error) throw data.error;\n  return <ul>{data.map(o => <li key={o}>Order {o}</li>)}</ul>;\n}\n\nfunction App() {\n  const [key, setKey] = useState(0);\n  const reload = (fail) => { cache = null; failNext = fail; setKey(key + 1); };\n  return (\n    <div style={{ fontFamily: \"sans-serif\" }}>\n      <button onClick={() => reload(false)}>Load OK</button>{\" \"}\n      <button onClick={() => reload(true)}>Load with failure</button>\n      <ErrorBoundary key={key}>\n        <Suspense fallback={<p>loading.js: Loading orders...</p>}>\n          <Orders />\n        </Suspense>\n      </ErrorBoundary>\n    </div>\n  );\n}",
+        "try": {
+          "ar": "دوس \"Load with failure\" وشوف الـ error boundary بتظهر بعد الـ loading.",
+          "en": "Click \"Load with failure\" and see the error boundary replace the loading state."
+        }
+      }
+    },
+    {
+      "id": "next-l13",
+      "title": {
+        "ar": "إيه الفرق بين Link و <a> العادي؟",
+        "en": "Link vs a regular <a> tag?"
+      },
+      "short": {
+        "ar": "Link بيعمل client-side navigation من غير reload وبيعمل prefetch.",
+        "en": "Link does client-side navigation without a reload and prefetches routes."
+      },
+      "points": {
+        "ar": [
+          "Link بيعمل client-side navigation من غير ما الصفحة تتحمّل من الأول.",
+          "بيعمل prefetch للصفحات اللي ظاهرة في الشاشة، فالتنقل بيبقى أسرع."
+        ],
+        "en": [
+          "Link does client-side navigation without a full page reload.",
+          "It prefetches visible routes, making navigation faster."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: client-side navigation (Link) vs full page load (<a>)\nconst state = { fullReloads: 0, scroll: 0, cartCount: 3 };\nconst prefetched = new Set([\"/pricing\"]);\n\nfunction clickAnchor(href) {      // <a href>\n  state.fullReloads++;\n  state.cartCount = 0;            // in-memory client state is lost\n  return \"GET \" + href + \" (full document)\";\n}\nfunction clickLink(href) {        // <Link href>\n  const source = prefetched.has(href) ? \"prefetched payload\" : \"fetch RSC payload\";\n  return \"swap content for \" + href + \" (\" + source + \", no reload)\";\n}\n\nconsole.log(clickLink(\"/pricing\")); // swap content for /pricing (prefetched payload, no reload)\nconsole.log(\"cart after Link:\", state.cartCount);   // 3\nconsole.log(clickAnchor(\"/pricing\")); // GET /pricing (full document)\nconsole.log(\"cart after <a>:\", state.cartCount, \"reloads:\", state.fullReloads); // 0, 1",
+        "try": {
+          "ar": "غيّر href لصفحة مش prefetched وشوف الفرق في الرسالة.",
+          "en": "Use a page that is not prefetched and see the message change."
+        }
+      }
+    },
+    {
+      "id": "next-l14",
+      "title": {
+        "ar": "إزاي بنتعامل مع الـ Environment Variables؟",
+        "en": "How do you handle environment variables?"
+      },
+      "short": {
+        "ar": "بنحطها في .env.local، واللي عايزها في المتصفح لازم تبدأ بـ NEXT_PUBLIC_.",
+        "en": "Store them in .env.local; browser-exposed ones need the NEXT_PUBLIC_ prefix."
+      },
+      "points": {
+        "ar": [
+          "بنحطها في .env.local.",
+          "المتغيرات العادية متاحة على السيرفر بس.",
+          "لو عاوزها تظهر في المتصفح لازم تبدأ بـ NEXT_PUBLIC_."
+        ],
+        "en": [
+          "Store them in .env.local.",
+          "Regular variables are server-only.",
+          "To expose one to the browser it must be prefixed with NEXT_PUBLIC_."
+        ]
+      },
+      "example": {
+        "lang": "js",
+        "runnable": true,
+        "code": "// Simulation: which env vars the browser can see (NEXT_PUBLIC_ prefix rule)\nconst env = {\n  DATABASE_URL: \"postgres://user:secret@db/prod\",\n  STRIPE_SECRET_KEY: \"sk_live_123\",\n  NEXT_PUBLIC_API_URL: \"https://api.myshop.com\",\n  NEXT_PUBLIC_ANALYTICS_ID: \"G-ABC123\",\n};\n\n// Server code: sees everything\nconst serverEnv = { ...env };\n// Client bundle: only NEXT_PUBLIC_* values are inlined at build time\nconst clientEnv = Object.fromEntries(\n  Object.entries(env).filter(([k]) => k.startsWith(\"NEXT_PUBLIC_\"))\n);\n\nconsole.log(\"server keys:\", Object.keys(serverEnv).join(\", \"));\nconsole.log(\"client keys:\", Object.keys(clientEnv).join(\", \"));\n// client keys: NEXT_PUBLIC_API_URL, NEXT_PUBLIC_ANALYTICS_ID\n\nconsole.log(\"client DATABASE_URL =\", clientEnv.DATABASE_URL); // undefined (never leaks)\n\n// Fail fast on missing required config\nfor (const key of [\"DATABASE_URL\", \"SESSION_SECRET\"]) {\n  if (!serverEnv[key]) console.error(\"Missing env var:\", key); // Missing env var: SESSION_SECRET\n}",
+        "try": {
+          "ar": "سمّي STRIPE_SECRET_KEY بـ NEXT_PUBLIC_ وشوف إزاي بيتسرّب للمتصفح.",
+          "en": "Rename STRIPE_SECRET_KEY with NEXT_PUBLIC_ and see how it leaks to the browser."
+        }
+      }
+    },
+    {
+      "id": "next-l15",
+      "title": {
+        "ar": "إيه هي الـ Hydration وإيه سبب Hydration Error؟",
+        "en": "What is hydration, and what causes hydration errors?"
+      },
+      "short": {
+        "ar": "ربط الـ HTML اللي جه من السيرفر بالـ JavaScript في المتصفح عشان يبقى تفاعلي.",
+        "en": "Attaching JavaScript to server-rendered HTML to make it interactive."
+      },
+      "points": {
+        "ar": [
+          "الـ Hydration هي ربط الـ HTML اللي جه من السيرفر بالـ JavaScript في المتصفح عشان يبقى تفاعلي.",
+          "الخطأ بيحصل لما الـ HTML بتاع السيرفر يختلف عن اللي بيطلع في المتصفح.",
+          "زي استخدام Date.now() أو window أثناء الـ render."
+        ],
+        "en": [
+          "Hydration attaches JavaScript to server-rendered HTML to make it interactive.",
+          "Errors happen when the server HTML differs from what the client renders.",
+          "For example, using Date.now() or window during render."
+        ]
+      },
+      "example": {
+        "lang": "react",
+        "runnable": true,
+        "code": "// Hydration mismatch demo: server HTML vs first client render must match\nimport { useState, useEffect } from 'react';\n\n// Pretend the server rendered this HTML (at build time)\nconst serverHtml = \"Rendered at: 12:00:00\";\n\nfunction BadClock() {\n  const clientText = \"Rendered at: \" + new Date().toLocaleTimeString(); // differs from server!\n  const mismatch = clientText !== serverHtml;\n  return <p>{clientText} {mismatch && <b style={{ color: \"crimson\" }}>(hydration mismatch)</b>}</p>;\n}\n\nfunction GoodClock() {\n  const [time, setTime] = useState(null);       // first render = same as server (nothing)\n  useEffect(() => { setTime(new Date().toLocaleTimeString()); }, []); // only after hydration\n  return <p>{time ? \"Rendered at: \" + time : \"Rendered at: ...\"} <span style={{ color: \"green\" }}>(safe)</span></p>;\n}\n\nfunction App() {\n  return (\n    <div style={{ fontFamily: \"sans-serif\" }}>\n      <BadClock />\n      <GoodClock />\n    </div>\n  );\n}",
+        "try": {
+          "ar": "استخدم Math.random() بدل الوقت في BadClock وشوف نفس المشكلة.",
+          "en": "Use Math.random() instead of the time in BadClock and see the same problem."
+        }
+      }
+    }
+  ],
+  "quiz": [
+    {
+      "id": "next-q01",
+      "question": {
+        "ar": "ميزة Next.js على React لوحدها إيه؟",
+        "en": "What does Next.js add over plain React?"
+      },
+      "options": [
+        {
+          "ar": "Routing جاهز و SSR و SSG وتحسين SEO",
+          "en": "Built-in routing, SSR, SSG and better SEO"
+        },
+        {
+          "ar": "بيلغي الحاجة للـ components",
+          "en": "It removes the need for components"
+        },
+        {
+          "ar": "بيشتغل من غير JavaScript",
+          "en": "It works without JavaScript"
+        },
+        {
+          "ar": "بيستبدل الـ state management",
+          "en": "It replaces state management"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وكمان تحسين الصور و API Routes.",
+        "en": "Plus image optimization and API routes."
+      }
+    },
+    {
+      "id": "next-q02",
+      "question": {
+        "ar": "أنهي طريقة static بس بتتحدّث في الخلفية كل فترة؟",
+        "en": "Which method is static but revalidates in the background at intervals?"
+      },
+      "options": [
+        {
+          "ar": "ISR",
+          "en": "ISR"
+        },
+        {
+          "ar": "SSG",
+          "en": "SSG"
+        },
+        {
+          "ar": "SSR",
+          "en": "SSR"
+        },
+        {
+          "ar": "CSR",
+          "en": "CSR"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "ISR زي SSG بس بيعمل revalidate.",
+        "en": "ISR is SSG with revalidation."
+      }
+    },
+    {
+      "id": "next-q03",
+      "question": {
+        "ar": "أنهي واحد بيدعم Server Components؟",
+        "en": "Which one supports Server Components?"
+      },
+      "options": [
+        {
+          "ar": "App Router",
+          "en": "App Router"
+        },
+        {
+          "ar": "Pages Router",
+          "en": "Pages Router"
+        },
+        {
+          "ar": "الاتنين بنفس الدرجة",
+          "en": "Both equally"
+        },
+        {
+          "ar": "ولا واحد",
+          "en": "Neither"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وكمان Layouts متداخلة و Streaming.",
+        "en": "It also has nested layouts and streaming."
+      }
+    },
+    {
+      "id": "next-q04",
+      "question": {
+        "ar": "component فيه useState محتاج إيه؟",
+        "en": "What does a component using useState need?"
+      },
+      "options": [
+        {
+          "ar": "\"use client\" في أول الملف",
+          "en": "\"use client\" at the top of the file"
+        },
+        {
+          "ar": "\"use server\" في أول الملف",
+          "en": "\"use server\" at the top of the file"
+        },
+        {
+          "ar": "يتحط في فولدر pages",
+          "en": "To be placed in the pages folder"
+        },
+        {
+          "ar": "مش محتاج أي حاجة",
+          "en": "Nothing at all"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ Server Components مبتدعمش state ولا events.",
+        "en": "Server Components do not support state or events."
+      }
+    },
+    {
+      "id": "next-q05",
+      "question": {
+        "ar": "بتتحكم في الـ caching في fetch إزاي؟",
+        "en": "How do you control caching with fetch?"
+      },
+      "options": [
+        {
+          "ar": "بخيارات زي cache و next: { revalidate }",
+          "en": "With options like cache and next: { revalidate }"
+        },
+        {
+          "ar": "بـ useEffect",
+          "en": "With useEffect"
+        },
+        {
+          "ar": "بـ \"use client\"",
+          "en": "With \"use client\""
+        },
+        {
+          "ar": "مينفعش تتحكم فيه",
+          "en": "You cannot control it"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ fetch بيتعمل جوه الـ Server Component نفسه.",
+        "en": "fetch runs inside the Server Component itself."
+      }
+    },
+    {
+      "id": "next-q06",
+      "question": {
+        "ar": "[...slug] بيعمل إيه؟",
+        "en": "What does [...slug] do?"
+      },
+      "options": [
+        {
+          "ar": "بيلقط أكتر من جزء في الـ URL (catch-all)",
+          "en": "Catches multiple URL segments (catch-all)"
+        },
+        {
+          "ar": "بيلقط جزء واحد بس",
+          "en": "Catches exactly one segment"
+        },
+        {
+          "ar": "بيعمل redirect",
+          "en": "Performs a redirect"
+        },
+        {
+          "ar": "بيخفي الصفحة",
+          "en": "Hides the page"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "[id] بيلقط جزء واحد.",
+        "en": "[id] catches a single segment."
+      }
+    },
+    {
+      "id": "next-q07",
+      "question": {
+        "ar": "إيه اللي بيحصل للـ layout لما تتنقل بين الصفحات اللي تحته؟",
+        "en": "What happens to a layout when navigating between its child pages?"
+      },
+      "options": [
+        {
+          "ar": "مبيعملش re-render والـ state بيفضل محفوظ",
+          "en": "It does not re-render and its state is preserved"
+        },
+        {
+          "ar": "بيتمسح ويتعمل من الأول",
+          "en": "It unmounts and remounts"
+        },
+        {
+          "ar": "بيعمل reload للصفحة كلها",
+          "en": "It reloads the whole page"
+        },
+        {
+          "ar": "بيتحول لـ Client Component",
+          "en": "It turns into a Client Component"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "ده اللي بيخليه مناسب للـ Navbar.",
+        "en": "That is why it suits a navbar."
+      }
+    },
+    {
+      "id": "next-q08",
+      "question": {
+        "ar": "Server Actions بتتعلّم بإيه؟",
+        "en": "How are Server Actions marked?"
+      },
+      "options": [
+        {
+          "ar": "\"use server\"",
+          "en": "\"use server\""
+        },
+        {
+          "ar": "\"use client\"",
+          "en": "\"use client\""
+        },
+        {
+          "ar": "export const dynamic",
+          "en": "export const dynamic"
+        },
+        {
+          "ar": "@action",
+          "en": "@action"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وبتتستخدم في الـ mutations.",
+        "en": "They are used for mutations."
+      }
+    },
+    {
+      "id": "next-q09",
+      "question": {
+        "ar": "أنهي حاجة من دول بيعملها next/image؟",
+        "en": "Which of these does next/image do?"
+      },
+      "options": [
+        {
+          "ar": "lazy loading ومنع الـ layout shift",
+          "en": "Lazy loading and preventing layout shift"
+        },
+        {
+          "ar": "بيحوّل الصور لـ SVG",
+          "en": "Converts images to SVG"
+        },
+        {
+          "ar": "بيرفع الصور على السيرفر",
+          "en": "Uploads images to the server"
+        },
+        {
+          "ar": "بيعمل caching للـ API",
+          "en": "Caches API calls"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وده بيحسّن الـ Core Web Vitals.",
+        "en": "This improves Core Web Vitals."
+      }
+    },
+    {
+      "id": "next-q10",
+      "question": {
+        "ar": "ملف الـ Middleware بيتحط فين؟",
+        "en": "Where does the Middleware file go?"
+      },
+      "options": [
+        {
+          "ar": "middleware.js في جذر المشروع",
+          "en": "middleware.js at the project root"
+        },
+        {
+          "ar": "جوه كل فولدر route",
+          "en": "Inside every route folder"
+        },
+        {
+          "ar": "جوه فولدر public",
+          "en": "Inside the public folder"
+        },
+        {
+          "ar": "جوه layout.js",
+          "en": "Inside layout.js"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "وبيشتغل قبل ما الـ request يوصل للصفحة.",
+        "en": "It runs before the request reaches the page."
+      }
+    },
+    {
+      "id": "next-q11",
+      "question": {
+        "ar": "بتحدد العنوان والوصف لكل صفحة بإيه؟",
+        "en": "How do you set each page's title and description?"
+      },
+      "options": [
+        {
+          "ar": "Metadata API (metadata أو generateMetadata)",
+          "en": "The Metadata API (metadata or generateMetadata)"
+        },
+        {
+          "ar": "useEffect و document.title",
+          "en": "useEffect and document.title"
+        },
+        {
+          "ar": "next/image",
+          "en": "next/image"
+        },
+        {
+          "ar": "middleware.js",
+          "en": "middleware.js"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "ومع SSR أو SSG محركات البحث بتشوف المحتوى كامل.",
+        "en": "With SSR or SSG, crawlers see the full content."
+      }
+    },
+    {
+      "id": "next-q12",
+      "question": {
+        "ar": "loading.js بيعتمد على إيه؟",
+        "en": "What does loading.js rely on?"
+      },
+      "options": [
+        {
+          "ar": "Suspense",
+          "en": "Suspense"
+        },
+        {
+          "ar": "Error Boundary",
+          "en": "An Error Boundary"
+        },
+        {
+          "ar": "useEffect",
+          "en": "useEffect"
+        },
+        {
+          "ar": "Middleware",
+          "en": "Middleware"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "error.js هو اللي بيمسك الأخطاء.",
+        "en": "error.js is the one that catches errors."
+      }
+    },
+    {
+      "id": "next-q13",
+      "question": {
+        "ar": "ليه التنقل بـ Link أسرع من <a>؟",
+        "en": "Why is navigation with Link faster than with <a>?"
+      },
+      "options": [
+        {
+          "ar": "client-side navigation مع prefetch للصفحات الظاهرة",
+          "en": "Client-side navigation plus prefetching of visible routes"
+        },
+        {
+          "ar": "لأنه بيعمل reload للصفحة",
+          "en": "Because it reloads the page"
+        },
+        {
+          "ar": "لأنه بيشتغل على السيرفر بس",
+          "en": "Because it only runs on the server"
+        },
+        {
+          "ar": "مفيش فرق بينهم",
+          "en": "There is no difference"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "الـ <a> العادي بيحمّل الصفحة من الأول.",
+        "en": "A plain <a> reloads the whole page."
+      }
+    },
+    {
+      "id": "next-q14",
+      "question": {
+        "ar": "عشان المتغير يبقى متاح في المتصفح لازم يبدأ بإيه؟",
+        "en": "What prefix makes an environment variable available in the browser?"
+      },
+      "options": [
+        {
+          "ar": "NEXT_PUBLIC_",
+          "en": "NEXT_PUBLIC_"
+        },
+        {
+          "ar": "REACT_APP_",
+          "en": "REACT_APP_"
+        },
+        {
+          "ar": "CLIENT_",
+          "en": "CLIENT_"
+        },
+        {
+          "ar": "PUBLIC_ENV_",
+          "en": "PUBLIC_ENV_"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "من غير البادئة دي المتغير على السيرفر بس.",
+        "en": "Without that prefix it stays server-only."
+      }
+    },
+    {
+      "id": "next-q15",
+      "question": {
+        "ar": "أنهي حاجة ممكن تعمل Hydration Error؟",
+        "en": "Which of these can cause a hydration error?"
+      },
+      "options": [
+        {
+          "ar": "استخدام Date.now() أثناء الـ render",
+          "en": "Using Date.now() during render"
+        },
+        {
+          "ar": "استخدام next/image",
+          "en": "Using next/image"
+        },
+        {
+          "ar": "استخدام Link",
+          "en": "Using Link"
+        },
+        {
+          "ar": "استخدام layout.js",
+          "en": "Using layout.js"
+        }
+      ],
+      "answer": 0,
+      "explanation": {
+        "ar": "القيمة بتختلف بين السيرفر والمتصفح.",
+        "en": "The value differs between server and client."
+      }
+    }
+  ]
+}

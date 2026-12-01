@@ -19,7 +19,7 @@ import {
   taskLink,
   weakTopics,
 } from '../utils/plan.js';
-import { tracks } from '../utils/quiz.js';
+import { tracks, useTracks } from '../utils/quiz.js';
 import { addDays, daysBetween, today } from '../utils/review.js';
 
 let learnIndexCache = null;
@@ -282,7 +282,17 @@ export default function Plan() {
   const planIds = plan ? roleTracks(plan) : [];
   const shownScores = plan ? [...scores].sort((a, b) => planIds.includes(b.track.id) - planIds.includes(a.track.id)) : scores;
   const topics = useMemo(() => weakTopics(list, challenges), [list, challenges]);
-  const missed = useMemo(() => mostMissed(reviewQueue), [reviewQueue]);
+  // Quiz questions need their track's full content to show the question text.
+  const missedTrackIds = useMemo(
+    () => mostMissed(reviewQueue).filter((m) => m.entry.kind === 'quiz').map((m) => m.entry.track.id),
+    [reviewQueue],
+  );
+  const { data: missedTracks } = useTracks(missedTrackIds);
+  const missed = useMemo(
+    () => mostMissed(reviewQueue).filter((m) => m.entry.kind !== 'quiz' || m.entry.full),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [reviewQueue, missedTracks],
+  );
   const focus = planIds.length ? scores.filter((s) => planIds.includes(s.track.id)) : scores;
   // On a tie, point at a real track before the general questions.
   const weakest = [...focus].sort((a, b) => a.score - b.score || (a.track.id === 'all') - (b.track.id === 'all'))[0];

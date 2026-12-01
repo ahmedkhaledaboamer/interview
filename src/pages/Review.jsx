@@ -6,8 +6,9 @@ import PredictOutput from '../components/PredictOutput.jsx';
 import ProgressBar from '../components/ProgressBar.jsx';
 import { btn } from '../components/buttonStyles.js';
 import { useApp } from '../hooks/useApp.jsx';
-import { prepareQuestion } from '../utils/quiz.js';
-import { INTERVALS, SESSION_SIZE, dueKeys, resolveKey, upcoming } from '../utils/review.js';
+import Loading from '../components/Loading.jsx';
+import { prepareQuestion, useTracks } from '../utils/quiz.js';
+import { INTERVALS, SESSION_SIZE, dueKeys, keyTrack, resolveKey, upcoming } from '../utils/review.js';
 
 const EXT = { js: 'js', ts: 'ts', python: 'py', php: 'php' };
 
@@ -202,7 +203,22 @@ function LessonCard({ entry, onAnswered, answered, outcome, onNext }) {
   );
 }
 
+/** Loads the tracks that today's review items come from, then shows the session. */
 export default function Review() {
+  const { reviewQueue } = useApp();
+  const ids = useMemo(() => dueKeys(reviewQueue).map(keyTrack).filter(Boolean), [reviewQueue]);
+  const { data, error, retry } = useTracks(ids);
+  if (!data) {
+    return (
+      <div className="mx-auto max-w-3xl px-4 pt-10 pb-20 sm:px-6">
+        <Loading error={error} onRetry={retry} />
+      </div>
+    );
+  }
+  return <ReviewSession />;
+}
+
+function ReviewSession() {
   const { t, pick, reviewQueue, reviewStats, recordReview, finishReviewDay } = useApp();
 
   // Freeze the session when the page opens, so answering doesn't reshuffle it.
